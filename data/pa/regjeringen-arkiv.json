@@ -69518,7 +69518,7 @@
   "feed": "Nyhet"
  },
  "3176869": {
-  "dep": 833,
+  "dep": 709,
   "tittel": "Invitasjon: 50 år med ansvarlig næringsliv – jubileumsmarkering av OECDs retningslinjer",
   "beskrivelse": "I 2026 er det 50 år siden OECDs retningslinjer for flernasjonale selskaper om ansvarlig næringsliv ble vedtatt – den mest anerkjente standarden for ansvarlig næringsliv globalt. Tirsdag 27. oktober markeres jubileet i Regjeringskvartalet.",
   "lenke": "https://www.regjeringen.no/no/aktuelt/50-ar-med-ansvarlig-naringsliv-jubileumsmarkering-av-oecds-retningslinjer/id3176869/",
@@ -76250,6 +76250,15 @@
   "feed": "Dokument",
   "fast": true
  },
+ "3198085": {
+  "dep": 627,
+  "tittel": "Nøkkeloverrekkelse i Landbruks- og matdepartementet",
+  "beskrivelse": "I forbindelse med endringene i regjeringen i dag er det lagt opp til nøkkeloverrekkelse med Nils Kristen Sandtrøen og Rune Støstad i Landbruks- og matdepartementet mandag 21. desember kl. 13.00. Oppmøte i resepsjonen senest kl. 12.45.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/nokkeloverrekkelse-i-landbruks-og-matdepartementet/id3198085/",
+  "dato": "2026-12-21T10:26:12.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
  "3198088": {
   "dep": 298,
   "tittel": "Satser for kommunal egenbetaling for statlige barnevernstiltak – 2027",
@@ -76303,10 +76312,19 @@
   "type": "Nyhet",
   "feed": "Nyhet"
  },
+ "3198149": {
+  "dep": 709,
+  "tittel": "Senja kommune får innføre overnattingsavgift",
+  "beskrivelse": "Senja kommune får godkjent sin plan for besøksbidrag. Dermed får kommunen et nytt verktøy for å møte lokale utfordringer fra reiselivet.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/ny-side13/id3198149/",
+  "dato": "2026-12-21T06:00:31.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
  "3198160": {
   "dep": 833,
   "tittel": "Utenriksdepartementet skjerper reiseadvarselen for Mosambik",
-  "beskrivelse": "Utenriksdepartementet skjerper i dag reiseadvarselen for Mosambik til også å omfatte distriktet Lalaua i provinsen Napula samt distriktet Nipepe i provinsen Niassa.",
+  "beskrivelse": "Utenriksdepartementet skjerper i dag reiseadvarselen for Mosambik til også å omfatte distriktet Lalaua i provinsen Nampula samt distriktet Nipepe i provinsen Niassa.",
   "lenke": "https://www.regjeringen.no/no/aktuelt/utenriksdepartementet-skjerper-reiseadvarselen-for-mosambik/id3198160/",
   "dato": "2026-12-18T15:30:22.000Z",
   "type": "Nyhet",
@@ -76318,6 +76336,88 @@
   "beskrivelse": "Cyberangrep er en økende trussel mot norsk næringsliv. Nå oppfordrer næringsministeren særlig små og mellomstore bedrifter til å gå gjennom sin digitale sikkerhet før jul.",
   "lenke": "https://www.regjeringen.no/no/aktuelt/naringsministeren-ber-bedriftene-ta-en-digital-sikkerhetsvask-for-jul/id3198210/",
   "dato": "2026-12-19T09:30:08.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198230": {
+  "dep": 875,
+  "tittel": "Statsministeren varsler endringer i regjeringen",
+  "beskrivelse": "I et statsråd på Slottet i dag kl. 11.00 vil det bli gjort endringer i regjeringen.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/pressekonferanse2/id3198230/",
+  "dato": "2026-12-21T08:00:00.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198250": {
+  "dep": 421,
+  "tittel": "Høring av ekspertpanelets rapport om ivaretakelse av barn og unge med rusmiddelproblemer",
+  "beskrivelse": "Helse- og omsorgsdepartementet og Barne- og familiedepartementet sender med dette rapporten Felles ivaretakelse av barn med et problematisk forhold til rusmidler på offentlig høring.",
+  "lenke": "https://www.regjeringen.no/no/dokumenter/horing-av-ekspertpanelets-rapport-om-ivaretakelse-av-barn-og-unge-med-rusmiddelproblemer/id3198250/",
+  "dato": "2026-12-21T07:55:19.000Z",
+  "type": "Høring",
+  "feed": "Dokument",
+  "fast": true
+ },
+ "3198251": {
+  "dep": 463,
+  "tittel": "AP-regjeringen vil la utlendingsmyndighetene undersøke valutatransaksjoner",
+  "beskrivelse": "Justis- og beredskapsdepartementet har sendt på høring forslag til endringer i valutaregisterloven. Forslaget vil gi utlendingsmyndighetene adgang til å søke i valutaregisteret i saker etter utlendingsloven og statsborgerloven.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/ap-regjeringen-vil-la-utlendingsmyndighetene-undersoke-valutatransaksjoner/id3198251/",
+  "dato": "2026-12-21T07:25:27.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198280": {
+  "dep": 875,
+  "tittel": "Endringar i regjeringa",
+  "beskrivelse": "Kongen har i statsråd i dag gjort endringar i regjeringa.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/endringar-i-regjeringa/id3198280/",
+  "dato": "2026-12-21T10:15:00.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198282": {
+  "dep": 875,
+  "tittel": "Endringar blant statssekretærane",
+  "beskrivelse": "I samband med endringane i regjeringa i dag, er det i statsråd gjort endringar blant statssekretærane.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/endringar-blant-statssekretarane19/id3198282/",
+  "dato": "2026-12-21T10:15:00.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198287": {
+  "dep": 875,
+  "tittel": "Endringar blant dei politiske rådgivarane",
+  "beskrivelse": "Etter endringane i regjeringa i dag, sluttar Per Gunnar Skorge som politisk rådgivar for landbruks- og matminister Nils Kristen Sandtrøen. Skorge er engasjert på ny som politisk rådgivar for landbruks- og matminister Rune Støstad.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/endringar-blant-dei-politiske-radgivarane12/id3198287/",
+  "dato": "2026-12-21T10:15:00.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198288": {
+  "dep": 750,
+  "tittel": "Konsesjonskraftprisen for 2027 er fastsett",
+  "beskrivelse": "Konsesjonskraftprisen for 2027 er fastsett til 13,48 øre per kilowattime (kWh). Dette er ein reduksjon på 1,22 øre samanlikna med prisen for 2026, som var 14,7 øre per kWh.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/konsesjonskraftprisen-for-2027-er-fastsett/id3198288/",
+  "dato": "2026-12-21T08:30:00.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198293": {
+  "dep": 875,
+  "tittel": "Tidspunkt for nøkkeloverrekkelse",
+  "beskrivelse": "I forbindelse med endringene i regjeringen i dag er det lagt opp til nøkkeloverrekkelse med Nils Kristen Sandtrøen og Rune Støstad i Landbruks- og matdepartementet kl. 13.00.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/tidspunkt-for-nokkeloverrekkelse/id3198293/",
+  "dato": "2026-12-21T10:15:00.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198316": {
+  "dep": 833,
+  "tittel": "Norsk støtte styrker motstandskraften",
+  "beskrivelse": "I 2026 ble 15 milliarder utbetalt i sivil støtte til Ukraina fra Norge gjennom Nansen-programmet, opp fra 12,5 milliarder i 2025. Norge har aldri før gitt så mye bistand til ett land.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/norsk-stotte-styrker-motstandskraften/id3198316/",
+  "dato": "2026-12-21T10:22:25.000Z",
   "type": "Nyhet",
   "feed": "Nyhet"
  }
