@@ -71,7 +71,11 @@
     "Miljødirektoratet",
     "Samferdselsdepartementet",
     "Klima- og miljødepartementet",
-    "Enova SF"
+    "Enova SF",
+    "Energidepartementet",
+    "Sokkeldirektoratet",
+    "Innovasjon Norge",
+    "Norges forskningsråd"
   ],
   "kudosFiltrerAktorer": [
     "Nærings- og fiskeridepartementet",
@@ -177,6 +181,30 @@
       "fase": 2,
       "filtrer": "skip|sjø|sjo-|sjofart|sjøfart|maritim|havn|hav-|havet|havvind|havbruk|båt|batar|bater|ferje|ferge|fartøy|fartoy|rederi|oppdrett|akvakultur|lakse|fiske|offshore|petroleum|sokkel|kyst|imo|ammoniakk|hydrogen",
       "lesTittel": true
+    },
+    {
+      "id": "enova",
+      "navn": "Enova",
+      "type": "sitemap",
+      "url": "https://enova.no/sitemap.xml",
+      "lenke": "/nb/[a-z-]+/[a-z-]+/aktuelt-[a-z-]+/[a-z0-9-]{8,}$",
+      "nivaa": "Norge",
+      "gruppe": "Forskning og råd",
+      "fase": 2,
+      "filtrer": "skip|sjø|sjo-|sjofart|sjøfart|maritim|havn|hav-|havet|havvind|havbruk|båt|batar|bater|ferje|ferge|fartøy|fartoy|rederi|oppdrett|akvakultur|lakse|fiske|offshore|petroleum|sokkel|kyst|imo|ammoniakk|hydrogen|sjotransport",
+      "lesTittel": true
+    },
+    {
+      "id": "newsweb",
+      "navn": "NewsWeb (Oslo Børs)",
+      "type": "newsweb",
+      "url": "https://newsweb.oslobors.no/",
+      "register": "config/maritim/selskaper.json",
+      "uker": 4,
+      "nivaa": "Norge",
+      "gruppe": "Børsmeldinger",
+      "fase": 3,
+      "utenom": "financial calendar|finansiell kalender|general meeting|generalforsamling|protocol from|protokoll|minutes of|application for (?:listing|delisting)|søknad om (?:notering|strykning)|mottatt søknad|ex.date|key information|nøkkelinformasjon|share buy.?back|tilbakekjøp|mandatory notification|meldepliktig|annual report|årsrapport|quarterly report|kvartalsrapport|presentation of|invitation to"
     },
     {
       "id": "hi",

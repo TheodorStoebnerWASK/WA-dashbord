@@ -12,7 +12,8 @@ import { registerSelskap, SEGMENTER } from './segment';
 import { lesAnalyserForVisning } from '@/lib/ki/lager';
 import { helSetning } from '@/lib/tekst';
 
-type Nyhet = { k: string; t: string; i?: string; d?: string };
+type Nyhet = { k: string; t: string; i?: string; d?: string; utsteder?: string };
+type Signal = { kilde: string; tittel: string; utdrag?: string; dato?: string; url: string; utsteder?: string };
 interface Type { id: string; navn: string; re: string; prioritet: 'høy' | 'middels' | 'lav'; relevans: string; tjenester: string[] }
 const TYPER = (cfg.typer as Type[]).map((t) => ({ ...t, rx: new RegExp(t.re, 'iu') }));
 export const UTVIKLING_TJENESTER: string[] = cfg.tjenester;
@@ -46,9 +47,11 @@ export function utvikling(): Utvikling[] {
   const analyser = lesAnalyserForVisning().analyser;
   const ut: Utvikling[] = [];
   const sett = new Set<string>();
-  for (const [url, n] of Object.entries(nyheter as unknown as Record<string, Nyhet>)) {
+  // Nyheter og fagmedier, pluss børsmeldinger fra NewsWeb (selskapets egen kunngjøring, primærkilde)
+  const bors: [string, Nyhet][] = (signaler as unknown as { signaler: Signal[] }).signaler.filter((x) => x.kilde === 'newsweb').map((x) => [x.url, { k: 'newsweb', t: x.tittel, i: x.utdrag, d: x.dato, utsteder: x.utsteder }]);
+  for (const [url, n] of [...bors, ...Object.entries(nyheter as unknown as Record<string, Nyhet>)]) {
     if (!n.d || dager(n.d) > 60 || !n.t) continue;
-    const tekst = `${n.t}. ${n.i || ''}`;
+    const tekst = `${n.utsteder ? n.utsteder + ': ' : ''}${n.t}. ${n.i || ''}`;
     const type = TYPER.find((t) => t.rx.test(tekst));
     if (!type) continue;
     const orgnr = [...new Set(NAVN.filter((x) => x.rx.test(tekst)).map((x) => x.orgnr))];
@@ -60,13 +63,13 @@ export function utvikling(): Utvikling[] {
     const id = `u-${hash(url)}`;
     const selskaper = orgnr.slice(0, 6).map((o) => { const r = registerSelskap(o); const x = U.per.get(o); return { orgnr: o, navn: r?.navn || x?.navn || o, logo: x?.logo, segment: SEGMENTER.find((g) => r?.segmenter.includes(g.id))?.navn }; });
     const a = analyser[`maritim:${id}`];
-    const kilde = KILDENAVN.get(n.k) || n.k;
+    const kilde = KILDENAVN.get(n.k) || (n.k === 'newsweb' ? 'NewsWeb (Oslo Børs)' : n.k);
     ut.push({
       id, type: type.id, typeNavn: type.navn, tittel: a?.overskrift || n.t, ingress: n.i ? helSetning(n.i, 300) : undefined, dato: n.d, kilde, url,
       selskaper,
       hva: a?.hvaSkjer || (n.i ? helSetning(n.i, 260) : `${kilde} har bare publisert overskriften. Les saken før selskapet vurderes.`),
       relevans: a?.konsekvenser || type.relevans,
-      behov: a?.behov || `Vurder om ${selskaper[0].navn} trenger bistand. Fagmediet er et signal som må undersøkes videre.`,
+      behov: a?.behov || (n.k === 'newsweb' ? `Vurder om ${selskaper[0].navn} trenger bistand. Børsmeldingen er selskapets egen kunngjøring; behovet må vurderes.` : `Vurder om ${selskaper[0].navn} trenger bistand. Fagmediet er et signal som må undersøkes videre.`),
       hvorforNaa: a?.hvorforNaa || `Kjent fra ${kilde} ${new Date(n.d).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long' })}. Behovet er størst de første ukene.`,
       tjenester: a?.tjenester?.length ? a.tjenester : type.tjenester,
       prioritet: a && !a.ingenFunn ? a.prioritet : type.prioritet,

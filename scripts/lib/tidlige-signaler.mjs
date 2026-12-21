@@ -5,6 +5,7 @@
 import { XMLParser } from 'fast-xml-parser';
 import { hentTekst, renTekst, lesMeta } from './nett.mjs';
 import { einnsyn } from './radar/kilder.mjs';
+import { readFileSync } from 'node:fs';
 // Noen strømmer koder tegn dobbelt (&amp;oslash;), så entiteter som står igjen, dekodes en gang til.
 const entiteter = (t) => (t && /&[a-z#0-9]+;/i.test(t) ? renTekst(t) : t);
 
@@ -60,6 +61,42 @@ async function sitemap(k) {
     const fraAdresse = decodeURIComponent(url.replace(/\/$/, '').replace(/\/\d+$/, '').split('/').pop() || '').replace(/-\d+$/, '').replace(/-/g, ' ');
     return { url, tittel: nyhetTittel || (fraAdresse.charAt(0).toUpperCase() + fraAdresse.slice(1)), utdrag: '', dato: iso(dato) };
   }).filter((x) => rx.test(x.url)).sort((a, b) => b.dato.localeCompare(a.dato)).slice(0, 60);
+}
+
+/** NewsWeb (Oslo Børs): børsmeldinger fra selskaper i sektorens selskapsregister. Bare meldingstyper som kan si noe om
+ *  selskapsutvikling (innsideinformasjon, pressemeldinger, annen regulatorisk informasjon, kapitalendringer); renter,
+ *  innsidehandel og flagging tas ikke med. Teksten i meldingen leses første gang den sees (høyst 40 per kjøring). */
+const NW = 'https://api3.oslo.oslobors.no/v1/newsreader';
+const NW_TYPER = new Set(['INNSIDEINFORMASJON', 'IKKE-INFORMASJONSPLIKTIGE PRESSEMELDINGER', 'ANNEN INFORMASJONSPLIKTIG REGULATORISK INFORMASJON', 'KAPITAL- OG STEMMERETTSENDRINGER']);
+const selskapsnavn = (n) => n.toLowerCase().replace(/\(.*?\)/g, ' ').replace(/\b(asa|as|ab|ltd|limited|plc|group|holding|se|sa|inc)\b\.?/g, ' ').replace(/[^\p{L}\d ]/gu, ' ').replace(/\s+/g, ' ').trim();
+async function newsweb(k, forrige) {
+  const reg = JSON.parse(readFileSync(new URL(`../../${k.register}`, import.meta.url), 'utf8'));
+  const navn = new Set((reg.selskaper || reg).filter((x) => !/organisasjoner/.test(x.kategori)).map((x) => selskapsnavn(x.navn)).filter((x) => x.length >= 3));
+  const kjent = (utsteder) => { const n = selskapsnavn(utsteder); return navn.has(n) || [...navn].some((x) => x.length >= 5 && (n.startsWith(x + ' ') || x.startsWith(n + ' '))); };
+  const ut = [];
+  const idag = new Date();
+  // Én uke om gangen: API-et gir høyst noen hundre meldinger per kall
+  for (let u = 0; u < (k.uker || 4); u++) {
+    const til = new Date(idag.getTime() - u * 7 * 864e5), fra = new Date(til.getTime() - 7 * 864e5);
+    const d = JSON.parse(await hentTekst(`${NW}/list?category=&issuer=&fromDate=${fra.toISOString().slice(0, 10)}&toDate=${til.toISOString().slice(0, 10)}&market=&messageTitle=`));
+    for (const m of d?.data?.messages || []) {
+      if (m.test || !NW_TYPER.has(m.category?.[0]?.category_no) || !kjent(m.issuerName || '')) continue;
+      ut.push({ url: `https://newsweb.oslobors.no/message/${m.messageId}`, tittel: m.title, utdrag: '', dato: m.publishedTime, utsteder: m.issuerName, id: m.messageId });
+    }
+    await vent(300);
+  }
+  let lest = 0;
+  for (const x of ut) {
+    const før = forrige.get(`${k.id}:${x.url}`);
+    if (før?.utdrag) { x.utdrag = før.utdrag; continue; }
+    if (lest++ >= 40) continue;
+    try {
+      const m = JSON.parse(await hentTekst(`${NW}/message?messageId=${x.id}`, { forsøk: 1 }))?.data?.message;
+      x.utdrag = renTekst(m?.body || '').replace(/^Se vedlegg.*$/i, '').slice(0, 400);
+    } catch { /* teksten er ikke nødvendig */ }
+    await vent(200);
+  }
+  return [...new Map(ut.map((x) => [x.url, x])).values()];
 }
 
 /** EU-kommisjonens «Have your say»: planlagte initiativ og åpne høringer, med frist for innspill. */
@@ -133,12 +170,12 @@ export async function hentTidligeSignaler({ cfg, sektorord, gammel, logg = conso
       // Lenker uten dato: første kjøring er utgangspunktet (ingen dato), senere får nye lenker datoen de ble sett
       tittel: entiteter(x.tittel), utdrag: entiteter(x.utdrag) || undefined, url: x.url, dato: x.dato || før?.dato || (gammel ? nå : ''), forstSett: før?.forstSett || (gammel ? nå : ''),
       tittelLest: x.tittelLest || undefined,
-      frist: x.frist, euFase: x.fase, etat: x.etat, ...ekstra,
+      frist: x.frist, euFase: x.fase, etat: x.etat, utsteder: x.utsteder, ...ekstra,
     });
   };
   for (const k of cfg.kilder) {
     try {
-      let liste = k.type === 'rss' ? rss(await hentTekst(k.url)) : k.type === 'lenker' ? await lenker(k) : k.type === 'sitemap' ? await sitemap(k) : k.type === 'hys' ? await haveYourSay(cfg) : [];
+      let liste = k.type === 'rss' ? rss(await hentTekst(k.url)) : k.type === 'lenker' ? await lenker(k) : k.type === 'sitemap' ? await sitemap(k) : k.type === 'hys' ? await haveYourSay(cfg) : k.type === 'newsweb' ? await newsweb(k, forrige) : [];
       // filtrer: true bruker sektorordene; en tekst er et eget uttrykk som også prøves mot adressen (nettstedskart uten tittel)
       if (typeof k.filtrer === 'string') { const f = new RegExp(k.filtrer, 'i'); liste = liste.filter((x) => f.test(`${x.tittel} ${x.url}`)); }
       else if (k.filtrer) liste = liste.filter((x) => treff(`${x.tittel} ${x.utdrag || ''}`));
