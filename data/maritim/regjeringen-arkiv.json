@@ -1936,5 +1936,23 @@
   "dato": "2026-12-18T16:00:22.000Z",
   "type": "Nyhet",
   "feed": "Nyhet"
+ },
+ "3198329": {
+  "dep": 709,
+  "tittel": "Fisket etter brosme og lange i nord i 2027",
+  "beskrivelse": "Nærings- og fiskeridepartementet har fastsett kvote og regulering for fisket etter brosme og lange nord for 62 grader nord i 2027.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/fisket-etter-brosme-og-lange-i-nord-i-2027/id3198329/",
+  "dato": "2026-12-21T14:07:36.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198333": {
+  "dep": 709,
+  "tittel": "Fisket etter torsk i Nordsjøen og Skagerrak i 2027",
+  "beskrivelse": "Nærings- og fiskeridepartementet har fastsett reguleringane av fiske etter torsk i Nordsjøen og Skagerrak for 2027.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/fisket-etter-torsk-i-nordsjoen-og-skagerrak-i-2027/id3198333/",
+  "dato": "2026-12-21T14:02:24.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
  }
 }
