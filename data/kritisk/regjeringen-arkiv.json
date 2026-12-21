@@ -4779,6 +4779,15 @@
   "type": "Høring",
   "feed": "Dokument"
  },
+ "3197703": {
+  "dep": 463,
+  "tittel": "Høring - forslag til endringer i grenseloven, grenseforskriften og politiregisterforskriften - gjennomføring av PNR-avtalen",
+  "beskrivelse": "Justis- og beredskapsdepartementet sender med dette på høring forslag til endringer i grenseloven, grenseforskriften og politiregisterforskriften for å gjennomføre PNR-avtalen.",
+  "lenke": "https://www.regjeringen.no/no/dokumenter/horing-forslag-til-endringer-i-grenseloven-grenseforskriften-og-politiregisterforskriften-gjennomforing-av-pnr-avtalen/id3197703/",
+  "dato": "2026-12-21T11:03:24.000Z",
+  "type": "Høring",
+  "feed": "Dokument"
+ },
  "3197713": {
   "dep": 463,
   "tittel": "Høring – forslag om at vindkraftverk unntas fra naturskadeforsikringsordningen, mv.",
@@ -4902,6 +4911,15 @@
   "beskrivelse": "Konsesjonskraftprisen for 2027 er fastsett til 13,48 øre per kilowattime (kWh). Dette er ein reduksjon på 1,22 øre samanlikna med prisen for 2026, som var 14,7 øre per kWh.",
   "lenke": "https://www.regjeringen.no/no/aktuelt/konsesjonskraftprisen-for-2027-er-fastsett/id3198288/",
   "dato": "2026-12-21T08:30:00.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198336": {
+  "dep": 463,
+  "tittel": "Foreslår å gi norske myndigheter bedre verktøy i bekjempelsen av terrorhandlinger og alvorlig kriminalitet",
+  "beskrivelse": "Justis- og beredskapsdepartementet har sendt på høring et forslag om å gjennomføre PNR-avtalen i grenseloven, grenseforskriften og politiregisterforskriften.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/foreslar-a-gi-norske-myndigheter-bedre-verktoy-i-bekjempelsen-av-terrorhandlinger-og-alvorlig-kriminalitet/id3198336/",
+  "dato": "2026-12-21T11:15:08.000Z",
   "type": "Nyhet",
   "feed": "Nyhet"
  }
