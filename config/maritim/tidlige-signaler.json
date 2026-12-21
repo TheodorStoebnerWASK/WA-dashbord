@@ -154,6 +154,31 @@
       "lesTittel": true
     },
     {
+      "id": "miljodir",
+      "navn": "Miljødirektoratet",
+      "type": "sitemap",
+      "url": "https://www.miljodirektoratet.no/sitemap.xml",
+      "lenke": "/aktuelt/nyheter/20\\d\\d/[a-z]+-20\\d\\d/[a-z0-9-]{8,}/?$",
+      "nivaa": "Norge",
+      "gruppe": "Direktorater",
+      "fase": 2,
+      "filtrer": "skip|sjø|sjo-|sjofart|sjøfart|maritim|havn|hav-|havet|havvind|havbruk|båt|batar|bater|ferje|ferge|fartøy|fartoy|rederi|oppdrett|akvakultur|lakse|fiske|offshore|petroleum|sokkel|kyst|imo|ammoniakk|hydrogen",
+      "lesTittel": true,
+      "utenom": "laksefisk|laksen i|villaks|elv"
+    },
+    {
+      "id": "forskningsradet",
+      "navn": "Forskningsrådet",
+      "type": "sitemap",
+      "url": "https://www.forskningsradet.no/sitemap.xml",
+      "lenke": "/nyheter/20\\d\\d/[a-z0-9.-]{8,}/?$",
+      "nivaa": "Norge",
+      "gruppe": "Forskning og råd",
+      "fase": 2,
+      "filtrer": "skip|sjø|sjo-|sjofart|sjøfart|maritim|havn|hav-|havet|havvind|havbruk|båt|batar|bater|ferje|ferge|fartøy|fartoy|rederi|oppdrett|akvakultur|lakse|fiske|offshore|petroleum|sokkel|kyst|imo|ammoniakk|hydrogen",
+      "lesTittel": true
+    },
+    {
       "id": "hi",
       "navn": "Havforskningsinstituttet",
       "type": "rss",

@@ -163,7 +163,8 @@ export async function GET(req: NextRequest) {
   // WA Maritim: selskapsutvikling (kommersielle hendelser) og de faste prosessene for 2027
   const maritimEkstra = maritim ? {
     utvikling: utvikling().map((u) => ({ ...u, selskaper: u.selskaper.map((y) => ({ ...y, kunde: !!meg && selskaper.find((z) => z.orgnr === y.orgnr)?.kunde.some((k) => k.status === 'kunde') })) })),
-    prosesser: prosesser(alleSaker(data, radar, !!meg, alleM, alleK)),
+    // Eksempler på virksomheter per prosess (faste regler på prosessbeskrivelsen, ingen KI)
+    prosesser: prosesser(alleSaker(data, radar, !!meg, alleM, alleK)).map((p) => ({ ...p, maritim: eksponering(`${p.navn}. ${p.bakgrunn} ${p.inngang}`) })),
     nokler: NOKLER,
   } : {};
   // Alle eksisterende kunder (status «kunde» i Kunder og salg), med fulgte temaer fra eksponeringsprofilen

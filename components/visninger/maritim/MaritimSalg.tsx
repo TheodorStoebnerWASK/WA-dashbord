@@ -15,7 +15,8 @@ import type { Utvikling } from '@/lib/maritim/utvikling';
 import type { ProsessStatus } from '@/lib/maritim/prosesser';
 
 type MSak = RSak & { maritim?: Eksponering & { prosess?: string } };
-type MTilstand = Omit<RTilstand, 'saker'> & { saker: MSak[]; utvikling?: Utvikling[]; prosesser?: ProsessStatus[]; nokler?: Record<string, string> };
+type MProsess = ProsessStatus & { maritim?: Eksponering };
+type MTilstand = Omit<RTilstand, 'saker'> & { saker: MSak[]; utvikling?: Utvikling[]; prosesser?: MProsess[]; nokler?: Record<string, string> };
 type Prio = 'høy' | 'middels' | 'følg' | 'ikke';
 const PRIONAVN: Record<Prio, string> = { høy: 'Høy', middels: 'Middels', følg: 'Følg med', ikke: 'Ikke relevant' };
 const PRIOREKKE: Prio[] = ['høy', 'middels', 'følg', 'ikke'];
@@ -153,15 +154,84 @@ function UtviklingProfil({ u }: { u: Utvikling }) {
   );
 }
 
+/** «Hvorfor relevant?» for en fast prosess: hvem som får kostnaden og hvem som får et marked */
+function relevansProsess(p: MProsess) {
+  const seg = p.maritim?.segmenter || [];
+  const del = (r: string) => seg.filter((x) => x.rolle === r).map((x) => x.navn.toLowerCase());
+  const k = del('kostnad'), m = del('marked'), b = del('berort');
+  const t = [k.length && `Kan gi kostnader for ${k.join(' og ')}.`, m.length && `Kan gi et marked for ${m.join(' og ')}.`, b.length && `Berører ${b.join(' og ')}.`].filter(Boolean).join(' ');
+  return t || 'Kan endre rammevilkårene for maritim næring.';
+}
+const hvorforNaProsess = (p: MProsess) => (p.sist
+  ? `Nytt treff ${dato(p.sist)}: ${p.treff[0]?.tittel || 'se treff'}. Prosessen pågår; avklar hvor selskapene kan bidra.`
+  : 'Prosessen er varslet, men ingen dokumenter er funnet ennå. Avklar tidlig hvor selskapene kan bidra.');
+
+function ProsessKort({ p }: { p: MProsess }) {
+  const id = `p-${p.id}`;
+  return (
+    <li className="ks-sak ks-fase-tidlig" onClick={() => tilSak(id, 'salg')}>
+      <Etikett deler={['Tidlig signal', 'Maritim politikk', kortAvsender(p.ansvarlig) || 'Fast overvåking']} />
+      <h3 className="ks-sak-tittel"><button className="lenkeknapp" onClick={(e) => { e.stopPropagation(); tilSak(id, 'salg'); }}>{p.navn}</button></h3>
+      <dl className="ks-fire">
+        <dt>Hva skjer?</dt><dd>{p.bakgrunn}</dd>
+        <dt>Hvorfor relevant?</dt><dd>{relevansProsess(p)}</dd>
+        <dt>Hva kan vi bistå med?</dt><dd>{p.inngang}</dd>
+        <dt>Hvorfor nå?</dt><dd>{hvorforNaProsess(p)}</dd>
+      </dl>
+      {!!p.maritim?.eksempler.length && <p className="eyebrow ms-eks">Eksempler på virksomheter som bør vurderes</p>}
+      <LogoRad selskaper={p.maritim?.eksempler || []} />
+      <p className="ks-sak-meta"><PrioMerke p={prioProsess(p)} /><span className="ks-ki-merke">Fast overvåking</span><span>{p.antall} treff</span></p>
+    </li>
+  );
+}
+
+function ProsessProfil({ p }: { p: MProsess }) {
+  const e = p.maritim?.eksempler || [];
+  return (
+    <div className="ks ks-profil">
+      <p className="tilbake"><a className="lenkeknapp" href="#kunder/salg">← Tilbake</a></p>
+      <Etikett deler={['Tidlig signal', 'Maritim politikk', kortAvsender(p.ansvarlig) || 'Fast overvåking']} />
+      <h2 className="sidetittel ks-profil-tittel">{p.navn}</h2>
+      <p className="ks-sak-meta"><PrioMerke p={prioProsess(p)} />{p.sist ? <span>Siste treff {dato(p.sist)}</span> : <span>Ingen treff ennå</span>}</p>
+      <div className="ks-deler">
+        <section><h3>Hva skjer?</h3><p>{p.bakgrunn}</p></section>
+        <section><h3>Hvorfor relevant?</h3><p>{relevansProsess(p)}</p></section>
+        <section><h3>Hva kan vi bistå med?</h3><p>{p.inngang}</p></section>
+        <section><h3>Hvorfor nå?</h3><p>{hvorforNaProsess(p)}</p></section>
+      </div>
+      {e.length > 0 && <Seksjon tittel="Virksomheter som bør vurderes">
+        <ul className="ks-selskaper">{e.map((x) => (
+          <li key={x.orgnr}><div className="ks-sel-rad">
+            <PaLogo navn={x.navn} logo={x.logo} />
+            <span className="ks-sel-navn"><b>{x.navn}</b><span className="ms-rolle">{x.segmentNavn} · {ROLLE[x.rolle]}</span><span className="dempet liten-tekst">{x.grunn}</span></span>
+          </div></li>
+        ))}</ul>
+      </Seksjon>}
+      <Seksjon tittel={`Treff (${p.antall})`}>{p.treff.length ? <ul className="ms-treff">{p.treff.map((t, i) => (
+        <li key={i}>{t.sak ? <button className="lenkeknapp" onClick={() => tilSak(t.sak!, 'salg')}>{t.tittel}</button> : t.url ? <a href={t.url} target="_blank" rel="noreferrer">{t.tittel}</a> : t.tittel} <span className="dempet liten-tekst">{t.kilde}{t.dato ? ` · ${dato(t.dato)}` : ''}</span></li>
+      ))}</ul> : <p className="tomt">Ingen dokumenter eller nyheter funnet ennå.</p>}</Seksjon>
+      <Metode>Prosessen følges fast fra første dag, også før noe er publisert. Eksemplene er valgt med faste regler fra prosessbeskrivelsen og viser både hvem som får kostnaden og hvem som får et marked. Segmenttilhørighet alene er ikke nok; vurder hver virksomhet før kontakt. Ingen antatte frister.</Metode>
+    </div>
+  );
+}
+
 // ---------- Salgsmuligheter ----------
-type Rad = { art: 'sak'; s: MSak; p: Prio; dato: string } | { art: 'utvikling'; u: Utvikling; p: Prio; dato: string };
-function useRader(r: MTilstand) {
+type Rad = { art: 'sak'; s: MSak; p: Prio; dato: string } | { art: 'utvikling'; u: Utvikling; p: Prio; dato: string } | { art: 'prosess'; pr: MProsess; p: Prio; dato: string };
+const radId = (x: Rad) => (x.art === 'sak' ? x.s.id : x.art === 'utvikling' ? x.u.id : `p-${x.pr.id}`);
+const radTittel = (x: Rad) => (x.art === 'sak' ? x.s.tittel : x.art === 'utvikling' ? x.u.tittel : x.pr.navn);
+const radType = (x: Rad) => (x.art === 'sak' ? 'Politikk' : x.art === 'utvikling' ? x.u.typeNavn : 'Fast overvåking');
+const radSelskaper = (x: Rad) => (x.art === 'sak' ? eksempelSelskaper(x.s) : x.art === 'utvikling' ? x.u.selskaper : x.pr.maritim?.eksempler || []);
+/** Faste prosesser: Følg med til det kommer nytt; Middels når det er treff siste 30 dager */
+const prioProsess = (p: MProsess): Prio => (p.sist && p.sist >= new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10) ? 'middels' : 'følg');
+function useRader(r: MTilstand, medProsesser = false) {
   return useMemo(() => {
     const grense = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
     const saker: Rad[] = r.saker.filter((s) => (s.dato || '') >= grense || (s.frist?.dager ?? -1) >= 0 || s.maritim?.prosess).map((s) => ({ art: 'sak', s, p: prioSak(s), dato: s.dato || '' }));
     const utv: Rad[] = (r.utvikling || []).map((u) => ({ art: 'utvikling', u, p: prioUtvikling(u), dato: u.dato.slice(0, 10) }));
-    return [...saker, ...utv].sort((a, b) => PRIOREKKE.indexOf(a.p) - PRIOREKKE.indexOf(b.p) || b.dato.localeCompare(a.dato));
-  }, [r]);
+    const pro: Rad[] = medProsesser ? (r.prosesser || []).map((pr) => ({ art: 'prosess', pr, p: prioProsess(pr), dato: pr.sist || '' })) : [];
+    // Innen samme prioritet kommer de faste prosessene først: de følges fra første dag
+    return [...saker, ...pro, ...utv].sort((a, b) => PRIOREKKE.indexOf(a.p) - PRIOREKKE.indexOf(b.p) || +(b.art === 'prosess') - +(a.art === 'prosess') || b.dato.localeCompare(a.dato));
+  }, [r, medProsesser]);
 }
 function useProfilAdresse(r: MTilstand) {
   useEffect(() => { settProfilAdresse((o) => (r.nokler?.[o] ? `#kunder/profil/${r.nokler[o]}` : undefined)); }, [r.nokler]);
@@ -177,12 +247,14 @@ function Salg({ r }: { r: MTilstand }) {
   const [visning, setVisning] = useHusk<'sak' | 'selskap'>('ms/salg:visning', 'sak');
   const [ikke, setIkke] = useHusk('ms/salg:ikke', false);
   const [vist, setVist] = useState(20);
-  const alle = useRader(r);
-  const liste = alle.filter((x) => (type === 'alle' || (type === 'politikk') === (x.art === 'sak')) && (ikke || x.p !== 'ikke'));
+  const alle = useRader(r, true);
+  const liste = alle.filter((x) => (type === 'alle' || (type === 'politikk') === (x.art !== 'utvikling')) && (ikke || x.p !== 'ikke'));
   useEffect(() => { setVist(20); }, [type, ikke]);
   if (id) {
     const u = r.utvikling?.find((x) => x.id === id);
     if (u) return <UtviklingProfil u={u} />;
+    const pr = id.startsWith('p-') && r.prosesser?.find((x) => `p-${x.id}` === id);
+    if (pr) return <ProsessProfil p={pr} />;
     return <SaksProfil id={id} r={r} side="salg" foran={(s) => <Virksomheter s={s as MSak} />} />;
   }
   return (
@@ -194,11 +266,11 @@ function Salg({ r }: { r: MTilstand }) {
       </div>
       <p className="dempet liten-tekst">{PRIOREKKE.filter((p) => ikke || p !== 'ikke').map((p) => `${PRIONAVN[p]}: ${liste.filter((x) => x.p === p).length}`).join(' · ')}. Ingen kontaktes automatisk.</p>
       {visning === 'selskap' ? <PerSelskap rader={liste} /> : <>
-        {liste.length ? <ul className="ks-saker">{liste.slice(0, vist).map((x) => x.art === 'sak' ? <SakKortM key={x.s.id} s={x.s} r={r} /> : <UtviklingKort key={x.u.id} u={x.u} />)}</ul> : <p className="tomt">Ingen salgsmuligheter med disse valgene.</p>}
+        {liste.length ? <ul className="ks-saker">{liste.slice(0, vist).map((x) => x.art === 'sak' ? <SakKortM key={x.s.id} s={x.s} r={r} /> : x.art === 'utvikling' ? <UtviklingKort key={x.u.id} u={x.u} /> : <ProsessKort key={x.pr.id} p={x.pr} />)}</ul> : <p className="tomt">Ingen salgsmuligheter med disse valgene.</p>}
         {vist < liste.length && <button className="knapp knapp--stille vis-flere" onClick={() => setVist(vist + 20)}>Vis flere ({liste.length - vist} til)</button>}
       </>}
       <Metode>
-        Politikk og rammevilkår er saker fra den politiske radaren i WA Public Affairs som gjelder skipsfart, havner, havbruk og fiskeri, eller selskaper i WA Maritims register. Analysene deles med WA Public Affairs; samme dokument analyseres ikke to ganger.
+        Politikk og rammevilkår er saker fra den politiske radaren i WA Public Affairs som gjelder skipsfart, havner, havbruk og fiskeri, eller selskaper i WA Maritims register. Analysene deles med WA Public Affairs; samme dokument analyseres ikke to ganger. De åtte faste prosessene for 2027 vises som tidlige signaler fra første dag, også før noe er publisert.
         Selskapsutvikling er kommersielle hendelser i nyheter og fagmedier som nevner et selskap i registeret.
         Prioritet: Høy krever konkret konsekvens, aktuelt rådgivningsbehov og en grunn til å ta kontakt nå (vurdert av KI-agenten eller en rådgiver). Middels er relevant, men behovet må undersøkes. Følg med er tidlig utvikling. Ikke relevant er generell omtale eller saker uten kommersiell betydning.
       </Metode>
@@ -211,7 +283,7 @@ function PerSelskap({ rader }: { rader: Rad[] }) {
   const per = useMemo(() => {
     const m = new Map<string, { orgnr: string; navn: string; logo?: string; kunde?: boolean; rader: Rad[]; beste: Prio }>();
     for (const x of rader) {
-      const sel = x.art === 'sak' ? eksempelSelskaper(x.s) : x.u.selskaper;
+      const sel = radSelskaper(x);
       for (const y of sel) {
         const e = m.get(y.orgnr) || m.set(y.orgnr, { orgnr: y.orgnr, navn: y.navn, logo: y.logo, kunde: (y as { kunde?: boolean }).kunde, rader: [], beste: 'ikke' }).get(y.orgnr)!;
         e.rader.push(x); if (PRIOREKKE.indexOf(x.p) < PRIOREKKE.indexOf(e.beste)) e.beste = x.p;
@@ -225,8 +297,8 @@ function PerSelskap({ rader }: { rader: Rad[] }) {
       <li key={x.orgnr}>
         <div className="ks-sel-rad"><PaLogo navn={x.navn} logo={x.logo} /><span className="ks-sel-navn"><b>{x.navn}</b>{x.kunde && <span className="status-merke" style={{ ['--sf' as string]: '#2E9E6E' }}>Kunde</span>}</span><PrioMerke p={x.beste} /></div>
         <ul className="ms-selskap-saker">{x.rader.slice(0, 4).map((y) => {
-          const idx = y.art === 'sak' ? y.s.id : y.u.id;
-          return <li key={idx}><button className="lenkeknapp" onClick={() => tilSak(idx, 'salg')}>{y.art === 'sak' ? y.s.tittel : y.u.tittel}</button> <span className="dempet liten-tekst">{y.art === 'sak' ? 'Politikk' : y.u.typeNavn} · {PRIONAVN[y.p]}</span></li>;
+          const idx = radId(y);
+          return <li key={idx}><button className="lenkeknapp" onClick={() => tilSak(idx, 'salg')}>{radTittel(y)}</button> <span className="dempet liten-tekst">{radType(y)} · {PRIONAVN[y.p]}</span></li>;
         })}{x.rader.length > 4 && <li className="dempet liten-tekst">+ {x.rader.length - 4} til</li>}</ul>
       </li>
     ))}</ul>
@@ -273,16 +345,14 @@ function Brief({ r }: { r: MTilstand }) {
   const varsler = rader.filter((x) => x.p === 'høy' && x.dato >= to);
   const prosesser = (r.prosesser || []).filter((p) => p.sist && p.sist >= new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10));
   const kontakt = new Map<string, { navn: string; logo?: string; orgnr: string; grunn: string }>();
-  for (const x of nye) for (const y of (x.art === 'sak' ? eksempelSelskaper(x.s) : x.u.selskaper).filter((z) => !(z as { kunde?: boolean }).kunde).slice(0, 3)) if (!kontakt.has(y.orgnr)) kontakt.set(y.orgnr, { ...y, grunn: x.art === 'sak' ? x.s.tittel : x.u.tittel });
-  const kunder = rader.filter((x) => x.dato >= uke && x.p !== 'ikke' && (x.art === 'sak' ? x.s.selskaper.some((y) => y.kunde && y.status !== 'uavklart') : x.u.selskaper.some((y) => y.kunde)));
+  for (const x of nye) for (const y of radSelskaper(x).filter((z) => !(z as { kunde?: boolean }).kunde).slice(0, 3)) if (!kontakt.has(y.orgnr)) kontakt.set(y.orgnr, { ...y, grunn: radTittel(x) });
+  const kunder = rader.filter((x) => x.dato >= uke && x.p !== 'ikke' && (x.art === 'sak' ? x.s.selskaper.some((y) => y.kunde && y.status !== 'uavklart') : x.art === 'utvikling' && x.u.selskaper.some((y) => y.kunde)));
   const frister = r.saker.filter((s) => (s.frist?.dager ?? -1) >= 0 && (s.frist?.dager ?? 99) <= 45 && prioSak(s) !== 'ikke').sort((a, b) => (a.frist!.dager! - b.frist!.dager!)).slice(0, 8);
-  const tittel = (x: Rad) => (x.art === 'sak' ? x.s.tittel : x.u.tittel);
-  const idFor = (x: Rad) => (x.art === 'sak' ? x.s.id : x.u.id);
-  const rad = (x: Rad) => <li key={idFor(x)}><button className="lenkeknapp" onClick={() => tilSak(idFor(x), 'salg')}>{tittel(x)}</button> <span className="dempet liten-tekst">{x.art === 'sak' ? 'Politikk' : x.u.typeNavn} · {PRIONAVN[x.p]} · {dato(x.dato)}</span></li>;
+  const rad = (x: Rad) => <li key={radId(x)}><button className="lenkeknapp" onClick={() => tilSak(radId(x), 'salg')}>{radTittel(x)}</button> <span className="dempet liten-tekst">{radType(x)} · {PRIONAVN[x.p]} · {dato(x.dato)}</span></li>;
   return (
     <div className="ks">
       {varsler.length > 0 && <div className="ms-varsel"><p className="eyebrow">Viktige funn siste to døgn</p><ul>{varsler.map(rad)}</ul></div>}
-      <Seksjon tittel="Ukens viktigste salgsmuligheter">{nye.length ? <ul className="ks-saker">{nye.map((x) => x.art === 'sak' ? <SakKortM key={x.s.id} s={x.s} r={r} /> : <UtviklingKort key={x.u.id} u={x.u} />)}</ul> : <p className="tomt">Ingen nye muligheter med høy eller middels prioritet siste uke.</p>}</Seksjon>
+      <Seksjon tittel="Ukens viktigste salgsmuligheter">{nye.length ? <ul className="ks-saker">{nye.map((x) => x.art === 'sak' ? <SakKortM key={x.s.id} s={x.s} r={r} /> : x.art === 'utvikling' ? <UtviklingKort key={x.u.id} u={x.u} /> : null)}</ul> : <p className="tomt">Ingen nye muligheter med høy eller middels prioritet siste uke.</p>}</Seksjon>
       <Seksjon tittel="Politiske prosesser å følge">{prosesser.length ? <ul className="ms-treff">{prosesser.map((p) => <li key={p.id}><b>{p.navn}</b> <span className="dempet liten-tekst">siste treff {dato(p.sist!)}: {p.treff[0]?.tittel}</span></li>)}</ul> : <p className="tomt">Ingen nye treff i de faste prosessene siste to uker.</p>}</Seksjon>
       <Seksjon tittel="Selskaper å vurdere kontakt med">{kontakt.size ? <ul className="ks-selskaper">{[...kontakt.values()].slice(0, 10).map((x) => <li key={x.orgnr}><div className="ks-sel-rad"><PaLogo navn={x.navn} logo={x.logo} /><span className="ks-sel-navn"><b>{x.navn}</b><span className="dempet liten-tekst">{x.grunn}</span></span></div></li>)}</ul> : <p className="tomt">Ingen selskaper denne uken.</p>}</Seksjon>
       <Seksjon tittel="Ny utvikling for eksisterende kunder">{kunder.length ? <ul className="ms-treff">{kunder.map(rad)}</ul> : <p className="tomt">Ingen ny utvikling for kundene siste uke.</p>}</Seksjon>

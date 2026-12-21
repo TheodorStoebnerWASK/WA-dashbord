@@ -139,7 +139,9 @@ export async function hentTidligeSignaler({ cfg, sektorord, gammel, logg = conso
   for (const k of cfg.kilder) {
     try {
       let liste = k.type === 'rss' ? rss(await hentTekst(k.url)) : k.type === 'lenker' ? await lenker(k) : k.type === 'sitemap' ? await sitemap(k) : k.type === 'hys' ? await haveYourSay(cfg) : [];
-      if (k.filtrer) liste = liste.filter((x) => treff(`${x.tittel} ${x.utdrag || ''}`));
+      // filtrer: true bruker sektorordene; en tekst er et eget uttrykk som også prøves mot adressen (nettstedskart uten tittel)
+      if (typeof k.filtrer === 'string') { const f = new RegExp(k.filtrer, 'i'); liste = liste.filter((x) => f.test(`${x.tittel} ${x.url}`)); }
+      else if (k.filtrer) liste = liste.filter((x) => treff(`${x.tittel} ${x.utdrag || ''}`));
       if (k.utenom) { const ut = new RegExp(k.utenom, 'i'); liste = liste.filter((x) => !ut.test(x.tittel)); }
       // Nettstedskart gir bare adressen: tittel og ingress leses fra siden første gang vi ser den (høyst 25 per kjøring)
       if (k.lesTittel) {
