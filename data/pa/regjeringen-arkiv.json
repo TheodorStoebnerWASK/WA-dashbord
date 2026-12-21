@@ -68536,7 +68536,7 @@
   "feed": "Nyhet"
  },
  "3174955": {
-  "dep": 709,
+  "dep": 380,
   "tittel": "Statsbudsjettet 2027: Mot nye høgder på Andøya",
   "beskrivelse": "Regjeringa foreslår i statsbudsjettet for 2027 å sette av midlar til etablering av ei ny oppskytingsrampe ved Andøya Spaceport. Forslaget skal legge til rette for ei videre utvikling av romhamna som ein kapasitet for norsk og europeisk eigenevne i verdsrommet.",
   "lenke": "https://www.regjeringen.no/no/aktuelt/mot-nye-hogdar-pa-andoya/id3174955/",
@@ -75816,6 +75816,16 @@
   "feed": "Dokument",
   "fast": true
  },
+ "3197703": {
+  "dep": 463,
+  "tittel": "Høring - forslag til endringer i grenseloven, grenseforskriften og politiregisterforskriften - gjennomføring av PNR-avtalen",
+  "beskrivelse": "Justis- og beredskapsdepartementet sender med dette på høring forslag til endringer i grenseloven, grenseforskriften og politiregisterforskriften for å gjennomføre PNR-avtalen.",
+  "lenke": "https://www.regjeringen.no/no/dokumenter/horing-forslag-til-endringer-i-grenseloven-grenseforskriften-og-politiregisterforskriften-gjennomforing-av-pnr-avtalen/id3197703/",
+  "dato": "2026-12-21T11:03:24.000Z",
+  "type": "Høring",
+  "feed": "Dokument",
+  "fast": true
+ },
  "3197711": {
   "dep": 545,
   "tittel": "Høring av utredningen av operapensjonsordningen",
@@ -76011,6 +76021,25 @@
   "dato": "2026-12-17T16:01:34.000Z",
   "type": "Nyhet",
   "feed": "Nyhet"
+ },
+ "3197899": {
+  "dep": 545,
+  "tittel": "Rekordhøg utbetaling til frivillige organisasjonar",
+  "beskrivelse": "Over 25 000 frivillige lag og foreiningar i heile landet får i år utbetalt nær 3,15 milliardar kroner i momskompensasjon. Dette er ein auke på nær 280 millionar kroner frå 2026 og er den høgste utbetalinga nokonsinne. Talet på godkjende søknader har auka og det store talet på mottakarar viser at ordninga når heile breidda av dei frivillige organisasjonane.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/rekordhog-utbetaling-til-frivillige-organisasjonar/id3197899/",
+  "dato": "2026-12-21T12:00:00.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3197904": {
+  "dep": 709,
+  "tittel": "Høring- forslag om å gjøre regelverket for sammenslutnings- og registerretten og regelverket for regnskap, bokføring og revisjon gjeldende på Svalbard",
+  "beskrivelse": "Nærings- og fiskeridepartementet og Finansdepartementet sender med dette på alminnelig høring forslag om å gjøre regelverket for sammenslutnings- og registerretten og regelverket for regnskap, bokføring og revisjon gjeldende på Svalbard.",
+  "lenke": "https://www.regjeringen.no/no/dokumenter/horing-forslag-om-a-gjore-regelverket-for-sammenslutnings-og-registerretten-og-regelverket-for-regnskap-bokforing-og-revisjon-gjeldende-pa-svalbard/id3197904/",
+  "dato": "2026-12-21T12:00:23.000Z",
+  "type": "Høring",
+  "feed": "Dokument",
+  "fast": true
  },
  "3197913": {
   "dep": 791,
@@ -76303,6 +76332,15 @@
   "type": "Nyhet",
   "feed": "Nyhet"
  },
+ "3198119": {
+  "dep": 709,
+  "tittel": "Tydeligere regler for næringslivet på Svalbard",
+  "beskrivelse": "Regjeringen foreslår at flere av lovene som regulerer næringslivet på fastlandet, også skal gjelde på Svalbard. Målet er å skape klarere og mer forutsigbare rammer for bedriftene på øygruppen.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/tydeligere-regler-for-naringslivet-pa-svalbard/id3198119/",
+  "dato": "2026-12-21T12:00:23.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
  "3198120": {
   "dep": 709,
   "tittel": "Årets rapporter om lakseluspåvirkning er klare",
@@ -76412,12 +76450,39 @@
   "type": "Nyhet",
   "feed": "Nyhet"
  },
+ "3198300": {
+  "dep": 504,
+  "tittel": "Regjeringen styrker seks kommuner i Nord-Norge med ny ordning for forsvarskommuner",
+  "beskrivelse": "Regjeringen inviterer seks kommuner i Nord-Norge til å delta i en ny ordning for forsvarskommuner, der hver mottar 1,5 millioner kroner årlig til å styrke samarbeidet med forsvarssektoren. Målet er å legge bedre til rette for både Forsvarets vekst og utviklingen av lokalsamfunnene.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/regjeringen-styrker-seks-kommuner-i-nord-norge-med-ny-ordning-for-kommuner/id3198300/",
+  "dato": "2026-12-21T11:00:00.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
  "3198316": {
   "dep": 833,
   "tittel": "Norsk støtte styrker motstandskraften",
   "beskrivelse": "I 2026 ble 15 milliarder utbetalt i sivil støtte til Ukraina fra Norge gjennom Nansen-programmet, opp fra 12,5 milliarder i 2025. Norge har aldri før gitt så mye bistand til ett land.",
   "lenke": "https://www.regjeringen.no/no/aktuelt/norsk-stotte-styrker-motstandskraften/id3198316/",
   "dato": "2026-12-21T10:22:25.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198336": {
+  "dep": 463,
+  "tittel": "Foreslår å gi norske myndigheter bedre verktøy i bekjempelsen av terrorhandlinger og alvorlig kriminalitet",
+  "beskrivelse": "Justis- og beredskapsdepartementet har sendt på høring et forslag om å gjennomføre PNR-avtalen i grenseloven, grenseforskriften og politiregisterforskriften.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/foreslar-a-gi-norske-myndigheter-bedre-verktoy-i-bekjempelsen-av-terrorhandlinger-og-alvorlig-kriminalitet/id3198336/",
+  "dato": "2026-12-21T11:15:08.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198394": {
+  "dep": 627,
+  "tittel": "Rune Støstad ny landbruks- og matminister",
+  "beskrivelse": "Rune Støstad (Ap) er i Statsråd i dag utnevnt til landbruks- og matminister.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/rune-stostad-ny-landbruks-og-matminister/id3198394/",
+  "dato": "2026-12-21T13:44:24.000Z",
   "type": "Nyhet",
   "feed": "Nyhet"
  }
