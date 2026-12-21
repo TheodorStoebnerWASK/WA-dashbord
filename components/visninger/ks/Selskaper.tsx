@@ -1,6 +1,7 @@
 'use client';
 // WA Helse › Kunder og salg › Selskaper: selskapsregisteret. Den sentrale inngangen til alle selskaper og vår relasjon til dem.
 // Markedslisten (Brønnøysund) og selskapene teamet har lagt inn selv, med status, ansvarlig og kontaktpersoner.
+import { navnLogo } from '@/lib/navnLogo';
 import { S, api } from '@/lib/sektor';
 import { Fragment, useState } from 'react';
 import { Seksjon, Segment } from '../../felles';
@@ -102,7 +103,7 @@ export function Selskaper() {
                       <tr className={`klikkbar${erApen ? ' apen' : ''}`} onClick={() => apneProfil(x.nokkel)}>
                         <td>
                           <span className="selskap-navn firmanavn liten">
-                            {x.logo ? <img className="logo" src={x.logo} alt="" width={18} height={18} /> : <span className="logo tom">{x.navn.slice(0, 2)}</span>}
+                            {(navnLogo(x.navn) || x.logo) ? <img className="logo" src={navnLogo(x.navn) || x.logo || undefined} alt="" width={18} height={18} /> : <span className="logo tom">{x.navn.slice(0, 2)}</span>}
                             <a className="navnlenke" href={`#kunder/profil/${encodeURIComponent(x.nokkel)}`} onClick={(e) => e.stopPropagation()}>{x.navn}</a>
                           </span>
                         </td>

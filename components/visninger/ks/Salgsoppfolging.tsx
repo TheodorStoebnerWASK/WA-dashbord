@@ -1,6 +1,7 @@
 'use client';
 // Kunder og salg › Salgsoppfølging (WA Helse, WA Maritim og WA Kritisk infrastruktur): inngangen til kunde- og salgsarbeidet.
 // Bygger på de eksisterende kundedataene (status, fase, ansvarlig, siste kontakt, møter, neste steg).
+import { navnLogo } from '@/lib/navnLogo';
 import { S, api } from '@/lib/sektor';
 import { useEffect, useMemo, useState } from 'react';
 import { Seksjon, Segment, Stat } from '../../felles';
@@ -26,7 +27,7 @@ const aktiv = (k: KundeInfo) => k.status !== 'tidligere' && k.fase !== 'ikke-na'
 export function Firma({ s, liten }: { s: Selskap; liten?: boolean }) {
   return (
     <span className={`selskap-navn firmanavn${liten ? ' liten' : ''}`}>
-      {s.logo ? <img className="logo" src={s.logo} alt="" width={liten ? 18 : 28} height={liten ? 18 : 28} /> : <span className="logo tom">{s.navn.slice(0, 2)}</span>}
+      {(navnLogo(s.navn) || s.logo) ? <img className="logo" src={navnLogo(s.navn) || s.logo || undefined} alt="" width={liten ? 18 : 28} height={liten ? 18 : 28} /> : <span className="logo tom">{s.navn.slice(0, 2)}</span>}
       <a className="navnlenke" href={`#kunder/profil/${encodeURIComponent(s.nokkel)}`}>{s.navn}</a>
     </span>
   );

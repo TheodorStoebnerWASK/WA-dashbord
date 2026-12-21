@@ -1,4 +1,5 @@
 'use client';
+import { navnLogo } from '@/lib/navnLogo';
 import { useSendt } from '../GlobalSok';
 import { useEffect, useMemo, useState } from 'react';
 import { Seksjon } from '../felles';
@@ -60,7 +61,7 @@ export function Kundekort() {
       {s && sig && r && (
         <>
           <div className="kunde-hode">
-            {s.logo ? <img className="logo stor" src={s.logo} alt="" /> : <span className="logo stor tom">{s.navn.slice(0, 2)}</span>}
+            {(navnLogo(s.navn) || s.logo) ? <img className="logo stor" src={navnLogo(s.navn) || s.logo || undefined} alt="" /> : <span className="logo stor tom">{s.navn.slice(0, 2)}</span>}
             <div>
               <p className="eyebrow">{[sektor, s.gruppe].filter(Boolean).join(' · ')}</p>
               <h2>{s.navn} {k?.status && <span className="status-merke" style={{ ['--sf' as string]: STATUS_FARGE[k.status] }}>{STATUS_NAVN[k.status]}</span>}</h2>

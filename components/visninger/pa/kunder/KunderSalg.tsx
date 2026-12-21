@@ -3,6 +3,7 @@
 // Alle visningene bygger på den felles saksmodellen fra serveren (lib/radar/sak.ts): én rad per politisk sak, med
 // redaksjonell tittel, fase, vurdering og berørte selskaper (bekreftet, sannsynlig eller uavklart). Handlinger per
 // selskap (tildel, notat, vurder, avvis, overfør) ligger i saksprofilen og skriver til de eksisterende registrene.
+import { navnLogo } from '@/lib/navnLogo';
 import { api } from '@/lib/sektor';
 import { Metode } from '@/components/Metode';
 import { useEffect, useMemo, useState } from 'react';
@@ -39,6 +40,7 @@ export const forsteSetning = (t: string) => (t.match(/^.+?[.!?](?=\s+\p{Lu}|$)/u
 // ---------- Byggeklosser ----------
 export function PaLogo({ navn, logo, str = 28 }: { navn: string; logo?: string; str?: number }) {
   const [feil, setFeil] = useState(false);
+  logo = navnLogo(navn) || logo;
   if (logo && !feil) return <img className="logo" src={logo} alt="" width={str} height={str} loading="lazy" decoding="async" onError={() => setFeil(true)} />;
   const init = navn.replace(/\(.*?\)/g, '').replace(/\b(AS|ASA|SA)\b/g, '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   return <span className="logo logo-init" style={{ width: str, height: str, fontSize: Math.round(str * 0.38) }} aria-hidden>{init}</span>;

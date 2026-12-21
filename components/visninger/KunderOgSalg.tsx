@@ -2,6 +2,7 @@
 // WA Helse › Kunder og salg: Oversikt, Selskaper (register med profil) og det som binder fanene sammen.
 // Alt bygger på de samme kundedataene som før (privat Vercel Blob via /api/kunder). Ingenting lagres på nytt
 // eller i et parallelt register: status, fase, ansvarlig, kontakter, møter og notater hentes og lagres der de alltid har ligget.
+import { navnLogo } from '@/lib/navnLogo';
 import { S, api } from '@/lib/sektor';
 import { useEffect, useMemo, useState } from 'react';
 import { Seksjon, Stat } from '../felles';
@@ -296,7 +297,7 @@ function SelskapProfil({ s, marked, tilbake }: { s: Selskap & { egenSektor?: str
     <>
       <p><button className="lenkeknapp" onClick={tilbake}>← Alle selskaper</button></p>
       <div className="kunde-hode">
-        {s.logo ? <img className="logo stor" src={s.logo} alt="" /> : <span className="logo stor tom">{s.navn.slice(0, 2)}</span>}
+        {(navnLogo(s.navn) || s.logo) ? <img className="logo stor" src={navnLogo(s.navn) || s.logo || undefined} alt="" /> : <span className="logo stor tom">{s.navn.slice(0, 2)}</span>}
         <div>
           <p className="eyebrow">{[sektor, s.gruppe].filter(Boolean).join(' · ')}</p>
           <h2>{s.navn} {k.status && <span className="status-merke" style={{ ['--sf' as string]: STATUS_FARGE[k.status] }}>{STATUS_NAVN[k.status]}</span>}</h2>

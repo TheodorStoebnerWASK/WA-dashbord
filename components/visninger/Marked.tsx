@@ -1,4 +1,5 @@
 'use client';
+import { navnLogo } from '@/lib/navnLogo';
 import { medlemAv } from '@/lib/medlemskap';
 import { useMemo, useState } from 'react';
 import { useData, Seksjon, Stat, Segment, Chips } from '../felles';
@@ -19,7 +20,8 @@ const EMA_NAVN: Record<EmaHendelse['type'], string> = { opinion: 'Positiv CHMP-o
 export function Logo({ s, str = 40 }: { s: Selskap; str?: number }) {
   const [feil, setFeil] = useState(false);
   const init = s.navn.replace(/\(.*?\)/g, '').split(/\s+/).filter((w) => /^[A-ZÆØÅ0-9]/i.test(w)).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-  if (s.logo && !feil) return <img className="logo" src={s.logo} alt="" width={str} height={str} onError={() => setFeil(true)} />;
+  const src = navnLogo(s.navn) || s.logo;
+  if (src && !feil) return <img className="logo" src={src} alt="" width={str} height={str} onError={() => setFeil(true)} />;
   return <span className="logo logo-init" style={{ width: str, height: str }} aria-hidden>{init}</span>;
 }
 

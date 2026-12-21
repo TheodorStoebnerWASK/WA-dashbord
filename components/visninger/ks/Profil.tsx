@@ -1,6 +1,7 @@
 'use client';
 // Den felles selskapsprofilen i WA Helse. Ett selskap har én profil, uansett hvor man klikker på det
 // (forsiden, Kunder og salg, Marked, Salgsmuligheter, søket). Brukes også som forberedelse til kundemøter.
+import { navnLogo } from '@/lib/navnLogo';
 import { S, api } from '@/lib/sektor';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Seksjon } from '../../felles';
@@ -86,7 +87,7 @@ function Profil({ s, marked }: { s: Selskap & { egenSektor?: string }; marked: M
     <div className="profil">
       <p><a className="lenkeknapp" href="#kunder/kontakter">← Selskapsregisteret</a></p>
       <div className="kunde-hode profil-hode">
-        {s.logo ? <img className="logo stor" src={s.logo} alt="" /> : <span className="logo stor tom">{s.navn.slice(0, 2)}</span>}
+        {(navnLogo(s.navn) || s.logo) ? <img className="logo stor" src={navnLogo(s.navn) || s.logo || undefined} alt="" /> : <span className="logo stor tom">{s.navn.slice(0, 2)}</span>}
         <div className="profil-hode-tekst">
           <p className="eyebrow">{[sektor, s.gruppe].filter(Boolean).join(' · ')}</p>
           <h2>{s.navn} {k.status ? <span className="status-merke" style={{ ['--sf' as string]: STATUS_FARGE[k.status] }}>{STATUS_NAVN[k.status]}</span> : <span className="status-merke ovrig">Øvrig selskap</span>}</h2>

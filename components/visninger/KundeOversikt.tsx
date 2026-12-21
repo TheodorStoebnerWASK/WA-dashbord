@@ -1,4 +1,5 @@
 'use client';
+import { navnLogo } from '@/lib/navnLogo';
 import { S, api } from '@/lib/sektor';
 import { useEffect, useMemo, useState } from 'react';
 import { Seksjon, Segment, Stat } from '../felles';
@@ -42,7 +43,7 @@ export function apneProfil(nokkel: string) {
 export function SelskapNavn({ s, status, liten }: { s: Selskap; status?: KundeStatus; liten?: boolean }) {
   return (
     <span className={`selskap-navn firmanavn${liten ? ' liten' : ''}`}>
-      {s.logo ? <img className="logo" src={s.logo} alt="" width={liten ? 18 : 28} height={liten ? 18 : 28} /> : <span className="logo tom">{s.navn.slice(0, 2)}</span>}
+      {(navnLogo(s.navn) || s.logo) ? <img className="logo" src={navnLogo(s.navn) || s.logo || undefined} alt="" width={liten ? 18 : 28} height={liten ? 18 : 28} /> : <span className="logo tom">{s.navn.slice(0, 2)}</span>}
       {s.nokkel.startsWith('egen-') && !iKunderOgSalg() ? <span>{s.navn}</span> : <button className="navnlenke" onClick={() => (iKunderOgSalg() ? apneSelskap(s.nokkel) : apneKundekort(s.nokkel))}>{s.navn}</button>}
       {status && <span className="status-merke" style={{ ['--sf' as string]: STATUS_FARGE[status] }}>{STATUS_NAVN[status]}</span>}
     </span>

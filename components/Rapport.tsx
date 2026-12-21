@@ -1,5 +1,6 @@
 'use client';
 // Selskapsrapport på A4: alt WA Helse vet om ett selskap, klar til å lagres som PDF før et møte.
+import { navnLogo } from '@/lib/navnLogo';
 import { useEffect, useMemo, useState } from 'react';
 import { useLat } from './visninger/Innspill';
 import { useNyheter } from './visninger/Nyheter';
@@ -75,7 +76,7 @@ export function Rapport() {
       </header>
 
       <section className="rapport-tittel">
-        {s.logo && <img className="logo" src={s.logo} alt="" />}
+        {(navnLogo(s.navn) || s.logo) && <img className="logo" src={navnLogo(s.navn) || s.logo || undefined} alt="" />}
         <div>
           <p className="eyebrow">{sektor}</p>
           <h1>{s.navn}{k?.status && <span className="rapport-status"> · {STATUS_NAVN[k.status]}</span>}</h1>

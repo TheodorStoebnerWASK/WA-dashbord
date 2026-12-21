@@ -1,4 +1,5 @@
 'use client';
+import { navnLogo } from '@/lib/navnLogo';
 import { useSendt } from '../GlobalSok';
 import { useEffect, useMemo, useState } from 'react';
 import { Seksjon, Stat } from '../felles';
@@ -107,7 +108,7 @@ export function Selskapsradar({ fast }: { fast?: string } = {}) {
         <>
           {!fast && <>
           <div className="kunde-hode">
-            {s.logo ? <img className="logo stor" src={s.logo} alt="" /> : <span className="logo stor tom">{sokenavn(s).slice(0, 2)}</span>}
+            {(navnLogo(s.navn) || s.logo) ? <img className="logo stor" src={navnLogo(s.navn) || s.logo || undefined} alt="" /> : <span className="logo stor tom">{sokenavn(s).slice(0, 2)}</span>}
             <div>
               <p className="eyebrow">{marked.sektorer.find((x) => x.id === s.sektor)?.navn}</p>
               <h2>{s.navn} {kunder?.kunder[s.nokkel]?.status && <span className="status-merke" style={{ ['--sf' as string]: STATUS_FARGE[kunder.kunder[s.nokkel].status!] }}>{STATUS_NAVN[kunder.kunder[s.nokkel].status!]}</span>}</h2>
@@ -252,7 +253,7 @@ export function Selskapsradar({ fast }: { fast?: string } = {}) {
               {r.konk.length === 0 ? <p className="tomt">Fant ingen tydelige konkurrenter i dataene.</p> : (
                 <ul className="konkurrenter">{r.konk.map((k) => (
                   <li key={k.selskap.nokkel}>
-                    {k.selskap.logo ? <img className="logo" src={k.selskap.logo} alt="" width={36} height={36} /> : <span className="logo tom">{k.selskap.navn.slice(0, 2)}</span>}
+                    {(navnLogo(k.selskap.navn) || k.selskap.logo) ? <img className="logo" src={navnLogo(k.selskap.navn) || k.selskap.logo || undefined} alt="" width={36} height={36} /> : <span className="logo tom">{k.selskap.navn.slice(0, 2)}</span>}
                     <div>
                       <button className="navnlenke" onClick={() => { setValgt(k.selskap.nokkel); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>{k.selskap.navn}</button>
                       {kunder?.kunder[k.selskap.nokkel]?.status && <span className="status-merke" style={{ ['--sf' as string]: STATUS_FARGE[kunder.kunder[k.selskap.nokkel].status!], marginLeft: 8 }}>{STATUS_NAVN[kunder.kunder[k.selskap.nokkel].status!]}</span>}
