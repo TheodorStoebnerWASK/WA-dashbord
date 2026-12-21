@@ -4555,10 +4555,468 @@
    ],
    "nokkeltall": [],
    "kostnad": 0.002242
+  },
+  "pa:einnsyn-jp_01m8bff2g2ehjs92n7c3z1a7dk": {
+   "sak": "einnsyn-jp_01m8bff2g2ehjs92n7c3z1a7dk",
+   "plattform": "pa",
+   "signaler": [
+    "2af7abfc8ef8"
+   ],
+   "dokumenter": [
+    {
+     "id": "einnsyn-jp_01m8bff2g2ehjs92n7c3z1a7dk",
+     "versjon": "1",
+     "hash": "a36a12672eea7acb"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-21",
+   "ingenFunn": true,
+   "ingenFunnGrunn": "Kilden er kun en journalposttittel om bakgrunnsinformasjon til møte 30.10.2026 i arbeidsgruppen for en eksisterende tilskuddsordning. Ingen konkret endring er beskrevet, og kandidatene har ikke dokumentert kobling.",
+   "overskrift": "Bakgrunnsinformasjon til arbeidsgruppen for tilskuddsordningen for sjøfolk",
+   "hvaSkjer": "Ikke oppgitt. Kilden viser kun tittelen på et møtedokument fra Nærings- og fiskeridepartementet.",
+   "konsekvenser": "Ikke oppgitt.",
+   "behov": "",
+   "hvorforNaa": "Journalposten er datert 23.11.2026, etter at møtet 30.10.2026 fant sted.",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [],
+   "vindu": "etter beslutning",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
+   "status": "tidlig signal",
+   "aktor": "departement eller direktorat",
+   "selskaper": [],
+   "avviste": [
+    "912220575",
+    "997432738"
+   ],
+   "berorteTyper": [],
+   "prioritet": "lav",
+   "prioritetGrunn": "Kun journalposttittel er lest, og ingen konkret endring er påvist.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "lav",
+   "kilde": {
+    "utdrag": "2af7abfc8ef8",
+    "sitat": "Bakgrunnsinformasjon til møte 301026 i arbeidsgruppen om tilskuddsordningen for sjøfolk",
+    "dok": "einnsyn-jp_01m8bff2g2ehjs92n7c3z1a7dk",
+    "kapittel": "Journalpost (eInnsyn)",
+    "avsnitt": 1
+   },
+   "usikkerhet": {
+    "fakta": "Kilden er en journalpost fra Nærings- og fiskeridepartementet datert 23.11.2026, med tittel om bakgrunnsinformasjon til møte 30.10.2026.",
+    "mulig": "Ikke oppgitt.",
+    "vurdering": "Dokumentinnholdet er ikke lest. Om møtet førte til endringer i ordningen for sjøfolk er uavklart. Kandidatene Offshorecrew og Atlas Cerno er ikke koblet til en dokumentert endring."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.001813
+  },
+  "pa:einnsyn-jp_01m8bfgv6hejprjcptc3trcd6j": {
+   "sak": "einnsyn-jp_01m8bfgv6hejprjcptc3trcd6j",
+   "plattform": "pa",
+   "signaler": [
+    "6139a96a2f6c"
+   ],
+   "dokumenter": [
+    {
+     "id": "einnsyn-jp_01m8bfgv6hejprjcptc3trcd6j",
+     "versjon": "1",
+     "hash": "7631ceeb8b61da58"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-21",
+   "ingenFunn": true,
+   "ingenFunnGrunn": "Kilden er kun en journalposttittel om oppfølging av møte i arbeidsgruppen for en eksisterende tilskuddsordning. Ingen konkret endring er beskrevet, og kandidatene har ikke dokumentert kobling.",
+   "overskrift": "Oppfølging av arbeidsgruppen for tilskuddsordningen for sysselsetting av sjøfolk",
+   "hvaSkjer": "Ikke oppgitt. Kilden viser kun tittelen på et oppfølgingsdokument fra Nærings- og fiskeridepartementet.",
+   "konsekvenser": "Ikke oppgitt.",
+   "behov": "",
+   "hvorforNaa": "Journalposten er datert 23.11.2026, og tittelen viser til et møte i arbeidsgruppen.",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [],
+   "vindu": "etter beslutning",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
+   "status": "tidlig signal",
+   "aktor": "departement eller direktorat",
+   "selskaper": [],
+   "avviste": [
+    "912220575",
+    "997432738"
+   ],
+   "berorteTyper": [],
+   "prioritet": "lav",
+   "prioritetGrunn": "Kun journalposttittel er lest, og ingen konkret endring er påvist.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "lav",
+   "kilde": {
+    "utdrag": "6139a96a2f6c",
+    "sitat": "Oppfølging av møte i arbeidsgruppen for tilskuddsordningen for sysselsetting av sjøfolk 240826",
+    "dok": "einnsyn-jp_01m8bfgv6hejprjcptc3trcd6j",
+    "kapittel": "Journalpost (eInnsyn)",
+    "avsnitt": 1
+   },
+   "usikkerhet": {
+    "fakta": "Kilden er en journalpost fra Nærings- og fiskeridepartementet datert 23.11.2026, med tittel om oppfølging av møte i arbeidsgruppen.",
+    "mulig": "Ikke oppgitt.",
+    "vurdering": "Dokumentinnholdet er ikke lest. Om oppfølgingen innebærer endringer i ordningen er uavklart. Kandidatene Offshorecrew og Atlas Cerno er ikke koblet til en dokumentert endring."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.001813
+  },
+  "pa:kudos-a31afee0-1e8d-47af-8812-51a2590d5acf": {
+   "sak": "kudos-a31afee0-1e8d-47af-8812-51a2590d5acf",
+   "plattform": "pa",
+   "signaler": [
+    "6dd08c3c13e6",
+    "3e0ba2fb89d0",
+    "d46e87442650",
+    "08817146059e",
+    "370a2b6a4fef",
+    "ae00505b3815"
+   ],
+   "dokumenter": [
+    {
+     "id": "kudos-a31afee0-1e8d-47af-8812-51a2590d5acf",
+     "versjon": "72066a1c368b2574d24f380c7c6d9b62eab19111f6584fe67afb7f2a6881f00d",
+     "hash": "72066a1c368b2574"
+    },
+    {
+     "id": "stortinget-inns-202627-084s",
+     "versjon": "2026-12-02T11:19:42.000Z",
+     "hash": "b685abf92204f28d"
+    }
+   ],
+   "grunnlag": "fulltekst",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-21",
+   "ingenFunn": false,
+   "overskrift": "Norsk deltakelse i EUs forsvarsindustriprogram EDIP foreslås gjennom EØS-beslutning",
+   "hvaSkjer": "Prop. 6 LS (2026, 2027) foreslår å innlemme EDIP-forordningen (EU) 2025/2643 i EØS-avtalen. EFTA-statene skal delta i aktivitetene etter forordningen fra 1. januar 2026.",
+   "konsekvenser": "Norske forsvarsprodukter og underleverandører kan få tilgang til EU-finansiering gjennom felles anskaffelser og konsortier, men støtten begrenses til konsortieaktiviteter og oppgitte formål. For Kongsberg Discovery kan det åpne et marked for autonome undervannsfartøy og sensorer; omfanget er ikke oppgitt.",
+   "behov": "Analyse av rammevilkårene for norske deltakere i EDIP-konsortier og posisjonering overfor Forsvarsdepartementet før Stortingsbehandlingen.",
+   "hvorforNaa": "Proposisjonen er fremlagt 30. oktober 2026, og Stortingets behandling er ikke oppgitt i kilden. Tidlig dialog kan påvirke hvordan Norge utnytter programmet.",
+   "tidspunkt": "Stortingsbehandling ikke oppgitt; deltakelse etter beslutningen gjelder fra 1. januar 2026.",
+   "tjenester": [
+    "Analyse av politiske og regulatoriske rammevilkår",
+    "Interessent- og maktkartlegging"
+   ],
+   "vindu": "aktuell mulighet",
+   "endringstype": "konkret forslag",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": true,
+   "status": "formelt forslag",
+   "aktor": "regjeringen",
+   "selskaper": [
+    {
+     "orgnr": "930770426",
+     "navn": "Kongsberg Discovery",
+     "hvorfor": "Autonome undervannsfartøy og sensorer kan bli aktuelle for EDIP-finansierte industriprosjekter og felles anskaffelser. Koblingen til forsvarsprogrammet er sannsynlig, ikke dokumentert.",
+     "art": "mulighet",
+     "kobling": "sannsynlig"
+    }
+   ],
+   "avviste": [
+    "997074327"
+   ],
+   "berorteTyper": [
+    "forsvarsindustri",
+    "undervannsteknologi"
+   ],
+   "prioritet": "middels",
+   "prioritetGrunn": "Konkret forslag om norsk deltakelse i et EU-program med mulig betydning for forsvarsindustrien, men konsekvensen for enkeltselskaper er ikke avklart.",
+   "betydning": "middels",
+   "hast": "middels",
+   "sikkerhet": "middels",
+   "kilde": {
+    "utdrag": "6dd08c3c13e6",
+    "sitat": "Slik økonomisk støtte fra programmet bør begrenses til aktiviteter som gjennomføres av disse konsortiene",
+    "dok": "kudos-a31afee0-1e8d-47af-8812-51a2590d5acf",
+    "side": 39,
+    "kapittel": "7 Merknader til bestemmelsene",
+    "avsnitt": 138
+   },
+   "usikkerhet": {
+    "fakta": "Kilden er en proposisjon fra Forsvarsdepartementet datert 30.10.2026. Den viser at EFTA-statene skal delta i EDIP-aktiviteter fra 1. januar 2026. Kilden angir ikke beløp, frister eller Stortingets behandlingsplan.",
+    "mulig": "Norske aktører kan få tilgang til EU-finansierte felles anskaffelser og industrielle prosjekter. Kriserelaterte innovasjonstiltak kan utløse støtte etter artikkel 68 dersom Rådet aktiverer tiltaket.",
+    "vurdering": "Kongsberg Discovery er kandidat med sannsynlig kobling. Navtor er utelatt fordi det ikke er dokumentert kobling til forsvarsrelaterte tiltak. Hvilke konkrete prosjekter som blir aktuelle er uavklart."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [
+    {
+     "type": "unntak og avgrensning",
+     "tekst": "Støtte fra programmet begrenses til aktiviteter gjennomført av konsortier for felles anskaffelse, tilpasning til produksjonskapasitet, industriell utvikling og nødvendig infrastruktur."
+    },
+    {
+     "type": "markedstilgang",
+     "tekst": "Kriserelaterte innovasjonstiltak som tar sikte på å redusere ledetiden for levering av forsvarsprodukter betydelig, kan få støtte dersom Rådet aktiverer tiltaket."
+    }
+   ],
+   "nokkeltall": [],
+   "kostnad": 0.001813
+  },
+  "maritim:u-fe0d41b67d90": {
+   "sak": "u-fe0d41b67d90",
+   "plattform": "maritim",
+   "signaler": [
+    "u-fe0d41b67d90"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-fe0d41b67d90",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-21",
+   "ingenFunn": true,
+   "ingenFunnGrunn": "Kommersiell nyhet om kjøp av to lukkede merder. Kilden viser ingen endring i rammevilkår og ingen konkret behov for kommunikasjons- eller myndighetsbistand.",
+   "overskrift": "Bremnes Seashore kjøper to lukkede merder",
+   "hvaSkjer": "Bremnes Seashore kjøper to lukkede merder, ifølge nyhet i IntraFish 21. desember 2026. Kjøpesum, vilkår og gjennomføring er ikke oppgitt i kilden.",
+   "konsekvenser": "Kilden viser ingen konsekvenser for produksjon, regelverk eller konkurranse.",
+   "behov": "Ikke grunnlag for konkret WA-leveranse i denne saken.",
+   "hvorforNaa": "Oppkjøpet er nyhetsdekket 21. desember 2026, men kilden gir ikke grunn til tidsavgrensning.",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [],
+   "vindu": "aktuell mulighet",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
+   "status": "tidlig signal",
+   "aktor": "annen",
+   "selskaper": [],
+   "avviste": [
+    "933852873"
+   ],
+   "berorteTyper": [],
+   "prioritet": "lav",
+   "prioritetGrunn": "Bremnes Seashore er nevnt i oppslaget, men kobling til kommunikasjons- eller myndighetsbehov er ikke dokumentert.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "lav",
+   "kilde": {
+    "utdrag": "u-fe0d41b67d90",
+    "sitat": "Bremnes Seashore kjøper to lukka merder.",
+    "dok": "u-fe0d41b67d90"
+   },
+   "usikkerhet": {
+    "fakta": "Bremnes Seashore kjøper to lukkede merder (IntraFish, ingress).",
+    "mulig": "Ingen identifiserte konsekvenser.",
+    "vurdering": "Kun ingress er lest. Det er uklart om kjøpet krever tillatelser eller myndighetskontakt. Ingen salgsmulighet nå."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.000836
+  },
+  "maritim:u-212698397d3e": {
+   "sak": "u-212698397d3e",
+   "plattform": "maritim",
+   "signaler": [
+    "u-212698397d3e"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-212698397d3e",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-21",
+   "ingenFunn": true,
+   "ingenFunnGrunn": "Kommersiell kapitalhendelse i Kaldvik med ny belgisk majoritetseier. Kilden viser ikke et konkret behov for kommunikasjons- eller myndighetsbistand for Måsøval.",
+   "overskrift": "Kaldvik-emisjon overtegnet, ny belgisk majoritetseier",
+   "hvaSkjer": "Milliardemisjonen i Kaldvik er overtegnet, og den nye majoritetseieren er belgisk, ifølge nyhet i ilaks 16. desember 2026. Kilden oppgir ikke vilkår eller eierandeler.",
+   "konsekvenser": "Kilden viser ingen konsekvenser for Måsøval utover at selskapet er nevnt i oppslaget.",
+   "behov": "Ikke grunnlag for konkret WA-leveranse i denne saken.",
+   "hvorforNaa": "Emisjonen er nyhetsdekket 16. desember 2026, men kilden viser ikke et behov for avklaring nå.",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [],
+   "vindu": "aktuell mulighet",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
+   "status": "tidlig signal",
+   "aktor": "annen",
+   "selskaper": [],
+   "avviste": [
+    "933792854"
+   ],
+   "berorteTyper": [],
+   "prioritet": "lav",
+   "prioritetGrunn": "Måsøval er nevnt i oppslaget, men kilden viser ikke en kobling til kommunikasjonsbehov.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "lav",
+   "kilde": {
+    "utdrag": "u-212698397d3e",
+    "sitat": "Milliardemisjonen i Kaldvik ble overtegnet. Den nye majoritetseieren er belgisk.",
+    "dok": "u-212698397d3e"
+   },
+   "usikkerhet": {
+    "fakta": "Milliardemisjonen i Kaldvik er overtegnet og den nye majoritetseieren er belgisk (ilaks, ingress).",
+    "mulig": "Ingen identifiserte konsekvenser for Måsøval.",
+    "vurdering": "Kun ingress er lest. Kilden oppgir ikke hvilken eierandel Måsøval har i Kaldvik eller om Måsøval er berørt. Må kontrolleres før eventuell oppfølging."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.000836
+  },
+  "maritim:u-c765e594a7f9": {
+   "sak": "u-c765e594a7f9",
+   "plattform": "maritim",
+   "signaler": [
+    "u-c765e594a7f9"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-c765e594a7f9",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-21",
+   "ingenFunn": false,
+   "overskrift": "Måsøval-familien selger seg ut av islandsk oppdretter",
+   "hvaSkjer": "Måsøval-familien selger seg ut av en islandsk oppdretter, ifølge nyhet i IntraFish 15. desember 2026. Kilden oppgir ikke kjøper, vederlag eller gjennomføring.",
+   "konsekvenser": "Eierskifte i et islandsk oppdrettsselskap kan endre eierstrukturen rundt Måsøvals internasjonale engasjement. Kilden viser ikke konsekvenser for norsk drift.",
+   "behov": "Mulig behov for kommunikasjonsunderlag om eierendringen overfor investorer og interessenter, dersom Måsøval ønsker det.",
+   "hvorforNaa": "Salget er nyhetsdekket 15. desember 2026 og skjer samtidig med emisjonen i Kaldvik.",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [
+    "Finans- og investorkommunikasjon",
+    "Rapporter, faktaark og kommunikasjonsunderlag"
+   ],
+   "vindu": "aktuell mulighet",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": true,
+   "status": "tidlig signal",
+   "aktor": "annen",
+   "selskaper": [
+    {
+     "orgnr": "933792854",
+     "navn": "Måsøval",
+     "hvorfor": "Måsøval-familien, som eier Måsøval, selger seg ut av den islandske oppdretteren ifølge oppslaget.",
+     "art": "risiko",
+     "kobling": "dokumentert"
+    }
+   ],
+   "avviste": [],
+   "berorteTyper": [
+    "oppdrett",
+    "investorer"
+   ],
+   "prioritet": "lav",
+   "prioritetGrunn": "Salget gir et mulig behov for investorkommunikasjon, men kilden er kun ingress og sikker kobling til oppdrettsdriften i Norge er ikke vist.",
+   "betydning": "middels",
+   "hast": "lav",
+   "sikkerhet": "lav",
+   "kilde": {
+    "utdrag": "u-c765e594a7f9",
+    "sitat": "Måsøval-familien selger seg ut av islandsk oppdretter.",
+    "dok": "u-c765e594a7f9"
+   },
+   "usikkerhet": {
+    "fakta": "Måsøval-familien selger seg ut av en islandsk oppdretter (IntraFish, ingress).",
+    "mulig": "Eierskiftet kan endre Måsøvals investeringer og investorforhold.",
+    "vurdering": "Kun ingress er lest. Størrelse på eierandel, kjøper og vilkår må kontrolleres i kilden før rådgivning. Salgsmulighet med lav sikkerhet."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.000836
+  },
+  "maritim:u-e641866d096d": {
+   "sak": "u-e641866d096d",
+   "plattform": "maritim",
+   "signaler": [
+    "u-e641866d096d"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-e641866d096d",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-21",
+   "ingenFunn": false,
+   "overskrift": "Andfjord Salmon kjøper eiendom i Kvalnesveien 27 fra Andøytorv",
+   "hvaSkjer": "Andøytorv har inngått avtale om å selge eiendommen i Kvalnesveien 27 til naboen Andfjord Salmon. Kilden oppgir ikke kjøpesum, vilkår eller planlagt bruk av eiendommen.",
+   "konsekvenser": "Oppkjøpet kan styrke Andfjord Salmons arealer og produksjonskapasitet i området, men omfanget er ikke oppgitt. Dersom eiendommen skal brukes til landbasert oppdrett, kan det kreve nye tillatelser og myndighetsbehandling.",
+   "behov": "Kommunikasjonsstrategi og posisjonering for å avklare hvordan transaksjonen og planlagt bruk presenteres lokalt og mot myndigheter.",
+   "hvorforNaa": "Avtalen er inngått og omtalt i nyhetsmedier 14. desember 2026, og en ny eiendom kan utløse behov for avklaring av tillatelser og arealbruk.",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [
+    "Kommunikasjonsstrategi og posisjonering",
+    "Myndighetskontakt"
+   ],
+   "vindu": "aktuell mulighet",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": true,
+   "status": "tidlig signal",
+   "aktor": "annen",
+   "selskaper": [
+    {
+     "orgnr": "932201070",
+     "navn": "Andfjord Salmon",
+     "hvorfor": "Selskapet er kjøper i avtalen og utvider eiendomsmassen sin i Kvalnesveien 27. Koblingen fremgår av nyhetsoppslaget, men bruksformål og behov for tillatelser er ikke oppgitt.",
+     "art": "mulighet",
+     "kobling": "dokumentert"
+    }
+   ],
+   "avviste": [],
+   "berorteTyper": [
+    "Oppdrett og havbruk",
+    "Landbasert lakseproduksjon"
+   ],
+   "prioritet": "lav",
+   "prioritetGrunn": "Enkeltsak basert på ingress. Konsekvens for selskapet og behov for rådgivning er ikke avklart.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "lav",
+   "kilde": {
+    "utdrag": "u-e641866d096d",
+    "sitat": "Andøytorv har inngått avtale om å selge eiendommen i Kvalnesveien 27 til naboen, lakseprodusent Andfjord Salmon.",
+    "dok": "u-e641866d096d"
+   },
+   "usikkerhet": {
+    "fakta": "Andøytorv har inngått avtale om å selge eiendommen i Kvalnesveien 27 til Andfjord Salmon, ifølge nyhetsoppslag 14. desember 2026.",
+    "mulig": "Oppkjøpet kan gi kapasitetsutvidelse og nye behov for tillatelser eller myndighetskontakt, men dette er ikke bekreftet.",
+    "vurdering": "Kilden er kun ingress. Kjøpesum, planlagt bruk, konsesjonsforhold og eventuelle motparter må kontrolleres før rådgivning foreslås. Salgsmulighet vurderes som svak til moderat."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.000745
   }
  },
  "ko": {
-  "tid": "2026-12-21T13:10:41.087Z",
+  "tid": "2026-12-21T13:28:38.859Z",
   "antall": 0,
   "saker": []
  }
