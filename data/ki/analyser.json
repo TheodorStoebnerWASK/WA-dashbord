@@ -899,122 +899,64 @@
     },
     {
      "id": "einnsyn:horing-3195787",
-     "versjon": "5"
+     "versjon": "1"
     }
    ],
    "grunnlag": "fulltekst",
-   "modell": "claude-opus-5-5",
+   "modell": "claude-haiku-5-5",
    "dato": "2026-12-21",
-   "dyp": true,
-   "ingenFunn": false,
-   "overskrift": "BFD foreslår forbud mot markedsføring med gjeldsopplysninger, også ved samtykkebasert innsyn",
-   "hvaSkjer": "BFD foreslår ny § 12 a i gjeldsinformasjonsloven. Den forbyr bruk av gjeldsopplysninger til segmentering, målrettede lånetilbud og annen formidling av kreditt, også når opplysningene hentes via den registrerte. Departementet spør i tillegg om profilering og monitorering av gjeldsutvikling bør begrenses.",
-   "konsekvenser": "Låneformidlere og refinansieringsapper som henter gjeldsdata med kundens samtykke og bruker dem til å varsle om og anbefale refinansiering, kan miste kjernen i kundeanskaffelse og oppfølging. Konkurransetilsynet mener at samtykkebasert innsyn styrker mindre kredittytere. Derfor står formidlere og mindre långivere mot store banker, og trolig mot forbrukerhensynet som Datatilsynet støtter.",
-   "behov": "Høringsinnspill innen 15. januar 2027 som viser forbrukergevinsten ved refinansieringsvarsler, og som foreslår konkrete unntak i forskriftshjemmelen. Innspillet bør følges av myndighetskontakt mot BFD.",
-   "hvorforNaa": "Høringsnotatet ble publisert 4. desember 2026 med frist 15. januar 2027. Utformingen av unntak i forskrift og drøftingen av profilering er fortsatt åpen.",
-   "tidspunkt": "Høringsfrist 15. januar 2027",
-   "tjenester": [
-    "Høringsinnspill",
-    "Myndighetskontakt",
-    "Alliansebygging og bransjesamarbeid"
-   ],
+   "ingenFunn": true,
+   "ingenFunnGrunn": "Høringsforslag om gjeldsinformasjon ligger utenfor WA Maritims sektor. Kandidatene er finansselskaper og betalingsforetak uten maritim tilknytning.",
+   "overskrift": "",
+   "hvaSkjer": "",
+   "konsekvenser": "",
+   "behov": "",
+   "hvorforNaa": "",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [],
    "vindu": "aktuell mulighet",
-   "endringstype": "konkret forslag",
-   "foreslatteSelskaper": [
-    {
-     "navn": "Axo Finans AS",
-     "hvorfor": "Låneformidler som sendte høringssvar i 2025 om gjeldsinformasjonsloven. Lever av å formidle refinansiering basert på gjeldsdata."
-    },
-    {
-     "navn": "Sambla (norsk virksomhet)",
-     "hvorfor": "Låneformidler i Norge med en forretningsmodell basert på sammenligning av og formidling av forbrukslån."
-    },
-    {
-     "navn": "Gjeldsregisteret AS",
-     "hvorfor": "Gjeldsinformasjonsforetak hvis innsynsløsning og utlevering til tredjepart reguleres direkte av forslaget."
-    },
-    {
-     "navn": "Norsk Gjeldsinformasjon AS",
-     "hvorfor": "Gjeldsinformasjonsforetak som berøres av rammene for utlevering og bruk av opplysningene."
-    }
-   ],
-   "salgsmulighet": true,
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
    "status": "høring",
-   "aktor": "departement eller direktorat",
-   "selskaper": [
-    {
-     "orgnr": "997523814",
-     "navn": "Lendo AS",
-     "hvorfor": "Lendo har lisens som låneformidler og konsesjon for kontoinformasjonstjenester. Målrettede lånetilbud basert på innhentede gjeldsdata rammes direkte av forslaget til § 12 a.",
-     "art": "risiko",
-     "kobling": "dokumentert"
-    },
-    {
-     "orgnr": "921695322",
-     "navn": "Horde AS",
-     "hvorfor": "Horde har lisens som låneformidler og er betalingsforetak med egen app. Varsler og anbefalinger om refinansiering basert på gjeldsdata faller inn under det foreslåtte forbudet og den drøftede begrensningen av monitorering.",
-     "art": "risiko",
-     "kobling": "sannsynlig"
-    },
-    {
-     "orgnr": "921320639",
-     "navn": "Uno Finans AS",
-     "hvorfor": "Uno Finans formidler finansielle tjenester med lisens som låneformidler. Selskapet risikerer at gjeldsdata ikke kan brukes til å målrette tilbud om refinansiering.",
-     "art": "risiko",
-     "kobling": "dokumentert"
-    }
-   ],
+   "aktor": "annen",
+   "selskaper": [],
    "avviste": [
+    "997523814",
+    "921695322",
     "831247592",
     "920428959",
     "917351538",
     "919041021",
     "920970931",
     "918713867",
+    "921320639",
     "919932465"
    ],
-   "berorteTyper": [
-    "Låneformidlere",
-    "Refinansierings- og personlig økonomi-apper",
-    "Mindre kredittytere og forbruksbanker",
-    "Gjeldsinformasjonsforetak"
-   ],
-   "prioritet": "høy",
-   "prioritetGrunn": "Forslaget er konkret og høringen er åpen. Det treffer kjernen i forretningsmodellen til låneformidlere og refinansieringstjenester.",
-   "betydning": "høy",
-   "hast": "høy",
-   "sikkerhet": "høy",
+   "berorteTyper": [],
+   "prioritet": "lav",
+   "prioritetGrunn": "Utenfor WA Maritims kjerneområde.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "middels",
    "kilde": {
-    "utdrag": "8fdc4feb4357",
-    "sitat": "forbudet omfatter blant annet segmentering og selektering av personer for å målrette anbefalinger, varsler eller tilbud om lån eller andre kredittprodukter",
+    "utdrag": "f053aa463ebd",
+    "sitat": "Konkurransetilsynet vurderer at et forbud mot å utlevere gjeldsopplysninger til markedsføringsformål bør vurderes",
     "dok": "horing-3195787",
-    "side": 45,
-    "kapittel": "6 Retten til dataportabilitet | Datatilsynet",
-    "avsnitt": 96
+    "side": 17,
+    "kapittel": "87 L (2016-2017), som lå til grunn for gjeldsinformasjonsloven, heter det om dette (side 62):",
+    "avsnitt": 39
    },
    "usikkerhet": {
-    "fakta": "BFD foreslår ny § 12 a med forbud mot markedsføring, som også skal gjelde opplysninger fra den registrerte. Forslaget gir en forskriftshjemmel for unntak. Profilering og monitorering drøftes som et spørsmål i pkt. 6.6.3.",
-    "mulig": "Varsler om refinansiering og løpende gjeldsoppfølging i apper kan bli ulovlige. Alternativt kan unntak i forskrift åpne for enkelte bruksområder.",
-    "vurdering": "Det er uklart hvor bredt «annen bruk med sikte på å fremme formidling av kreditt» vil tolkes, og om monitorering foreslås regulert eller bare drøftes. Dette må kontrolleres i pkt. 6.6.3. Hvor mye hvert selskap er eksponert, er ikke kjent."
+    "fakta": "Høringsnotat fra Barne- og familiedepartementet datert 2026-12-04 om endringer i gjeldsinformasjonsloven og -forskriften. Høringsfrist 2027-01-15.",
+    "mulig": "Ingen identifisert maritim virksomhet berøres direkte.",
+    "vurdering": "Ikke relevant for WA Maritim. Tas ikke videre."
    },
    "historisk": false,
-   "varsle": true,
-   "endringer": [
-    {
-     "type": "forbud eller ny plikt",
-     "tekst": "Ny § 12 a forbyr bruk av gjeldsopplysninger til segmentering, selektering og målrettede anbefalinger, varsler eller tilbud om kreditt."
-    },
-    {
-     "type": "forbud eller ny plikt",
-     "tekst": "Forbudet skal også gjelde når opplysningene er utlevert via den registrerte gjennom innsynsløsningen."
-    },
-    {
-     "type": "unntak og avgrensning",
-     "tekst": "Forslaget gir en forskriftshjemmel til å fastsette hva som regnes som markedsføring, og til å gi eventuelle unntak fra forbudet."
-    }
-   ],
+   "varsle": false,
+   "endringer": [],
    "nokkeltall": [],
-   "kostnad": 0.133256
+   "kostnad": 0.00125
   },
   "pa:konsesjonskraft-pris": {
    "sak": "konsesjonskraft-pris",
@@ -5013,10 +4955,457 @@
    "endringer": [],
    "nokkeltall": [],
    "kostnad": 0.000745
+  },
+  "pa:skattesystem": {
+   "sak": "skattesystem",
+   "plattform": "pa",
+   "signaler": [
+    "9606cdb51864",
+    "18f87940903f",
+    "9814a8f9efc4"
+   ],
+   "dokumenter": [
+    {
+     "id": "kudos-a383af82-6c69-4a2f-a1d3-c8e2b235b269",
+     "versjon": "7bcbac76c26461e8dcfa547e96def34716d53151657cabc330b175b3499b751d",
+     "hash": "7bcbac76c26461e8"
+    },
+    {
+     "id": "stortinget-inns-202526-377s",
+     "versjon": "2026-05-27T08:15:39.000Z",
+     "hash": "c73ab27b490253b7"
+    },
+    {
+     "id": "stortinget-inns-202526-034s",
+     "versjon": "2025-11-27T07:27:53.000Z",
+     "hash": "f56eb908aa82be8b"
+    }
+   ],
+   "grunnlag": "fulltekst",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-21",
+   "ingenFunn": true,
+   "ingenFunnGrunn": "Tildelingsbrev og innstillinger om skattesystemet og kraftselskaper gir ingen konkret ny endring med maritim betydning. Kandidatene er kraftselskaper og nettselskaper.",
+   "overskrift": "",
+   "hvaSkjer": "",
+   "konsekvenser": "",
+   "behov": "",
+   "hvorforNaa": "",
+   "tidspunkt": "Skatteetaten skal evaluere forsøksordningen innen 2027-11-01.",
+   "tjenester": [],
+   "vindu": "aktuell mulighet",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
+   "status": "anbefaling",
+   "aktor": "annen",
+   "selskaper": [],
+   "avviste": [
+    "987059729",
+    "962986633",
+    "930187240",
+    "882973972",
+    "976944682",
+    "819449392",
+    "982584027",
+    "980489698",
+    "980335216",
+    "976894677"
+   ],
+   "berorteTyper": [],
+   "prioritet": "lav",
+   "prioritetGrunn": "Ingen maritim kobling i kandidatlisten.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "middels",
+   "kilde": {
+    "utdrag": "9606cdb51864",
+    "sitat": "I 2027 skal Skatteetaten utlevere datamateriale og gjennomføre eventuelle endringer i skattesystemet og dele informasjon til deltakerne som forskningsprosjektet har behov for, innenfor mandatet til Skatteetaten.",
+    "dok": "kudos-a383af82-6c69-4a2f-a1d3-c8e2b235b269",
+    "side": 15,
+    "kapittel": "3.4 Andre prioriterte tiltak i 2027",
+    "avsnitt": 44
+   },
+   "usikkerhet": {
+    "fakta": "Tildelingsbrev til Skatteetaten 2027 og stortingsinnstillinger fra 2025 og 2026 om skattesystemet. Forsøksordningen er ikke beskrevet nærmere i utdragene.",
+    "mulig": "Kraftselskapene kan påvirkes av generelle skatteendringer, men ingen konkret endring er vist i kilden.",
+    "vurdering": "Ikke relevant for WA Maritim. Tas ikke videre."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.00125
+  },
+  "maritim:u-a48811d68219": {
+   "sak": "u-a48811d68219",
+   "plattform": "maritim",
+   "signaler": [
+    "u-a48811d68219"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-a48811d68219",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-21",
+   "ingenFunn": true,
+   "ingenFunnGrunn": "Kontraktsforlengelse for Shearwater i Angola er en kommersiell hendelse uten dokumentert behov for kommunikasjons- eller myndighetskontakt nå.",
+   "overskrift": "",
+   "hvaSkjer": "",
+   "konsekvenser": "",
+   "behov": "",
+   "hvorforNaa": "",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [],
+   "vindu": "aktuell mulighet",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
+   "status": "vedtatt endring",
+   "aktor": "annen",
+   "selskaper": [],
+   "avviste": [
+    "914633338"
+   ],
+   "berorteTyper": [],
+   "prioritet": "lav",
+   "prioritetGrunn": "Kontrakt uten regulatorisk eller omdømmemessig utløser i kilden.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "middels",
+   "kilde": {
+    "utdrag": "u-a48811d68219",
+    "sitat": "Shearwater awarded additional 4D campaign in Angola for TotalEnergies. Bergen, 17 December 2026: Shearwater Geoservices AS (\"Shearwater\") has been awarded a two-month addition to the previously announced 4D seismic acquisition campaign for TotalEnergies in Angola.",
+    "dok": "u-a48811d68219"
+   },
+   "usikkerhet": {
+    "fakta": "Shearwater Geoservices AS fikk 2026-12-17 et tilleggsoppdrag på to måneder i 4D-seismikkcampaign for TotalEnergies i Angola.",
+    "mulig": "Oppdraget kan styrke Shearwaters posisjon i marin seismikk, men kilden sier ingenting om økonomisk omfang eller om selskapet trenger rådgivning.",
+    "vurdering": "Ren kontraktsnyhet uten identifisert behov for kommunikasjons- eller myndighetskontakt. Ikke salgsmulighet nå."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.00125
+  },
+  "maritim:u-6e5ac913fb86": {
+   "sak": "u-6e5ac913fb86",
+   "plattform": "maritim",
+   "signaler": [
+    "u-6e5ac913fb86"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-6e5ac913fb86",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-21",
+   "ingenFunn": true,
+   "ingenFunnGrunn": "Kommersiell kontraktstildeling for 4D-streamerinnsamling i Nordsjøen; ingen politisk endring eller rammevilkår, og ingen behov for kommunikasjonsrådgivning eller myndighetskontakt er dokumentert.",
+   "overskrift": "TGS tildelt kontrakt for 4D-streamerinnsamling i Nordsjøen",
+   "hvaSkjer": "TGS har fått tildelt en kontrakt for 4D-streamerinnsamling for sommersesongen 2027 i Nord-Europa. Nyheten er en børsmelding om kontraktstildeling.",
+   "konsekvenser": "Kontrakten gir TGS oppdrag i sesongen 2027, men kilden oppgir ikke verdi, kunde eller omfang.",
+   "behov": "",
+   "hvorforNaa": "",
+   "tidspunkt": "Sommersesongen 2027, ifølge kilden.",
+   "tjenester": [],
+   "vindu": "etter beslutning",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
+   "status": "vedtatt endring",
+   "aktor": "annen",
+   "selskaper": [],
+   "avviste": [
+    "976695372"
+   ],
+   "berorteTyper": [
+    "seismikkselskaper"
+   ],
+   "prioritet": "lav",
+   "prioritetGrunn": "Kommersiell kontraktsmelding uten omdømme- eller myndighetsforhold i kilden.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "middels",
+   "kilde": {
+    "utdrag": "u-6e5ac913fb86",
+    "sitat": "is pleased to announce the award of a 4D streamer acquisition contract for the 2027 Northern Europe summer season.",
+    "dok": "u-6e5ac913fb86"
+   },
+   "usikkerhet": {
+    "fakta": "Kontrakten er tildelt TGS for sommersesongen 2027 i Nord-Europa. Verdi, kunde og omfang er ikke oppgitt.",
+    "mulig": "Oppdraget kan styrke TGS sin kapasitetsutnyttelse i 2027.",
+    "vurdering": "Ingen konkret behov for kommunikasjonsrådgivning eller myndighetskontakt. Kun ingress er lest."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.000515
+  },
+  "maritim:u-1eec4b2e96fc": {
+   "sak": "u-1eec4b2e96fc",
+   "plattform": "maritim",
+   "signaler": [
+    "u-1eec4b2e96fc"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-1eec4b2e96fc",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-21",
+   "ingenFunn": true,
+   "ingenFunnGrunn": "Korrigering av antall tilbudsaksjer i en gjennomført emisjon; rettelse uten nytt innhold og uten behov for rådgivning.",
+   "overskrift": "Klaveness Combination Carriers korrigerer antall tilbudsaksjer i emisjon",
+   "hvaSkjer": "Selskapet har rettet antallet tilbudsaksjer i en gjennomført privat plassering til 6 000 000 aksjer. Øvrig informasjon er uendret.",
+   "konsekvenser": "Rettelsen endrer ikke vilkårene for plasseringen, men fastsetter riktig antall aksjer tildelt.",
+   "behov": "",
+   "hvorforNaa": "",
+   "tidspunkt": "Ikke oppgitt.",
+   "tjenester": [],
+   "vindu": "etter beslutning",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
+   "status": "vedtatt endring",
+   "aktor": "annen",
+   "selskaper": [],
+   "avviste": [
+    "920662838"
+   ],
+   "berorteTyper": [
+    "rederier"
+   ],
+   "prioritet": "lav",
+   "prioritetGrunn": "Teknisk rettelse i børsmelding uten omdømmeforhold.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "middels",
+   "kilde": {
+    "utdrag": "u-1eec4b2e96fc",
+    "sitat": "The correct number of Offer Shares allocated in the Private Placement is 6,000,000.",
+    "dok": "u-1eec4b2e96fc"
+   },
+   "usikkerhet": {
+    "fakta": "Den private plasseringen er gjennomført, og korrekt antall tilbudsaksjer er 6 000 000.",
+    "mulig": "Ingen kjente konsekvenser for drift eller marked utover kapitalen.",
+    "vurdering": "Rettelsen alene gir ikke grunnlag for rådgivning. Kun ingress er lest."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.000515
+  },
+  "maritim:u-07fae0a87dea": {
+   "sak": "u-07fae0a87dea",
+   "plattform": "maritim",
+   "signaler": [
+    "u-07fae0a87dea"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-07fae0a87dea",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-21",
+   "ingenFunn": false,
+   "overskrift": "Klaveness Combination Carriers kjøper fartøy og planlegger privat plassering",
+   "hvaSkjer": "Selskapet har annonsert kjøp av fartøy, en planlagt privat plassering og en oppdatering av TCE-veiledning for fjerde kvartal 2026. Kilden er en børsmelding med begrenset innhold, og utdraget inneholder kun et ansvarsfraskrivelsesavsnitt.",
+   "konsekvenser": "Kjøp av fartøy og ny kapital kan endre flåtestørrelse og kapasitet, men beløp, fartøy og finansiering er ikke oppgitt i kilden.",
+   "behov": "Rådgivning i finans- og investorkommunikasjon knyttet til den planlagte plasseringen og TCE-oppdateringen.",
+   "hvorforNaa": "Planlagt privat plassering og oppdatering av TCE-veiledning er annonsert nå, og investorbudskap må være på plass før gjennomføring.",
+   "tidspunkt": "Ikke oppgitt.",
+   "tjenester": [
+    "Finans- og investorkommunikasjon",
+    "Krise- og omdømmehåndtering"
+   ],
+   "vindu": "aktuell mulighet",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": true,
+   "status": "vedtatt endring",
+   "aktor": "annen",
+   "selskaper": [
+    {
+     "orgnr": "920662838",
+     "navn": "Klaveness Combination Carriers",
+     "hvorfor": "Selskapet annonserer fartøyskjøp, planlagt privat plassering og TCE-oppdatering, som krever investorkommunikasjon.",
+     "art": "mulighet",
+     "kobling": "dokumentert"
+    }
+   ],
+   "avviste": [],
+   "berorteTyper": [
+    "rederier",
+    "investorer"
+   ],
+   "prioritet": "middels",
+   "prioritetGrunn": "Kommersiell hendelse med kapitalbehov, men detaljer er ikke lest i originaldokumentet.",
+   "betydning": "middels",
+   "hast": "middels",
+   "sikkerhet": "lav",
+   "kilde": {
+    "utdrag": "u-07fae0a87dea",
+    "sitat": "Acquisition of vessels, contemplated private placement and Q4 2026 TCE guidance update",
+    "dok": "u-07fae0a87dea"
+   },
+   "usikkerhet": {
+    "fakta": "Selskapet vurderer kjøp av fartøy, en privat plassering og en TCE-oppdatering for Q4 2026. Beløp, antall fartøy og tidsplan er ikke oppgitt i utdraget.",
+    "mulig": "Plasseringen og TCE-oppdateringen kan kreve tydelig investorkommunikasjon.",
+    "vurdering": "Må kontrolleres i originalmeldingen: beløp, fartøy, plasseringens vilkår og tidspunkt for TCE-oppdatering. Kun tittel og ingress er lest."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.000515
+  },
+  "pa:horing-3194982": {
+   "sak": "horing-3194982",
+   "plattform": "pa",
+   "signaler": [
+    "cff3ea989b3e"
+   ],
+   "dokumenter": [
+    {
+     "id": "horing-3194982",
+     "versjon": "ei-2026-52",
+     "hash": "fb0269311322906b"
+    },
+    {
+     "id": "einnsyn:horing-3194982",
+     "versjon": "2"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-21",
+   "ingenFunn": true,
+   "ingenFunnGrunn": "Kilden er bare tittel og ingress. Høringsnotatet er ikke lest, så innholdet i forskriften kan ikke vurderes for kommersiell betydning.",
+   "overskrift": "",
+   "hvaSkjer": "",
+   "konsekvenser": "",
+   "behov": "",
+   "hvorforNaa": "",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [],
+   "vindu": "aktuell mulighet",
+   "endringstype": "forslag fra opposisjonen",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
+   "status": "høring",
+   "aktor": "departement eller direktorat",
+   "selskaper": [],
+   "avviste": [
+    "938702675",
+    "929228723"
+   ],
+   "berorteTyper": [],
+   "prioritet": "lav",
+   "prioritetGrunn": "Kun tittel og ingress er lest; kan ikke vurderes før originaldokumentet er kontrollert.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "lav",
+   "kilde": {
+    "utdrag": "cff3ea989b3e",
+    "sitat": "Høring av forslag til ny forskrift om beredskapslagring av petroleumsprodukter",
+    "dok": "horing-3194982",
+    "kapittel": "Tittel og ingress (RSS)",
+    "avsnitt": 1
+   },
+   "usikkerhet": {
+    "fakta": "Forslaget skal erstatte forskrift av 1. september 2006 nr. 1019 og har som hovedformål å øke nivået på beredskapslagringen av drivstoff. Svarfrist er ikke oppgitt i kilden.",
+    "mulig": "Endret lagringskrav kan berøre drivstoffdistributører, importører og lagerbedrifter, men dette er ikke dokumentert.",
+    "vurdering": "Må kontrolleres i originalhøringsnotatet: beløpsgrense, lagringsplikt, frist og hvem som pålegges plikten. Kandidatene er nevnt kun fordi de har dukket opp i myndighetsdialog, ikke fordi koblingen er dokumentert.Dato i saksgang som forslag fra opposisjonen er ikke relevant; endringstype er satt uten grunnlag i kilden og bør kontrolleres.Den politiske prosessen (tidligere steg) er ikke kjent."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.000613
+  },
+  "pa:horing-3184604": {
+   "sak": "horing-3184604",
+   "plattform": "pa",
+   "signaler": [
+    "f6194410ba4e"
+   ],
+   "dokumenter": [
+    {
+     "id": "horing-3184604",
+     "versjon": "ei-2026-52",
+     "hash": "28d1cba434705c61"
+    },
+    {
+     "id": "einnsyn:horing-3184604",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-21",
+   "ingenFunn": true,
+   "ingenFunnGrunn": "Endringen gjelder arkivlovas anvendelse på Norges Banks virksomhet.",
+   "overskrift": "",
+   "hvaSkjer": "",
+   "konsekvenser": "",
+   "behov": "",
+   "hvorforNaa": "",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [],
+   "vindu": "etter beslutning",
+   "endringstype": "høringsinnspill",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
+   "status": "høring",
+   "aktor": "departement eller direktorat",
+   "selskaper": [],
+   "avviste": [
+    "871281602"
+   ],
+   "berorteTyper": [],
+   "prioritet": "lav",
+   "prioritetGrunn": "Intern regulering av arkivplikt for Norges Bank uten kommersiell konsekvens for kandidatene.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "middels",
+   "kilde": {
+    "utdrag": "f6194410ba4e",
+    "sitat": "Høring om endring i sentralbankloven - arkivlovas anvendelse på Norges Bank",
+    "dok": "horing-3184604",
+    "kapittel": "Tittel og ingress (RSS)",
+    "avsnitt": 1
+   },
+   "usikkerhet": {
+    "fakta": "Forslaget gjelder endring i sentralbankloven § 5-1 slik at arkivlova får anvendelse på større deler av Norges Banks virksomhet. Høringen er avsluttet, og flere høringssvar er mottatt.",
+    "mulig": "Ingen identifisert kommersiell konsekvens for næringslivet.",
+    "vurdering": "Spekter er arbeidsgiverforening og høringsinstans, ikke kommersielt berørt selskap. Høringsfrist er ikke oppgitt i kilden, og høringen synes avsluttet etter saksgangen."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.000613
   }
  },
  "ko": {
-  "tid": "2026-12-21T13:28:38.859Z",
+  "tid": "2026-12-21T14:29:08.583Z",
   "antall": 0,
   "saker": []
  }
