@@ -3,6 +3,7 @@
 // Alle visningene bygger på den felles saksmodellen fra serveren (lib/radar/sak.ts): én rad per politisk sak, med
 // redaksjonell tittel, fase, vurdering og berørte selskaper (bekreftet, sannsynlig eller uavklart). Handlinger per
 // selskap (tildel, notat, vurder, avvis, overfør) ligger i saksprofilen og skriver til de eksisterende registrene.
+import { api } from '@/lib/sektor';
 import { Metode } from '@/components/Metode';
 import { useEffect, useMemo, useState } from 'react';
 import { Seksjon, Segment, useUnderside } from '../../../felles';
@@ -17,20 +18,23 @@ const FASE: Record<RSak['fase'], string> = { tidlig: 'Tidlig signal', forslag: '
 const STATUS: Record<string, string> = { bekreftet: 'Dokumentert kobling', sannsynlig: 'Sannsynlig kobling', uavklart: 'Mulig bransjetreff' };
 /** Tre synlige prioritetsnivåer */
 const PRIO: Record<string, string> = { høy: 'Høy prioritet', middels: 'Relevant for oppfølging', lav: 'Til orientering' };
-const profil = (orgnr: string) => `#kunder/pprofil/${orgnr}`;
+// Selskapsprofilen: PA bruker organisasjonsnummer; WA Maritim setter sin egen adresse (registerets nøkkel)
+let profilAdresse: (orgnr: string) => string | undefined = (orgnr) => `#kunder/pprofil/${orgnr}`;
+export const settProfilAdresse = (f: (orgnr: string) => string | undefined) => { profilAdresse = f; };
+const profil = (orgnr: string) => profilAdresse(orgnr);
 const kortNavn = (n: string) => n.replace(/\s+(?:AS|ASA|SA|ANS|DA|BA|SF|KF|IKS)$/u, '');
 const grenseFor = (dager: number) => new Date(Date.now() - dager * 864e5).toISOString().slice(0, 10);
 /** Siste reelle utvikling: datoen på det nyeste dokumentet i saken (ikke når systemet fant eller analyserte det) */
 const nylig = (s: RSak, dager: number) => (s.dato || '') >= grenseFor(dager);
 /** «Hvorfor nå?» uten KI-analyse: ut fra frist og hvor saken står. Ikrafttredelse er aldri en frist. */
-function hvorforNaRegel(s: RSak): string {
+export function hvorforNaRegel(s: RSak): string {
   if (s.frist?.dato && (s.frist.dager ?? -1) >= 0) return `${s.frist.tekst}${s.frist.omtrentlig ? ' (omtrentlig)' : ''}. Innspill må komme før det.`;
   if (s.fase === 'tidlig') return 'Saken er i en tidlig fase. Innspill kan fortsatt påvirke hvordan et forslag utformes.';
   if (s.fase === 'vedtatt') return `Endringen er vedtatt${s.ikraft ? ` og gjelder fra ${s.ikraft.tekst}` : ''}. Virksomhetene må tilpasse seg, og gjennomføringen kan fortsatt påvirkes.`;
   if (s.type === 'Høringsforslag') return 'Høringen er trolig avsluttet. Departementet arbeider med endelig utforming, og posisjonene er ikke låst før vedtak.';
   return 'Saken er til behandling. Posisjonene er ikke låst før vedtak.';
 }
-const forsteSetning = (t: string) => (t.match(/^.+?[.!?](?=\s+\p{Lu}|$)/u)?.[0] || t).trim();
+export const forsteSetning = (t: string) => (t.match(/^.+?[.!?](?=\s+\p{Lu}|$)/u)?.[0] || t).trim();
 
 // ---------- Byggeklosser ----------
 export function PaLogo({ navn, logo, str = 28 }: { navn: string; logo?: string; str?: number }) {
@@ -57,7 +61,7 @@ export function LogoRad({ selskaper, antall, max = 6, flere }: { selskaper: { or
   );
 }
 
-function Frist({ s }: { s: RSak }) {
+export function Frist({ s }: { s: RSak }) {
   if (!s.frist) return null;
   const d = s.frist.dager;
   return <span className={`ks-frist${d != null && d <= 14 ? ' snart' : ''}`}>{d != null && d >= 0 ? `${/frist/i.test(s.frist.tekst) ? 'Frist' : 'Neste steg'} om ${d} ${d === 1 ? 'dag' : 'dager'}` : s.frist.tekst}</span>;
@@ -236,7 +240,7 @@ function Tilbakemelding({ d, r, oppdater }: { d: SakSvar; r: RTilstand; oppdater
   );
 }
 const kilde = (u: { side?: number; avsnitt?: number; kapittel?: string }) => [u.kapittel ? `kap. ${u.kapittel}` : '', u.side ? `s. ${u.side}` : '', u.avsnitt ? `avsnitt ${u.avsnitt}` : ''].filter(Boolean).join(', ');
-export function SaksProfil({ id, r, side }: { id: string; r: RTilstand; side: string }) {
+export function SaksProfil({ id, r, side, foran }: { id: string; r: RTilstand; side: string; /** Ekstra innhold rett under overskriften (WA Maritim: virksomheter som bør vurderes) */ foran?: (sak: RSak) => React.ReactNode }) {
   const [d, setD] = useState<SakSvar | null>(null);
   const [feil, setFeil] = useState('');
   const [aapen, setAapen] = useState<string | null>(null);
@@ -245,7 +249,7 @@ export function SaksProfil({ id, r, side }: { id: string; r: RTilstand; side: st
   const [visAlle, setVisAlle] = useState(false);
   useEffect(() => {
     let av = false; if (!versjon) { setD(null); window.scrollTo({ top: 0 }); } setFeil('');
-    fetch(`/api/pa/radar?del=sak&id=${encodeURIComponent(id)}`).then(async (x) => { const j = await x.json(); if (!x.ok) throw new Error(j.feil || `Feil ${x.status}`); if (!av) setD(j); })
+    fetch(`${api('radar')}?del=sak&id=${encodeURIComponent(id)}`).then(async (x) => { const j = await x.json(); if (!x.ok) throw new Error(j.feil || `Feil ${x.status}`); if (!av) setD(j); })
       .catch((e) => { if (!av) setFeil((e as Error).message); });
     return () => { av = true; };
   }, [id, versjon]);
@@ -323,10 +327,11 @@ export function SaksProfil({ id, r, side }: { id: string; r: RTilstand; side: st
         <section><h3>Hvorfor nå?</h3><p>{k?.hvorforNaa || hvorforNaRegel(s)}</p></section>
       </div>
       {s.merknad && <p className="dempet liten-tekst">Merknad: {s.merknad}</p>}
+      {foran?.(s)}
 
       {/* 8. Virksomheter */}
-      <Seksjon tittel="Relevante virksomheter">
-        {!synlige.length && <p className="tomt">Ingen virksomheter er koblet til saken med god nok begrunnelse. Bransje eller næringskode alene gir ingen kobling.</p>}
+      {(!foran || synlige.length > 0 || bransje.length > 0 || !!k?.foreslatteSelskaper?.length) && <Seksjon tittel={foran ? 'Virksomheter koblet i kildene' : 'Relevante virksomheter'}>
+        {!synlige.length && !foran && <p className="tomt">Ingen virksomheter er koblet til saken med god nok begrunnelse. Bransje eller næringskode alene gir ingen kobling.</p>}
         <LogoRad selskaper={synlige} max={6} flere={() => setVisAlle(true)} />
         {synlige.length > 0 && <p className="liten-tekst ks-kat-sum">{grupper.map(([g, l]) => `${KATEGORINAVN[g]}: ${l.length}`).join(' · ')}</p>}
         {synlige.length > 0 && (
@@ -344,7 +349,7 @@ export function SaksProfil({ id, r, side }: { id: string; r: RTilstand; side: st
             {selskapListe(bransje)}
           </details>
         )}
-      </Seksjon>
+      </Seksjon>}
 
       {/* 9. Tidslinje */}
       <Seksjon tittel="Saksgang">

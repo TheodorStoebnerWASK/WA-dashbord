@@ -1,0 +1,113 @@
+{
+ "_kommentar": "Kommersielle hendelser i maritime selskaper (WA Maritim › Salgsmuligheter › Selskapsutvikling). Vanlig kode finner hendelsene i nyhetene; bare saker som nevner et selskap i registeret tas med. Fagmedier er signaler som må undersøkes videre, ikke bekreftede fakta. «prioritet» er startpunktet før vurdering: en stor kontrakt er ikke automatisk en salgsmulighet. KI-agenten (plattform maritim) kan heve eller senke prioriteten med begrunnelse.",
+ "typer": [
+  {
+   "id": "omdomme",
+   "navn": "Omdømmeutfordring",
+   "re": "granskning|gransker|anklag|siktet|tiltalt|forelegg|korrupsjon|svindel|ulykke|forlis|grunnstøt|kollisjon|oljesøl|søksmål|gruppesøksmål|skandale|sanksjonsbrudd|investigation|accused|fined|collision|grounding|scandal|lawsuit",
+   "prioritet": "middels",
+   "relevans": "Saker som rammer omdømmet stiller krav til åpenhet, krisehåndtering og dialog med myndigheter, kunder og ansatte.",
+   "tjenester": [
+    "Krise- og omdømmehåndtering",
+    "Mediestrategi og mediehåndtering",
+    "Myndighetskontakt"
+   ]
+  },
+  {
+   "id": "nedbemanning",
+   "navn": "Omstilling og nedbemanning",
+   "re": "nedbemann|permitter|oppsigelse|kutter \\d+|legger ned|stenger|konkurs|rekonstruksjon|restrukturer|omstilling|layoff|job cuts|bankrupt|restructur",
+   "prioritet": "middels",
+   "relevans": "Omstilling krever kommunikasjon med ansatte, lokalsamfunn, kreditorer og myndigheter.",
+   "tjenester": [
+    "Endrings- og internkommunikasjon",
+    "Krise- og omdømmehåndtering",
+    "Myndighetskontakt"
+   ]
+  },
+  {
+   "id": "oppkjop",
+   "navn": "Oppkjøp og fusjon",
+   "re": "kjøper (?:\\p{Lu}|aksje|majoritet|selskap|halvparten|resten)|kjøpt av|oppkjøp|fusjon|fusjonerer|slår seg sammen|sammenslåing|selger seg ut|solgt til|bud på|acquires|acquisition|merger|takeover|to acquire",
+   "prioritet": "middels",
+   "relevans": "Oppkjøp og fusjoner gir behov for posisjonering overfor ansatte, kunder, investorer og myndigheter, og kan kreve godkjenning.",
+   "tjenester": [
+    "Finans- og investorkommunikasjon",
+    "Endrings- og internkommunikasjon",
+    "Myndighetskontakt"
+   ]
+  },
+  {
+   "id": "lederskifte",
+   "navn": "Lederskifte",
+   "re": "ny (?:konsern|administrerende |daglig )?(?:sjef|leder|direktør)|ny ceo|ansatt som|går av|trer av|fratrer|ny styreleder|appointed|new ceo|steps down|to step down|tar over etter|blir ny (?:ceo|sjef|leder|direktør|styreleder)",
+   "prioritet": "middels",
+   "relevans": "En ny leder legger ofte ny strategi og bygger egne relasjoner til myndigheter og presse.",
+   "tjenester": [
+    "Kommunikasjonsstrategi og posisjonering",
+    "Mediestrategi og mediehåndtering",
+    "Myndighetskontakt"
+   ]
+  },
+  {
+   "id": "kapital",
+   "navn": "Kapitalinnhenting og børs",
+   "re": "emisjon|børsnoter|notering på|børsintroduksjon|kapitalinnhent|henter \\d+|obligasjonslån|private placement|\\bipo\\b|listing|raises|share issue",
+   "prioritet": "middels",
+   "relevans": "Kapitalinnhenting og børsnotering krever tydelig investorhistorie og finanskommunikasjon.",
+   "tjenester": [
+    "Finans- og investorkommunikasjon",
+    "Kommunikasjonsstrategi og posisjonering",
+    "Rapporter, faktaark og kommunikasjonsunderlag"
+   ]
+  },
+  {
+   "id": "marked",
+   "navn": "Nytt marked og ekspansjon",
+   "re": "nytt marked|etablerer seg|ekspander|åpner kontor|åpner avdeling|går inn i|satser i|expands|enters|new market",
+   "prioritet": "lav",
+   "relevans": "Inntreden i nye markeder kan kreve posisjonering og kontakt med myndigheter og nye interessenter.",
+   "tjenester": [
+    "Kommunikasjonsstrategi og posisjonering",
+    "Interessent- og maktkartlegging",
+    "Myndighetskontakt"
+   ]
+  },
+  {
+   "id": "teknologi",
+   "navn": "Teknologilansering",
+   "re": "lanserer|lansering|nytt konsept|verdens første|første i verden|pilot|demonstrasjon|launches|unveils|world.s first",
+   "prioritet": "lav",
+   "relevans": "Lansering av ny teknologi gir behov for synlighet, og ofte for dialog om regelverk og støtteordninger.",
+   "tjenester": [
+    "Lansering og posisjonering",
+    "Mediestrategi og mediehåndtering",
+    "Myndighetskontakt"
+   ]
+  },
+  {
+   "id": "kontrakt",
+   "navn": "Kontrakt og investering",
+   "re": "kontrakt|ordre|signerer|signert|tildelt|kontrahert|kontraherer|investerer|investering|letter of intent|intensjonsavtale|contract|order|awarded|signs|invests",
+   "prioritet": "lav",
+   "relevans": "En kontrakt er ikke en mulighet i seg selv. Den blir det når den gir lokal motstand, krav om myndighetskontakt eller behov for posisjonering.",
+   "tjenester": [
+    "Kommunikasjonsstrategi og posisjonering",
+    "Myndighetskontakt",
+    "Lansering og posisjonering"
+   ]
+  }
+ ],
+ "tjenester": [
+  "Kommunikasjonsstrategi og posisjonering",
+  "Krise- og omdømmehåndtering",
+  "Finans- og investorkommunikasjon",
+  "Endrings- og internkommunikasjon",
+  "Lansering og posisjonering",
+  "Mediestrategi og mediehåndtering",
+  "Myndighetskontakt",
+  "Interessent- og maktkartlegging",
+  "Høringsinnspill",
+  "Rapporter, faktaark og kommunikasjonsunderlag"
+ ]
+}

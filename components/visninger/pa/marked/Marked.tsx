@@ -2,6 +2,7 @@
 // WA Public Affairs › Marked: markedsoversikt per hovedsektor, selskapsregister, sammenligning og selskapsprofil.
 // Bygger på selskapsuniverset fra Brønnøysundregistrene. Registeret er et markedsregister og ikke en salgsliste:
 // ingen selskaper blir prospekter fordi de står her. Kunderelasjon hentes fra de eksisterende CRM-ene (org.nr.).
+import { api } from '@/lib/sektor';
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Seksjon, Segment, Stat, useUnderside } from '../../../felles';
 import { Graf } from '../../../Graf';
@@ -342,7 +343,7 @@ function Selskapsregister({ fast }: { fast?: { sektor?: string } }) {
     const orgnr = (ny || '').replace(/\s/g, '');
     if (!/^\d{9}$/.test(orgnr)) { setFeil('Skriv et organisasjonsnummer med ni sifre.'); return; }
     setFeil('');
-    const r = await fetch('/api/pa/radar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ handling: 'profil', orgnr, nytt: true }) });
+    const r = await fetch(api('radar'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ handling: 'profil', orgnr, nytt: true }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { setFeil(j.feil || 'Kunne ikke legge til selskapet. Logg inn i Kunder og salg først.'); return; }
     setNy(null); SVAR.clear(); setQ(orgnr); setTeller((x) => x + 1);
@@ -639,7 +640,7 @@ export function PaSelskapsprofil() {
 
 /** Politiske saker fra den felles saksmodellen: alle sakene selskapet er koblet til, hentet for akkurat dette selskapet */
 function ProfilSaker({ orgnr, reserve }: { orgnr: string; reserve: ProfilData['signaler'] }) {
-  const { d, feil } = useJson<{ saker: (RSak & { egen: RSak['selskaper'][number] | null })[] }>(`/api/pa/radar?del=selskapSaker&orgnr=${orgnr}`);
+  const { d, feil } = useJson<{ saker: (RSak & { egen: RSak['selskaper'][number] | null })[] }>(`${api('radar')}?del=selskapSaker&orgnr=${orgnr}`);
   const merk = (x: RSak & { egen: RSak['selskaper'][number] | null }) => (x.egen ? `${x.egen.status === 'bekreftet' ? 'Direkte berørt' : x.egen.status === 'sannsynlig' ? 'Mulig berørt' : 'Bransjetreff'}: ${x.egen.grunn}` : undefined);
   const begrunnet = d ? d.saker.filter((x) => x.egen?.status !== 'uavklart') : [];
   const bransje = d ? d.saker.filter((x) => x.egen?.status === 'uavklart') : [];
@@ -698,7 +699,7 @@ function Eksponering({ d }: { d: ProfilData }) {
   const [feil, setFeil] = useState('');
   const lagre = async (ny: string[]) => {
     setFeil('');
-    const r = await fetch('/api/pa/radar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ handling: 'profil', orgnr: s.orgnr, felt: { utelat: ny, navn: s.navn } }) });
+    const r = await fetch(api('radar'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ handling: 'profil', orgnr: s.orgnr, felt: { utelat: ny, navn: s.navn } }) });
     if (r.ok) setUtelat(ny); else { const j = await r.json().catch(() => ({})); setFeil(j.feil || 'Kunne ikke lagre. Logg inn i Overvåking først.'); }
   };
   const g = d.grunnprofil;

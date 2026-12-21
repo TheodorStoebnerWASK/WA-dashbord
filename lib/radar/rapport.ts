@@ -8,7 +8,7 @@ import type { DokInfo } from './typer';
 import { byggSaker, type Sak } from './sak';
 
 export type RapportArt = 'umiddelbar' | 'daglig' | 'ukentlig';
-export interface RapportFilter { dimensjon?: string; bransje?: string; sektor?: string; radgiver?: string; team?: string }
+export interface RapportFilter { dimensjon?: string; bransje?: string; sektor?: string; /** Minst én av hovedsektorene (WA Maritim: maritim og sjømat) */ sektorer?: string[]; radgiver?: string; team?: string }
 
 const dag = (d: Date) => d.toISOString().slice(0, 10);
 /** Perioden rapporten gjelder: i dag, i går (daglig) eller siste sju dager (ukentlig) */
@@ -21,7 +21,7 @@ export function periode(art: RapportArt, nå = new Date()) {
 export function lagRapport(art: RapportArt, filter: RapportFilter, data: { aktuelle: Signal[]; dokumenter: Record<string, DokInfo>; koblinger: Map<string, { liste: Kobling[]; muligTotalt: number }> }, radar: RadarFil, { medKunder }: { medKunder: boolean }) {
   const p = periode(art);
   const radgiver = filter.radgiver ? finnTeam(filter.radgiver) : undefined;
-  const passer = (s: Signal) => (!filter.sektor || sektorerFor(s).includes(filter.sektor) || hovedsektorerFor(s).includes(filter.sektor)) && (!filter.dimensjon || s.dimensjoner.includes(filter.dimensjon)) && (!filter.bransje || s.bransjer.includes(filter.bransje) || s.ki?.bransjer?.includes(filter.bransje));
+  const passer = (s: Signal) => (!filter.sektorer?.length || filter.sektorer.some((x) => hovedsektorerFor(s).includes(x))) && (!filter.sektor || sektorerFor(s).includes(filter.sektor) || hovedsektorerFor(s).includes(filter.sektor)) && (!filter.dimensjon || s.dimensjoner.includes(filter.dimensjon)) && (!filter.bransje || s.bransjer.includes(filter.bransje) || s.ki?.bransjer?.includes(filter.bransje));
   const når = (s: Signal) => s.dato?.slice(0, 10) || s.funnet;
   // Råtreff (historiske referanser, budsjettlinjer, gjentakelser, nektende setninger) kommer aldri med i rapporter
   const iPerioden = data.aktuelle.filter((s) => når(s) >= p.fra && når(s) <= p.til && passer(s) && radar.vurderinger[s.id]?.status !== 'irrelevant' && analyseFor(s).niva !== 'ratreff');

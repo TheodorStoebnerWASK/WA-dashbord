@@ -1,6 +1,7 @@
 'use client';
 // Overvåking › Rapporter: ukesrapport, daglig oppsummering og umiddelbare varsler, med filtre og PDF (utskrift).
 // I tillegg varslingsoppsett per rådgiver og kilderegisteret (kilder, kjøringer og dokumenter som ikke er analysert).
+import { api } from '@/lib/sektor';
 import { useEffect, useState } from 'react';
 import { Seksjon, Segment, Stat } from '../../../../felles';
 import { BRANSJENAVN, DIMNAVN, KILDENAVN, type Varsling } from '@/lib/radar/typer';
@@ -32,7 +33,7 @@ function Rapporter({ r }: { r: RTilstand }) {
   useEffect(() => {
     setD(null);
     const q = new URLSearchParams({ del: 'rapport', art, ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)) });
-    fetch(`/api/pa/radar?${q}`).then((x) => x.json()).then(setD).catch(() => {});
+    fetch(`${api('radar')}?${q}`).then((x) => x.json()).then(setD).catch(() => {});
   }, [art, f]);
   const rap = d?.rapport;
   const levert = rap ? (d?.logg || []).filter((l) => l.id === `${art}:${art === 'ukentlig' ? `${rap.periode.fra}–${rap.periode.til}` : rap.periode.til}`) : [];
@@ -42,7 +43,7 @@ function Rapporter({ r }: { r: RTilstand }) {
       const j = await gjorRadar('rapportLogg', { art, mottakere: mottakere.length ? mottakere : [r.meg], antall: rap?.viktigste.length || 0 }, { last: false });
       setMelding(j.dobbel ? 'Rapporten er allerede registrert levert til disse mottakerne for denne perioden. Ingenting er sendt på nytt.' : `Registrert i dashbordet for ${j.nye.map((m: string) => navnPaa(r, m)).join(', ')}. Ingenting er sendt.`);
       const q = new URLSearchParams({ del: 'rapport', art, ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)) });
-      fetch(`/api/pa/radar?${q}`).then((x) => x.json()).then(setD);
+      fetch(`${api('radar')}?${q}`).then((x) => x.json()).then(setD);
     } catch (e) { setMelding((e as Error).message); }
   };
   return (

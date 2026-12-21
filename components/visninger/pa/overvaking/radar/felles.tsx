@@ -1,6 +1,7 @@
 'use client';
 // Politisk radar: felles tilstand, signalrader og signaldetalj. Skiller alltid mellom hva kilden sier (utdrag, sted,
 // avsender) og radarens vurdering (regelbasert eller KI), og viser hvorfor et selskap er koblet til et signal.
+import { api } from '@/lib/sektor';
 import { useEffect, useReducer, useState, type ReactNode } from 'react';
 import { DIMNAVN, KILDENAVN, KOBLINGNAVN, TYPENAVN, type DokInfo, type KildeInfo, type Kjoring, type Kobling, type MulighetTilstand, type SignalType, type SignalVurdering, type Varsling, type Vurdering } from '@/lib/radar/typer';
 import type { KortSignal } from '@/lib/radar/visning';
@@ -39,7 +40,7 @@ export function useAlleSignaler() {
   const [, tving] = useReducer((x: number) => x + 1, 0);
   useEffect(() => {
     alleLyttere.add(tving);
-    if (!alle && !alleHenter) alleHenter = fetch('/api/pa/radar?del=signaler').then((r) => (r.ok ? r.json() : { signaler: [] })).then((j) => { alle = j.signaler || []; })
+    if (!alle && !alleHenter) alleHenter = fetch(`${api('radar')}?del=signaler`).then((r) => (r.ok ? r.json() : { signaler: [] })).then((j) => { alle = j.signaler || []; })
       .catch(() => { alle = []; }).finally(() => { alleHenter = null; alleLyttere.forEach((f) => f()); });
     return () => { alleLyttere.delete(tving); };
   }, []);
@@ -55,7 +56,7 @@ export function lastRadar() {
   if (henter) return henter;
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), 90000);
-  henter = fetch('/api/pa/radar', { cache: 'no-store', signal: ac.signal })
+  henter = fetch(api('radar'), { cache: 'no-store', signal: ac.signal })
     .then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.feil || `Feil ${r.status}`); cache = j; feilmelding = ''; })
     .catch((e) => { feilmelding = ac.signal.aborted ? 'Overvåkingen svarte ikke innen 90 sekunder.' : (e as Error).message || 'Ukjent feil'; })
     .finally(() => { clearTimeout(t); henter = null; lyttere.forEach((f) => f()); });
@@ -69,7 +70,7 @@ export function useRadar() {
   return { r: cache, feil: feilmelding };
 }
 export async function gjorRadar(handling: string, data: Record<string, unknown> = {}, { last = true } = {}) {
-  const res = await fetch('/api/pa/radar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ handling, ...data }) });
+  const res = await fetch(api('radar'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ handling, ...data }) });
   const j = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(j.feil || `Feil ${res.status}`);
   if (last) await lastRadar();
@@ -194,7 +195,7 @@ export function SignalDetalj({ id, r }: { id: string; r: RTilstand }) {
   const [d, setD] = useState<Detalj | null>(null);
   const [feil, setFeil] = useState('');
   const [visMulig, setVisMulig] = useState(false);
-  const last = () => fetch(`/api/pa/radar?del=signal&id=${encodeURIComponent(id)}`).then(async (x) => { const j = await x.json(); if (!x.ok) throw new Error(j.feil); setD(j); }).catch((e) => setFeil(e.message));
+  const last = () => fetch(`${api('radar')}?del=signal&id=${encodeURIComponent(id)}`).then(async (x) => { const j = await x.json(); if (!x.ok) throw new Error(j.feil); setD(j); }).catch((e) => setFeil(e.message));
   useEffect(() => { last(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (feil) return <p className="advarsel">{feil}</p>;
   if (!d) return <p className="laster"><span className="spinner" /> Henter signalet …</p>;

@@ -3000,3 +3000,21 @@ body.pa-app .rd-prosess-felt dt { font-weight: 600; color: var(--text-primary); 
 .metode-tips-tekst { max-width: 75ch; padding: var(--space-2) var(--space-3); border-left: 2px solid var(--border-hairline); }
 .metode-tips-tekst p { margin: 0 0 var(--space-2); }
 .metode-tips-tekst p:last-child { margin-bottom: 0; }
+
+/* WA Maritim › Salgsmuligheter */
+.ms-etikett { margin: 0 0 2px; font-size: 0.75rem; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-secondary); }
+.ms-eks { margin: 6px 0 2px; }
+.ms-prio { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--surface-sunken); color: var(--text-body); }
+.ms-prio-høy, .ms-prio-hoy { background: var(--wa-red-wash); color: var(--wa-red-deep); }
+.ms-prio-middels { background: var(--wa-blue-wash); color: var(--wa-blue-deep); }
+.ms-prio-ikke { color: var(--text-muted); }
+.ms-rolle { display: block; font-size: 0.8rem; color: var(--text-accent); }
+.ms-selskaper { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.ms-selskaper > li { background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: 8px; padding: 10px 12px; }
+.ms-selskap-saker { margin: 6px 0 0 38px; padding: 0; list-style: none; font-size: 0.88rem; display: grid; gap: 3px; }
+.ms-prosesser { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.ms-prosess { background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: 8px; padding: 12px 14px; }
+.ms-prosess h3 { margin: 0 0 4px; font-size: 1rem; }
+.ms-treff { margin: 6px 0 0; padding-left: 18px; font-size: 0.88rem; display: grid; gap: 4px; }
+.ms-varsel { border-left: 3px solid var(--wa-red); background: var(--wa-red-wash); padding: 8px 12px; margin-bottom: 16px; border-radius: 4px; }
+.ms-varsel ul { margin: 4px 0 0; padding-left: 18px; }

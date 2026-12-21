@@ -54,6 +54,9 @@ const MoteImport = dynamic(() => import('./visninger/MoteImport').then((m) => m.
 const Etater = dynamic(() => import('./visninger/Etater').then((m) => m.Etater), { loading: Laster });
 const MarkedSektor = dynamic(() => import('./visninger/MarkedSektor').then((m) => m.MarkedSektor), { loading: Laster });
 const TidligeSignaler = dynamic(() => import('./visninger/TidligeSignaler').then((m) => m.TidligeSignaler), { loading: Laster });
+const MaritimSalgsmuligheter = dynamic(() => import('./visninger/maritim/MaritimSalg').then((m) => m.MaritimSalgsmuligheter), { loading: Laster });
+const MaritimBrief = dynamic(() => import('./visninger/maritim/MaritimSalg').then((m) => m.MaritimBrief), { loading: Laster });
+const MaritimRadar2027 = dynamic(() => import('./visninger/maritim/MaritimSalg').then((m) => m.MaritimRadar2027), { loading: Laster });
 const Anbud = dynamic(() => import('./visninger/Anbud').then((m) => m.Anbud), { loading: Laster });
 const SektorAktuelt = dynamic(() => import('./visninger/KunderSektor').then((m) => m.SektorAktuelt), { loading: Laster });
 const SektorSalg = dynamic(() => import('./visninger/KunderSektor').then((m) => m.SektorSalg), { loading: Laster });
@@ -190,27 +193,37 @@ const politikk = { id: 'politikk', navn: 'Politikk', under: [
     { id: 'debstat', navn: 'Debatter' }, { id: 'voteringer', navn: 'Voteringer' },
   ] },
 ] } as const;
-// Kunder og salg er bygd likt WA Helse: Salgsoppfølging, Pitchliste (selskapsregisteret med profil), Salgsmuligheter og Møteoversikt.
-// Rekkefølgen på hovedfanene følger også WA Helse. Gamle adresser (#marked/kundekort, #kunder/kontakter osv.) virker fortsatt.
+// WA Maritim: Kunder og salg bygger på PA-radaren og KI-agenten (Salgsmuligheter, Tidlige signaler, Kundeoppfølging).
+// Møteoversikten ligger i Salgsoppfølging. Gamle adresser (#signaler, #kunder/moter, #marked/kundekort osv.) virker fortsatt.
+const KUNDER_SEKTOR = { id: 'kunder', navn: 'Kunder og salg', under: [
+  { id: 'pitch', navn: 'Salgsoppfølging' },
+  { id: 'kontakter', navn: 'Pitchliste' },
+  { id: 'salg', navn: 'Salgsmuligheter', deler: [{ id: 'salg', navn: 'Salgsmuligheter' }, { id: 'kundeoversikt', navn: 'Aktuelt om selskapene' }] },
+  { id: 'moter', navn: 'Møteoversikt' },
+  { id: 'profil', navn: 'Selskapsprofil', skjult: true, fane: 'kontakter' },
+  { id: 'mitt', navn: 'Min oversikt', skjult: true },
+] } as const;
 const FANER_MARITIM = [
   { id: 'oversikt', navn: 'Oversikt', under: [{ id: 'sammendrag', navn: 'Sammendrag' }] },
   { id: 'kunder', navn: 'Kunder og salg', under: [
-    { id: 'pitch', navn: 'Salgsoppfølging' },
+    { id: 'ksammendrag', navn: 'Sammendrag' },
+    { id: 'pitch', navn: 'Salgsoppfølging', deler: [{ id: 'pitch', navn: 'Salgsoppfølging' }, { id: 'moter', navn: 'Møteoversikt' }] },
     { id: 'kontakter', navn: 'Pitchliste' },
-    { id: 'salg', navn: 'Salgsmuligheter', deler: [{ id: 'salg', navn: 'Salgsmuligheter' }, { id: 'kundeoversikt', navn: 'Aktuelt om selskapene' }] },
-    { id: 'moter', navn: 'Møteoversikt' },
+    { id: 'salg', navn: 'Salgsmuligheter' },
+    { id: 'signaler', navn: 'Tidlige signaler' },
+    { id: 'kundeoppf', navn: 'Kundeoppfølging' },
     { id: 'profil', navn: 'Selskapsprofil', skjult: true, fane: 'kontakter' },
     { id: 'mitt', navn: 'Min oversikt', skjult: true },
+    { id: 'kundeoversikt', navn: 'Aktuelt om selskapene', skjult: true, fane: 'kontakter' },
   ] },
   { id: 'marked', navn: 'Marked', under: [
     { id: 'selskaper', navn: 'Markedsoversikt', deler: [{ id: 'selskaper', navn: 'Største selskaper' }, { id: 'sammenlign', navn: 'Sammenlign' }] },
   ] },
-  { id: 'signaler', navn: 'Tidlige signaler', under: [] },
   { id: 'anbud', navn: 'Anbud', under: [] },
   { id: 'nyheter', navn: 'Nyheter', under: [] },
   politikk,
 ] as const;
-const FANER_KRITISK = [FANER_MARITIM[0], FANER_MARITIM[1], FANER_MARITIM[2], FANER_MARITIM[4], FANER_MARITIM[5], FANER_MARITIM[6]] as const;
+const FANER_KRITISK = [FANER_MARITIM[0], KUNDER_SEKTOR, FANER_MARITIM[2], FANER_MARITIM[3], FANER_MARITIM[4], FANER_MARITIM[5]] as const;
 // WA Public Affairs: hele norsk politikk, uten kunder og marked
 // Hovednavigasjonen i WA Public Affairs i tre grupper: arbeidsverktøy, politisk informasjon og politisk analyse
 const GRUPPESTART = new Set(['nyheter', 'opinion']);
@@ -671,7 +684,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
             const enkelside = sektor !== 'pa' && hoved === 'politikk' && !!tredje && !tredje.startsWith('type:') && aktivUnder !== 'komite';
             if (aktivUnder === 'profil' || enkelside || (sektor !== 'pa' && aktivUnder === 'temaer' && tema)) return null;
             // Forklaringen av metode og forbehold ligger i en lukket metodeboks. Ingen innledende ingress.
-            const m = sektor === 'helse' ? t : sektor === 'pa' ? METODE_PA[aktivUnder || hoved] : METODE_SEKTOR[aktivUnder || hoved];
+            const m = sektor === 'helse' ? t : sektor === 'pa' ? METODE_PA[aktivUnder || hoved] : sektor === 'maritim' && (aktivUnder || hoved) === 'salg' ? undefined : METODE_SEKTOR[aktivUnder || hoved];
             return m ? <Metode tittel="Om visningen">{m}</Metode> : null;
           })()}
           {sektor !== 'pa' && <MoteImport />}
@@ -707,7 +720,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
           {vis('vhistorikk') && <Velgerne fane="historikk" />}
           {sektor !== 'helse' && hoved === 'marked' && <MarkedSektor visning={aktivUnder === 'sammenlign' ? 'sammenlign' : 'selskaper'} />}
           {hoved === 'anbud' && <Anbud />}
-          {hoved === 'signaler' && sektor === 'maritim' && <TidligeSignaler />}
+          {vis('signaler') && sektor === 'maritim' && <><MaritimRadar2027 /><TidligeSignaler /></>}
           {(hoved === 'marked' && ['beslutning', 'bestilling', 'metode', 'ema', 'blaresept'].includes(aktivUnder)) && <Access visning={aktivUnder as AccessVisning} gaTil={byttFane} />}
           {sektor === 'helse' && hoved === 'marked' && ['selskaper', 'sammenlign', 'kommer', 'pipeline'].includes(aktivUnder) && <Marked visning={aktivUnder as 'selskaper' | 'sammenlign' | 'kommer' | 'pipeline'} />}
           {vis('nyheter') && (sektor === 'pa' ? <PaNyheter /> : <Nyheter />)}
@@ -738,7 +751,9 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
           {vis('profil') && <SelskapsProfil />}
           {vis('mitt') && <MinOversikt />}
           {vis('polalle') && (sektor !== 'pa' ? <PolitiskeSaker /> : <AlleSaker />)}
-          {vis('salg') && (sektor === 'helse' ? <Salgsmuligheter /> : <SektorSalg />)}
+          {vis('salg') && (sektor === 'helse' ? <Salgsmuligheter /> : sektor === 'maritim' ? <MaritimSalgsmuligheter /> : <SektorSalg />)}
+          {vis('ksammendrag') && <MaritimBrief />}
+          {vis('kundeoppf') && <KsKundeoppfolging />}
           {vis('kundekort') && (sektor === 'helse' ? <Kundekort /> : <SektorProfil />)}
           {vis('radar') && <Selskapsradar />}
           {vis('lister') && <Overvaking />}

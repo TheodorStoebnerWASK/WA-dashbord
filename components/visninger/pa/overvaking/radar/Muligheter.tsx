@@ -2,6 +2,7 @@
 // Overvåking › Salgsmuligheter og Kundeoppfølging (med eksponeringsprofilene). Muligheter bygger på dokumenterte eller
 // sannsynlige koblinger mellom et signal og et selskap. Ingen kontakt tas automatisk; overføring legger selskapet
 // inn i Kunder og salg som prospekt med begrunnelse og kilde.
+import { api } from '@/lib/sektor';
 import { Metode } from '@/components/Metode';
 import { useEffect, useState } from 'react';
 import { Seksjon, Segment } from '../../../../felles';
@@ -294,7 +295,7 @@ function Profiler({ r }: { r: RTilstand }) {
   const [valgt, setValgt] = useState<string | null>(null);
   const [nytt, setNytt] = useState('');
   const [feil, setFeil] = useState('');
-  useEffect(() => { const t = setTimeout(() => fetch(`/api/pa/radar?del=selskaper&q=${encodeURIComponent(q)}`).then((x) => x.json()).then(setD).catch(() => {}), 250); return () => clearTimeout(t); }, [q]);
+  useEffect(() => { const t = setTimeout(() => fetch(`${api('radar')}?del=selskaper&q=${encodeURIComponent(q)}`).then((x) => x.json()).then(setD).catch(() => {}), 250); return () => clearTimeout(t); }, [q]);
   return (
     <div className="ov rd">
       <Seksjon tittel="Selskapsprofiler">
@@ -341,7 +342,7 @@ export function ProfilDetalj({ orgnr, r }: { orgnr: string; r: RTilstand }) {
   const [felt, setFelt] = useState<Record<string, string>>({});
   const [feil, setFeil] = useState('');
   const [laster, setLaster] = useState(false);
-  const last = () => fetch(`/api/pa/radar?del=selskap&orgnr=${orgnr}`).then((x) => x.json()).then((j) => {
+  const last = () => fetch(`${api('radar')}?del=selskap&orgnr=${orgnr}`).then((x) => x.json()).then((j) => {
     setD(j);
     const p = j.profil || {};
     setFelt(Object.fromEntries(FELT.map((f) => [f.id, Array.isArray(p[f.id]) ? (p[f.id] as string[]).join('\n') : (p[f.id] as string) || ''])));

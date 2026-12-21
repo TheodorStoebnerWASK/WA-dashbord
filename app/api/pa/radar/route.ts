@@ -16,6 +16,10 @@ import { SEKTORER, HOVEDSEKTORER, POLITIKKOMRADER } from '@/lib/radar/sektorer';
 import { univers } from '@/lib/pa/univers';
 import { bransjerForNace, type RadarFil, type MulighetStatus, type Profil, type Varsling, type Vurdering, type VurderingArt } from '@/lib/radar/typer';
 import maritimCfg from '@/config/maritim/selskaper.json';
+import { erMaritim, MARITIME_SEKTORER, NOKLER } from '@/lib/maritim/radar';
+import { eksponering } from '@/lib/maritim/segment';
+import { prosesser, prosessFor } from '@/lib/maritim/prosesser';
+import { utvikling } from '@/lib/maritim/utvikling';
 import kritiskCfg from '@/config/kritisk/selskaper.json';
 
 export const dynamic = 'force-dynamic';
@@ -28,6 +32,11 @@ const liste = (v: unknown, n = 30) => (Array.isArray(v) ? v : typeof v === 'stri
 const ORGNR = /^\d{9}$/;
 const FELLES = 'felles';
 const hvem = (id: string) => finnTeam(id)?.navn || 'WA Public Affairs';
+/** WA Maritim: segmentene saken treffer (kostnad eller marked), eksempler på virksomheter og fast prosess */
+const maritimInfo = (x: Pick<Sak, 'tittel' | 'hva' | 'betydning' | 'behov' | 'selskaper'>) => {
+  const tekst = `${x.tittel}. ${x.hva} ${x.betydning || ''} ${x.behov || ''}`;
+  return { ...eksponering(tekst, { utelat: new Set(x.selskaper.filter((y) => y.status !== 'uavklart').map((y) => y.orgnr)) }), prosess: prosessFor(tekst) };
+};
 
 // Sakene regnes ut én gang per datagrunnlag (koblinger, vurderinger og muligheter), med og uten kundedata
 let sakCache: { nøkkel: unknown; tall: string; saker: Map<boolean, Sak[]> } | null = null;
@@ -43,6 +52,8 @@ function alleSaker(data: Awaited<ReturnType<typeof bygg>>, radar: RadarFil, medK
 }
 
 export async function GET(req: NextRequest) {
+  // WA Maritim (/api/maritim/radar) bruker samme rute, avgrenset til maritimt relevante saker
+  const maritim = req.nextUrl.pathname.startsWith('/api/maritim');
   const meg = brukerFraCookie(req.cookies.get(COOKIE_BRUKER)?.value) || FELLES;
   const q = req.nextUrl.searchParams;
   const del = q.get('del') || 'alt';
@@ -73,14 +84,14 @@ export async function GET(req: NextRequest) {
     if (!sak) return feil('Fant ikke saken', 404);
     const { ider: _i, ...ren } = sak;
     // Rådgivernes korrigering og en eventuell referansecase følger saken (bare for innloggede)
-    return Response.json({ sak: ren, folger: (radar.folger?.[meg] || []).includes(id), vurdering: radar.vurderinger[sak.signal] || null,
+    return Response.json({ sak: maritim ? { ...ren, maritim: maritimInfo(ren) } : ren, folger: (radar.folger?.[meg] || []).includes(id), vurdering: radar.vurderinger[sak.signal] || null,
       korreksjon: meg ? radar.korreksjoner?.[id] || null : null, referansecase: meg ? radar.referansecaser?.[id] || null : null });
   }
 
   if (del === 'selskapSaker') {
     // Alle sakene ett selskap er koblet til (direkte, mulig eller bransjetreff), til den felles selskapsprofilen
     const orgnr = q.get('orgnr') || '';
-    const saker = alleSaker(data, radar, !!meg).filter((x) => x.selskaper.some((y) => y.orgnr === orgnr)).map(({ ider: _i, ...x }) => {
+    const saker = alleSaker(data, radar, !!meg).filter((x) => x.selskaper.some((y) => y.orgnr === orgnr) && (!maritim || erMaritim(x))).map(({ ider: _i, ...x }) => {
       const egen = x.selskaper.find((y) => y.orgnr === orgnr)!;
       return { ...x, hendelser: x.hendelser.slice(-3).map((h) => ({ ...h, utdrag: [] })), selskaper: [egen, ...x.selskaper.filter((y) => y !== egen).slice(0, 11)], egen };
     }).sort((a, b) => ({ bekreftet: 0, sannsynlig: 1, uavklart: 2 }[a.egen.status] - { bekreftet: 0, sannsynlig: 1, uavklart: 2 }[b.egen.status]) || b.vekt - a.vekt);
@@ -105,17 +116,21 @@ export async function GET(req: NextRequest) {
 
   if (del === 'rapport') {
     const art = (['umiddelbar', 'daglig', 'ukentlig'].includes(q.get('art') || '') ? q.get('art') : 'ukentlig') as RapportArt;
-    const r = lagRapport(art, { sektor: q.get('sektor') || undefined, dimensjon: q.get('dimensjon') || undefined, bransje: q.get('bransje') || undefined, radgiver: q.get('radgiver') || undefined, team: q.get('team') || undefined }, data, radar, { medKunder: !!meg });
+    const r = lagRapport(art, { sektorer: maritim ? MARITIME_SEKTORER : undefined, sektor: q.get('sektor') || undefined, dimensjon: q.get('dimensjon') || undefined, bransje: q.get('bransje') || undefined, radgiver: q.get('radgiver') || undefined, team: q.get('team') || undefined }, data, radar, { medKunder: !!meg });
     return Response.json({ rapport: r, logg: radar.rapporter.slice(0, 60) });
   }
 
   // Hovedvisningen
-  const muligeListe = muligheter(aktuelle, koblinger, radar);
-  const kundeListe = meg ? kundeoppfolging(aktuelle, koblinger, radar) : [];
+  const alleM = muligheter(aktuelle, koblinger, radar);
+  const alleK = meg ? kundeoppfolging(aktuelle, koblinger, radar) : [];
+  // WA Maritim: bare signalene i maritimt relevante saker
+  const iMaritim = maritim ? new Set(alleSaker(data, radar, !!meg, alleM, alleK || undefined).filter(erMaritim).flatMap((x) => x.ider)) : null;
+  const muligeListe = iMaritim ? alleM.filter((m) => iMaritim.has(m.signal)) : alleM;
+  const kundeListe = iMaritim ? alleK.filter((k) => iMaritim.has(k.signal)) : alleK;
   const brukt = new Set([...muligeListe.map((m) => m.signal), ...kundeListe.map((k) => k.signal), ...Object.keys(radar.vurderinger)]);
   // Listen begrenses til signaler med en viss prioritet (eller som er brukt/vurdert); resten finnes via søk i dokumentene
   // Råtreff lagres, men sendes bare med når de er vurdert eller brukt (eller filteret «vis råtreff» er på i grensesnittet)
-  const utvalg = aktuelle.filter((s) => analyseFor(s).niva !== 'ratreff' || brukt.has(s.id)).sort((a, b) => analyseFor(b).vekt - analyseFor(a).vekt).slice(0, 2500);
+  const utvalg = aktuelle.filter((s) => (!iMaritim || iMaritim.has(s.id)) && (analyseFor(s).niva !== 'ratreff' || brukt.has(s.id))).sort((a, b) => analyseFor(b).vekt - analyseFor(a).vekt).slice(0, 2500);
   // Hovedvisningen sender bare signalene salgsmulighetene og kundene viser til; hele listen hentes med del=signaler
   const iBruk = new Set([...muligeListe.map((m) => m.signal), ...kundeListe.map((k) => k.signal)]);
   const signaler = utvalg.filter((s) => del === 'signaler' || iBruk.has(s.id)).map((s) => {
@@ -139,13 +154,21 @@ export async function GET(req: NextRequest) {
   // Listene trenger ikke kildeutdragene; de hentes når saken åpnes. Prioriterte saker og saker fra de siste 90 dagene
   // sendes alltid; eldre saker bare når de har en kommende frist eller er blant de viktigste.
   const grense90 = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
-  const saker = alleSaker(data, radar, !!meg, muligeListe, kundeListe)
+  const saker = alleSaker(data, radar, !!meg, alleM, alleK)
+    .filter((x) => !maritim || erMaritim(x))
     .filter((x, i) => x.prioritert || (x.dato || '') >= grense90 || (x.frist?.dager ?? -1) >= 0 || i < 400).slice(0, 1500)
     .map(({ ider: _i, ...x }) => ({ ...x, ki: x.ki ? { status: x.ki.status, prioritetGrunn: x.ki.prioritetGrunn, betydning: x.ki.betydning, hast: x.ki.hast, sikkerhet: x.ki.sikkerhet, varsle: x.ki.varsle, ingenFunn: x.ki.ingenFunn, grunnlag: x.ki.grunnlag, utdatert: x.ki.utdatert, dato: x.ki.dato, tidspunkt: x.ki.tidspunkt, hvorforNaa: x.ki.hvorforNaa, salgsmulighet: x.ki.salgsmulighet, tjenester: x.ki.tjenester, vindu: x.ki.vindu } : undefined, // Hele saksgangen hentes når saken åpnes (del=sak); listene viser bare siste utvikling
-      hendelser: x.hendelser.slice(-2).map((h) => ({ ...h, utdrag: [] })), antallHendelser: x.hendelser.length, saksgang: undefined, selskaper: x.selskaper.filter((y) => y.status !== 'uavklart').slice(0, 12), bransjetreff: x.selskaper.filter((y) => y.status === 'uavklart').length }));
+      hendelser: x.hendelser.slice(-2).map((h) => ({ ...h, utdrag: [] })), antallHendelser: x.hendelser.length, saksgang: undefined, selskaper: x.selskaper.filter((y) => y.status !== 'uavklart').slice(0, 12), bransjetreff: x.selskaper.filter((y) => y.status === 'uavklart').length,
+      ...(maritim ? { maritim: maritimInfo(x) } : {}) }));
+  // WA Maritim: selskapsutvikling (kommersielle hendelser) og de faste prosessene for 2027
+  const maritimEkstra = maritim ? {
+    utvikling: utvikling().map((u) => ({ ...u, selskaper: u.selskaper.map((y) => ({ ...y, kunde: !!meg && selskaper.find((z) => z.orgnr === y.orgnr)?.kunde.some((k) => k.status === 'kunde') })) })),
+    prosesser: prosesser(alleSaker(data, radar, !!meg, alleM, alleK)),
+    nokler: NOKLER,
+  } : {};
   // Alle eksisterende kunder (status «kunde» i Kunder og salg), med fulgte temaer fra eksponeringsprofilen
   const U = univers();
-  const kundeliste = meg ? selskaper.filter((x) => x.kunde.some((k) => k.status === 'kunde')).map((x) => {
+  const kundeliste = meg ? selskaper.filter((x) => x.kunde.some((k) => k.status === 'kunde' && (!maritim || k.sektor === 'maritim'))).map((x) => {
     const p = radar.profiler[x.orgnr];
     return { orgnr: x.orgnr, navn: U.per.get(x.orgnr)?.navn || x.navn, logo: U.per.get(x.orgnr)?.logo, ansvarlig: x.kunde.find((k) => k.ansvarlig)?.ansvarlig, sektorer: [...new Set(x.kunde.map((k) => k.sektor))],
       temaer: { prosesser: p?.prosesser || [], begreper: p?.begreper || [], lover: p?.lover || [], ordninger: p?.ordninger || [], myndigheter: p?.myndigheter || [] }, harProfil: !!p, profilAnsvarlig: p?.ansvarlig };
@@ -154,7 +177,7 @@ export async function GET(req: NextRequest) {
   const selskapInfo: Record<string, { logo?: string; hoved: string[] }> = {};
   for (const o of new Set([...muligeListe.map((m) => m.orgnr), ...kundeListe.map((k) => k.orgnr)])) { const x = U.per.get(o); selskapInfo[o] = { logo: x?.logo, hoved: x?.hoved || [] }; }
   return Response.json({
-    saker, kundeliste, folger: radar.folger?.[meg] || [],
+    saker, kundeliste, folger: radar.folger?.[meg] || [], ...maritimEkstra,
     selskapInfo,
     analyseStat,
     meg, oppdatert: logg[0]?.tid, kilder: Object.fromEntries(Object.entries(kilder).filter(([id]) => !id.startsWith('_'))), logg: logg.slice(0, 20), dokStat, ikkeAnalysert, totalt: aktuelle.length,
@@ -234,7 +257,7 @@ export async function POST(req: NextRequest) {
     const data = await bygg(radar);
     const sel = data.selskaper.find((x) => x.orgnr === orgnr);
     const navn = sel?.navn || tekst(b.navn, 160) || orgnr;
-    const valgt = tekst(b.sektor, 20) as KundeSektor;
+    const valgt = (tekst(b.sektor, 20) || (req.nextUrl.pathname.startsWith('/api/maritim') ? 'maritim' : '')) as KundeSektor;
     const sektor: KundeSektor = (['helse', 'maritim', 'kritisk', 'pa'] as KundeSektor[]).includes(valgt) ? valgt
       : sel?.registre.some((r) => r.startsWith('WA Helse')) ? 'helse' : sel?.registre.some((r) => r.startsWith('WA Maritim')) ? 'maritim' : sel?.registre.some((r) => r.startsWith('WA Kritisk')) ? 'kritisk' : 'pa';
     const nøkkel = sektor === 'helse' || sektor === 'pa' ? orgnr : cfgId((sektor === 'maritim' ? maritimCfg : kritiskCfg) as unknown as { selskaper: CfgSelskap[] }, orgnr) || `egen-${orgnr}`;

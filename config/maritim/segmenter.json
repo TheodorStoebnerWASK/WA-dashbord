@@ -1,0 +1,354 @@
+{
+ "_kommentar": "Segmentene i WA Maritim og hvordan politiske og kommersielle endringer treffer dem. «treff» velger selskaper fra selskapsregisteret (config/maritim/selskaper.json) etter kategori og underkategori. «mekanismer» er generelle regler: samme endring kan være en kostnad for ett segment og et marked for et annet. Ingen regler for enkeltsaker. Brukes av vanlig kode (lib/maritim/segment.ts) og gis til KI-agenten som kandidatprofil. «ord» i hvert segment må også finnes i saken før segmentet regnes som berørt; mekanismen alene er ikke nok.",
+ "segmenter": [
+  {
+   "id": "rederi",
+   "navn": "Rederier med egne fartøy",
+   "treff": {
+    "kategori": [
+     "rederier"
+    ]
+   },
+   "om": "Driver egne skip. Bærer kostnaden ved nye krav, avgifter og bemanningsregler.",
+   "ord": "rederi|skip|fartøy|sjøfolk|ferje|ferge|hurtigbåt|brønnbåt|shipping|skipsfart|tonnasje|flåte|sjøtransport"
+  },
+  {
+   "id": "verft",
+   "navn": "Verft",
+   "treff": {
+    "kategori": [
+     "verft"
+    ]
+   },
+   "om": "Nybygg, ombygging og reparasjon. Får oppdrag når krav gjør flåten foreldet.",
+   "ord": "verft|nybygg|ombygg|fartøy|skip|flåte|fornyelse"
+  },
+  {
+   "id": "fremdrift",
+   "navn": "Fremdrift, batteri og drivstoffteknologi",
+   "treff": {
+    "under": [
+     "Fremdrift, maskineri og dekksutstyr",
+     "Grønn skipsteknologi og nye drivstoff"
+    ]
+   },
+   "om": "Leverer fremdrift, batterier, landstrøm og nye drivstoff. Klimakrav gir marked.",
+   "ord": "fremdrift|batteri|drivstoff|nullutslipp|lavutslipp|landstrøm|hydrogen|ammoniakk|elektrifiser|motor|klimakrav|utslippskrav"
+  },
+  {
+   "id": "navigasjon",
+   "navn": "Navigasjon og autonome løsninger",
+   "treff": {
+    "under": [
+     "Navigasjon, automasjon og digitalisering"
+    ]
+   },
+   "om": "Navigasjon, automasjon, autonomi og digitale løsninger om bord.",
+   "ord": "navigasjon|autonom|digitalis|fjernstyr|cyber"
+  },
+  {
+   "id": "havbruk",
+   "navn": "Oppdrett og havbruksleverandører",
+   "treff": {
+    "under": [
+     "Oppdrett og landbasert",
+     "Fôr, avl og fiskehelse",
+     "Sjømatindustri og foredling",
+     "Havbruks- og fiskeriteknologi",
+     "Havbruksfartøy og brønnbåt"
+    ]
+   },
+   "om": "Oppdrettere og leverandørene deres: fôr, fiskehelse, utstyr og brønnbåter.",
+   "ord": "havbruk|oppdrett|akvakultur|laks|fiskehelse|fôr\\b|brønnbåt"
+  },
+  {
+   "id": "fiskeri",
+   "navn": "Fiskeflåten",
+   "treff": {
+    "under": [
+     "Fiskeri og havfiske"
+    ]
+   },
+   "om": "Fiskebåtrederier og havfiskeflåten.",
+   "ord": "fiskefartøy|fiskeflåte|fiskebåt|havfiske|kvote|fangst|fiskeri"
+  },
+  {
+   "id": "offshore",
+   "navn": "Offshore og subsea",
+   "treff": {
+    "kategori": [
+     "offshorenaeringen"
+    ],
+    "under": [
+     "Offshorerederier"
+    ]
+   },
+   "om": "Offshorefartøy, rigg, subsea, havvind og forsyningsbaser.",
+   "ord": "offshore|sokkel|petroleum|havvind|subsea"
+  },
+  {
+   "id": "havn",
+   "navn": "Havner og logistikk",
+   "treff": {
+    "kategori": [
+     "havner-og-maritim-logistikk"
+    ]
+   },
+   "om": "Havner, terminaler og maritim logistikk.",
+   "ord": "havn|terminal|kai\\b|farled|landstrøm"
+  },
+  {
+   "id": "tjenester",
+   "navn": "Maritime tjenester",
+   "treff": {
+    "under": [
+     "Skipsdesign og engineering",
+     "Shipmanagement, bemanning og forpleining",
+     "Finans, forsikring, klasse og megling"
+    ]
+   },
+   "om": "Design, engineering, bemanning, klasse, finans og forsikring.",
+   "ord": "bemanning|sjøfolk|klasseselskap|forsikring|skipsdesign|shipmanagement"
+  }
+ ],
+ "fartoy": [
+  {
+   "re": "hurtigbåt|ferje|ferge|ferjesamband|kystrute",
+   "under": [
+    "Ferje og hurtigbåt",
+    "Cruise og kystruter"
+   ],
+   "navn": "ferje- og hurtigbåtrederier"
+  },
+  {
+   "re": "havbruk|akvakultur|oppdrett|brønnbåt|laks",
+   "under": [
+    "Havbruksfartøy og brønnbåt"
+   ],
+   "navn": "brønnbåt- og havbruksrederier"
+  },
+  {
+   "re": "offshore|sokkel|petroleum|havvind",
+   "under": [
+    "Offshorerederier"
+   ],
+   "navn": "offshorerederier"
+  },
+  {
+   "re": "havnefartøy|slepebåt|taubåt|slep\\b|beredskapsfartøy",
+   "under": [
+    "Slep, berging og beredskapsfartøy"
+   ],
+   "navn": "slepe- og havnefartøy"
+  },
+  {
+   "re": "nærskipsfart|kystgods|kystfart|godsoverføring",
+   "under": [
+    "Nærskipsfart og kystgods"
+   ],
+   "navn": "nærskipsrederier"
+  },
+  {
+   "re": "fiskeflåte|fiskefartøy|fiskebåt|havfiske",
+   "segment": "fiskeri",
+   "navn": "fiskeflåten"
+  }
+ ],
+ "mekanismer": [
+  {
+   "id": "klima",
+   "navn": "Klima- og utslippskrav",
+   "re": "klimakrav|utslippskrav|nullutslipp|lavutslipp|klimagass|co2|co₂|klimaavgift|fueleu|\\bets\\b|kvoteplikt|landstrøm|biodrivstoff|ammoniakk|hydrogen|batteri|elektrifiser",
+   "roller": [
+    {
+     "segment": "rederi",
+     "rolle": "kostnad",
+     "grunn": "Må fornye eller bygge om fartøy og bærer kostnaden ved kravet."
+    },
+    {
+     "segment": "fiskeri",
+     "rolle": "kostnad",
+     "grunn": "Må omstille fartøyene og bærer kostnaden ved kravet."
+    },
+    {
+     "segment": "fremdrift",
+     "rolle": "marked",
+     "grunn": "Kravet gir etterspørsel etter lav- og nullutslippsløsninger de leverer."
+    },
+    {
+     "segment": "verft",
+     "rolle": "marked",
+     "grunn": "Kravet gir nybygg og ombygginger."
+    },
+    {
+     "segment": "havn",
+     "rolle": "marked",
+     "grunn": "Kravet gir behov for landstrøm og ny energiinfrastruktur i havn."
+    }
+   ]
+  },
+  {
+   "id": "avgift",
+   "navn": "Avgifter, skatter og gebyrer",
+   "re": "avgift|gebyr|skatt|tonnasjeskatt|grunnrente|havneavgift|losavgift|farledsavgift",
+   "roller": [
+    {
+     "segment": "rederi",
+     "rolle": "kostnad",
+     "grunn": "Endringen påvirker driftskostnadene direkte."
+    },
+    {
+     "segment": "havbruk",
+     "rolle": "kostnad",
+     "grunn": "Endringen påvirker lønnsomhet og investeringsevne."
+    },
+    {
+     "segment": "havn",
+     "rolle": "berort",
+     "grunn": "Endringen påvirker trafikk og inntekter i havn."
+    }
+   ]
+  },
+  {
+   "id": "stotte",
+   "navn": "Støtteordninger og rammevilkår",
+   "re": "tilskudd|støtteordning|nettolønn|enova|innovasjon norge|kondemnering|finansiering|garanti|låneordning",
+   "roller": [
+    {
+     "segment": "rederi",
+     "rolle": "berort",
+     "grunn": "Ordningen påvirker konkurranseevne og flaggvalg."
+    },
+    {
+     "segment": "verft",
+     "rolle": "marked",
+     "grunn": "Støtte til fornyelse gir ordrer."
+    },
+    {
+     "segment": "fremdrift",
+     "rolle": "marked",
+     "grunn": "Støtte til ny teknologi gir salg."
+    }
+   ]
+  },
+  {
+   "id": "sjofolk",
+   "navn": "Sjøfolk og bemanning",
+   "re": "sjøfolk|sjømann|sjømenn|mannskap|bemanning|nis\\b|norsk internasjonalt skipsregister|sertifikat",
+   "roller": [
+    {
+     "segment": "rederi",
+     "rolle": "kostnad",
+     "grunn": "Reglene påvirker bemanningskostnad og flaggvalg."
+    },
+    {
+     "segment": "tjenester",
+     "rolle": "berort",
+     "grunn": "Bemanningsselskaper og shipmanagement må tilpasse tjenestene."
+    }
+   ]
+  },
+  {
+   "id": "havbruk",
+   "navn": "Havbruksregulering",
+   "re": "havbruk|akvakultur|oppdrett|lakselus|trafikklys|produksjonsområde|biomasse|laksetildeling",
+   "roller": [
+    {
+     "segment": "havbruk",
+     "rolle": "kostnad",
+     "grunn": "Reguleringen påvirker produksjon, tillatelser og kostnader."
+    },
+    {
+     "segment": "verft",
+     "rolle": "marked",
+     "grunn": "Nye krav til anlegg og fartøy gir oppdrag."
+    },
+    {
+     "segment": "fremdrift",
+     "rolle": "marked",
+     "grunn": "Krav til anlegg og fartøy gir marked for nye løsninger."
+    }
+   ]
+  },
+  {
+   "id": "fiskeri",
+   "navn": "Fiskeriregulering",
+   "re": "fiskeri|kvote|deltakerlov|strukturkvote|fiskeflåte|fiskefartøy|havressurslov",
+   "roller": [
+    {
+     "segment": "fiskeri",
+     "rolle": "kostnad",
+     "grunn": "Reguleringen påvirker kvoter, struktur og lønnsomhet."
+    },
+    {
+     "segment": "verft",
+     "rolle": "marked",
+     "grunn": "Fornyelse av fiskeflåten gir nybygg."
+    }
+   ]
+  },
+  {
+   "id": "offshore",
+   "navn": "Petroleum og havvind",
+   "re": "petroleum|sokkel|havvind|havbunnsmineral|utbygging|konsesjonsrunde|tildeling i forhåndsdefinerte",
+   "roller": [
+    {
+     "segment": "offshore",
+     "rolle": "marked",
+     "grunn": "Aktivitetsnivået på sokkelen styrer etterspørselen etter fartøy og tjenester."
+    }
+   ]
+  },
+  {
+   "id": "havn",
+   "navn": "Havner og farvann",
+   "re": "havn|farvann|farled|kystverket|losing|beredskap",
+   "roller": [
+    {
+     "segment": "havn",
+     "rolle": "berort",
+     "grunn": "Endringen påvirker drift og investeringer i havn."
+    },
+    {
+     "segment": "rederi",
+     "rolle": "berort",
+     "grunn": "Endringen påvirker anløp og seilas."
+    }
+   ]
+  },
+  {
+   "id": "autonomi",
+   "navn": "Digitalisering og autonomi",
+   "re": "autonom|fjernstyr|digitalis|cyber|navigasjon|ais\\b",
+   "roller": [
+    {
+     "segment": "navigasjon",
+     "rolle": "marked",
+     "grunn": "Regelverket åpner eller former markedet for løsningene de leverer."
+    },
+    {
+     "segment": "rederi",
+     "rolle": "berort",
+     "grunn": "Reglene påvirker drift og investeringer om bord."
+    }
+   ]
+  },
+  {
+   "id": "handel",
+   "navn": "Handel og internasjonale havneavgifter",
+   "re": "toll|sanksjon|havneavgift|handelskrig|ustr|amerikansk|usa\\b",
+   "roller": [
+    {
+     "segment": "rederi",
+     "rolle": "kostnad",
+     "grunn": "Avgiftene påvirker ruter, flåtesammensetning og kostnader."
+    },
+    {
+     "segment": "verft",
+     "rolle": "berort",
+     "grunn": "Avgifter knyttet til byggeland kan flytte ordrer."
+    }
+   ]
+  }
+ ]
+}

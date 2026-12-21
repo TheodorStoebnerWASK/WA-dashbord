@@ -5,12 +5,15 @@
 import { helSetning } from '@/lib/tekst';
 import { KiKjoring, kiKlient } from './budsjett';
 import paTjenester from '@/config/pa/tjenester.json';
+import maritimUtvikling from '@/config/maritim/utvikling.json';
 
 import accessModell from '@/config/ki/access-modell.json';
 /** Tjenestekatalogen for WA Public Affairs. Modellen kan bare velge herfra. */
 export const PA_TJENESTER: string[] = paTjenester.tjenester;
 /** Kort Access-instruks (P3) som bare sendes med når bunken inneholder saker fra WA Helse */
 const ACCESS_INSTRUKS: string = (accessModell as { instruks: string }).instruks;
+/** Kommunikasjonstjenester for WA Maritim (selskapsutvikling). Modellen kan bare velge herfra. */
+export const MARITIM_TJENESTER: string[] = maritimUtvikling.tjenester;
 const HELSE_TJENESTER: string[] = Object.values(accessModell.tjenester as Record<string, { liste: string[] }>).flatMap((t) => t.liste);
 
 export const MODELL_BILLIG = process.env.KI_MODELL_BILLIG || 'claude-haiku-5-5';
@@ -57,6 +60,8 @@ Prinsipper:
 - Helse: anta ikke et rådgivningsbehov bare fordi et legemiddel er i fase 3. Vurder norsk markedsrelevans, tidspunkt og om WA faktisk kan bidra. Forklar hvorfor utviklingen gir en inngang til selskapet, ikke bare at noe er godkjent eller avslått.
 - Helse: beslutninger i Nye metoder og DMP er kjernen i tilgangsløpet, ikke enkeltsaker. Bruk endringstype «vedtak» for dem.
 - Helse: skill mellom godkjenning (EMA/DMP), metodevurdering, beslutning i Beslutningsforum og faktisk markedstilgang og finansiering. Et avslag er ikke automatisk en salgsmulighet: vurder om leverandøren har videre prosesser (ny pris, revurdering, begrenset indikasjon) og et plausibelt behov for bistand.
+- Samme endring kan være en kostnad for én virksomhet og et marked for en annen. Et utslippskrav rammer den som driver fartøyene, anleggene eller flåten, og gir marked for leverandøren av ny teknologi, verftet og infrastrukturen. Vurder begge sider og skriv hvilken side hvert selskap står på (risiko eller mulighet).
+- Kommersielle hendelser (oppkjøp, kontrakter, investeringer, lederskifter, omstilling, kapitalinnhenting, omdømmesaker) er bare en salgsmulighet når du kan forklare hvorfor selskapet trolig trenger rådgivning i kommunikasjon eller myndighetskontakt nå. En stor kontrakt eller investering er ikke nok i seg selv. Fagmedier er signaler; skill mellom det kilden sier og din vurdering.
 - Offentlige myndigheter, departementer, direktorater og offentlige sykehus er aktører og kilder, ikke salgsmuligheter.
 - salgsmulighet=true når en reell endring (også en tidlig intensjon eller en varslet høring) kan ramme identifiserte kandidater på en måte du kan forklare, og det er handlingsrom for rådgivning. At omfanget per selskap er uavklart, eller at bare ingressen er lest, er ikke grunn til false: skriv det i usikkerheten og sett sikkerhet lav eller middels. false når koblingen ikke kan forklares, endringen ikke er reell eller handlingsrommet er borte.
 - Virksomheter utenfor kandidatlisten som åpenbart er berørt, kan foreslås i foreslatteSelskaper (navn og kort begrunnelse). Bare virksomheter du kjenner med sikkerhet; aldri organisasjonsnummer. Rådgiverne kontrollerer før de legges i pitchlisten.
@@ -94,7 +99,7 @@ Format:
 export interface KandidatSelskap { orgnr: string; navn: string; naering?: string; formaal?: string; lisenser?: string[]; profil?: string; radarensGrunn?: string }
 export interface Utdrag { id: string; dok: string; dokType: string; dokTittel: string; avsender?: string; dato?: string; kapittel?: string; side?: number; avsnitt?: number; tekst: string; kontekst?: string }
 export interface SakGrunnlag {
-  id: string; plattform: 'pa' | 'helse'; tittelForelopig: string; fase?: string; art?: string;
+  id: string; plattform: 'pa' | 'helse' | 'maritim'; tittelForelopig: string; fase?: string; art?: string;
   grunnlag: 'fulltekst' | 'ingress' | 'protokoll';
   utdrag: Utdrag[]; kandidater: KandidatSelskap[]; frist?: string; dokumenter: { id: string; versjon?: string; hash?: string }[];
   /** Journalposter fra eInnsyn, én linje hver («dato retning: tittel (part)») */
@@ -110,7 +115,7 @@ export type Vindu = 'tidlig mulighet' | 'aktuell mulighet' | 'etter beslutning';
 export const ENDRINGSKATEGORIER = ['beløpsgrense eller sats', 'vilkår og kvalifikasjonskrav', 'unntak og avgrensning', 'konkurransevilkår', 'markedstilgang', 'skatt eller avgift', 'rapporteringskrav', 'finansieringsmulighet', 'forbud eller ny plikt'] as const;
 export const ENDRINGSTYPER = ['ny politisk intensjon', 'konkret forslag', 'faglig anbefaling', 'forslag fra opposisjonen', 'flertallsmerknad', 'vedtak', 'eksisterende regelverk', 'historisk referanse', 'høringsinnspill', 'enkeltsak'] as const;
 export interface KiAnalyse {
-  sak: string; plattform: 'pa' | 'helse'; signaler: string[]; dokumenter: { id: string; versjon?: string; hash?: string }[]; grunnlag: SakGrunnlag['grunnlag'];
+  sak: string; plattform: 'pa' | 'helse' | 'maritim'; signaler: string[]; dokumenter: { id: string; versjon?: string; hash?: string }[]; grunnlag: SakGrunnlag['grunnlag'];
   modell: string; dato: string; kostnad?: number; dyp?: boolean;
   ingenFunn: boolean; ingenFunnGrunn?: string;
   overskrift: string; hvaSkjer: string; konsekvenser: string; behov: string; hvorforNaa?: string; tjenester?: string[]; foreslatteSelskaper?: { navn: string; hvorfor: string }[]; vindu?: Vindu; endringstype?: string; tidspunkt: string; status: Status; aktor: string; salgsmulighet?: boolean;
@@ -165,7 +170,8 @@ export function sakTekst(g: SakGrunnlag) {
  */
 export async function analyserBunke(kj: KiKjoring, bunke: SakGrunnlag[], { modell = MODELL_BILLIG, maxTokens = 9000, pott, formaal = 'løpende', ekstra = '' }: { modell?: string; maxTokens?: number; pott?: 'lopende' | 'viktig' | 'manuell'; formaal?: string; ekstra?: string } = {}): Promise<KiAnalyse[]> {
   const access = bunke.some((g) => g.plattform === 'helse') ? `Access-modellen (WA Helse):\n${ACCESS_INSTRUKS}\n` : '';
-  const brukerTekst = `Dagens dato: ${new Date().toISOString().slice(0, 10)}.\n${access}${ekstra}Analyser hver sak for seg. Én oppføring per sak, med samme sak-ID.\n${bunke.map(sakTekst).join('\n')}`;
+  const maritim = bunke.some((g) => g.plattform === 'maritim') ? `WA Maritim, selskapsutvikling: sakene er kommersielle hendelser fra nyheter og fagmedier, ikke politiske dokumenter. Bruk endringstype «enkeltsak» og aktør «annen». Vurder om hendelsen gir et konkret behov for kommunikasjonsrådgivning eller myndighetskontakt nå, og for hvem. Tjenester kan bare velges fra: ${MARITIM_TJENESTER.join('; ')}.\n` : '';
+  const brukerTekst = `Dagens dato: ${new Date().toISOString().slice(0, 10)}.\n${access}${maritim}${ekstra}Analyser hver sak for seg. Én oppføring per sak, med samme sak-ID.\n${bunke.map(sakTekst).join('\n')}`;
   const svar = await kj.kall({ modell, maxTokens, innTekst: PRINSIPPER + brukerTekst + '#'.repeat(2500), dokumenter: bunke.flatMap((g) => g.dokumenter.map((d) => d.id)), formaal, pott }, async () => {
     const klient = await kiKlient();
     const { betaZodOutputFormat } = await import('@anthropic-ai/sdk/helpers/beta/zod');
@@ -189,7 +195,7 @@ export async function analyserBunke(kj: KiKjoring, bunke: SakGrunnlag[], { model
     // Disse dokumenttypene er aldri en ny endring for næringslivet
     // WA Helse: beslutninger om metoder og refusjon er tilgangsløp, ikke enkeltsaker
     const ingen = r.ingenFunn || r.historisk || ['eksisterende regelverk', 'historisk referanse', ...(g.plattform === 'pa' ? ['enkeltsak'] : [])].includes(r.endringstype);
-    const katalog = new Set([...PA_TJENESTER, ...HELSE_TJENESTER]);
+    const katalog = new Set([...PA_TJENESTER, ...HELSE_TJENESTER, ...(g.plattform === 'maritim' ? MARITIM_TJENESTER : [])]);
     ut.push({
       sak: g.id, plattform: g.plattform, signaler: g.utdrag.map((x) => x.id), dokumenter: g.dokumenter, grunnlag: g.grunnlag, modell, dato, dyp: modell === MODELL_GRUNDIG || undefined,
       ingenFunn: ingen, ingenFunnGrunn: ingen ? kutt(r.ingenFunnGrunn || (r.historisk ? 'Historisk referanse, ikke ny utvikling' : ''), 240) : undefined,

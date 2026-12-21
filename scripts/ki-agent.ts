@@ -9,7 +9,11 @@
 //  4. Rimelig modell analyserer alle kandidatene; grundig modell bare de få som får høy prioritet (egen pott).
 //  5. Alle kall går gjennom budsjettet (lib/ki/budsjett.ts). Ingen nye forsøk; første feil stopper kjøringen.
 //
-// Valg: --plattform=pa,helse  --maks=12  --tørr (ingen kall: viser kandidater og øvre kostnadsgrense)
+// WA Maritim: politiske saker analyseres som PA-saker (samme analyse brukes i begge dashbordene). Maritime saker
+// uten konkret kobling får kandidater fra segmentreglene (lib/maritim/segment.ts), bare selskaper der egen beskrivelse
+// treffer saken. Selskapsutvikling (kommersielle hendelser) analyseres som plattform «maritim».
+//
+// Valg: --plattform=pa,helse,maritim  --maks=12  --tørr (ingen kall: viser kandidater og øvre kostnadsgrense)
 import { createHash } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import { bygg, muligheter, kundeoppfolging } from '@/lib/radar/visning';
@@ -20,6 +24,9 @@ import { analyserBunke, sakTekst, PRINSIPPER, MODELL_BILLIG, MODELL_GRUNDIG, typ
 import { lesAnalyser, lesForbruk, skrivKi } from '@/lib/ki/lager';
 import { velgKandidater } from '@/lib/ki/kandidater';
 import { univers } from '@/lib/pa/univers';
+import { erMaritim } from '@/lib/maritim/radar';
+import { eksponering, ROLLENAVN, registerSelskap } from '@/lib/maritim/segment';
+import { utvikling } from '@/lib/maritim/utvikling';
 
 const arg = (n: string, d = '') => process.argv.find((a) => a.startsWith(`--${n}=`))?.split('=')[1] ?? d;
 const TØRR = process.argv.includes('--tørr') || process.argv.includes('--torr');
@@ -56,6 +63,11 @@ async function paKandidater(): Promise<{ grunnlag: SakGrunnlag; vekt: number }[]
     // kobling). Rene bransjetreff og saker uten selskaper håndteres av regelmotoren alene og koster ingenting.
     // Virksomheter som er tatt ut av salgsarbeidet i selskapsregisteret, vurderes ikke for salg
     const konkrete = kandidater.filter((k) => U.per.get(k.orgnr)?.salg !== false).filter((k) => k.radarensGrunn?.startsWith('Avhengighet') || sak.selskaper.some((x) => x.orgnr === k.orgnr && ((x.status === 'bekreftet' && !/^Nevnt i kildeteksten/.test(x.grunn || '')) || /^Tidligere myndighetsdialog/.test(x.grunn || '')))).slice(0, 10);
+    // Maritime saker uten konkret kobling: kandidater fra segmentreglene (kostnads- og markedssiden)
+    if (!konkrete.length && erMaritim(sak)) {
+      const e = eksponering(tekst);
+      for (const x of e.eksempler.filter((y) => y.direkte)) konkrete.push({ orgnr: x.orgnr, navn: x.navn, profil: registerSelskap(x.orgnr)?.om, radarensGrunn: `Segment ${x.segmentNavn} (${ROLLENAVN[x.rolle].toLowerCase()}): ${x.grunn}`.slice(0, 160) });
+    }
     if (!konkrete.length) { utenKandidat++; continue; }
     const helFulltekst = signaler.some((s) => !s.metadata && data.dokumenter[s.dok]?.fulltekst);
     const prioritet = sak.politisk * 0.5 + sak.kommersiell * 0.3 + (sak.fase === 'tidlig' ? 10 : 0) + ((sak.frist?.dager ?? 99) <= 30 ? 8 : 0) - dagerSiden(sak.dato) / 10
@@ -102,6 +114,17 @@ function helseKandidater(): { grunnlag: SakGrunnlag; vekt: number }[] {
   return ut;
 }
 
+/** WA Maritim, selskapsutvikling: hendelser siste 21 dager med middels startprioritet. Analysen gjelder ett
+ *  nyhetsoppslag (tittel og ingress) og analyseres aldri på nytt. */
+function maritimKandidater(): { grunnlag: SakGrunnlag; vekt: number }[] {
+  return utvikling().filter((u) => !u.ki && u.prioritet !== 'lav' && dagerSiden(u.dato) <= 21).map((u) => ({
+    vekt: 30 - dagerSiden(u.dato) + u.selskaper.length,
+    grunnlag: { id: u.id, plattform: 'maritim', tittelForelopig: u.tittel.slice(0, 140), art: u.typeNavn, fase: 'tidlig', grunnlag: 'ingress',
+      utdrag: [{ id: u.id, dok: u.id, dokType: `Nyhet (${u.kilde})`, dokTittel: u.tittel, dato: u.dato.slice(0, 10), tekst: `${u.tittel}. ${u.ingress || ''}`.slice(0, 700) }],
+      kandidater: u.selskaper.map((x) => ({ orgnr: x.orgnr, navn: x.navn, profil: `${x.segment ? `${x.segment}. ` : ''}${registerSelskap(x.orgnr)?.om || ''}`.slice(0, 220), radarensGrunn: 'Nevnt i oppslaget' })),
+      dokumenter: [{ id: u.id, versjon: '1' }] } as SakGrunnlag }));
+}
+
 /** Er saken analysert før med de samme dokumentene (ID og versjon)? */
 function allerede(g: SakGrunnlag, analyser: Record<string, KiAnalyse>) {
   const nøkkel = (d: { id: string; versjon?: string; hash?: string }) => `${d.id}@${d.hash || d.versjon || ''}`;
@@ -119,6 +142,8 @@ function allerede(g: SakGrunnlag, analyser: Record<string, KiAnalyse>) {
   const alle: { grunnlag: SakGrunnlag; vekt: number }[] = [];
   if (PLATTFORMER.includes('pa')) alle.push(...(await paKandidater()));
   if (PLATTFORMER.includes('helse')) alle.push(...helseKandidater());
+  // Selskapsutvikling får høyst fire analyser per kjøring, så politiske saker ikke fortrenges
+  if (PLATTFORMER.includes('maritim')) alle.push(...maritimKandidater().sort((a, b) => b.vekt - a.vekt).slice(0, 4));
   const nye = alle.filter((x) => { const a = allerede(x.grunnlag, fil.analyser); if (a) { kj.logg.gjenbrukt++; return false; } return true; })
     .sort((a, b) => b.vekt - a.vekt);
   const denne = nye.slice(0, MAKS);
