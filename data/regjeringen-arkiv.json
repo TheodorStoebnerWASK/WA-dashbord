@@ -2371,5 +2371,14 @@
   "dato": "2026-12-18T05:00:00.000Z",
   "type": "Nyhet",
   "feed": "Nyhet"
+ },
+ "3198250": {
+  "dep": 421,
+  "tittel": "Høring av ekspertpanelets rapport om ivaretakelse av barn og unge med rusmiddelproblemer",
+  "beskrivelse": "Helse- og omsorgsdepartementet og Barne- og familiedepartementet sender med dette rapporten Felles ivaretakelse av barn med et problematisk forhold til rusmidler på offentlig høring.",
+  "lenke": "https://www.regjeringen.no/no/dokumenter/horing-av-ekspertpanelets-rapport-om-ivaretakelse-av-barn-og-unge-med-rusmiddelproblemer/id3198250/",
+  "dato": "2026-12-21T07:55:19.000Z",
+  "type": "Høring",
+  "feed": "Dokument"
  }
 }
