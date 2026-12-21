@@ -1,6 +1,51 @@
 {
  "kjoringer": [
   {
+   "id": "2026-12-21T20:12:16.542Z-automatisk",
+   "tid": "2026-12-21T20:12:16.542Z",
+   "plattform": "felles",
+   "jobb": "automatisk",
+   "pott": "lopende",
+   "kostnad": 0.004102,
+   "kall": [
+    {
+     "tid": "2026-12-21T20:12:21.620Z",
+     "modell": "claude-haiku-5-5",
+     "kostnad": 0.00345,
+     "inn": 1530,
+     "ut": 4377,
+     "anslag": 0.009075625,
+     "dokumenter": [
+      "u-7f06ce45ca48",
+      "u-05927e8af78c",
+      "u-b1bae698b0fc"
+     ],
+     "formaal": "løpende",
+     "pott": "lopende"
+    },
+    {
+     "tid": "2026-12-21T20:12:40.674Z",
+     "modell": "claude-haiku-5-5",
+     "kostnad": 0.000652,
+     "inn": 764,
+     "ut": 974,
+     "anslag": 0.00899825,
+     "dokumenter": [
+      "u-c4ce5d985aa4"
+     ],
+     "formaal": "løpende",
+     "pott": "lopende"
+    }
+   ],
+   "analyserteDokumenter": 4,
+   "funn": 2,
+   "ingenFunn": 2,
+   "gjenbrukt": 37,
+   "iKo": 0,
+   "hoppetOver": 0,
+   "feil": []
+  },
+  {
    "id": "2026-12-21T14:29:08.585Z-automatisk",
    "tid": "2026-12-21T14:29:08.585Z",
    "plattform": "felles",

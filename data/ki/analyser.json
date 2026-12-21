@@ -5402,10 +5402,240 @@
    "endringer": [],
    "nokkeltall": [],
    "kostnad": 0.000613
+  },
+  "maritim:u-7f06ce45ca48": {
+   "sak": "u-7f06ce45ca48",
+   "plattform": "maritim",
+   "signaler": [
+    "u-7f06ce45ca48"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-7f06ce45ca48",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-21",
+   "ingenFunn": false,
+   "overskrift": "Wallenius Wilhelmsen kjøper tre nybygg og charterer tre fartøy for levering 2029/2030",
+   "hvaSkjer": "Wallenius Wilhelmsen har inngått avtale om kjøp av tre nybygg og charter av tre fartøy med levering i 2029/2030. Selskapet har også signert avtaler om salg av to fartøy som er nær 30 år.",
+   "konsekvenser": "Flåtefornyelse og salg av eldre tonnasje endrer kapasitet og kostnadsprofil for selskapet. Kilden oppgir ikke om avtalene endrer markedsposisjon eller konkurranse.",
+   "behov": "Ikke oppgitt. Kilden gir ikke grunnlag for å anbefale en konkret WA-leveranse nå.",
+   "hvorforNaa": "Børsmeldingen fra 15. desember 2026 viser signerte avtaler, men ingen politisk eller regulatorisk prosess.",
+   "tidspunkt": "Levering av nybygg og charterfartøy i 2029/2030. Ingen annen frist i kilden.",
+   "tjenester": [],
+   "vindu": "aktuell mulighet",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
+   "status": "tidlig signal",
+   "aktor": "annen",
+   "selskaper": [],
+   "avviste": [
+    "995216604"
+   ],
+   "berorteTyper": [
+    "rederi",
+    "fartøyeier"
+   ],
+   "prioritet": "lav",
+   "prioritetGrunn": "Kommersiell børsmelding uten kjent behov for kommunikasjons- eller myndighetsrådgivning.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "middels",
+   "kilde": {
+    "utdrag": "u-7f06ce45ca48",
+    "sitat": "Wallenius Wilhelmsen has entered into an agreement to acquire three newbuild vessels and charter three vessels for delivery in 2029/2030.",
+    "dok": "u-7f06ce45ca48"
+   },
+   "usikkerhet": {
+    "fakta": "Kilden er en børsmelding om avtaler om nybygg, charter og salg av to fartøy. Verdi, vilkår og kjøpere er ikke oppgitt.",
+    "mulig": "Avtalene kan påvirke flåtekapasitet og investorforventninger.",
+    "vurdering": "Ingen dokumentert behov for rådgivning nå. Kan følges opp dersom selskapet trenger investorkommunikasjon om flåteplanen."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.00115
+  },
+  "maritim:u-05927e8af78c": {
+   "sak": "u-05927e8af78c",
+   "plattform": "maritim",
+   "signaler": [
+    "u-05927e8af78c"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-05927e8af78c",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-21",
+   "ingenFunn": false,
+   "overskrift": "Sefine Shipyard kjøper 51 prosent av aksjene i Myklebust Verft",
+   "hvaSkjer": "Aksjonærene i Myklebust Verft har inngått avtale om salg av 51 prosent av aksjene til Sefine Shipyard i Tyrkia. Kilden oppgir ikke gjennomføring eller vilkår.",
+   "konsekvenser": "Eierskifte kan endre ledelse, kundeforhold og strategi for verftet. Kilden sier ikke noe om konsekvenser for ansatte eller leveranser.",
+   "behov": "Ikke oppgitt. Kilden gir ikke grunnlag for å anbefale en konkret WA-leveranse nå.",
+   "hvorforNaa": "Oppslaget fra 8. desember 2026 viser en signert avtale om eierskifte, men ingen offentlig prosess.",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [],
+   "vindu": "aktuell mulighet",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
+   "status": "tidlig signal",
+   "aktor": "annen",
+   "selskaper": [],
+   "avviste": [
+    "983145310"
+   ],
+   "berorteTyper": [
+    "verft",
+    "leverandører og kunder i fiske- og offshoremarkedet"
+   ],
+   "prioritet": "lav",
+   "prioritetGrunn": "Eierskifte uten dokumentert behov for kommunikasjon eller myndighetskontakt.",
+   "betydning": "middels",
+   "hast": "lav",
+   "sikkerhet": "lav",
+   "kilde": {
+    "utdrag": "u-05927e8af78c",
+    "sitat": "Aksjonærene i Myklebust Verft har inngått en avtale om et salg av 51 prosent av aksjene i selskapet til Sefine Shipyard i Tyrkia.",
+    "dok": "u-05927e8af78c"
+   },
+   "usikkerhet": {
+    "fakta": "Kilden er en nyhetsartikkel som oppgir salg av 51 prosent av aksjene til Sefine Shipyard. Vilkår, gjennomføring og eventuelle godkjenninger er ikke oppgitt.",
+    "mulig": "Eierskifte til utenlandsk aktør kan skape behov for interessentdialog, særlig med ansatte og lokale aktører.",
+    "vurdering": "Ikke dokumentert behov for rådgivning nå. Bør følges opp når gjennomføring eller strategi for verftet blir kjent."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.00115
+  },
+  "maritim:u-b1bae698b0fc": {
+   "sak": "u-b1bae698b0fc",
+   "plattform": "maritim",
+   "signaler": [
+    "u-b1bae698b0fc"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-b1bae698b0fc",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-21",
+   "ingenFunn": true,
+   "ingenFunnGrunn": "Rutinemessig kontraktstildeling for seismikkstreamer i Vest-Afrika uten dokumentert behov for kommunikasjons- eller myndighetsrådgivning.",
+   "overskrift": "",
+   "hvaSkjer": "",
+   "konsekvenser": "",
+   "behov": "",
+   "hvorforNaa": "",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [],
+   "vindu": "aktuell mulighet",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
+   "status": "tidlig signal",
+   "aktor": "annen",
+   "selskaper": [],
+   "avviste": [
+    "976695372"
+   ],
+   "berorteTyper": [],
+   "prioritet": "lav",
+   "prioritetGrunn": "Ordinær kontraktsmelding uten politisk eller regulatorisk element.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "middels",
+   "kilde": {
+    "utdrag": "u-b1bae698b0fc",
+    "sitat": "TGS, a leading provider of energy data and intelligence, is pleased to announce the award of a 3D streamer acquisition contract in the West Africa region.",
+    "dok": "u-b1bae698b0fc"
+   },
+   "usikkerhet": {
+    "fakta": "Kilden er en børsmelding om tildeling av en 3D streamer-kontrakt i Vest-Afrika. Verdi og kunde er ikke oppgitt.",
+    "mulig": "Ingen identifisert konsekvens for norske rammevilkår.",
+    "vurdering": "Ingen grunnlag for rådgivning nå."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.00115
+  },
+  "maritim:u-c4ce5d985aa4": {
+   "sak": "u-c4ce5d985aa4",
+   "plattform": "maritim",
+   "signaler": [
+    "u-c4ce5d985aa4"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-c4ce5d985aa4",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-21",
+   "ingenFunn": true,
+   "ingenFunnGrunn": "Kredittratingoppgradering av Vår Energi er en kommersiell hendelse uten endring i rammevilkår. Kilden er en kort børsmelding (ingress) uten kommunikasjonsbehov som kan forklares for WA Maritim nå.",
+   "overskrift": "Moody's oppgraderer Vår Energi til Baa2 med stabil utsikt",
+   "hvaSkjer": "Moody's har oppgradert Vår Energi til langsiktig utsteder-rating Baa2 fra Baa3, med stabil utsikt. Oppgraderingen er kommunisert i børsmelding 3. desember 2026.",
+   "konsekvenser": "Ikke oppgitt. Ratingen påvirker først og fremst finansieringskostnad og investorforhold, ikke driftsvilkår, tillatelser eller konkurranse i Nordsjøen og Barentshavet.",
+   "behov": "Ingen konkret behov for WA Maritim i denne saken.",
+   "hvorforNaa": "Oppgraderingen er dokumentert i børsmelding 3. desember 2026, men gir ikke i seg selv grunnlag for kommunikasjons- eller myndighetskontakt.",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [],
+   "vindu": "etter beslutning",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
+   "status": "vedtatt endring",
+   "aktor": "annen",
+   "selskaper": [],
+   "avviste": [
+    "919160675"
+   ],
+   "berorteTyper": [
+    "Børsnotert olje- og gassselskap"
+   ],
+   "prioritet": "lav",
+   "prioritetGrunn": "Kommersiell hendelse uten identifisert behov for rådgivning nå.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "middels",
+   "kilde": {
+    "utdrag": "u-c4ce5d985aa4",
+    "sitat": "has been upgraded by Moody's Ratings (\"Moody's\") to a long-term issuer credit rating of Baa2 from Baa3, with a stable outlook.",
+    "dok": "u-c4ce5d985aa4"
+   },
+   "usikkerhet": {
+    "fakta": "Moody's har oppgradert Vår Energi ASA til Baa2 fra Baa3 med stabil utsikt, ifølge børsmelding datert 3. desember 2026.",
+    "mulig": "Ikke oppgitt.",
+    "vurdering": "Hendelsen er en finansiell oppdatering uten kjent kobling til myndighetsbehandling eller kommunikasjonsbehov. Kilden er kun ingress, og det er ikke vurdert om oppgraderingen gir grunnlag for investorkommunikasjon nå."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.000652
   }
  },
  "ko": {
-  "tid": "2026-12-21T14:29:08.583Z",
+  "tid": "2026-12-21T20:12:16.540Z",
   "antall": 0,
   "saker": []
  }
