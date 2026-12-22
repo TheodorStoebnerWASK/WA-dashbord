@@ -1,0 +1,12 @@
+{
+  "tjenester": [
+    { "id": "public-affairs", "navn": "Public affairs", "beskrivelse": "Politisk analyse, myndighetskontakt og interessentkartlegging", "ikon": "storting", "farge": "#B23A2A" },
+    { "id": "pr", "navn": "PR og mediehåndtering", "beskrivelse": "Mediestrategi, utspill, pressearbeid og medietrening", "ikon": "avis", "farge": "#22709E" },
+    { "id": "strategisk", "navn": "Strategisk kommunikasjon", "beskrivelse": "Kommunikasjonsstrategi, budskap og posisjonering", "ikon": "mal", "farge": "#5B4B8A" },
+    { "id": "access", "navn": "Access", "beskrivelse": "Rådgivning om markedsadgang og finansiering i helsesektoren", "ikon": "pille", "farge": "#1F7A52" },
+    { "id": "krise", "navn": "Krisekommunikasjon", "beskrivelse": "Beredskap, krisehåndtering og øvelser", "ikon": "skjold", "farge": "#C2410C" },
+    { "id": "film", "navn": "Film og innhold", "beskrivelse": "Konseptutvikling, produksjon og distribusjon", "ikon": "skjerm", "farge": "#C0397A" },
+    { "id": "endring", "navn": "Endringsledelse", "beskrivelse": "Internkommunikasjon og organisatoriske endringer", "ikon": "folk", "farge": "#8A6100" },
+    { "id": "arrangement", "navn": "Arrangementer", "beskrivelse": "Arendalsuka, debatter, konferanser og møteplasser", "ikon": "kalender", "farge": "#2F6F99" }
+  ]
+}

@@ -20,7 +20,7 @@ const tekst = (v: unknown, maks: number) => (typeof v === 'string' ? v.trim().sl
 const NOKKEL = /^[\w-]{1,60}$/;
 
 /** Bruker én endring på ett selskap. «tomme» betyr at bare tomme felt fylles (brukes ved import). */
-function endre(k: KundeInfo, b: Record<string, any>, av: string, nokkel: string, tomme = false): string | null {
+export function endre(k: KundeInfo, b: Record<string, any>, av: string, nokkel: string, tomme = false): string | null {
   const settes = (n: keyof KundeInfo) => !tomme || k[n] === undefined || k[n] === '';
   if (b.felt) {
     const f = b.felt;

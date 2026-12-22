@@ -7,6 +7,7 @@ import { sok, sesjonKort, datoTid, sesjonerI, settMndStart } from '@/lib/analyse
 import { Ikon, FANE_IKON } from './Ikon';
 import { DataCtx, Chips, Segment, type Filtre } from './felles';
 import { SamlingProvider, SamlingKnapp } from './Samling';
+import { DashbordVelger } from './DashbordVelger';
 import { Bokvilkar } from './Bokvilkar';
 import { PersonPanel } from './PersonPanel';
 import { Oversikt } from './visninger/Oversikt';
@@ -346,39 +347,6 @@ const INTRO_GRUPPE: Record<string, string> = {
 };
 
 
-const ALLE_DASHBORD = [{ id: 'helse', navn: 'WA Helse', sti: '/' }, { id: 'maritim', navn: 'WA Maritim', sti: '/maritim' }, { id: 'kritisk', navn: 'WA Kritisk infrastruktur', sti: '/kritisk' }, { id: 'pa', navn: 'WA Public Affairs', sti: '/pa' }];
-
-/** Navnet øverst er en meny med alle tre dashbordene. De man ikke er logget inn på, går via innloggingen. */
-function DashbordVelger() {
-  const [tilgang, setTilgang] = useState<string[]>([]);
-  const [apen, setApen] = useState(false);
-  const boks = useRef<HTMLDivElement>(null);
-  useEffect(() => { fetch('/api/tilgang').then((r) => r.json()).then((l: { id: string }[]) => setTilgang(l.map((x) => x.id))).catch(() => {}); }, []);
-  useEffect(() => {
-    const ut = (e: MouseEvent) => { if (boks.current && !boks.current.contains(e.target as Node)) setApen(false); };
-    document.addEventListener('mousedown', ut);
-    return () => document.removeEventListener('mousedown', ut);
-  }, []);
-  return (
-    <div className="dashbordvelger" ref={boks}>
-      <button className="topp-produkt" aria-haspopup="menu" aria-expanded={apen} onClick={() => setApen(!apen)}>{S().navn} <span aria-hidden className="pil">▾</span></button>
-      {apen && (
-        <div className="dashbordmeny" role="menu">
-          {ALLE_DASHBORD.map((d) => {
-            const har = tilgang.includes(d.id);
-            const href = har ? d.sti : d.id === 'helse' ? '/login' : `/login?til=${d.id}`;
-            return (
-              <a key={d.id} role="menuitem" href={href} className={d.id === S().id ? 'på' : ''} aria-current={d.id === S().id ? 'page' : undefined}>
-                {d.navn}{!har && <span className="dempet liten-tekst"> · logg inn</span>}
-              </a>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
 // WA Public Affairs: forklaringer som hører hjemme i metode, ikke i løpende visning
 const METODE_PA: Record<string, string> = {
   vhistorikk: 'Valgresultater fra 1945.',
@@ -431,7 +399,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
     const base = sektor === 'helse' ? '/api/data' : `/api/${sektor}/data`;
     hentGrunnlag(base)
       .then((d) => {
-        if (!d) { location.href = sektor === 'helse' ? '/login' : `/login?til=${sektor}`; return; }
+        if (!d) { location.href = `/login?til=${sektor}`; return; }
         setData(d);
         // Voteringene hentes i et eget svar etter at siden er vist og legges til i datagrunnlaget
         if (d.meta.voteringer) {
@@ -566,7 +534,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
             <a className="topp-logo" href={S().sti} aria-label={`${S().navn}, til forsiden`}>
               <img src="/wa-logo.svg" alt="Wergeland/Apenes" width={401} height={26} />
             </a>
-            <DashbordVelger />
+            <DashbordVelger aktiv={S().id} navn={S().navn} />
             <GlobalSok sider={SIDER} gaTil={(id) => byttFane(id as Visning)} />
             <div className="topp-hoyre">
               {sektor !== 'pa' && <Snarveier />}

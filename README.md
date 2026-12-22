@@ -4,6 +4,7 @@ Fire dashbord for Wergeland Apenes i én kodebase:
 
 | Dashbord | Adresse | Passord (miljøvariabel) |
 |---|---|---|
+| WA Intern (startsiden) | `/intern` | `DASHBOARD_PASSWORD_INTERN` (valgfri) |
 | WA Helse | `/` | `DASHBOARD_PASSWORD` |
 | WA Maritim | `/maritim` | `DASHBOARD_PASSWORD_MARITIM` |
 | WA Kritisk infrastruktur | `/kritisk` | `DASHBOARD_PASSWORD_KRITISK` |
@@ -76,6 +77,7 @@ Settes i Vercel (Settings → Environment Variables). Skriptene i Actions bruker
 
 | Variabel | Brukes til |
 |---|---|
+| `DASHBOARD_PASSWORD_INTERN` | Valgfritt eget passord for WA Intern. Uten den har alle som er logget inn på minst ett dashbord tilgang, men de ser bare kunder og prosjekter fra dashbordene de er logget inn på |
 | `DASHBOARD_PASSWORD`, `…_MARITIM`, `…_KRITISK`, `…_PA` | Passord per dashbord |
 | `AUTH_SECRET` | Salt for innloggingen. Byttes den, logges alle ut |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob (egne data) |

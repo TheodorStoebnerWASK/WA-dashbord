@@ -17,7 +17,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
   await nullstill(ip);
-  const maal: Tilgang = treff.includes(til) ? til : treff.includes('helse') && !til ? 'helse' : treff[0];
+  // WA Intern er startsiden når man ikke kom fra et bestemt dashbord
+  const intern = !passord('intern') || treff.includes('intern');
+  const maal: Tilgang = treff.includes(til) ? til : intern ? 'intern' : treff.includes('helse') ? 'helse' : treff[0];
   const res = NextResponse.json({ ok: true, sti: STI[maal] });
   for (const s of treff) {
     res.cookies.set(cookieFor(s), await lagToken(pw, s), {

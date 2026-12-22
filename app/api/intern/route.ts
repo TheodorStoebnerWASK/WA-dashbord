@@ -1,0 +1,242 @@
+// WA Intern: felles kunder, salg, kapasitet, tjenester, prosjekter og ressurser. Leser og skriver kundedataene i de samme
+// registrene som dashbordene bruker, så ingenting registreres to ganger. Beskyttet av middleware.
+// Tilgang: bare virksomheter og prosjekter fra dashbordene man er logget inn på. Kapasitet vises for alle, men oppdrag
+// fra andre dashbord vises uten navn.
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { cookies } from 'next/headers';
+import { tilganger } from '@/lib/auth';
+import grunntjenester from '@/config/intern/tjenester.json';
+import { endreKunder, kunderAktivert, lesKunder, sammeNavn } from '@/lib/kundeLager';
+import { endre } from '@/lib/kunderRute';
+import { egenNokkel } from '@/lib/newbiz';
+import { dagligKopi } from '@/lib/sikkerhetskopi';
+import { ALLE_PERSONER, TEAMS } from '@/lib/team';
+import type { KundeInfo } from '@/lib/types';
+import { endreIntern, katalog, lesIntern, slaaOppI } from '@/lib/intern/lager';
+import { samle } from '@/lib/intern/samle';
+import { idagNorge, kapasitet, ukerFra } from '@/lib/intern/kapasitet';
+import { INTERN_SEKTORER, PROSJEKT_STATUS, RESSURS_KATEGORIER, sektorInfo, type InternLager, type InternSektor, type InternSvar, type Lenke, type Prosjekt, type Radgiver, type Tjeneste } from '@/lib/intern/typer';
+
+export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
+
+const JSONH = { 'Cache-Control': 'private, no-store' };
+const svar = (d: unknown, status = 200) => Response.json(d, { status, headers: JSONH });
+class Feil extends Error { constructor(m: string, public kode = 400) { super(m); } }
+
+async function sektorer(): Promise<InternSektor[]> {
+  const c = await cookies();
+  const har = await tilganger((n) => c.get(n)?.value);
+  return INTERN_SEKTORER.map((s) => s.id).filter((s) => har.includes(s));
+}
+
+function radgivere(l: InternLager): Radgiver[] {
+  const faste = ALLE_PERSONER.map((p) => ({ ...l.radgivere[p.id], id: p.id, navn: p.navn, fullt: p.fullt, bilde: p.bilde, team: (Object.keys(TEAMS) as InternSektor[]).filter((s) => TEAMS[s].some((x) => x.id === p.id)) }));
+  const egne = Object.entries(l.radgivere).filter(([id]) => id.startsWith('r-')).map(([id, r]) => ({ ...r, id, navn: (r.navn || '').split(' ')[0], fullt: r.navn || '', team: [], egen: true }));
+  return [...faste, ...egne].filter((r) => !r.skjult).sort((a, b) => a.fullt.localeCompare(b.fullt, 'nb'));
+}
+function tjenester(l: InternLager, skjult = false): Tjeneste[] {
+  const grunn = grunntjenester.tjenester.map((t) => ({ ...t, ...l.tjenester[t.id] }));
+  const egne = Object.entries(l.tjenester).filter(([id]) => id.startsWith('t-')).map(([id, t]) => ({ ikon: 'koffert', farge: '#5E5B55', ...t, id }));
+  return [...grunn, ...egne].filter((t) => !!t.skjult === skjult && t.navn).map((t) => ({ ...t, navn: t.navn!, beskrivelse: t.beskrivelse || '', referanser: t.referanser || [], lenker: t.lenker || [] }));
+}
+
+async function hent(): Promise<InternSvar> {
+  const har = await sektorer();
+  const idag = idagNorge(), uker = ukerFra(idag);
+  const mangler: InternSektor[] = [];
+  const [l, k, ...kunder] = await Promise.all([lesIntern(), katalog(), ...har.map((s) => lesKunder(s).catch((e) => { console.error('WA Intern:', s, (e as Error).message); mangler.push(s); return {} as Record<string, KundeInfo>; }))]);
+  const virksomheter = samle(har.map((sektor, i) => ({ sektor, kunder: kunder[i] })), slaaOppI(k), l, sammeNavn, idag);
+  const synlige = new Set(virksomheter.map((v) => v.id));
+  const rg = radgivere(l);
+  return {
+    aktivert: true, sektorer: har, idag, uker, virksomheter, radgivere: rg, mangler,
+    prosjekter: l.prosjekter.filter((p) => har.includes(p.sektor)),
+    tjenester: tjenester(l).map((t) => ({ ...t, referanser: t.referanser.filter((r) => synlige.has(r)) })), tjenesterBekreftet: l.tjenesterBekreftet,
+    skjulteTjenester: tjenester(l, true).map(({ id, navn, beskrivelse }) => ({ id, navn, beskrivelse })),
+    ressurser: l.ressurser.filter((r) => !r.sektor || har.includes(r.sektor)),
+    kapasitet: kapasitet(rg, uker, l.prosjekter, (p) => (har.includes(p.sektor) ? p.navn : `Oppdrag i ${sektorInfo(p.sektor)?.navn}`)),
+  };
+}
+
+export async function GET(req: Request) {
+  const sok = new URL(req.url).searchParams.get('sok');
+  if (sok != null) {
+    // Søk i selskapsregistrene. Viser hvilke dashbord selskapet står i, og sender ingenting ut av løsningen.
+    const q = sok.trim().toLowerCase();
+    if (q.length < 2) return svar({ treff: [] });
+    const har = await sektorer();
+    const treff = (await katalog()).rader.map((r) => { const n = r.navn.toLowerCase(); return { r, p: r.orgnr === q.replace(/\s/g, '') || n === q ? 0 : n.startsWith(q) ? 1 : n.includes(` ${q}`) ? 2 : n.includes(q) ? 3 : 9 }; })
+      .filter((x) => x.p < 9).sort((a, b) => a.p - b.p || a.r.navn.localeCompare(b.r.navn, 'nb')).slice(0, 10)
+      .map(({ r }) => ({ orgnr: r.orgnr, navn: r.navn, logo: r.logo, nokler: Object.fromEntries(Object.entries(r.nokler).filter(([s]) => har.includes(s as InternSektor))) }));
+    return svar({ treff });
+  }
+  if (!kunderAktivert()) return svar({ aktivert: false });
+  try {
+    await dagligKopi().catch((e) => console.error('Sikkerhetskopi feilet:', (e as Error).message));
+    return svar(await hent());
+  } catch (e) { console.error('WA Intern:', e); return svar({ feil: 'Kunne ikke hente dataene. Prøv igjen om litt.' }, 500); }
+}
+
+// ---------- Kontroll av det som sendes inn ----------
+const tekst = (v: unknown, maks = 200) => (typeof v === 'string' ? v.trim().slice(0, maks) || undefined : undefined);
+const dato = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
+const tall = (v: unknown, maks: number) => { const n = Number(v); return v !== '' && v != null && Number.isFinite(n) && n >= 0 ? Math.min(n, maks) : undefined; };
+const liste = (v: unknown, maks = 40, len = 80) => (Array.isArray(v) ? [...new Set(v.map((x) => tekst(x, len)).filter((x): x is string => !!x))].slice(0, maks) : []);
+const nyId = (p = '') => p + crypto.randomUUID().slice(0, 8);
+/** Bare vanlige nettadresser. Hindrer at en lenke kan kjøre kode i nettleseren. */
+function lenke(v: unknown): string | undefined {
+  const t = tekst(v, 2000);
+  if (!t) return undefined;
+  try { const u = new URL(t); if (u.protocol === 'https:' || u.protocol === 'http:') return u.href; } catch { /* ugyldig */ }
+  throw new Feil('Lenken må være en full adresse som starter med https://');
+}
+const lenker = (v: unknown): Lenke[] => (Array.isArray(v) ? v.slice(0, 40).map((x: any) => ({ id: tekst(x?.id, 20) || nyId(), tittel: tekst(x?.tittel) || 'Dokument', url: lenke(x?.url)!, type: tekst(x?.type, 20) })).filter((x) => x.url) : []);
+
+function lagProsjekt(b: any, har: InternSektor[], gammelt: Prosjekt | undefined, av: string): Prosjekt {
+  const navn = tekst(b.navn), sektor = b.sektor as InternSektor;
+  if (!navn) throw new Feil('Prosjektet mangler navn');
+  if (!har.includes(sektor)) throw new Feil('Velg satsingsområde', 400);
+  const start = dato(b.start), slutt = dato(b.slutt);
+  if (start && slutt && slutt < start) throw new Feil('Sluttdatoen er før startdatoen');
+  return {
+    id: gammelt?.id || nyId('p-'), navn, sektor, kunde: tekst(b.kunde, 80), kundeNavn: tekst(b.kundeNavn), ansvarlig: tekst(b.ansvarlig, 40), start, slutt,
+    team: (Array.isArray(b.team) ? b.team : []).slice(0, 30).map((x: any) => ({ r: tekst(x?.r, 40) || '', timer: tall(x?.timer, 80) ?? 0 })).filter((x: any) => x.r),
+    status: b.status in PROSJEKT_STATUS ? b.status : 'pagar', tjenester: liste(b.tjenester),
+    leveranser: (Array.isArray(b.leveranser) ? b.leveranser : []).slice(0, 100).map((x: any) => ({ id: tekst(x?.id, 20) || nyId(), tittel: tekst(x?.tittel) || '', dato: dato(x?.dato), ansvarlig: tekst(x?.ansvarlig, 40), ferdig: x?.ferdig ? true : undefined })).filter((x: any) => x.tittel),
+    lenker: lenker(b.lenker), endret: new Date().toISOString(), endretAv: av,
+  };
+}
+
+/** Kundeendring i ett dashbord, med samme regler som dashbordets egen rute. */
+async function skrivKunde(sektor: InternSektor, nokkel: string, b: Record<string, any>, av: string, navn?: string) {
+  const feil = await endreKunder((d) => {
+    const k: KundeInfo = d[nokkel] || { notater: [] };
+    const f = endre(k, b, av, nokkel);
+    if (f) return f;
+    if (nokkel.startsWith('egen-') && !k.navn && navn) k.navn = navn;
+    d[nokkel] = k;
+    return null;
+  }, sektor);
+  if (feil) throw new Feil(feil);
+}
+
+async function utfor(b: any, har: InternSektor[], av: string): Promise<Record<string, unknown>> {
+  const stempel = { endret: new Date().toISOString(), endretAv: av };
+  const finn = async (id: unknown) => { const v = (await hent()).virksomheter.find((x) => x.id === id); if (!v) throw new Feil('Fant ikke virksomheten', 404); return v; };
+  switch (b.type) {
+    case 'kunde': { // status, fase, ansvarlig, neste steg, møte eller kontaktperson i ett eller flere dashbord
+      const v = await finn(b.id);
+      const deler = v.deler.filter((d) => !Array.isArray(b.sektorer) || b.sektorer.includes(d.sektor));
+      if (!deler.length) throw new Feil('Velg dashbord');
+      const endring: Record<string, any> = {};
+      for (const n of ['felt', 'mote', 'kontaktperson'] as const) if (b[n] && typeof b[n] === 'object') endring[n] = b[n];
+      if (!Object.keys(endring).length) throw new Feil('Ingen endring');
+      // Møter og kontaktpersoner registreres ett sted. De vises samlet i WA Intern uansett.
+      if (endring.felt) for (const d of deler) await skrivKunde(d.sektor, d.nokkel, { felt: endring.felt }, av, v.navn);
+      if (endring.mote || endring.kontaktperson) await skrivKunde(deler[0].sektor, deler[0].nokkel, { mote: endring.mote, kontaktperson: endring.kontaktperson }, av, v.navn);
+      return { id: v.id };
+    }
+    case 'nySelskap': { // legg virksomheten inn i ett eller flere dashbord, uten å lage dubletter
+      const valgte = (Array.isArray(b.sektorer) ? b.sektorer : []).filter((s: InternSektor) => har.includes(s)) as InternSektor[];
+      if (!valgte.length) throw new Feil('Velg minst ett satsingsområde');
+      const k = await katalog();
+      const rad = b.orgnr ? k.perOrgnr.get(String(b.orgnr)) : k.perNavn.get(sammeNavn(tekst(b.navn))) || undefined;
+      const navn = rad?.navn || tekst(b.navn);
+      if (!navn) throw new Feil('Selskapet mangler navn');
+      const fra = (await hent()).virksomheter;
+      const finnes = fra.find((v) => (rad?.orgnr && v.orgnr === rad.orgnr) || sammeNavn(v.navn) === sammeNavn(navn));
+      const orgnr = rad?.orgnr || finnes?.orgnr;
+      const felt: Record<string, any> = {};
+      for (const n of ['status', 'fase', 'ansvarlig', 'nesteSteg', 'nesteDato']) if (b.felt?.[n]) felt[n] = b.felt[n];
+      if (!felt.status && !felt.fase) felt.status = 'prospekt';
+      for (const s of valgte) {
+        // Finnes selskapet i dashbordets eget register, brukes nøkkelen derfra. Ellers som eget selskap, koblet til org.nr.
+        const nokkel = finnes?.deler.find((d) => d.sektor === s)?.nokkel || rad?.nokler[s] || (s === 'pa' && orgnr ? orgnr : egenNokkel(navn));
+        await skrivKunde(s, nokkel, { felt: nokkel.startsWith('egen-') ? { ...felt, navn, iRegisteret: true } : felt }, av, navn);
+        if (nokkel.startsWith('egen-') && orgnr) await endreIntern((d) => { d.koblinger[`${s}:${nokkel}`] = orgnr; });
+      }
+      const v = (await hent()).virksomheter.find((x) => (orgnr && x.orgnr === orgnr) || sammeNavn(x.navn) === sammeNavn(navn));
+      return { id: v?.id, fantes: !!finnes };
+    }
+    case 'tillegg': { // tilbudsverdi, tilbudsfrist og tjenester
+      const v = await finn(b.id);
+      await endreIntern((d) => {
+        const t = { tilbudsverdi: v.tilbudsverdi, tilbudsfrist: v.tilbudsfrist, tjenester: v.tjenester, aktuelle: v.aktuelle, ...d.virksomheter[v.id] };
+        if ('tilbudsverdi' in b) t.tilbudsverdi = tall(b.tilbudsverdi, 1e10);
+        if ('tilbudsfrist' in b) t.tilbudsfrist = dato(b.tilbudsfrist);
+        if ('tjenester' in b) t.tjenester = liste(b.tjenester);
+        if ('aktuelle' in b) t.aktuelle = liste(b.aktuelle).filter((x) => !(t.tjenester || []).includes(x));
+        d.virksomheter[v.id] = { ...t, ...stempel };
+      });
+      return { id: v.id };
+    }
+    case 'prosjekt': {
+      const id = tekst(b.prosjekt?.id, 20);
+      return { id: await endreIntern((d) => {
+        const gammelt = id ? d.prosjekter.find((p) => p.id === id) : undefined;
+        if (id && (!gammelt || !har.includes(gammelt.sektor))) throw new Feil('Fant ikke prosjektet', 404);
+        const p = lagProsjekt(b.prosjekt || {}, har, gammelt, av);
+        d.prosjekter = gammelt ? d.prosjekter.map((x) => (x.id === p.id ? p : x)) : [...d.prosjekter, p];
+        return p.id;
+      }) };
+    }
+    case 'slettProsjekt': return endreIntern((d) => {
+      if (!d.prosjekter.some((p) => p.id === b.id && har.includes(p.sektor))) throw new Feil('Fant ikke prosjektet', 404);
+      d.prosjekter = d.prosjekter.filter((p) => p.id !== b.id); return {};
+    });
+    case 'radgiver': return endreIntern((d) => {
+      const r = b.radgiver || {};
+      const fast = ALLE_PERSONER.some((p) => p.id === r.id);
+      const id = fast || (typeof r.id === 'string' && r.id.startsWith('r-') && d.radgivere[r.id]) ? (r.id as string) : nyId('r-');
+      const navn = fast ? undefined : tekst(r.navn, 80);
+      if (!fast && !navn) throw new Feil('Rådgiveren mangler navn');
+      const fravaer = (Array.isArray(r.fravaer) ? r.fravaer : []).slice(0, 60).map((x: any) => ({ id: tekst(x?.id, 20) || nyId(), fra: dato(x?.fra)!, til: dato(x?.til) || dato(x?.fra)! })).filter((x: any) => x.fra);
+      if (fravaer.some((x: any) => x.til < x.fra)) throw new Feil('Fraværet slutter før det starter');
+      d.radgivere[id] = {
+        navn, tittel: tekst(r.tittel, 100), timerUke: tall(r.timerUke, 60), kompetanse: liste(r.kompetanse), sektorer: liste(r.sektorer).filter((x) => sektorInfo(x)) as InternSektor[],
+        erfaring: tekst(r.erfaring, 2000), referanser: liste(r.referanser, 40, 200), cv: lenke(r.cv), fravaer, skjult: r.skjult && !fast ? true : undefined, ...stempel,
+      };
+      return { id };
+    });
+    case 'tjeneste': return endreIntern((d) => {
+      const t = b.tjeneste || {};
+      const fast = grunntjenester.tjenester.some((x) => x.id === t.id);
+      const id = fast || (typeof t.id === 'string' && t.id.startsWith('t-') && d.tjenester[t.id]) ? (t.id as string) : nyId('t-');
+      const navn = tekst(t.navn, 80);
+      if (!navn) throw new Feil('Tjenesten mangler navn');
+      // Referansekunder fra dashbord man ikke er logget inn på, beholdes selv om de ikke vises
+      const skjulte = (d.tjenester[id]?.referanser || []).filter((x) => !(Array.isArray(b.synlige) && b.synlige.includes(x)));
+      d.tjenester[id] = { navn, beskrivelse: tekst(t.beskrivelse, 500) || '', referanser: [...new Set([...skjulte, ...liste(t.referanser, 100)])], lenker: lenker(t.lenker), skjult: t.skjult ? true : undefined, ...stempel };
+      return { id };
+    });
+    case 'bekreftTjenester': return endreIntern((d) => { d.tjenesterBekreftet = { av, dato: stempel.endret }; return {}; });
+    case 'ressurs': return endreIntern((d) => {
+      const r = b.ressurs || {};
+      const url = lenke(r.url), tittel = tekst(r.tittel);
+      if (!url || !tittel) throw new Feil('Fyll ut tittel og lenke');
+      if (!RESSURS_KATEGORIER.some((k) => k.id === r.kategori)) throw new Feil('Velg kategori');
+      const gammel = d.ressurser.find((x) => x.id === r.id);
+      const ny = { id: gammel?.id || nyId('d-'), kategori: r.kategori, tittel, url, mappe: r.mappe ? true : undefined, sektor: har.includes(r.sektor) ? r.sektor : undefined, av, dato: stempel.endret };
+      d.ressurser = gammel ? d.ressurser.map((x) => (x.id === ny.id ? ny : x)) : [...d.ressurser, ny].slice(-2000);
+      return { id: ny.id };
+    });
+    case 'slettRessurs': return endreIntern((d) => { d.ressurser = d.ressurser.filter((x) => x.id !== b.id || (x.sektor && !har.includes(x.sektor))); return {}; });
+  }
+  throw new Feil('Ukjent handling');
+}
+
+export async function POST(req: Request) {
+  if (!kunderAktivert()) return svar({ feil: 'Lagring er ikke aktivert' }, 503);
+  const b = await req.json().catch(() => null);
+  if (!b || typeof b !== 'object') return svar({ feil: 'Ugyldig innhold' }, 400);
+  try {
+    await dagligKopi().catch((e) => console.error('Sikkerhetskopi feilet:', (e as Error).message));
+    const r = await utfor(b, await sektorer(), tekst(b.av, 60) || 'Ukjent');
+    return svar({ ok: true, ...r, data: await hent() });
+  } catch (e) {
+    if (e instanceof Feil) return svar({ feil: e.message }, e.kode);
+    console.error('WA Intern:', e);
+    return svar({ feil: 'Kunne ikke lagre akkurat nå. Prøv igjen om litt.' }, 500);
+  }
+}

@@ -1,0 +1,64 @@
+// Slår sammen kunderegistrene i dashbordene til én virksomhet per org.nr. (eller navn der org.nr. mangler).
+// Ren funksjon uten lesing og skriving, så den kan testes for seg.
+import type { KundeInfo, KundeStatus, PitchFase } from '../types';
+import type { Del, InternLager, InternSektor, Virksomhet } from './typer';
+
+export interface Oppslag { orgnr?: string; navn?: string; logo?: string }
+export interface Kilde { sektor: InternSektor; kunder: Record<string, KundeInfo> }
+
+const STATUS_REKKE: KundeStatus[] = ['tidligere', 'prospekt', 'kunde'];
+const FASE_REKKE: PitchFase[] = ['ikke-na', 'vent', 'aktuell', 'kontaktet', 'mote', 'avholdt', 'tilbud', 'vunnet'];
+const hoyest = <T,>(rekke: T[], v: (T | undefined)[]) => v.filter((x): x is T => x !== undefined).sort((a, b) => rekke.indexOf(b) - rekke.indexOf(a))[0];
+const seneste = (v: (string | undefined)[]) => v.filter(Boolean).sort().pop();
+const tidligste = (v: (string | undefined)[]) => v.filter(Boolean).sort()[0];
+const slug = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^\wæøå]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+
+const navneId = (navn: string, sammeNavn: (s?: string) => string) => `n-${slug(sammeNavn(navn) || navn)}`;
+
+/** Har noen registrert noe om selskapet, så det hører hjemme i kunderegisteret? */
+export const erRegistrert = (k: KundeInfo) => !!(k.status || k.fase || k.ansvarlig || k.nesteSteg || k.nesteDato || k.avtaltMote || k.sistKontakt || k.moter?.length || k.kontakter?.length || k.notater?.length);
+
+export function samle(kilder: Kilde[], slaaOpp: (sektor: InternSektor, nokkel: string, navn?: string) => Oppslag, lager: Pick<InternLager, 'virksomheter' | 'koblinger'>, sammeNavn: (s?: string) => string, idag: string): Virksomhet[] {
+  const rader = kilder.flatMap(({ sektor, kunder }) => Object.entries(kunder).filter(([, k]) => erRegistrert(k)).map(([nokkel, k]) => {
+    const o = slaaOpp(sektor, nokkel, k.navn);
+    const kobling = lager.koblinger[`${sektor}:${nokkel}`];
+    return { sektor, nokkel, k, orgnr: kobling || o.orgnr, navn: o.navn || k.navn || nokkel.replace(/^egen-/, '').replace(/-/g, ' '), logo: o.logo };
+  }));
+  // Uten org.nr.: samme virksomhet som en annen rad når navnet er likt og bare passer til ett org.nr.
+  const perNavn = new Map<string, Set<string>>();
+  for (const r of rader) if (r.orgnr) perNavn.set(sammeNavn(r.navn), (perNavn.get(sammeNavn(r.navn)) || new Set()).add(r.orgnr));
+  const grupper = new Map<string, typeof rader>();
+  for (const r of rader) {
+    const treff = perNavn.get(sammeNavn(r.navn));
+    if (!r.orgnr && treff?.size === 1) r.orgnr = [...treff][0];
+    const id = r.orgnr || navneId(r.navn, sammeNavn);
+    grupper.set(id, [...(grupper.get(id) || []), r]);
+  }
+  return [...grupper].map(([id, g]) => {
+    const deler: Del[] = g.map(({ sektor, nokkel, k }) => {
+      const moter = k.moter || [];
+      return {
+        sektor, nokkel, status: k.status || (k.fase === 'vunnet' ? 'kunde' : undefined), fase: k.fase, ansvarlig: k.ansvarlig,
+        sistKontakt: seneste([k.sistKontakt, ...moter.filter((m) => m.dato < idag).map((m) => m.dato)]),
+        nesteMote: tidligste([...moter.filter((m) => m.dato >= idag).map((m) => m.dato), k.avtaltMote && k.avtaltMote >= idag ? k.avtaltMote : undefined]),
+        nesteSteg: k.nesteSteg, nesteDato: k.nesteDato, notater: k.notater?.length || 0,
+      };
+    });
+    // Fikk virksomheten org.nr. etter at noe ble lagret her, ligger tillegget fortsatt på navnet
+    const t = lager.virksomheter[id] || lager.virksomheter[navneId(g[0].navn, sammeNavn)] || {};
+    // Neste steg følger den delen som skal følges opp først
+    const neste = deler.filter((x) => x.nesteSteg || x.nesteDato).sort((a, b) => (a.nesteDato || '9999').localeCompare(b.nesteDato || '9999'))[0];
+    const kontakter = g.flatMap(({ sektor, k }) => (k.kontakter || []).map((x) => ({ ...x, sektor })));
+    return {
+      id, orgnr: g[0].orgnr, navn: g.find((x) => !x.nokkel.startsWith('egen-'))?.navn || g[0].navn, logo: g.find((x) => x.logo)?.logo, deler,
+      status: hoyest(STATUS_REKKE, deler.map((x) => x.status)), fase: hoyest(FASE_REKKE, deler.map((x) => x.fase)),
+      ansvarlige: [...new Set(deler.map((x) => x.ansvarlig).filter((x): x is string => !!x))],
+      sistKontakt: seneste(deler.map((x) => x.sistKontakt)), nesteMote: tidligste(deler.map((x) => x.nesteMote)),
+      avtaltMote: seneste(g.map((x) => x.k.avtaltMote)), nesteSteg: neste?.nesteSteg, nesteDato: neste?.nesteDato, endret: seneste(g.map((x) => x.k.endret)),
+      kontakter: kontakter.filter((x, i) => kontakter.findIndex((y) => y.navn.toLowerCase() === x.navn.toLowerCase()) === i),
+      moter: g.flatMap(({ sektor, k }) => (k.moter || []).map(({ id: mid, dato, tid, tema, deltakere, eksterne, ansvarlig, sted, nesteSteg }) => ({ id: mid, dato, tid, tema, deltakere, eksterne, ansvarlig, sted, nesteSteg, sektor })))
+        .sort((a, b) => (b.dato + (b.tid || '')).localeCompare(a.dato + (a.tid || ''))),
+      tilbudsverdi: t.tilbudsverdi, tilbudsfrist: t.tilbudsfrist, tjenester: t.tjenester || [], aktuelle: t.aktuelle || [],
+    };
+  }).sort((a, b) => a.navn.localeCompare(b.navn, 'nb'));
+}

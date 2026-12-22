@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 
-const NAVN: Record<string, string> = { maritim: 'WA Maritim', kritisk: 'WA Kritisk infrastruktur', pa: 'WA Public Affairs' };
+const NAVN: Record<string, string> = { helse: 'WA Helse', maritim: 'WA Maritim', kritisk: 'WA Kritisk infrastruktur', pa: 'WA Public Affairs' };
 
 export default function Login() {
   const [pw, setPw] = useState('');
@@ -14,7 +14,7 @@ export default function Login() {
       <div className="login-boks">
         <img className="login-logo" src="/wa-logo-hvit.svg" alt="Wergeland/Apenes" width={320} height={21} />
         <p className="eyebrow">Internt verktøy</p>
-        <h1>{NAVN[til] || 'WA Helse'}</h1>
+        <h1>{NAVN[til] || 'WA Intern'}</h1>
         <form
           onSubmit={async (e) => {
             e.preventDefault();

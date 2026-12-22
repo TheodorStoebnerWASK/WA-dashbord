@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { finnTeam, team, type TeamPerson } from '@/lib/team';
 import type { KundeInfo, KundeStatus, PitchFase } from '@/lib/types';
-import { FASE_NAVN, FASE_FARGE } from '../KundeKontakter';
+import { FASE_NAVN, FASE_FARGE } from '@/lib/salgsfaser';
 import { iso } from '../kunder';
 
 export { FASE_NAVN, FASE_FARGE };

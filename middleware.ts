@@ -11,7 +11,7 @@ export async function middleware(req: NextRequest) {
   // Innlogget på et annet dashbord: gå dit i stedet for å vise innloggingen
   if (har.length && req.nextUrl.pathname === '/') { url.pathname = STI[har[0]]; return NextResponse.redirect(url); }
   url.pathname = '/login';
-  if (trenger && trenger !== 'helse') url.searchParams.set('til', trenger);
+  if (trenger && trenger !== 'intern' && req.nextUrl.pathname !== '/') url.searchParams.set('til', trenger);
   return NextResponse.redirect(url);
 }
 

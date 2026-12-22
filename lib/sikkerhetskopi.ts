@@ -7,7 +7,7 @@ import { TESTFIL } from './kundeLager';
 import { lesJson } from './blobJson';
 import type { KundeInfo } from './types';
 
-export const FILER = ['kunder/kunder.json', 'kunder/maritim.json', 'kunder/kritisk.json', 'marked/ekstra.json'];
+export const FILER = ['kunder/kunder.json', 'kunder/maritim.json', 'kunder/kritisk.json', 'kunder/pa.json', 'marked/ekstra.json', 'marked/ekstra-maritim.json', 'marked/ekstra-kritisk.json', 'intern/data.json'];
 const PREFIKS = 'sikkerhetskopi/';
 const BEHOLD = 60;
 

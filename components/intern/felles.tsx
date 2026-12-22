@@ -1,0 +1,178 @@
+'use client';
+// WA Intern: felles data, navigasjon og små byggeklosser.
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { finnTeam } from '@/lib/team';
+import { FASE_FARGE, FASE_NAVN } from '@/lib/salgsfaser';
+import type { KundeInfo, KundeStatus, PitchFase } from '@/lib/types';
+import { niva, NIVA_NAVN, plussDager } from '@/lib/intern/kapasitet';
+import { sektorInfo, type InternSektor, type InternSvar, type Radgiver, type Virksomhet } from '@/lib/intern/typer';
+import { oppgave } from '../visninger/ks/felles';
+
+const NAVN = 'wa-helse-navn'; // samme valg som i dashbordene
+export const mittNavn = () => { try { return localStorage.getItem(NAVN) || ''; } catch { return ''; } };
+export const settMittNavn = (n: string) => { try { localStorage.setItem(NAVN, n); } catch { /* ok */ } window.dispatchEvent(new Event('wa-meg')); };
+export function useMeg() {
+  const [navn, sett] = useState('');
+  useEffect(() => { const f = () => sett(mittNavn()); f(); window.addEventListener('wa-meg', f); return () => window.removeEventListener('wa-meg', f); }, []);
+  return navn;
+}
+
+export type Lagre = (b: Record<string, unknown>) => Promise<{ ok: boolean; id?: string; fantes?: boolean }>;
+interface Ctx { d: InternSvar; lagre: Lagre; feil: string; settFeil: (t: string) => void; lagrer: boolean }
+const InternCtx = createContext<Ctx | null>(null);
+export const useIntern = () => useContext(InternCtx)!;
+
+export function InternProvider({ children }: { children: ReactNode }) {
+  const [d, setD] = useState<InternSvar | null>(null);
+  const [feil, settFeil] = useState('');
+  const [lagrer, setLagrer] = useState(false);
+  const hent = useCallback(async () => {
+    const r = await fetch('/api/intern', { cache: 'no-store' });
+    if (r.status === 401) { location.href = '/login'; return; }
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j) throw new Error(j?.feil);
+    setD(j);
+  }, []);
+  useEffect(() => {
+    hent().catch((e) => settFeil(e.message || 'Kunne ikke hente dataene.'));
+    // Flere jobber samtidig: hent på nytt når man kommer tilbake til fanen
+    const f = () => { if (document.visibilityState === 'visible') hent().catch(() => {}); };
+    document.addEventListener('visibilitychange', f);
+    return () => document.removeEventListener('visibilitychange', f);
+  }, [hent]);
+  const lagre: Lagre = useCallback(async (b) => {
+    setLagrer(true);
+    try {
+      const r = await fetch('/api/intern', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ av: mittNavn(), ...b }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { settFeil(j.feil || `Kunne ikke lagre (feil ${r.status}).`); return { ok: false }; }
+      settFeil(''); setD(j.data);
+      return { ok: true, id: j.id, fantes: j.fantes };
+    } catch { settFeil('Fikk ikke kontakt med serveren. Sjekk nettet og prøv igjen.'); return { ok: false }; }
+    finally { setLagrer(false); }
+  }, []);
+  if (!d) return feil
+    ? <div className="laster lastefeil">{feil}<button className="knapp knapp-lys" onClick={() => location.reload()}>Prøv igjen</button></div>
+    : <div className="laster"><span className="spinner" /> Laster WA Intern …</div>;
+  if (!d.aktivert) return <div className="laster lastefeil">Lagringen i Vercel er ikke koblet til. Kundedata, kapasitet og prosjekter vises når den er på plass.</div>;
+  return <InternCtx.Provider value={{ d, lagre, feil, settFeil, lagrer }}>{children}</InternCtx.Provider>;
+}
+
+// ---------- Adresser ----------
+export const lesHash = () => (typeof location === 'undefined' ? [] : location.hash.slice(1).split('/').map((x) => { try { return decodeURIComponent(x); } catch { return x; } }));
+export const til = (...ledd: string[]) => '#' + ledd.map(encodeURIComponent).join('/');
+export const ga = (...ledd: string[]) => { location.hash = til(...ledd).slice(1); window.scrollTo({ top: 0 }); };
+
+// ---------- Tekst og tall ----------
+export const datoKort = (s?: string) => (s ? new Date(s.slice(0, 10) + 'T12:00').toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', ...(s.slice(0, 4) !== String(new Date().getFullYear()) ? { year: 'numeric' } : {}) }) : '');
+export const kr = (n?: number) => (n == null ? '' : `${Math.round(n).toLocaleString('nb-NO')} kr`);
+export const pst = (n: number | null) => (n == null ? '–' : `${Math.round(n * 100)} %`);
+export const timer = (n: number) => `${n.toLocaleString('nb-NO', { maximumFractionDigits: 1 })} t`;
+export const dagerTil = (fra: string, dato: string) => Math.round((Date.parse(dato) - Date.parse(fra)) / 864e5);
+export const omDager = (n: number) => (n === 0 ? 'I dag' : n === 1 ? 'I morgen' : n > 1 ? `${n} dager` : n === -1 ? '1 dag siden' : `${-n} dager siden`);
+export const STATUS_NAVN: Record<KundeStatus, string> = { kunde: 'Kunde', prospekt: 'Prospekt', tidligere: 'Tidligere kunde' };
+export const STATUS_FARGE: Record<KundeStatus, string> = { kunde: '#1F7A52', prospekt: '#22709E', tidligere: '#6F6B62' };
+/** Fasene i salgsprosessen, i rekkefølge. */
+export const PIPELINE: PitchFase[] = ['aktuell', 'kontaktet', 'mote', 'avholdt', 'tilbud'];
+
+/** Salgsoppgaven for virksomheten, med samme regler som i dashbordene. */
+export const oppgaveFor = (v: Virksomhet, idag: string) => oppgave({ status: v.status, fase: v.fase, ansvarlig: v.ansvarlige[0], moter: v.moter as unknown as KundeInfo['moter'], sistKontakt: v.sistKontakt, avtaltMote: v.avtaltMote, nesteSteg: v.nesteSteg, nesteDato: v.nesteDato, endret: v.endret, notater: [] }, idag);
+
+// ---------- Byggeklosser ----------
+export const Merke = ({ tekst, farge }: { tekst: string; farge: string }) => <span className="wi-merke" style={{ color: farge, borderColor: farge }}>{tekst}</span>;
+export function StatusMerke({ v }: { v: Pick<Virksomhet, 'status' | 'fase'> }) {
+  const vis = v.fase && v.fase !== 'vunnet';
+  return <span className="wi-merker">{v.status && <Merke tekst={STATUS_NAVN[v.status]} farge={STATUS_FARGE[v.status]} />}{vis && <Merke tekst={FASE_NAVN[v.fase!]} farge={FASE_FARGE[v.fase!]} />}{!v.status && !vis && <span className="dempet">Ikke satt</span>}</span>;
+}
+export const SektorMerke = ({ s }: { s: InternSektor }) => { const x = sektorInfo(s)!; return <span className="wi-sektor" style={{ color: x.farge, background: `${x.farge}14` }}>{x.kort}</span>; };
+
+/** Rådgiver ut fra id eller fritt navn fra kunderegistrene. */
+export function finnR(liste: Radgiver[], t?: string) {
+  if (!t) return undefined;
+  const x = finnTeam(t)?.id;
+  return liste.find((r) => r.id === t || r.id === x || r.fullt.toLowerCase() === t.toLowerCase() || r.navn.toLowerCase() === t.toLowerCase());
+}
+export function Person({ t, str = 24, navn = true, lenke = false }: { t?: string; str?: number; navn?: boolean; lenke?: boolean }) {
+  const { d } = useIntern();
+  if (!t) return <span className="dempet">Ingen</span>;
+  const r = finnR(d.radgivere, t);
+  const vis = r?.navn || finnTeam(t)?.navn || t;
+  const inn = <>
+    {r?.bilde ? <img className="avatar" src={`/team/${r.id}.jpg`} alt={navn ? '' : vis} title={r.fullt} width={str} height={str} />
+      : <span className="avatar tom" style={{ width: str, height: str, fontSize: str * 0.4 }} title={r?.fullt || t} aria-hidden={navn}>{vis.slice(0, 2)}</span>}
+    {navn && <span>{vis}</span>}
+  </>;
+  return lenke && r ? <a className="wi-person" href={til('kapasitet', 'radgivere', r.id)}>{inn}</a> : <span className="wi-person">{inn}</span>;
+}
+/** Velg rådgiver. «som» styrer om id eller navn lagres (kunderegistrene bruker navn). */
+export function PersonValg({ verdi, sett, som = 'id', tom = 'Ingen' }: { verdi?: string; sett: (v: string) => void; som?: 'id' | 'navn'; tom?: string }) {
+  const { d } = useIntern();
+  const r = finnR(d.radgivere, verdi);
+  return (
+    <select value={r ? r[som] : verdi || ''} onChange={(e) => sett(e.target.value)}>
+      <option value="">{tom}</option>
+      {verdi && !r && <option value={verdi}>{verdi}</option>}
+      {d.radgivere.map((x) => <option key={x.id} value={x[som]}>{x.fullt}</option>)}
+    </select>
+  );
+}
+export const Felt = ({ etikett, children, bred }: { etikett: string; children: ReactNode; bred?: boolean }) => <label className={`wi-felt${bred ? ' bred' : ''}`}><span>{etikett}</span>{children}</label>;
+
+export function Panel({ tittel, lukk, children }: { tittel: string; lukk: () => void; children: ReactNode }) {
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => { if (e.key === 'Escape') lukk(); };
+    document.addEventListener('keydown', f);
+    return () => document.removeEventListener('keydown', f);
+  }, [lukk]);
+  return (
+    <div className="panel-bakgrunn" onMouseDown={(e) => { if (e.target === e.currentTarget) lukk(); }}>
+      <aside className="panel wi-panel" role="dialog" aria-modal="true" aria-label={tittel}>
+        <button className="panel-lukk" onClick={lukk} aria-label="Lukk">×</button>
+        <h2 className="reg-tittel">{tittel}</h2>
+        {children}
+      </aside>
+    </div>
+  );
+}
+/** Lagre-rad nederst i et skjema, med feilmelding fra serveren. */
+export function Handling({ tekst = 'Lagre', sperret, children }: { tekst?: string; sperret?: boolean; children?: ReactNode }) {
+  const { lagrer, feil } = useIntern();
+  return <><div className="reg-handling"><button className="knapp" disabled={lagrer || sperret}>{lagrer ? 'Lagrer …' : tekst}</button>{children}</div>{feil && <p className="feilmelding" role="alert">{feil}</p>}</>;
+}
+export const Tomt = ({ children }: { children: ReactNode }) => <p className="wi-tomt">{children}</p>;
+
+/** Belastning som søyle. 100 prosent er streken; det over vises i rødt. */
+export function Soyle({ andel, etikett }: { andel: number | null; etikett?: string }) {
+  if (andel == null) return <span className="dempet liten-tekst">Borte</span>;
+  const n = niva(andel);
+  return (
+    <span className="wi-soyle" title={`${etikett ? etikett + ': ' : ''}${pst(andel)}, ${NIVA_NAVN[n].toLowerCase()}`}>
+      <span className="wi-spor"><span className={`wi-fyll ${n}`} style={{ width: `${Math.min(andel, 1) * 100}%` }} /></span>
+      <b className={n}>{pst(andel)}</b>
+    </span>
+  );
+}
+
+// ---------- Frister ----------
+export interface Frist { dato: string; type: 'Tilbudsfrist' | 'Kundemøte' | 'Leveranse' | 'Oppfølging'; hvem?: string; hva: string; kunde?: string; href: string }
+export const FRIST_STIL: Record<Frist['type'], { ikon: string; farge: string }> = { Tilbudsfrist: { ikon: 'dokument', farge: '#7A4FB0' }, Kundemøte: { ikon: 'kalender', farge: '#A35714' }, Leveranse: { ikon: 'mal', farge: '#1F7A52' }, Oppfølging: { ikon: 'samtale', farge: '#22709E' } };
+/** Alt med dato på tvers av kunder og prosjekter. Passerte leveranser og oppfølginger blir stående i 30 dager. */
+export function frister(d: InternSvar, dager = 21): Frist[] {
+  const slutt = plussDager(d.idag, dager), start = plussDager(d.idag, -30);
+  const ut: Frist[] = [];
+  for (const v of d.virksomheter) {
+    const href = til('kunder', 'profil', v.id);
+    if (v.tilbudsfrist && v.tilbudsfrist >= d.idag) ut.push({ dato: v.tilbudsfrist, type: 'Tilbudsfrist', hvem: v.ansvarlige[0], hva: v.navn, href });
+    const m = v.moter.filter((x) => x.dato >= d.idag);
+    for (const x of m) ut.push({ dato: x.dato, type: 'Kundemøte', hvem: x.ansvarlig || x.deltakere?.split(',')[0] || v.ansvarlige[0], hva: v.navn, kunde: x.tema !== 'Møte' ? x.tema : undefined, href });
+    if (v.nesteMote && !m.some((x) => x.dato === v.nesteMote)) ut.push({ dato: v.nesteMote, type: 'Kundemøte', hvem: v.ansvarlige[0], hva: v.navn, href });
+    if (v.nesteDato && v.status !== 'tidligere' && v.fase !== 'ikke-na') ut.push({ dato: v.nesteDato, type: 'Oppfølging', hvem: v.ansvarlige[0], hva: v.navn, kunde: v.nesteSteg, href });
+  }
+  for (const p of d.prosjekter) if (p.status !== 'ferdig' && p.status !== 'pause') for (const l of p.leveranser) if (!l.ferdig && l.dato) ut.push({ dato: l.dato, type: 'Leveranse', hvem: l.ansvarlig || p.ansvarlig, hva: l.tittel, kunde: [p.navn, p.kundeNavn].filter(Boolean).join(' · '), href: til('prosjekter', 'oppdrag', p.id) });
+  return ut.filter((x) => x.dato >= start && x.dato <= slutt).sort((a, b) => a.dato.localeCompare(b.dato));
+}
+/** Kundemøter i en periode, også avtalte møter uten egen møteregistrering. */
+export const moterI = (d: InternSvar, fra: string, tilOgMed: string) => d.virksomheter.flatMap((v) => {
+  const m = v.moter.filter((x) => x.dato >= fra && x.dato <= tilOgMed).map((x) => ({ v, m: x as { dato: string; tid?: string; tema: string; deltakere?: string; ansvarlig?: string; sted?: string } }));
+  return v.avtaltMote && v.avtaltMote >= fra && v.avtaltMote <= tilOgMed && !m.some((x) => x.m.dato === v.avtaltMote) ? [...m, { v, m: { dato: v.avtaltMote, tema: 'Avtalt møte', ansvarlig: v.ansvarlige[0] } }] : m;
+}).sort((a, b) => (a.m.dato + (a.m.tid || '')).localeCompare(b.m.dato + (b.m.tid || '')));
