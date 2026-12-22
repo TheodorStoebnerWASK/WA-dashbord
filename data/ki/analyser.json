@@ -5840,10 +5840,151 @@
    "endringer": [],
    "nokkeltall": [],
    "kostnad": 0.001259
+  },
+  "maritim:u-691d003af765": {
+   "sak": "u-691d003af765",
+   "plattform": "maritim",
+   "signaler": [
+    "u-691d003af765"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-691d003af765",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-22",
+   "ingenFunn": false,
+   "overskrift": "",
+   "hvaSkjer": "Selskapet har registrert ny aksjekapital i Foretaksregisteret etter en privat plassering med brutto proceeds tilsvarende 60 mill. USD, varslet 15. desember 2026. Meldingen bekrefter gjennomføring, men ikke formål, kjøpere eller bruk av midlene.",
+   "konsekvenser": "Kapitalen styrker balansen og kan finansiere nye fartøy eller refinansiering, men dokumentet sier ikke hva midlene skal brukes til. Ny aksjekapital kan endre eierstrukturen for en børsnotert rederikonsern.",
+   "behov": "Kommunikasjonsunderlag om kapitalinnhentingen og investorkommunikasjon rundt bruk av midlene, dersom selskapet ønsker å følge opp investorinteressen.",
+   "hvorforNaa": "Registrering av ny aksjekapital på årsslutt markerer at plasseringen er ferdigstilt og kan gi grunnlag for investorkontakt før nytt år.",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [
+    "Finans- og investorkommunikasjon",
+    "Rapporter, faktaark og kommunikasjonsunderlag"
+   ],
+   "vindu": "aktuell mulighet",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": true,
+   "status": "vedtatt endring",
+   "aktor": "annen",
+   "selskaper": [
+    {
+     "orgnr": "920662838",
+     "navn": "Klaveness Combination Carriers",
+     "hvorfor": "Selskapet er mottaker av kapitalen og registrerer ny aksjekapital; kobling til egen kapitalinnhenting er dokumentert i meldingen.",
+     "art": "mulighet",
+     "kobling": "dokumentert"
+    }
+   ],
+   "avviste": [],
+   "berorteTyper": [
+    "børsnoterte rederier",
+    "investorer i selskapet"
+   ],
+   "prioritet": "lav",
+   "prioritetGrunn": "Rutinemessig registrering etter kjent plassering; ingen kjent konflikt eller omdømmerisiko.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "middels",
+   "kilde": {
+    "utdrag": "u-691d003af765",
+    "sitat": "Klaveness Combination Carriers ASA   New share capital registered. Oslo, 22 December 2026: Reference is made to the stock exchange announcement published by Klaveness Combination Carriers ASA (the \"Company\") on 15 December 2026 regarding the successful completion of a private placement with gross proceeds of the NOK equivalent of USD 60 million (the \"Private Placement\").",
+    "dok": "u-691d003af765"
+   },
+   "usikkerhet": {
+    "fakta": "Meldingen bekrefter registrering av ny aksjekapital etter privat plassering med brutto proceeds tilsvarende 60 mill. USD.",
+    "mulig": "Midlene kan brukes til flåteinvesteringer eller gjeldsreduksjon, men dette er ikke oppgitt i kilden.",
+    "vurdering": "Grunnlaget er kun ingress. Om det finnes behov for rådgivning avhenger av bruk av midlene og om selskapet vil kommunisere med investorer om dem. Ikke oppgitt i kilden: kjøpere, pris per aksje og formål."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [
+    {
+     "verdi": "USD 60 million",
+     "hva": "Brutto proceeds fra privat plassering (NOK-ekvivalent)"
+    }
+   ],
+   "kostnad": 0.001217
+  },
+  "maritim:u-58a194f82061": {
+   "sak": "u-58a194f82061",
+   "plattform": "maritim",
+   "signaler": [
+    "u-58a194f82061"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-58a194f82061",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-22",
+   "ingenFunn": false,
+   "overskrift": "Havila Shipping selger subsea-fartøy, innløser obligasjonslån og gjør delvis oppgjør i bankstrid",
+   "hvaSkjer": "Havila Shipping har solgt fartøyet Havila Subsea til et selskap eid av Havila Holding AS. Samtidig innløses et obligasjonslån og det gjøres delvis oppgjør i tvistesaken med bankene.",
+   "konsekvenser": "Salget og innløsningen reduserer gjeld og flåte, og endrer eierskapet til et fartøy mellom beslektede selskaper. Oppgjøret i bankstriden kan påvirke kreditorrelasjoner og videre forhandlinger.",
+   "behov": "Kommunikasjonsrådgivning og interessentkartlegging rundt bankstriden og forholdet til obligasjonseiere, samt kommunikasjon om transaksjonen til investorer og media.",
+   "hvorforNaa": "Transaksjonene er gjennomført samme dag og delvis oppgjør i bankstrid kan skape behov for kommunikasjon til kreditorer og marked nå.",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [
+    "Krise- og omdømmehåndtering",
+    "Finans- og investorkommunikasjon",
+    "Interessent- og maktkartlegging"
+   ],
+   "vindu": "aktuell mulighet",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": true,
+   "status": "vedtatt endring",
+   "aktor": "annen",
+   "selskaper": [
+    {
+     "orgnr": "882811972",
+     "navn": "Havila Shipping",
+     "hvorfor": "Selskapet selger fartøy, innløser obligasjonslån og er part i tvist med banker; transaksjonene er dokumentert i meldingen.",
+     "art": "risiko",
+     "kobling": "dokumentert"
+    }
+   ],
+   "avviste": [],
+   "berorteTyper": [
+    "obligasjonseiere",
+    "banker i tvisten",
+    "investorer"
+   ],
+   "prioritet": "middels",
+   "prioritetGrunn": "Flere samtidige transaksjoner med nære parter og en pågående bankstrid gir omdømme- og investorkommunikasjonsbehov.",
+   "betydning": "middels",
+   "hast": "middels",
+   "sikkerhet": "middels",
+   "kilde": {
+    "utdrag": "u-58a194f82061",
+    "sitat": "Transaksjonen er gjort på markedsmessige betingelser hvor eksterne verdivurderinger er lagt til grunn for verdifastsettelsen.",
+    "dok": "u-58a194f82061"
+   },
+   "usikkerhet": {
+    "fakta": "Havila Shipping har i dag solgt Havila Subsea til selskap eiet av Havila Holding AS; transaksjonen er gjort på markedsmessige betingelser med eksterne verdivurderinger.",
+    "mulig": "Salget kan gi likviditet til oppgjør med banker og innløsning av obligasjonslån, men kilden oppgir ikke beløp eller vilkår for oppgjøret.",
+    "vurdering": "Grunnlaget er kun ingress. Ikke oppgitt i kilden: pris, beløp på obligasjonsinnløsning, omfang av oppgjøret med bankene og vilkår for tvisten. Vurder om nære parter-forholdet skaper behov for ekstra forklaring overfor kreditorer."
+   },
+   "historisk": false,
+   "varsle": true,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.001217
   }
  },
  "ko": {
-  "tid": "2026-12-22T08:10:40.362Z",
+  "tid": "2026-12-22T13:12:03.854Z",
   "antall": 0,
   "saker": []
  }
