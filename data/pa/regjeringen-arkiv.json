@@ -69518,7 +69518,7 @@
   "feed": "Nyhet"
  },
  "3176869": {
-  "dep": 709,
+  "dep": 298,
   "tittel": "Invitasjon: 50 år med ansvarlig næringsliv – jubileumsmarkering av OECDs retningslinjer",
   "beskrivelse": "I 2026 er det 50 år siden OECDs retningslinjer for flernasjonale selskaper om ansvarlig næringsliv ble vedtatt – den mest anerkjente standarden for ansvarlig næringsliv globalt. Tirsdag 27. oktober markeres jubileet i Regjeringskvartalet.",
   "lenke": "https://www.regjeringen.no/no/aktuelt/50-ar-med-ansvarlig-naringsliv-jubileumsmarkering-av-oecds-retningslinjer/id3176869/",
@@ -76151,6 +76151,15 @@
   "type": "Nyhet",
   "feed": "Nyhet"
  },
+ "3197962": {
+  "dep": 298,
+  "tittel": "Regjeringa styrkjer innsatsen mot ungdomskriminalitet i Nord-Noreg",
+  "beskrivelse": "Regjeringa utvidar tilbodet om multisystemisk terapi (MST) med 8,5 millionar kroner i 2027. Midlane skal gå til eit nytt team i Hålogaland. MST-teamet skal gi skreddarsydd hjelp til ungdom som driv med kriminalitet eller har andre alvorlege utfordringar.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/regjeringa-styrkjer-innsatsen-mot-ungdomskriminalitet-i-nord-noreg/id3197962/",
+  "dato": "2026-12-22T09:53:13.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
  "3197963": {
   "dep": 750,
   "tittel": "Endringar i lover og regler frå 1. januar 2027 frå Energidepartementet",
@@ -76565,6 +76574,24 @@
   "beskrivelse": "Valgobservatørene som overvar stortingsvalget i 2025 mener valget ble godt gjennomført og profesjonelt organisert, men at vi blant annet bør vurdere ulike former for valgkampregulering og jobbe for økt politisk representasjon blant personer med funksjonsnedsettelser. Departementet har nå svart ut de 15 anbefalingene fra ODIHR.",
   "lenke": "https://www.regjeringen.no/no/aktuelt/departementet-svarer-ut-anbefalingene-fra-valgobservasjon-av-stortingsvalget-i-2025/id3198421/",
   "dato": "2026-12-22T08:54:39.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198455": {
+  "dep": 709,
+  "tittel": "Regulering av fisket etter kolmule i 2027",
+  "beskrivelse": "I kyststatsforhandlingane om kolmule vart det semje om å fastsetje ein totalkvote (TAC) på 1 064 191 tonn kolmule i 2027. Kvotenivået er i tråd med rådet frå Det internasjonale havforskingsrådet (ICES).",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/regulering-av-fisket-etter-kolmule-i-2027/id3198455/",
+  "dato": "2026-12-22T09:35:28.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198458": {
+  "dep": 709,
+  "tittel": "Regulering av torsk, hyse og sei i nord i 2027",
+  "beskrivelse": "Nærings- og fiskeridepartementet har fastsett forskrift om reguleringa av torsk, hyse og sei nord for 62 grader nord i 2027. Reguleringa byggjer i hovudsak på ordningane frå i år.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/regulering-av-torsk-hyse-og-sei-i-nord-i-2027/id3198458/",
+  "dato": "2026-12-22T10:42:52.000Z",
   "type": "Nyhet",
   "feed": "Nyhet"
  }
