@@ -60799,7 +60799,7 @@
   "feed": "Nyhet"
  },
  "3163942": {
-  "dep": 504,
+  "dep": 421,
   "tittel": "Vestre samler rus- og psykisk helse-feltet til møte",
   "beskrivelse": "Helse- og omsorgsminister Jan Christian Vestre inviterer Rusfeltets hovedorganisasjon til møte om situasjonen for mennesker med samtidige rusmiddellidelser og alvorlige psykiske lidelser (ROP).",
   "lenke": "https://www.regjeringen.no/no/aktuelt/vestre-samler-rus-og-psykisk-helse-feltet-til-mote/id3163942/",
@@ -76556,6 +76556,15 @@
   "beskrivelse": "Regjeringen gjør endringer i hvilke anlegg som omfattes av analyseplikten knyttet til utnyttelse av overskuddsvarme, samt hvilke anlegg som må utnytte overskuddsvarme dersom analysen viser at det er lønnsomt.",
   "lenke": "https://www.regjeringen.no/no/aktuelt/endrer-forskriften-om-utnyttelse-av-overskuddsvarme/id3198412/",
   "dato": "2026-12-21T18:56:47.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198421": {
+  "dep": 504,
+  "tittel": "Departementet svarer ut anbefalingene fra valgobservasjon av stortingsvalget i 2025",
+  "beskrivelse": "Valgobservatørene som overvar stortingsvalget i 2025 mener valget ble godt gjennomført og profesjonelt organisert, men at vi blant annet bør vurdere ulike former for valgkampregulering og jobbe for økt politisk representasjon blant personer med funksjonsnedsettelser. Departementet har nå svart ut de 15 anbefalingene fra ODIHR.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/departementet-svarer-ut-anbefalingene-fra-valgobservasjon-av-stortingsvalget-i-2025/id3198421/",
+  "dato": "2026-12-22T08:54:39.000Z",
   "type": "Nyhet",
   "feed": "Nyhet"
  }
