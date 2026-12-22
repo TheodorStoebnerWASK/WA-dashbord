@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="185" height="185" viewBox="0 0 185 185">
+  <defs>
+    <clipPath id="clip-Pharma_P">
+      <rect width="185" height="185"/>
+    </clipPath>
+  </defs>
+  <g id="Pharma_P" data-name="Pharma P" clip-path="url(#clip-Pharma_P)">
+    <g id="Group_1014" data-name="Group 1014" transform="translate(0.191 20)">
+      <path id="Path_1398" data-name="Path 1398" d="M12.35,11.773H34.561V56.194c-7.4,0-14.931,0-22.211-.173V11.773ZM34.561,82.922V127.2H12.35V79.343c7.206,1.53,14.684,2.665,22.31,3.578Z" transform="translate(18.128 17.023)" fill="#005fe3" fill-rule="evenodd"/>
+      <path id="Path_1399" data-name="Path 1399" d="M37.6,11.685H59.81V49.3a159.4,159.4,0,0,1-16.831,3.578l-5.479.74V11.66ZM59.81,83.524v43.583H37.6v-42.3c7.675-.148,15.2-.568,22.31-1.283Z" transform="translate(55.045 17.111)" fill="#005fe3" fill-rule="evenodd"/>
+      <path id="Path_1400" data-name="Path 1400" d="M0,78.969c23.247,1.851,64.436,3.43,99.184-1.6,39.708-5.8,61.228-20.878,60.759-36.031C158.61,3.205,62.733.318,34.131,2.736c44.644-5.4,78.7-2.344,102.861,5.207,62.635,19.595,62.413,69.1-4.738,82.575C87.659,99.526,29.392,92.493,0,78.969Z" transform="translate(0 -0.002)" fill="#005fe3" fill-rule="evenodd"/>
+    </g>
+  </g>
+</svg>

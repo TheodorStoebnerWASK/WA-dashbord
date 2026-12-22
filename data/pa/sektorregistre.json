@@ -5,7 +5,7 @@
   "under": "datasenter",
   "tekst": "Registrert datasenteroperatør hos Nkom",
   "alltidMed": true,
-  "hentet": "2026-12-17",
+  "hentet": "2026-12-22",
   "enheter": [
    {
     "orgnr": "933664295",
@@ -18,10 +18,6 @@
    {
     "orgnr": "927050188",
     "navn": "TYDAL DATA CENTER AS"
-   },
-   {
-    "orgnr": "983450342",
-    "navn": "TUSSA IKT AS"
    },
    {
     "orgnr": "999648274",
@@ -62,10 +58,6 @@
     "navn": "SKYGARD AS"
    },
    {
-    "orgnr": "935496624",
-    "navn": "SKYGARD 2 AS"
-   },
-   {
     "orgnr": "922735573",
     "navn": "SI OSL 04 AS"
    },
@@ -84,10 +76,6 @@
    {
     "orgnr": "981663322",
     "navn": "SI OSL 01 AS"
-   },
-   {
-    "orgnr": "933054365",
-    "navn": "REN RØROS DIGITAL AS"
    },
    {
     "orgnr": "928431096",
@@ -256,11 +244,6 @@
     "navn": "ASP DATA CENTER AS"
    },
    {
-    "orgnr": "935798973",
-    "navn": "ARCTIC FLUX AS",
-    "merknad": "Kryptoutvinning: 95% av forbruk"
-   },
-   {
     "orgnr": "936306225",
     "navn": "AKVATECHNIC AS"
    }
@@ -272,7 +255,7 @@
   "under": "energi",
   "tekst": "Omsetningskonsesjon hos RME",
   "alltidMed": false,
-  "hentet": "2026-12-17",
+  "hentet": "2026-12-22",
   "enheter": [
    {
     "orgnr": "830005412",
@@ -368,6 +351,11 @@
     "orgnr": "939984194",
     "navn": "ALVDAL KOMMUNE",
     "merknad": "Kommune: videresalg av konsesjonskraft"
+   },
+   {
+    "orgnr": "838610102",
+    "navn": "AMP ALGO S.R.O.NUF",
+    "merknad": "Utenlandsk foretak uten rapportering til Brønnøysundregisteret: kraftomsetning"
    },
    {
     "orgnr": "828987712",
@@ -3335,6 +3323,11 @@
     "merknad": "Omsetningsvirksomhet: kraftproduksjon"
    },
    {
+    "orgnr": "932550296",
+    "navn": "SIGPACK AS",
+    "merknad": "Kraftleverandør"
+   },
+   {
     "orgnr": "935298997",
     "navn": "SIMSFOSSEN AS",
     "merknad": "Produksjon med begrenset omfang: kraftproduksjon"
@@ -3458,6 +3451,11 @@
     "orgnr": "915637353",
     "navn": "SKS PRODUKSJON AS",
     "merknad": "Omsetningsvirksomhet: kraftomsetning, kraftproduksjon"
+   },
+   {
+    "orgnr": "938629218",
+    "navn": "SKYE AB NUF",
+    "merknad": "Spesialvilkår: aggregator"
    },
    {
     "orgnr": "929915690",
