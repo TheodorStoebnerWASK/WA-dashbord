@@ -15,6 +15,9 @@ import { HELSE_PROSESSER, prosessFrister, prosessStatus, type ProsessStatus } fr
 import type { AccessData, MarkedData } from '@/lib/types';
 import { KortListe, PolRad, sakLenke } from './felles';
 import { KalKortListe } from './Oversikt';
+import { IkonFlis, PROSESS_STIL } from './Ikon';
+
+const stil = (id: string) => PROSESS_STIL[id] || { ikon: 'dokument', farge: '#5E5B55' };
 
 export function useProsesser() {
   const { data } = useData();
@@ -40,8 +43,8 @@ export function PolitikkUnderUtvikling() {
 
 function ProsessKort({ s, apne }: { s: ProsessStatus; apne: () => void }) {
   return (
-    <li className="ms-prosess">
-      <h3><a href={`#politikk/utvikling/${s.p.id}`} onClick={(e) => { e.preventDefault(); apne(); }}>{s.p.navn}</a></h3>
+    <li className="ms-prosess" style={{ borderTop: `4px solid ${stil(s.p.id).farge}` }}>
+      <h3 className="med-ikon"><IkonFlis {...stil(s.p.id)} str={36} /><a href={`#politikk/utvikling/${s.p.id}`} onClick={(e) => { e.preventDefault(); apne(); }}>{s.p.navn}</a></h3>
       <p className="dempet liten-tekst">{s.p.ansvarlig}{s.sist ? `. Siste aktivitet ${datoKort(s.sist.slice(0, 10))}` : ''}</p>
       <p className="liten-tekst">{s.p.hva}</p>
       <p className="liten-tekst">
@@ -68,7 +71,7 @@ function ProsessSide({ s, tilbake }: { s: ProsessStatus; tilbake: () => void }) 
   return (
     <div className="pol-utvikling-side">
       <button className="lenkeknapp" onClick={tilbake}>← Alle områder</button>
-      <h2>{s.p.navn}</h2>
+      <h2 className="med-ikon"><IkonFlis {...stil(s.p.id)} str={44} />{s.p.navn}</h2>
       <p>{s.p.hva}</p>
       <dl className="fakta-liste">
         <dt>Ansvarlig</dt><dd>{s.p.ansvarlig}{s.p.etater.length ? `. Også: ${s.p.etater.join(', ')}` : ''}</dd>

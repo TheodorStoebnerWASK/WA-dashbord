@@ -3018,3 +3018,32 @@ body.pa-app .rd-prosess-felt dt { font-weight: 600; color: var(--text-primary); 
 .ms-treff { margin: 6px 0 0; padding-left: 18px; font-size: 0.88rem; display: grid; gap: 4px; }
 .ms-varsel { border-left: 3px solid var(--wa-red); background: var(--wa-red-wash); padding: 8px 12px; margin-bottom: 16px; border-radius: 4px; }
 .ms-varsel ul { margin: 4px 0 0; padding-left: 18px; }
+
+/* ---------- Politikk › Oversikt: farger, ikoner og bilder ---------- */
+.pol-ikonflis { display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; flex: none; }
+.pol-tall { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-3); margin-bottom: var(--space-7); }
+.pol-tallflis { display: grid; grid-template-columns: auto 1fr; align-content: start; column-gap: 12px; align-items: center; text-align: left; background: var(--surface-card); border: 1px solid var(--border-subtle); border-top: 4px solid; padding: var(--space-4); color: inherit; cursor: pointer; transition: var(--transition-ui); }
+.pol-tallflis:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); transform: translateY(-1px); }
+.pol-tallflis .pol-ikonflis { grid-row: 1 / span 1; }
+.pol-tallflis-tall { font: var(--type-display-2); font-size: 40px; line-height: 1; letter-spacing: var(--tracking-display); }
+.pol-tallflis-etikett { grid-column: 1 / -1; margin-top: var(--space-3); color: var(--text-primary); font-weight: 500; }
+.pol-tallflis-hint { grid-column: 1 / -1; font: var(--type-body-sm); color: var(--text-muted); }
+.helse .viktig-kort--bilde { display: grid; grid-template-columns: 56px 1fr; gap: var(--space-4); border-left: 4px solid; }
+.avsender-bilde { position: relative; width: 56px; height: 56px; display: block; }
+.avsender-bilde > img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: center top; display: block; }
+.avsender-ikon { position: absolute; right: -4px; bottom: -4px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--surface-card); color: #fff; display: flex; align-items: center; justify-content: center; }
+.kilde-logo { display: inline-block; vertical-align: -4px; margin-right: 5px; }
+.med-ikon { display: flex; align-items: center; gap: 12px; }
+.viktig-type { display: inline-block; color: #fff; font-size: 11px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; }
+.prosess-fliser { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-3); }
+.prosess-fliser li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; background: var(--surface-card); border: 1px solid var(--border-subtle); border-left: 4px solid; padding: var(--space-3) var(--space-4); }
+.prosess-flis-navn { display: block; font-weight: 600; color: var(--text-primary); border: 0; }
+.prosess-flis-steg { display: flex; gap: 8px; align-items: center; margin: 4px 0; font: var(--type-body-sm); }
+.prosess-flis-tittel { display: block; font: var(--type-body-sm); color: var(--text-secondary); }
+.helse .kal-omrade-storting { --kf: #2F6F99; } .helse .kal-omrade-regjering { --kf: #B23A2A; } .helse .kal-omrade-legemiddel { --kf: #1F7A52; }
+.helse .kal-omrade-budsjett { --kf: #9A6D00; } .helse .kal-omrade-faste { --kf: #5B4B8A; }
+.helse .kal-kort-rad { grid-template-columns: 52px 1fr; align-items: center; }
+.helse .kal-kort-dato { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; padding: 6px 0; border-radius: 8px; color: var(--kf, var(--text-secondary)); background: color-mix(in srgb, var(--kf, #7D7A74) 12%, transparent); }
+.helse .kal-kort-dato b { font-size: 20px; font-weight: 700; }
+.helse .kal-kort-dato small { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; }
+.helse .kal-kort-dato.omtrentlig { background: none; border: 1px dashed var(--kf, var(--border-strong)); }
