@@ -44,8 +44,8 @@
     },
     {
      "id": "einnsyn-jp_01m7w7e6dce76vh3b3f9ze306b",
-     "versjon": "5",
-     "hash": "0c3ed72f2db55520"
+     "versjon": "6",
+     "hash": "e9aa0e79e0455d91"
     },
     {
      "id": "einnsyn-jp_01m8v465sxep9s0htfqc9yhnfh",
@@ -65,21 +65,22 @@
    ],
    "grunnlag": "fulltekst",
    "modell": "claude-haiku-5-5",
-   "dato": "2026-12-19",
-   "ingenFunn": false,
-   "overskrift": "Lovforslag unntar skadeforsikring fra hvitvaskingsloven og åpner for frivillig FIU-rapportering",
-   "hvaSkjer": "Prop. 37 L (2026, 2027) foreslår å unnta skadeforsikring fra hvitvaskingsloven § 4 og innføre ny § 16-2 a i finansforetaksloven om frivillig rapportering til FIU-en. Forslaget er fra Finansdepartementet, datert 11. desember 2026.",
-   "konsekvenser": "Utdragene viser ingen endring i plikter for betalingsforetak eller e-pengeforetak i kandidatlisten. Beløpsgrensen for kontanter er bare omtalt som vurdering i en arbeidsgruppe og er ikke fremmet i proposisjonen.",
-   "behov": "Ingen konkret WA-leveranse for kandidatene kan begrunnes i dette materialet.",
-   "hvorforNaa": "Proposisjonen er datert 11. desember 2026 og er nylig fremmet for Stortinget.",
+   "dato": "2026-12-22",
+   "ingenFunn": true,
+   "ingenFunnGrunn": "",
+   "overskrift": "Lovforslag om unntak for skadeforsikring fra hvitvaskingsloven og frivillig FIU-rapportering",
+   "hvaSkjer": "Finansdepartementet har lagt fram Prop. 37 L (2026, 2027) med endringer i hvitvaskingsloven, finansforetaksloven og finansavtaleloven. Forslaget unntar skadeforsikring fra hvitvaskingsloven og åpner for frivillig rapportering til FIU-en.",
+   "konsekvenser": "Skadeforsikring faller ut av hvitvaskingsreglenes kundetiltak og rapportering, noe som reduserer etterlevelseskostnadene for forsikringsaktører. Virkningen for enkeltselskaper er ikke oppgitt i utdraget.",
+   "behov": "Ingen konkret WA-leveranse identifisert; eventuell oppfølging krever at det avklares om sjøforsikringsaktører omfattes av unntaket.",
+   "hvorforNaa": "Proposisjonen er datert 11. desember 2026 og er under behandling i Stortinget, men frist eller vedtak er ikke oppgitt i utdraget.",
    "tidspunkt": "ikke oppgitt",
    "tjenester": [],
    "vindu": "aktuell mulighet",
-   "endringstype": "konkret forslag",
+   "endringstype": "enkeltsak",
    "foreslatteSelskaper": [],
    "salgsmulighet": false,
    "status": "formelt forslag",
-   "aktor": "regjeringen",
+   "aktor": "annen",
    "selskaper": [],
    "avviste": [
     "918713867",
@@ -92,9 +93,12 @@
     "920970931",
     "831247592"
    ],
-   "berorteTyper": [],
+   "berorteTyper": [
+    "Forsikringsaktører",
+    "Betalingsaktører"
+   ],
    "prioritet": "lav",
-   "prioritetGrunn": "Endringene gjelder skadeforsikring og FIU-rapportering, ikke betalingsforetakene i kandidatlisten.",
+   "prioritetGrunn": "Ingen identifisert kandidat med dokumentert kobling til unntaket.",
    "betydning": "lav",
    "hast": "lav",
    "sikkerhet": "middels",
@@ -107,20 +111,15 @@
     "avsnitt": 45
    },
    "usikkerhet": {
-    "fakta": "Prop. 37 L foreslår å unnta skadeforsikring fra hvitvaskingsloven § 4 og å innføre ny § 16-2 a i finansforetaksloven.",
-    "mulig": "Endringen kan påvirke skadeforsikringsselskaper, som ikke finnes i kandidatlisten.",
-    "vurdering": "Kandidatene er betalingsforetak og e-pengeforetak, og kilden viser ingen endring i deres plikter. Ikrafttredelse er ikke oppgitt i utdragene."
+    "fakta": "Proposisjon datert 11. desember 2026 med forslag om unntak for skadeforsikring og ny § 16-2 a i finansforetaksloven.",
+    "mulig": "Sjøforsikring kan være omfattet dersom den regnes som skadeforsikring, men utdraget sier ikke det.",
+    "vurdering": "Ikke avklart. Originaldokumentet må kontrolleres for om sjøforsikring er omfattet og for ikrafttredelse."
    },
    "historisk": false,
    "varsle": false,
-   "endringer": [
-    {
-     "type": "unntak og avgrensning",
-     "tekst": "Skadeforsikring unntas fra hvitvaskingsloven etter forslag til endring i § 4."
-    }
-   ],
+   "endringer": [],
    "nokkeltall": [],
-   "kostnad": 0.002242
+   "kostnad": 0.002777
   },
   "pa:innfrakt-melk": {
    "sak": "innfrakt-melk",
@@ -868,9 +867,14 @@
      "hash": "2def5042c685a90c"
     },
     {
+     "id": "einnsyn-jp_01madga33pe1bvtsw2kqz30ks8",
+     "versjon": "1",
+     "hash": "71f3b76f3151e2ae"
+    },
+    {
      "id": "einnsyn-jp_01m9d90z44e6j9vmvwrxnk4pqf",
-     "versjon": "16",
-     "hash": "cea70e5d1f67e16b"
+     "versjon": "13",
+     "hash": "c25db00b4e18e64d"
     },
     {
      "id": "einnsyn-jp_01m9dqq0qbe2f9yn8jh73exx32",
@@ -884,8 +888,8 @@
     },
     {
      "id": "einnsyn-jp_01m9t3bhtketn9vteehdsyvwdq",
-     "versjon": "2",
-     "hash": "553408901614bfda"
+     "versjon": "1",
+     "hash": "642b08e7cfb76854"
     },
     {
      "id": "einnsyn-jp_01ma35c04vexavnacn3p1t40vk",
@@ -898,22 +902,31 @@
      "hash": "79fc605ff2a64a05"
     },
     {
+     "id": "einnsyn-jp_01madekp16evcam6de41bxhf6c",
+     "versjon": "2",
+     "hash": "a25f5db75ede6530"
+    },
+    {
      "id": "einnsyn:horing-3195787",
      "versjon": "1"
     }
    ],
    "grunnlag": "fulltekst",
    "modell": "claude-haiku-5-5",
-   "dato": "2026-12-21",
+   "dato": "2026-12-22",
    "ingenFunn": true,
-   "ingenFunnGrunn": "Høringsforslag om gjeldsinformasjon ligger utenfor WA Maritims sektor. Kandidatene er finansselskaper og betalingsforetak uten maritim tilknytning.",
-   "overskrift": "",
-   "hvaSkjer": "",
-   "konsekvenser": "",
-   "behov": "",
-   "hvorforNaa": "",
-   "tidspunkt": "ikke oppgitt",
-   "tjenester": [],
+   "ingenFunnGrunn": "",
+   "overskrift": "Høring om forbud mot bruk av gjeldsopplysninger til målrettet markedsføring av kreditt",
+   "hvaSkjer": "Barne- og familiedepartementet har sendt ut høringsnotat, datert 4. desember 2026, om endringer i gjeldsinformasjonsloven og -forskriften. Forslaget innebærer forbud mot å segmentere eller selektere personer med gjeldsopplysninger for å målrette lån eller kredittilbud, også når opplysningene kommer fra den registrerte.",
+   "konsekvenser": "For låneformidlere som bygger tilbud på gjeldsdata kan forbudet stenge en sentral bruk av opplysningene og endre hvordan kunder hentes inn. Forskriftshjemmelen gir departementet mulighet til å avgjøre hva som regnes som markedsføring og til å åpne for unntak.",
+   "behov": "Høringsinnspill fra de identifiserte låneformidlerne om grensen mellom markedsføring og informasjon, med kartlegging av hvem som påvirker forskriften.",
+   "hvorforNaa": "Høringsfristen er 15. januar 2027, og unntakene er ikke konkretisert i forslaget.",
+   "tidspunkt": "Høringsfrist 15. januar 2027.",
+   "tjenester": [
+    "Høringsinnspill",
+    "Myndighetskontakt",
+    "Interessent- og maktkartlegging"
+   ],
    "vindu": "aktuell mulighet",
    "endringstype": "enkeltsak",
    "foreslatteSelskaper": [],
@@ -922,41 +935,41 @@
    "aktor": "annen",
    "selskaper": [],
    "avviste": [
-    "997523814",
-    "921695322",
     "831247592",
     "920428959",
     "917351538",
     "919041021",
     "920970931",
     "918713867",
-    "921320639",
     "919932465"
    ],
-   "berorteTyper": [],
+   "berorteTyper": [
+    "Låneformidlere",
+    "Kredittytere"
+   ],
    "prioritet": "lav",
-   "prioritetGrunn": "Utenfor WA Maritims kjerneområde.",
-   "betydning": "lav",
-   "hast": "lav",
+   "prioritetGrunn": "Konkret forslag med frist, men omfanget per selskap og unntakene er ikke avklart.",
+   "betydning": "høy",
+   "hast": "middels",
    "sikkerhet": "middels",
    "kilde": {
-    "utdrag": "f053aa463ebd",
-    "sitat": "Konkurransetilsynet vurderer at et forbud mot å utlevere gjeldsopplysninger til markedsføringsformål bør vurderes",
+    "utdrag": "8fdc4feb4357",
+    "sitat": "Departementet foreslår derfor at det i ny § 12 a andre ledd fremgår at forbudet omfatter blant annet segmentering og selektering av personer for å målrette anbefalinger, varsler eller tilbud om lån eller andre kredittprodukter",
     "dok": "horing-3195787",
-    "side": 17,
-    "kapittel": "87 L (2016-2017), som lå til grunn for gjeldsinformasjonsloven, heter det om dette (side 62):",
-    "avsnitt": 39
+    "side": 45,
+    "kapittel": "6 Retten til dataportabilitet | Datatilsynet",
+    "avsnitt": 96
    },
    "usikkerhet": {
-    "fakta": "Høringsnotat fra Barne- og familiedepartementet datert 2026-12-04 om endringer i gjeldsinformasjonsloven og -forskriften. Høringsfrist 2027-01-15.",
-    "mulig": "Ingen identifisert maritim virksomhet berøres direkte.",
-    "vurdering": "Ikke relevant for WA Maritim. Tas ikke videre."
+    "fakta": "Høringsnotat datert 4. desember 2026 med høringsfrist 15. januar 2027. Forslaget gjelder ny § 12 a og en forskriftshjemmel.",
+    "mulig": "Låneformidlere med gjeldsbaserte tilbud kan miste deler av kundeinnhentingen.",
+    "vurdering": "Ikke avklart om forbudet rammer kundeforhold eller bare segmentering. Originaldokumentet må kontrolleres for unntak. Koblingen til selskapene bygger på lisens, ikke dokumentert bruk av gjeldsdata."
    },
    "historisk": false,
    "varsle": false,
    "endringer": [],
    "nokkeltall": [],
-   "kostnad": 0.00125
+   "kostnad": 0.002777
   },
   "pa:konsesjonskraft-pris": {
    "sak": "konsesjonskraft-pris",
@@ -5632,10 +5645,205 @@
    "endringer": [],
    "nokkeltall": [],
    "kostnad": 0.000652
+  },
+  "maritim:u-8aeec1b700a2": {
+   "sak": "u-8aeec1b700a2",
+   "plattform": "maritim",
+   "signaler": [
+    "u-8aeec1b700a2"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-8aeec1b700a2",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-22",
+   "ingenFunn": true,
+   "ingenFunnGrunn": "Rutinemelding om registrering av aksjer etter tidligere kunngjort oppkjøp. Kilden viser ingen ny endring med betydning for rådgivning.",
+   "overskrift": "Lerøy registrerer nye aksjer utstedt som vederlag for Sjøtroll Havbruk",
+   "hvaSkjer": "Lerøy Seafood Group har fått registrert 16 499 986 nye ordinære aksjer, utstedt som del av vederlaget til selgerne av Sjøtroll Havbruk AS.",
+   "konsekvenser": "Ingen konkret konsekvens for produkt, kostnad eller marked er oppgitt i ingressen. Oppkjøpet er allerede kunngjort.",
+   "behov": "Ingen konkret WA-leveranse identifisert; kunngjøringen er en rutinemelding.",
+   "hvorforNaa": "Registreringen følger kunngjøring 2. desember 2026, men utdraget viser ingen ny hendelse som krever rådgivning nå.",
+   "tidspunkt": "Registrering kunngjort 3. desember 2026; videre frister ikke oppgitt.",
+   "tjenester": [],
+   "vindu": "etter beslutning",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
+   "status": "vedtatt endring",
+   "aktor": "annen",
+   "selskaper": [],
+   "avviste": [
+    "975350940"
+   ],
+   "berorteTyper": [
+    "Oppdrett",
+    "Havbruk"
+   ],
+   "prioritet": "lav",
+   "prioritetGrunn": "Til orientering. Ingen konkret behov for kommunikasjon eller myndighetskontakt er oppgitt.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "høy",
+   "kilde": {
+    "utdrag": "u-8aeec1b700a2",
+    "sitat": "Lerøy Seafood Group ASA: New share capital registered.",
+    "dok": "u-8aeec1b700a2"
+   },
+   "usikkerhet": {
+    "fakta": "Ingress fra NewsWeb 3. desember 2026 om registrering av 16 499 986 nye aksjer.",
+    "mulig": "Investorkommunikasjon rundt aksjeutvidelsen er mulig, men ikke dokumentert.",
+    "vurdering": "Lav relevans nå. Fullstendig melding og oppkjøpsdetaljer er ikke lest."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.002777
+  },
+  "maritim:u-c4471a8ddbee": {
+   "sak": "u-c4471a8ddbee",
+   "plattform": "maritim",
+   "signaler": [
+    "u-c4471a8ddbee"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-c4471a8ddbee",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-22",
+   "ingenFunn": false,
+   "overskrift": "",
+   "hvaSkjer": "OKEA har inngått kjøpsavtale med Lime Petroleum AS om 33,8434 prosent working interest i Brage og 17 prosent i Bestla. Vederlaget er oppgitt til USD 190 millioner kontant.",
+   "konsekvenser": "For OKEA gir kjøpet økt eierandel i Brage-hubben og en større andel av modne felt, med tilhørende kapitalbehov. Kilden omtaler ikke godkjenningsprosess eller finansiering.",
+   "behov": "Finans- og investorkommunikasjon rundt transaksjonen og myndighetskontakt for den delen av gjennomføringen som krever godkjenning.",
+   "hvorforNaa": "Avtalen er inngått 3. desember 2026, og kilden oppgir ikke at den er gjennomført, så gjennomføring og eventuelle godkjenninger gjenstår.",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [
+    "Finans- og investorkommunikasjon",
+    "Myndighetskontakt"
+   ],
+   "vindu": "aktuell mulighet",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": true,
+   "status": "formelt forslag",
+   "aktor": "annen",
+   "selskaper": [
+    {
+     "orgnr": "915419062",
+     "navn": "OKEA",
+     "hvorfor": "OKEA er kjøper og står for økt eierandel i Brage og Bestla, og transaksjonen er omtalt direkte i kilden.",
+     "art": "mulighet",
+     "kobling": "dokumentert"
+    }
+   ],
+   "avviste": [],
+   "berorteTyper": [
+    "Olje- og gassselskaper",
+    "Operatører på norsk sokkel"
+   ],
+   "prioritet": "middels",
+   "prioritetGrunn": "Konkret transaksjon for en børsnotert operatør med gjenstående gjennomføring, men kun ingressen er lest.",
+   "betydning": "middels",
+   "hast": "middels",
+   "sikkerhet": "middels",
+   "kilde": {
+    "utdrag": "u-c4471a8ddbee",
+    "sitat": "OKEA ASA (OSE: OKEA) has entered into a sale and purchase agreement with Lime Petroleum AS",
+    "dok": "u-c4471a8ddbee"
+   },
+   "usikkerhet": {
+    "fakta": "Kjøpsavtale er inngått med Lime Petroleum AS om 33,8434 prosent working interest i Brage og 17 prosent i Bestla for USD 190 millioner kontant.",
+    "mulig": "Eierskiftet kan kreve godkjenning fra myndighetene og gi økt finansierings- eller investeringsbehov for OKEA. Dette er ikke dokumentert i kilden.",
+    "vurdering": "Vurderingen bygger på ingressen. Originalmeldingen må kontrolleres for vilkår for gjennomføring, godkjenninger, frister og eventuelle forbehold før kontakt med selskapet."
+   },
+   "historisk": false,
+   "varsle": true,
+   "endringer": [],
+   "nokkeltall": [
+    {
+     "verdi": "USD 190 million",
+     "hva": "Kontant vederlag oppgitt i avtalen"
+    },
+    {
+     "verdi": "33.8434% working interest",
+     "hva": "Andel i Brage-feltet som overdras"
+    },
+    {
+     "verdi": "17% WI",
+     "hva": "Andel i Bestla-feltet som overdras"
+    }
+   ],
+   "kostnad": 0.001259
+  },
+  "maritim:u-9b3fe3b96437": {
+   "sak": "u-9b3fe3b96437",
+   "plattform": "maritim",
+   "signaler": [
+    "u-9b3fe3b96437"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-9b3fe3b96437",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-22",
+   "ingenFunn": true,
+   "ingenFunnGrunn": "Bankavtale i et konkursbo er en transaksjon mellom bo og kreditor. DNB har ingen kommersiell endring som krever rådgivning i kilden, og bransjetreffet alene er ikke grunnlag for kandidatvalg.",
+   "overskrift": "Konkursbo i Havøysund Fisk inngår salgsavtale med DNB om eiendelene",
+   "hvaSkjer": "Konkursboet etter Havøysund Fisk AS har inngått avtale med DNB om et samlet salg av eiendelene. Målet er å få fiskemottaket raskt tilbake i drift.",
+   "konsekvenser": "",
+   "behov": "",
+   "hvorforNaa": "",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [],
+   "vindu": "aktuell mulighet",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
+   "status": "tidlig signal",
+   "aktor": "annen",
+   "selskaper": [],
+   "avviste": [
+    "984851006"
+   ],
+   "berorteTyper": [],
+   "prioritet": "lav",
+   "prioritetGrunn": "Enkelt konkursbo-transaksjon uten endring i rammevilkår og uten identifisert kandidat som berøres kommersielt.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "middels",
+   "kilde": {
+    "utdrag": "u-9b3fe3b96437",
+    "sitat": "Konkursboet etter Havøysund Fisk AS har inngått en avtale med DNB om et samlet salg av eiendelene i selskapet.",
+    "dok": "u-9b3fe3b96437"
+   },
+   "usikkerhet": {
+    "fakta": "Konkursboet etter Havøysund Fisk AS har inngått avtale med DNB om salg av eiendelene. Ingen beløp eller vilkår er oppgitt i kilden.",
+    "mulig": "Ingen mulige konsekvenser for kandidatselskapet er dokumentert.",
+    "vurdering": "Saken er en enkeltsak mellom konkursbo og bank. Kilden er en nyhetsartikkel som ikke er verifisert mot originaldokument."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.001259
   }
  },
  "ko": {
-  "tid": "2026-12-21T20:12:16.540Z",
+  "tid": "2026-12-22T08:10:40.362Z",
   "antall": 0,
   "saker": []
  }
