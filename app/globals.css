@@ -2246,7 +2246,7 @@ a.pa-kal-tittel:hover { text-decoration: underline; }
     gap: 0 var(--space-4); padding: 0 var(--marg); scroll-padding: 0 var(--marg);
   }
   body.wa-app .faner-indre::-webkit-scrollbar, body.wa-app .underfaner-indre::-webkit-scrollbar { display: none; }
-  body.wa-app .faner a, body.wa-app .underfaner button, body.wa-app .underfaner a, body.wa-app .omradevalg { flex: 0 0 auto; }
+  body.wa-app .faner a, body.wa-app .underfaner button, body.wa-app .underfaner a, body.wa-app .omradevalg, body.wa-app .omradeband a { flex: 0 0 auto; }
   body.wa-app .faner a { padding: var(--space-2) 0 10px; }
   body.wa-app .underfaner button, body.wa-app .underfaner-indre > a { padding: 10px 0; }
   body.wa-app .omradevalg.sist { margin-left: 0; }
@@ -3160,9 +3160,8 @@ table > caption.bok-merknad { caption-side: bottom; padding-top: 6px; }
 .underfaner a.på { color: var(--text-primary); border-bottom-color: var(--wa-blue, #3D99C7); }
 .topp.plattform { top: -60px; } /* logoraden ruller bort, menyene blir stående */
 .omraderad .underfaner-indre { align-items: center; }
-.omradevalg { display: inline-flex; align-items: center; gap: 4px; padding-right: var(--space-4); border-right: 1px solid var(--border-hairline); }
-.omradevalg a { padding: 4px 10px; border: 1px solid transparent; font-size: 13px; }
-.omradevalg a.valgt { background: var(--surface-card); font-weight: 500; }
+.omradevalg { display: inline-flex; align-items: center; gap: 4px; }
+.omradevalg a { padding: 4px 10px; font-size: 13px; }
 .omradevalg.sist { margin-left: auto; padding: 0; border: 0; font: var(--type-body-sm); font-size: 13px; }
 .laster.under-topp { min-height: 50vh; }
 .wi-fagomrader { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
@@ -3187,10 +3186,7 @@ table > caption.bok-merknad { caption-side: bottom; padding-top: 6px; }
 .wi-merker { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; } p.wi-merker { display: flex; }
 .wi-person { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; vertical-align: middle; } .wi a.wi-person { border: 0; } .wi a.wi-person:hover span { text-decoration: underline; }
 .wi-navn { display: inline-flex; align-items: center; gap: 10px; min-width: 0; } h2.wi-navn { font: var(--type-subhead); margin: 0; }
-.wi-omrader { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
-.wi-omrade { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); background: var(--surface-card); border: 1px solid var(--border-hairline); border-top: 2px solid; color: var(--text-primary); text-decoration: none; }
-.wi-omrade b, .wi-omrade span > .dempet { display: block; } .wi-omrade-tall { margin-top: auto; font: var(--type-body-sm); color: var(--text-secondary); }
-.wi-omrade:hover, .wi-tjeneste:is(a):hover, .wi-radgiver:hover, .wi-kort:hover { border-color: var(--wa-black); }
+.wi-tjeneste:is(a):hover, .wi-radgiver:hover, .wi-kort:hover { border-color: var(--wa-black); }
 .wi-trinn { list-style: none; margin: 0; padding: 0; } .wi-trinn li > * { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border-hairline); color: var(--text-primary); text-decoration: none; }
 .wi-trinn .wi-soyle { grid-column: 2 / -1; } .wi-trinn b { min-width: 24px; text-align: right; }
 .wi-spor { display: block; height: 8px; background: #E4E1D8; overflow: hidden; } .wi-fyll { display: block; height: 100%; }
@@ -3236,9 +3232,8 @@ table > caption.bok-merknad { caption-side: bottom; padding-top: 6px; }
 .m-kjoper { background: #2E9E6E !important; } .m-aktuell { background: #EFE3F7 !important; border: 2px solid #7A4FB0 !important; } .m-tom { background: var(--surface-card); }
 @media (max-width: 960px) { .wi-forslag > li { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); } }
 @media (max-width: 720px) { .wi-soketreff { grid-template-columns: minmax(0, 1fr); } .wi-notat textarea { font-size: 16px; } .wi-matrise td:first-child { min-width: 130px; } }
-.wi-apne { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; padding: 8px 12px; background: var(--wa-black); color: #fff; font: var(--type-body-sm); font-weight: 500; text-decoration: none; border: 0; } .wi-omrade:hover .wi-apne, a.wi-apne:hover { filter: brightness(0.86); color: #fff; } .wi-fagomrade > a.wi-apne { margin-top: var(--space-4); }
+.wi-apne { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; padding: 8px 12px; background: var(--wa-black); color: #fff; font: var(--type-body-sm); font-weight: 500; text-decoration: none; border: 0; } a.wi-apne:hover { filter: brightness(0.86); color: #fff; } .wi-fagomrade > a.wi-apne { margin-top: var(--space-4); }
 .login-microsoft { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; } .login-eller { margin: var(--space-6) 0 var(--space-4); color: oklch(100% 0 0 / 0.62); font: var(--type-body-sm); }
-@media (max-width: 960px) { .wi-omrader { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) {
   body.intern-app .topp-hoyre { justify-content: space-between; } .wi-meg select, .wi select, .wi-panel :is(input, select, textarea) { font-size: 16px !important; }
   .wi .rutenett-2, .wi-tre, .wi-skjema { grid-template-columns: minmax(0, 1fr); }
@@ -3248,4 +3243,52 @@ table > caption.bok-merknad { caption-side: bottom; padding-top: 6px; }
   .wi-kortnett, .wi-kortnett.bred, .wi-tjenestevalg { grid-template-columns: minmax(0, 1fr); }
   .wi-tavle { grid-template-columns: repeat(5, 78vw); scroll-snap-type: x proximity; } .wi-tavle section { scroll-snap-align: start; }
   .wi-rader > div, .wi-rader.leveranser > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .wi-filter, .wi-filter select { flex: 1; }
+}
+
+/* ==========================================================================
+   Plattformen: fagområdene i toppen, og forsiden i WA Intern
+   ========================================================================== */
+@media (min-width: 1500px) { body.wa-app { --maks: 1520px; } }
+.faner a { font-weight: 500; font-size: 12.5px; color: var(--text-primary); }
+.omradeband { background: var(--surface-card); border-top: 1px solid var(--border-hairline); border-bottom: 1px solid var(--border-hairline); }
+.omradeband-indre { max-width: calc(var(--maks) + 2 * var(--marg)); margin: 0 auto; padding: 0 var(--marg); display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; }
+.omradeband-indre::-webkit-scrollbar { display: none; }
+.omradeband a { position: relative; flex: 0 0 auto; padding: 10px 16px 10px 32px; font: var(--type-body-sm); font-size: 15px; font-weight: 500; color: var(--text-primary); text-decoration: none; border: 0; white-space: nowrap; }
+.omradeband a:first-child { margin-left: -14px; }
+.omradeband a::before { content: ''; position: absolute; left: 14px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; background: var(--omr); }
+.omradeband a:hover { background: color-mix(in srgb, var(--omr) 10%, transparent); }
+.omradeband a.valgt { background: var(--omr); color: #fff; } .omradeband a.valgt::before { background: #fff; }
+
+.wi-forside { font-weight: 400; }
+.wi-identitet { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; margin: var(--space-6) 0 var(--space-5); }
+.wi-identitet h1 { font: var(--type-display-2); font-size: clamp(38px, 4vw, 58px); font-weight: 400; letter-spacing: var(--tracking-display); line-height: 1.05; margin: 0; }
+.wi-identitet p { margin: 0; font-size: 17px; color: var(--text-secondary); }
+.wi-fagkort { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+.wi-fagkort > a { display: flex; flex-direction: column; background: var(--surface-card); color: var(--text-primary); text-decoration: none; border: 1px solid var(--border-hairline); transition: var(--transition-ui); }
+.wi-fagkort > a:hover { border-color: var(--omr); box-shadow: 0 6px 20px rgba(0,0,0,.1); }
+.wi-fagkort img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.wi-fagkort-flate { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 7; background: color-mix(in srgb, var(--omr) 14%, var(--surface-page)); color: var(--omr); }
+.wi-fagkort-tekst { flex: 1; padding: var(--space-4) var(--space-4) var(--space-3); font-size: 16px; line-height: 1.45; color: var(--text-secondary); }
+.wi-fagkort-tekst h2 { font: var(--type-display-3); font-size: clamp(21px, 1.75vw, 28px); font-weight: 500; line-height: 1.15; margin: 0 0 6px; color: var(--text-primary); }
+.wi-fagkort-knapp { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; margin: 0 var(--space-4) var(--space-4); padding: 0 16px; background: var(--omr); color: #fff; font-size: 16px; font-weight: 500; }
+.wi-fagkort > a:hover .wi-fagkort-knapp { filter: brightness(0.88); }
+.wi-forside .seksjon-hode h2 { font-size: clamp(23px, 1.8vw, 28px); font-weight: 500; } .wi-forside .seksjon-hode h2 > svg, .wi-forside .seksjon-hode h2 > span:has(svg) { display: none; }
+.wi-forside .seksjon-hode a, .wi-forside .seksjon-hode .dempet { font-size: 15px; }
+.wi-forside .dempet { color: var(--text-secondary); } .wi-forside b { font-weight: 600; } .wi-forside .wi-liste { font-size: 16px; } .wi-forside .liten-tekst { font-size: 14.5px; font-weight: 400; }
+.wi-nokkel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surface-card); border: 1px solid var(--border-hairline); }
+.wi-nokkel a { display: flex; align-items: center; gap: 14px; padding: 12px var(--space-4); color: var(--text-primary); text-decoration: none; border: 0; border-left: 1px solid var(--border-hairline); } .wi-nokkel a:first-child { border-left: 0; } .wi-nokkel a:hover { background: var(--surface-page); }
+.wi-nokkel b { font: var(--type-display-3); font-size: 28px; font-weight: 500; line-height: 1; white-space: nowrap; } .wi-nokkel b.mangler { font: var(--type-body-sm); font-weight: 400; color: var(--text-secondary); order: 1; margin-left: auto; }
+.wi-nokkel span { font-size: 16px; line-height: 1.25; } .wi-nokkel small { display: block; font-size: 13.5px; color: var(--text-secondary); }
+.wi-forside .wi-frister a { grid-template-columns: 32px minmax(0, 1fr) minmax(0, auto) 96px; } .wi-forside .segment { margin-bottom: var(--space-2); }
+.wi-omradetall { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px var(--space-5); font-size: 14.5px; } .wi-omradetall b { margin-right: 6px; }
+.wi-siste:not(:has(.seksjon)) { display: none; } .wi-siste > :only-child { grid-column: 1 / -1; }
+.wi-snarveier { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); padding: var(--space-4) 0; border-top: 1px solid var(--border-hairline); font-size: 15px; } .wi-snarveier a { color: var(--text-primary); }
+.wi-tavle section.valgt, .wi-tjeneste.valgt { outline: 2px solid var(--border-strong); }
+@media (max-width: 1180px) { .wi-fagkort { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 960px) { .wi-nokkel { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wi-nokkel a:nth-child(3) { border-left: 0; } .wi-nokkel a:nth-child(n+3) { border-top: 1px solid var(--border-hairline); } }
+@media (max-width: 720px) {
+  .omradeband-indre { gap: 0; } .omradeband a { padding: 10px 12px 10px 28px; } .omradeband a::before { left: 12px; } .omradeband a:first-child { margin-left: -12px; }
+  .wi-fagkort { gap: var(--space-3); } .wi-fagkort-tekst { padding: var(--space-3) var(--space-3) var(--space-2); font-size: 14px; } .wi-fagkort-tekst h2 { font-size: 18px; } .wi-fagkort-knapp { margin: 0 var(--space-3) var(--space-3); padding: 0 9px; font-size: 13px; min-height: 44px; white-space: nowrap; gap: 4px; }
+  .wi-nokkel a { padding: 10px 12px; gap: 10px; flex-wrap: wrap; } .wi-nokkel b { font-size: 23px; } .wi-nokkel b.mangler { margin-left: 0; order: 1; flex-basis: 100%; }
+  .wi-forside .wi-frister a { grid-template-columns: 32px minmax(0, 1fr) auto; }
 }

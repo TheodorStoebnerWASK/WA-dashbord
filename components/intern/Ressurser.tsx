@@ -1,11 +1,12 @@
 'use client';
 // Inngang til dokumenter og mapper som finnes fra før. Her lagres bare lenker, aldri kopier.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Ikon, IkonFlis } from '../Ikon';
 import { RESSURS_KATEGORIER, sektorInfo, type Ressurs } from '@/lib/intern/typer';
 import { Felt, Handling, Panel, SektorMerke, til, useIntern } from './felles';
 
-export function Ressurser() {
+export function Ressurser({ valgt }: { valgt?: string }) {
+  useEffect(() => { if (valgt) document.getElementById(`ressurs-${valgt}`)?.scrollIntoView({ block: 'center' }); }, [valgt]);
   const { d } = useIntern();
   const [q, setQ] = useState('');
   const [rediger, setRediger] = useState<Partial<Ressurs> | null>(null);
@@ -20,7 +21,7 @@ export function Ressurser() {
         const egne = k.id === 'cv' ? cv.filter((r) => passer(r.fullt)) : [];
         if (q && !l.length && !egne.length) return null;
         return (
-          <section key={k.id} className="wi-tjeneste" style={{ borderTopColor: k.farge }}>
+          <section key={k.id} id={`ressurs-${k.id}`} className={`wi-tjeneste${k.id === valgt ? ' valgt' : ''}`} style={{ borderTopColor: k.farge }}>
             <h2 className="wi-navn"><IkonFlis ikon={k.ikon} farge={k.farge} str={32} />{k.navn}</h2>
             <ul className="wi-liste">
               {l.map((r) => <li key={r.id} className="wi-ressurs"><a href={r.url} target="_blank" rel="noreferrer"><Ikon navn={r.mappe ? 'koffert' : 'dokument'} str={15} /> {r.tittel}</a>{r.sektor && <SektorMerke s={r.sektor} />}<button className="lenkeknapp" aria-label={`Rediger ${r.tittel}`} onClick={() => setRediger(r)}>Rediger</button></li>)}

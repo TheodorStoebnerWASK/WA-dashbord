@@ -1,17 +1,18 @@
 'use client';
-// Byrået denne uken: status på tvers av fagområdene. Alle sammendrag lenker til visningen de bygger på.
-import { useEffect, useState } from 'react';
-import { Seksjon, Stat } from '../felles';
+// Forsiden i WA Intern: fagdashbordene øverst, deretter byråets uke, egne oppgaver, salg og kapasitet. Alle sammendrag lenker til visningen de bygger på.
+import { useEffect, useState, type CSSProperties } from 'react';
+import { Seksjon, Segment } from '../felles';
+import { omradeSti } from '../plattform/Topp';
 import { Ikon, IkonFlis } from '../Ikon';
 import { Metode } from '../Metode';
 import { FASE_FARGE, FASE_NAVN } from '@/lib/salgsfaser';
-import { INTERN_SEKTORER, type Radgiver } from '@/lib/intern/typer';
+import { INTERN_SEKTORER, type InternSektor, type Radgiver } from '@/lib/intern/typer';
 import type { Forslag, SakKort } from '@/lib/intern/politikk';
 import { OPPGAVE_FARGE, OPPGAVE_NAVN } from '../visninger/ks/felles';
 import { VLogo } from './Kunder';
 import { sakSti, useForslag } from './Salg';
 import { plussDager, samlet, ukenr } from '@/lib/intern/kapasitet';
-import { apneTilbud, dagerTil, datoKort, finnR, frister, FRIST_STIL, ga, kr, moterI, muligheterFor, oppgaveFor, omDager, Person, PIPELINE, salgslinjer, pst, Soyle, til, Tomt, useIntern, useMeg } from './felles';
+import { apneTilbud, dagerTil, datoKort, finnR, frister, FRIST_STIL, kr, moterI, muligheterFor, oppgaveFor, omDager, Person, PIPELINE, salgslinjer, pst, Soyle, til, Tomt, useIntern, useMeg } from './felles';
 
 export function FristListe({ liste, idag }: { liste: ReturnType<typeof frister>; idag: string }) {
   return (
@@ -27,97 +28,134 @@ export function FristListe({ liste, idag }: { liste: ReturnType<typeof frister>;
   );
 }
 
+/** Bilder til fagkortene, lagt i public/omrade/<id>.jpg. Bare bilder vi har rett til å bruke, med kreditering. Uten bilde vises en flate i fagområdets farge. */
+const FOTO: Partial<Record<InternSektor, { utsnitt?: string; kredit: string; url: string }>> = {};
+
+function Fagdashbord() {
+  const { d } = useIntern();
+  return (
+    <section className="wi-fagkort" aria-label="Fagdashbord">
+      {INTERN_SEKTORER.map((s) => { const har = d.sektorer.includes(s.id); return (
+        <a key={s.id} href={har ? omradeSti(s.id) : `/login?til=${s.id}`} style={{ '--omr': s.farge } as CSSProperties}>
+          {FOTO[s.id] ? <img src={`/omrade/${s.id}.jpg`} alt="" width={960} height={600} style={{ objectPosition: FOTO[s.id]!.utsnitt }} /> : <span className="wi-fagkort-flate"><Ikon navn={s.ikon} str={72} /></span>}
+          <span className="wi-fagkort-tekst"><h2>{s.navn}</h2><span>{s.om}</span></span>
+          <span className="wi-fagkort-knapp">{har ? 'Åpne fagdashbord' : 'Logg inn'}<span aria-hidden="true">→</span></span>
+        </a>); })}
+    </section>
+  );
+}
+
+function Nokkeltall() {
+  const { d } = useIntern();
+  const kunder = d.virksomheter.filter((v) => v.status === 'kunde').length, tilbud = apneTilbud(d);
+  const verdi = tilbud.reduce((a, x) => a + (x.verdi || 0), 0), utenVerdi = tilbud.filter((x) => x.verdi == null).length;
+  const moter = moterI(d, d.uker[0], plussDager(d.uker[0], 6)).length;
+  const registrert = d.kapasitet.filter((k) => k.registrert).length;
+  const tall: { navn: string; tall?: string | number; hint?: string; href: string }[] = [
+    { navn: 'Aktive kunder', tall: kunder, href: til('kunder', 'register', 'kunde') },
+    { navn: 'Åpne tilbud', tall: tilbud.length, hint: verdi ? `${kr(verdi)}${utenVerdi ? `, ${utenVerdi} uten verdi` : ''}` : undefined, href: til('prosjekter', 'tilbud') },
+    { navn: 'Kundemøter', tall: moter, href: til('kunder', 'moter') },
+    { navn: 'Planlagt kapasitet', tall: registrert ? pst(samlet(d.kapasitet, 0)) : undefined, hint: registrert ? `${registrert} av ${d.radgivere.length} rådgivere` : undefined, href: til('kapasitet') },
+  ];
+  return <Seksjon tittel="Byrået denne uken" hoyre={<span className="dempet">Uke {ukenr(d.idag)}</span>}><div className="wi-nokkel">{tall.map((x) => <a key={x.navn} href={x.href}>{x.tall == null ? <b className="mangler">Ikke registrert</b> : <b>{x.tall}</b>}<span>{x.navn}{x.hint && <small>{x.hint}</small>}</span></a>)}</div></Seksjon>;
+}
+
+const bilder = INTERN_SEKTORER.filter((s) => FOTO[s.id]);
+const MAKS = 5;
 export function Oversikt() {
   const { d } = useIntern();
   const meg = useMeg();
   const [alle, setAlle] = useState(false);
-  const kunder = d.virksomheter.filter((v) => v.status === 'kunde');
-  const linjer = salgslinjer(d), tilbud = apneTilbud(d);
-  const verdi = tilbud.reduce((a, x) => a + (x.verdi || 0), 0), utenVerdi = tilbud.filter((x) => x.verdi == null).length;
-  const moter = moterI(d, d.uker[0], plussDager(d.uker[0], 6));
-  const registrert = d.kapasitet.filter((k) => k.registrert).length;
-  const na = samlet(d.kapasitet, 0);
-  const min = finnR(d.radgivere, meg);
   const fr = frister(d);
-  const UKE = ['Denne uken', 'Neste uke', 'Om to uker', 'Om tre uker'];
+  const dato = new Date(d.idag + 'T12:00').toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   return (
-    <>
-      <div className="wi-hode"><div><p className="eyebrow">Uke {ukenr(d.idag)}</p><h1>Byrået denne uken</h1></div></div>
-      <div className="stats kompakt">
-        <Stat tall={kunder.length} etikett="Aktive kunder" stil={{ ikon: 'koffert', farge: '#1F7A52' }} onClick={() => ga('kunder', 'register', 'kunde')} />
-        <Stat tall={tilbud.length} etikett="Åpne tilbud" hint={verdi ? `${kr(verdi)}${utenVerdi ? `, ${utenVerdi} uten verdi` : ''}` : undefined} stil={{ ikon: 'dokument', farge: '#7A4FB0' }} onClick={() => ga('prosjekter', 'tilbud')} />
-        <Stat tall={moter.length} etikett="Kundemøter denne uken" stil={{ ikon: 'kalender', farge: '#A35714' }} onClick={() => ga('kunder', 'moter')} />
-        <Stat tall={pst(na)} etikett="Planlagt kapasitet" hint={registrert ? `${registrert} av ${d.radgivere.length} rådgivere registrert` : 'Ikke registrert'} stil={{ ikon: 'graf', farge: '#22709E' }} onClick={() => ga('kapasitet')} />
-      </div>
-
-      <Seksjon tittel="Fagområder" stil={{ ikon: 'mal', farge: '#5B4B8A' }}>
-        <div className="wi-omrader">
-          {INTERN_SEKTORER.map((s) => {
-            const har = d.sektorer.includes(s.id);
-            const l = d.virksomheter.flatMap((v) => v.deler.filter((x) => x.sektor === s.id));
-            const n = l.filter((x) => x.status === 'kunde').length, p = l.filter((x) => x.fase && PIPELINE.includes(x.fase)).length;
-            return (
-              <a key={s.id} className="wi-omrade" style={{ borderTopColor: s.farge }} href={har ? s.sti : `/login?til=${s.id}`}>
-                <IkonFlis ikon={s.ikon} farge={s.farge} str={40} />
-                <span><b>{s.navn}</b><span className="dempet">{s.om}</span></span>
-                <span className="wi-omrade-tall">{har ? `${n} ${n === 1 ? 'kunde' : 'kunder'} · ${p} i salgsprosess` : 'Krever innlogging'}</span>
-                <span className="wi-apne" style={{ background: har ? s.farge : undefined }}>{har ? `Åpne ${s.navn}` : 'Logg inn'}<span aria-hidden="true">→</span></span>
-              </a>);
-          })}
-        </div>
-      </Seksjon>
-
+    <div className="wi-forside">
+      <div className="wi-identitet"><h1>WA Intern</h1><p>{dato[0].toUpperCase() + dato.slice(1)}</p></div>
+      <Fagdashbord />
+      <Nokkeltall />
       <div className="rutenett-2">
-        <Seksjon tittel="Salg" stil={{ ikon: 'vekst', farge: '#1F7A52' }} hoyre={<a href={til('kunder', 'salg')}>Salgsprosessen</a>}>
-          <ul className="wi-trinn">
-            {PIPELINE.map((f) => { const l = linjer.filter((v) => v.fase === f); const maks = Math.max(1, ...PIPELINE.map((x) => linjer.filter((v) => v.fase === x).length)); return (
-              <li key={f}><a href={til('kunder', 'salg')}><span>{FASE_NAVN[f]}</span><span className="wi-spor"><span className="wi-fyll" style={{ width: `${(l.length / maks) * 100}%`, background: FASE_FARGE[f] }} /></span><b>{l.length}</b></a></li>); })}
-          </ul>
-        </Seksjon>
-        <Seksjon tittel="Kapasitet" stil={{ ikon: 'graf', farge: '#22709E' }} hoyre={<a href={til('kapasitet')}>Alle rådgivere</a>}>
-          {registrert ? <ul className="wi-trinn">
-            {d.uker.map((u, i) => <li key={u}><a href={til('kapasitet')}><span>{UKE[i]}</span><Soyle andel={samlet(d.kapasitet, i)} etikett={UKE[i]} /></a></li>)}
-          </ul> : <Tomt>Kapasiteten vises når oppdrag med timer er lagt inn under <a href={til('prosjekter')}>Prosjekter</a>.</Tomt>}
+        <MineOppgaver r={finnR(d.radgivere, meg)} fr={fr} />
+        <Seksjon tittel="Kommende frister" hoyre={<span className="dempet">Neste tre uker</span>}>
+          {fr.length ? <>
+            <FristListe liste={alle ? fr : fr.slice(0, MAKS)} idag={d.idag} />
+            {fr.length > MAKS && <button className="lenkeknapp" onClick={() => setAlle(!alle)}>{alle ? 'Vis færre' : `Vis alle ${fr.length}`}</button>}
+          </> : <Tomt>Ingen frister de neste tre ukene.</Tomt>}
         </Seksjon>
       </div>
-
-      {min && <MineOppgaver r={min} fr={fr} />}
       <div className="rutenett-2">
+        <Salgsarbeid />
         <NyeMuligheter />
-        <KundeNytt />
       </div>
-
-      <Seksjon tittel="Frister, møter og leveranser" stil={{ ikon: 'klokke', farge: '#B23A2A' }}>
-        {fr.length ? <>
-          <FristListe liste={alle ? fr : fr.slice(0, 6)} idag={d.idag} />
-          {fr.length > 6 && <button className="lenkeknapp" onClick={() => setAlle(!alle)}>{alle ? 'Vis færre' : `Vis alle ${fr.length}`}</button>}
-        </> : <Tomt>Ingen frister de neste tre ukene.</Tomt>}
-      </Seksjon>
-      <Metode tittel="Om tallene">
-        <p>Kunder, salg og møter hentes fra kunderegistrene i fagområdene du er logget inn på. En virksomhet telles én gang, også når den står i flere fagområder. Under fagområdene telles den i hvert av dem.</p>
+      <div className="rutenett-2 wi-siste">
+        <KundeNytt />
+        <Kapasitetsbilde />
+      </div>
+      <nav className="wi-snarveier" aria-label="Snarveier">
+        <a href={til('tjenester')}>Tjenesteoversikt</a><a href={til('ressurser', 'casebank')}>Casebank</a><a href={til('ressurser', 'tilbud')}>Salgspresentasjoner</a><a href={til('ressurser', 'arendalsuka')}>Arendalsuka</a>
+      </nav>
+      <Metode tittel={bilder.length ? 'Om tallene og bildene' : 'Om tallene'}>
+        <p>Kunder, salg og møter hentes fra kunderegistrene i fagområdene du er logget inn på. En virksomhet telles én gang, også når den står i flere fagområder. I oversikten per fagområde telles den i hvert av dem.</p>
         <p>Åpne tilbud er salgsmuligheter og virksomheter i fasen «Tilbud sendt» eller med kommende tilbudsfrist. Kapasitet er planlagte timer på oppdragene delt på tilgjengelig arbeidstid, uten helligdager og fravær. Rådgivere uten registrert arbeidstid eller oppdrag er ikke med i prosenten.</p>
         <p>Frister gjelder de neste tre ukene. Leveranser og oppfølginger som er passert, blir stående i 30 dager.</p>
+        {bilder.length > 0 && <p>Bilder: {bilder.map((s, i) => <span key={s.id}>{i > 0 && ' · '}<a href={FOTO[s.id]!.url} target="_blank" rel="noreferrer">{s.navn}</a>: {FOTO[s.id]!.kredit}</span>)}.</p>}
       </Metode>
-    </>
+    </div>
+  );
+}
+
+/** Salgsfasene, og hvor mange kunder hvert fagområde har registrert. */
+function Salgsarbeid() {
+  const { d } = useIntern();
+  const [omrade, setOmrade] = useState('');
+  const linjer = salgslinjer(d).filter((l) => !omrade || (l.omrader as string[]).includes(omrade));
+  const antall = PIPELINE.map((f) => linjer.filter((l) => l.fase === f).length), maks = Math.max(1, ...antall);
+  const kunder = (s: InternSektor) => {
+    if (!d.sektorer.includes(s)) return 'Ikke tilgjengelig';
+    if (d.mangler.includes(s)) return 'Kunne ikke leses';
+    const n = d.virksomheter.filter((v) => v.deler.some((x) => x.sektor === s && x.status === 'kunde')).length;
+    return n ? `${n} ${n === 1 ? 'kunde' : 'kunder'}` : 'Ingen registrerte kunder';
+  };
+  return (
+    <Seksjon tittel="Salgsarbeid" hoyre={<a href={til('kunder', 'salg', ...(omrade ? [omrade] : []))}>Salgsprosessen</a>}>
+      {d.sektorer.length > 1 && <Segment etikett="Fagområde" verdi={omrade} sett={setOmrade} valg={[{ id: '', navn: 'Alle' }, ...INTERN_SEKTORER.filter((s) => d.sektorer.includes(s.id)).map((s) => ({ id: s.id as string, navn: s.kort }))]} />}
+      {antall.some(Boolean) ? <ul className="wi-trinn">
+        {PIPELINE.map((f, i) => <li key={f}><a href={til('kunder', 'salg', `${omrade}~${f}`)}><span>{FASE_NAVN[f]}</span><span className="wi-spor"><span className="wi-fyll" style={{ width: `${(antall[i] / maks) * 100}%`, background: FASE_FARGE[f] }} /></span><b>{antall[i]}</b></a></li>)}
+      </ul> : <Tomt>Ingen virksomheter i salgsprosess.</Tomt>}
+      <ul className="wi-omradetall">{INTERN_SEKTORER.filter((s) => !omrade || s.id === omrade).map((s) => { const t = kunder(s.id); return <li key={s.id}><b>{s.kort}</b>{d.sektorer.includes(s.id) && !d.mangler.includes(s.id) ? <a href={til('kunder', 'register', s.id)}>{t}</a> : <span className="dempet">{t}</span>}</li>; })}</ul>
+    </Seksjon>
+  );
+}
+
+const UKE = ['Denne uken', 'Neste uke', 'Om to uker', 'Om tre uker'];
+/** Vises først når noen har registrert timer. */
+function Kapasitetsbilde() {
+  const { d } = useIntern();
+  if (!d.kapasitet.some((k) => k.registrert)) return null;
+  return (
+    <Seksjon tittel="Kapasitet" hoyre={<a href={til('kapasitet')}>Alle rådgivere</a>}>
+      <ul className="wi-trinn">{d.uker.map((u, i) => <li key={u}><a href={til('kapasitet')}><span>{UKE[i]}</span><Soyle andel={samlet(d.kapasitet, i)} etikett={UKE[i]} /></a></li>)}</ul>
+    </Seksjon>
   );
 }
 
 /** Det rådgiveren selv skal gjøre: egne frister, og egne virksomheter som trenger oppfølging uten at det er satt dato. */
-function MineOppgaver({ r, fr }: { r: Radgiver; fr: ReturnType<typeof frister> }) {
+function MineOppgaver({ r, fr }: { r?: Radgiver; fr: ReturnType<typeof frister> }) {
   const { d } = useIntern();
   const [alle, setAlle] = useState(false);
+  if (!r) return <Seksjon tittel="Mine oppgaver"><Tomt>Velg navnet ditt øverst på siden for å se oppgavene dine.</Tomt></Seksjon>;
   const erMin = (t?: string) => finnR(d.radgivere, t)?.id === r.id;
   const egne = fr.filter((f) => erMin(f.hvem));
   const uten = d.virksomheter.filter((v) => v.ansvarlige.some(erMin) && !egne.some((f) => f.href === til('kunder', 'profil', v.id)))
     .map((v) => ({ v, o: oppgaveFor(v, d.idag) })).filter((x) => x.o).sort((a, b) => a.o!.prio - b.o!.prio);
-  const n = egne.length + uten.length, vis = alle ? 99 : 3;
+  const n = egne.length + uten.length, vis = alle ? n : MAKS;
   const apne = d.virksomheter.flatMap((v) => muligheterFor(d, v)).filter((m) => m.status === 'apen' && erMin(m.ansvarlig)).length;
+  const visUten = uten.slice(0, Math.max(0, vis - egne.length));
   return (
-    <Seksjon tittel="Mine oppgaver" stil={{ ikon: 'person', farge: '#22709E' }} hoyre={<span className="seksjon-handlinger">{apne > 0 && <a href={til('kunder', 'muligheter')}>{apne} {apne === 1 ? 'åpen salgsmulighet' : 'åpne salgsmuligheter'}</a>}<a href={til('kapasitet', 'radgivere', r.id)}>Min profil</a></span>}>
+    <Seksjon tittel="Mine oppgaver" hoyre={<span className="seksjon-handlinger">{apne > 0 && <a href={til('kunder', 'muligheter')}>{apne} {apne === 1 ? 'åpen salgsmulighet' : 'åpne salgsmuligheter'}</a>}<a href={til('kapasitet', 'radgivere', r.id)}>Min profil</a></span>}>
       {n ? <>
         {egne.length > 0 && <FristListe liste={egne.slice(0, vis)} idag={d.idag} />}
-        {uten.length > 0 && <ul className="wi-frister">{uten.slice(0, vis).map(({ v, o }) => <li key={v.id}><a href={til('kunder', 'profil', v.id)}><VLogo v={v} str={32} /><span className="wi-frist-tekst"><span className="wi-type" style={{ color: OPPGAVE_FARGE[o!.type] }}>{OPPGAVE_NAVN[o!.type]}</span><b>{v.navn}</b><span className="dempet liten-tekst">{o!.tekst}</span></span></a></li>)}</ul>}
-        {(egne.length > 3 || uten.length > 3) && <button className="lenkeknapp" onClick={() => setAlle(!alle)}>{alle ? 'Vis færre' : `Vis alle ${n}`}</button>}
+        {visUten.length > 0 && <ul className="wi-frister">{visUten.map(({ v, o }) => <li key={v.id}><a href={til('kunder', 'profil', v.id)}><VLogo v={v} str={32} /><span className="wi-frist-tekst"><span className="wi-type" style={{ color: OPPGAVE_FARGE[o!.type] }}>{OPPGAVE_NAVN[o!.type]}</span><b>{v.navn}</b><span className="dempet liten-tekst">{o!.tekst}</span></span></a></li>)}</ul>}
+        {n > MAKS && <button className="lenkeknapp" onClick={() => setAlle(!alle)}>{alle ? 'Vis færre' : `Vis alle ${n}`}</button>}
       </> : <Tomt>Ingen oppgaver nå.</Tomt>}
     </Seksjon>
   );
@@ -128,8 +166,8 @@ const utenTilgang = <Tomt>Vises når du er logget inn på WA Public Affairs elle
 function NyeMuligheter() {
   const { svar, feil } = useForslag('');
   return (
-    <Seksjon tittel="Nye salgsmuligheter" stil={{ ikon: 'mal', farge: '#7A4FB0' }} hoyre={<a href={til('kunder', 'muligheter', 'nye')}>{svar?.antall ? `Alle ${svar.antall}` : 'Alle'}</a>}>
-      {feil ? feilet : !svar ? venter : !svar.tilgang ? utenTilgang : svar.liste.length ? <ul className="wi-liste">{enPerSak(svar.liste).slice(0, 4).map(({ f, flere }) => <li key={f.id}><a className="wi-navn" href={til('kunder', 'profil', f.orgnr)}><VLogo v={f} str={24} /><b>{f.navn}</b></a><span className="dempet liten-tekst">{f.sak.tittel}{flere > 0 && `. Gjelder også ${flere} ${flere === 1 ? 'annen virksomhet' : 'andre virksomheter'}.`}</span></li>)}</ul> : <Tomt>Ingen nye forslag.</Tomt>}
+    <Seksjon tittel="Nye salgsmuligheter" hoyre={<a href={til('kunder', 'muligheter', 'nye')}>{svar?.antall ? `Alle ${svar.antall}` : 'Alle'}</a>}>
+      {feil ? feilet : !svar ? venter : !svar.tilgang ? utenTilgang : svar.liste.length ? <ul className="wi-liste">{enPerSak(svar.liste).slice(0, MAKS).map(({ f, flere }) => <li key={f.id}><a className="wi-navn" href={til('kunder', 'profil', f.orgnr)}><VLogo v={f} str={28} /><b>{f.navn}</b></a><span className="dempet liten-tekst">{f.sak.tittel}{flere > 0 && `. Gjelder også ${flere} ${flere === 1 ? 'annen virksomhet' : 'andre virksomheter'}.`}</span></li>)}</ul> : <Tomt>Ingen nye forslag.</Tomt>}
     </Seksjon>
   );
 }
@@ -143,9 +181,10 @@ function KundeNytt() {
   const { d } = useIntern();
   const [s, setS] = useState<{ tilgang: boolean; liste: { sak: SakKort; kunder: { id: string; navn: string; logo?: string }[] }[] } | null | undefined>(undefined);
   useEffect(() => { let av = false; fetch('/api/intern/forslag?del=kunder').then((r) => (r.ok ? r.json() : null)).then((x) => { if (!av) setS(x); }).catch(() => { if (!av) setS(null); }); return () => { av = true; }; }, []);
+  if (s && !s.liste.length) return null; // uten tilgang eller nye saker tar den ikke plass på forsiden
   return (
-    <Seksjon tittel="Nytt for kundene" stil={{ ikon: 'varsel', farge: '#C2410C' }} hoyre={<span className="dempet liten-tekst">Siste 30 dager</span>}>
-      {s === undefined ? venter : s === null ? feilet : !s.tilgang ? utenTilgang : s.liste.length ? <ul className="wi-liste">{s.liste.slice(0, 4).map((x) => <li key={x.sak.id}><a href={sakSti(d.sektorer, x.sak.id)}><b>{x.sak.tittel}</b></a><span className="wi-merker liten-tekst">{x.kunder.slice(0, 3).map((k) => <a key={k.id} className="wi-navn" href={til('kunder', 'profil', k.id)}><VLogo v={k} str={18} />{k.navn}</a>)}{x.kunder.length > 3 && <span className="dempet">og {x.kunder.length - 3} til</span>}</span></li>)}</ul> : <Tomt>Ingen politiske saker for kundene i perioden.</Tomt>}
+    <Seksjon tittel="Nytt for kundene" hoyre={<span className="dempet liten-tekst">Siste 30 dager</span>}>
+      {s === undefined ? venter : s === null ? feilet : <ul className="wi-liste">{s.liste.slice(0, 4).map((x) => <li key={x.sak.id}><a href={sakSti(d.sektorer, x.sak.id)}><b>{x.sak.tittel}</b></a><span className="wi-merker liten-tekst">{x.kunder.slice(0, 3).map((k) => <a key={k.id} className="wi-navn" href={til('kunder', 'profil', k.id)}><VLogo v={k} str={18} />{k.navn}</a>)}{x.kunder.length > 3 && <span className="dempet">og {x.kunder.length - 3} til</span>}</span></li>)}</ul>}
     </Seksjon>
   );
 }

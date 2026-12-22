@@ -55,7 +55,7 @@ function Innhold({ side, under, id }: { side: string; under: string; id: string 
       {side === 'nyheter' && <Nyheter omrade={under} />}
       {side === 'kapasitet' && <Kapasitet under={under} id={id} />}
       {side === 'tjenester' && <Tjenester valgt={under} />}
-      {side === 'ressurser' && <Ressurser />}
+      {side === 'ressurser' && <Ressurser valgt={under} />}
     </main>
   );
 }

@@ -7,7 +7,7 @@ import { sok, sesjonKort, datoTid, sesjonerI, settMndStart } from '@/lib/analyse
 import { Ikon, FANE_IKON } from './Ikon';
 import { DataCtx, Chips, Segment, type Filtre } from './felles';
 import { SamlingProvider, SamlingKnapp } from './Samling';
-import { loggUt, OmradeRad, PlattformTopp, visAktiv } from './plattform/Topp';
+import { loggUt, PlattformTopp, visAktiv } from './plattform/Topp';
 import { Bokvilkar } from './Bokvilkar';
 import { PersonPanel } from './PersonPanel';
 import { Oversikt } from './visninger/Oversikt';
@@ -539,15 +539,16 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
       <span className="omradevalg sist"><span className="dempet">Per fagområde</span>
         {INTERN_SEKTORER.filter((x) => x.id !== 'pa').map((x) => <a key={x.id} href={`${x.sti}#politikk`}>{x.navn.replace('WA ', '')}</a>)}</span>
     </div></nav>
-  ) : <OmradeRad aktiv={sektor}>{faneknapper}</OmradeRad>;
+  ) : <nav className="underfaner omraderad" aria-label={`Sider i ${S().navn}`}><div className="underfaner-indre">{faneknapper}</div></nav>;
+  const omrade = iPolitikk ? undefined : sektor;
   const hovedvalg = iPolitikk ? 'politikk' as const : 'fagomrader' as const;
-  if (!data || !ctx) return <><PlattformTopp aktiv={hovedvalg}>{omraderad}</PlattformTopp><div className="laster under-topp"><span className="spinner" /> Laster {iPolitikk ? 'politikken' : S().navn} …</div></>;
+  if (!data || !ctx) return <><PlattformTopp aktiv={hovedvalg} omrade={omrade}>{omraderad}</PlattformTopp><div className="laster under-topp"><span className="spinner" /> Laster {iPolitikk ? 'politikken' : S().navn} …</div></>;
 
   return (
     <DataCtx.Provider value={ctx}>
       <SamlingProvider>
         {sektor === 'pa' && <Bokvilkar />}
-        <PlattformTopp aktiv={hovedvalg}
+        <PlattformTopp aktiv={hovedvalg} omrade={omrade}
           sok={<GlobalSok sider={SIDER} gaTil={(id) => byttFane(id as Visning)} />}
           hoyre={<>
             {sektor !== 'pa' && <Snarveier />}

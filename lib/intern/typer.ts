@@ -3,10 +3,10 @@ import type { KundeKontakt, KundeStatus, PitchFase } from '../types';
 
 export type InternSektor = 'helse' | 'maritim' | 'kritisk' | 'pa';
 export const INTERN_SEKTORER: { id: InternSektor; navn: string; kort: string; sti: string; om: string; ikon: string; farge: string }[] = [
-  { id: 'helse', navn: 'WA Helse', kort: 'Helse', sti: '/helse', om: 'Helsenæring og Access', ikon: 'hjerte', farge: '#1F7A52' },
-  { id: 'maritim', navn: 'WA Maritim', kort: 'Maritim', sti: '/maritim', om: 'Maritim næring', ikon: 'skip', farge: '#22709E' },
-  { id: 'kritisk', navn: 'WA Kritisk infrastruktur', kort: 'Kritisk', sti: '/kritisk', om: 'Sikkerhet og beredskap', ikon: 'skjold', farge: '#A35714' },
-  { id: 'pa', navn: 'WA Public Affairs', kort: 'PA', sti: '/pa', om: 'Politikk og myndighetskontakt', ikon: 'storting', farge: '#5B4B8A' },
+  { id: 'helse', navn: 'WA Helse', kort: 'Helse', sti: '/helse', om: 'Legemidler, markedsadgang og helsepolitikk', ikon: 'hjerte', farge: '#1F7A52' },
+  { id: 'maritim', navn: 'WA Maritim', kort: 'Maritim', sti: '/maritim', om: 'Shipping, offshore, sjømat og havbruk', ikon: 'skip', farge: '#22709E' },
+  { id: 'kritisk', navn: 'WA Kritisk infrastruktur', kort: 'Kritisk', sti: '/kritisk', om: 'Sikkerhet, forsvar og beredskap', ikon: 'skjold', farge: '#A35714' },
+  { id: 'pa', navn: 'WA Public Affairs', kort: 'PA', sti: '/pa', om: 'Politisk analyse og myndighetskontakt', ikon: 'storting', farge: '#5B4B8A' },
 ];
 export const sektorInfo = (id?: string) => INTERN_SEKTORER.find((s) => s.id === id);
 

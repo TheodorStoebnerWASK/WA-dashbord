@@ -90,6 +90,11 @@ Bare kontoer på wask.no slipper inn. Adressen kobles til rådgiveren på navn, 
 Avvik settes i `SSO_BRUKERE`, for eksempel `geiro=geiro:helse,pa;karen.g=karen:alle`. Personen etter likhetstegnet må finnes i `lib/team.ts`. Tom liste etter kolon sperrer kontoen
 når endringen er publisert. Økten varer i ett døgn.
 
+### Forsiden
+
+Bilder til fagkortene legges i `public/omrade/<id>.jpg` (960 × 600) og føres opp i `FOTO` i `components/intern/Oversikt.tsx` med kreditering.
+Bruk bare bilder vi har rett til å bruke. Uten bilde vises en flate i fagområdets farge.
+
 ### Kunder og salg
 
 Registreringene ligger fortsatt i kunderegisteret til hvert fagområde. Plattformen samler dem på organisasjonsnummer når de leses.

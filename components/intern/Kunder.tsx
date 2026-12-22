@@ -99,14 +99,17 @@ function Register({ start }: { start: string }) {
 
 function Salgsprosess({ start }: { start: string }) {
   const { d } = useIntern();
-  const f = useFilter(start);
+  // «område~fase» fra forsiden: filtrerer på området og går til fasen
+  const [omrade, tilFase] = start.split('~');
+  const f = useFilter(omrade);
+  useEffect(() => { if (tilFase) document.getElementById(`fase-${tilFase}`)?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [tilFase]);
   const liste = salgslinjer(d).filter((l) => l.fase && PIPELINE.includes(l.fase)).filter(f.passerLinje);
   return (
     <>
       <div className="wi-filtre">{f.ui}</div>
       <div className="wi-tavle">
         {PIPELINE.map((fase) => { const l = liste.filter((x) => x.fase === fase); const sum = l.reduce((a, x) => a + (x.verdi || 0), 0); return (
-          <section key={fase} style={{ borderTopColor: FASE_FARGE[fase] }}>
+          <section key={fase} id={`fase-${fase}`} className={fase === tilFase ? 'valgt' : undefined} style={{ borderTopColor: FASE_FARGE[fase] }}>
             <h2>{FASE_NAVN[fase]} <span className="dempet">{l.length}</span></h2>
             {sum > 0 && <p className="dempet liten-tekst">{kr(sum)}</p>}
             {l.slice(0, 40).map((x) => <a key={x.id} className="wi-kort" href={til('kunder', 'profil', x.v.id)}>

@@ -1,6 +1,6 @@
 'use client';
-// Den faste toppen på plattformen: samme hovedmeny på alle sider. Fagområdene har sine egne faner på raden under.
-import { useEffect, useState, type ReactNode } from 'react';
+// Den faste toppen på plattformen: hovedmenyen og de fire fagområdene på alle sider. Fanene i siden som er åpen, ligger under.
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Ikon } from '../Ikon';
 import { INTERN_SEKTORER, type InternSektor } from '@/lib/intern/typer';
 
@@ -28,19 +28,18 @@ export async function loggUt() { await fetch('/api/logout', { method: 'POST' });
 
 /** Hold aktivt valg synlig i de rullbare menyradene på mobil. */
 export function visAktiv() {
-  for (const el of document.querySelectorAll<HTMLElement>('.faner-indre .på, .underfaner-indre .på')) {
-    const rad = el.closest<HTMLElement>('.faner-indre, .underfaner-indre')!;
+  for (const el of document.querySelectorAll<HTMLElement>('.faner-indre .på, .underfaner-indre .på, .omradeband-indre .valgt')) {
+    const rad = el.closest<HTMLElement>('.faner-indre, .underfaner-indre, .omradeband-indre')!;
     rad.scrollLeft += el.getBoundingClientRect().left - rad.getBoundingClientRect().left - (rad.clientWidth - el.offsetWidth) / 2;
   }
 }
 
-export function PlattformTopp({ aktiv, sok, hoyre, children }: { aktiv: Hovedvalg; sok?: ReactNode; hoyre?: ReactNode; children?: ReactNode }) {
+export function PlattformTopp({ aktiv, omrade, sok, hoyre, children }: { aktiv: Hovedvalg; omrade?: InternSektor; sok?: ReactNode; hoyre?: ReactNode; children?: ReactNode }) {
   const t = useTilgang();
   const meny: { id: Hovedvalg; navn: string; ikon: string; href: string }[] = [
     { id: 'oversikt', navn: 'Oversikt', ikon: 'hus', href: '/intern#oversikt' },
     { id: 'kunder', navn: 'Kunder og salg', ikon: 'mal', href: '/intern#kunder' },
     { id: 'prosjekter', navn: 'Prosjekter', ikon: 'liste', href: '/intern#prosjekter' },
-    { id: 'fagomrader', navn: 'Fagområder', ikon: 'lag', href: '/intern#fagomrader' },
     { id: 'politikk', navn: 'Politikk', ikon: 'storting', href: politikkSti(t) },
     { id: 'nyheter', navn: 'Nyheter', ikon: 'avis', href: '/intern#nyheter' },
     { id: 'byraet', navn: 'Byrået', ikon: 'folk', href: '/intern#byraet' },
@@ -55,22 +54,18 @@ export function PlattformTopp({ aktiv, sok, hoyre, children }: { aktiv: Hovedval
       <nav className="faner" aria-label="Hovedmeny"><div className="faner-indre">
         {meny.map((m) => <a key={m.id} href={m.href} className={m.id === aktiv ? 'på' : undefined} aria-current={m.id === aktiv ? 'page' : undefined}><Ikon navn={m.ikon} str={15} />{m.navn}</a>)}
       </div></nav>
+      <OmradeRad aktiv={omrade} tilgang={t} />
       {children}
     </header>
   );
 }
 
-/** Raden med de fire fagområdene, og fanene i det som er åpent. */
-export function OmradeRad({ aktiv, children }: { aktiv?: InternSektor; children?: ReactNode }) {
-  const t = useTilgang();
+/** De fire fagområdene, synlige på alle sider. */
+function OmradeRad({ aktiv, tilgang: t }: { aktiv?: InternSektor; tilgang: string[] | null }) {
   return (
-    <nav className="underfaner omraderad" aria-label="Fagområder"><div className="underfaner-indre">
-      <span className="omradevalg">
-        {INTERN_SEKTORER.map((s) => { const har = !t || t.includes(s.id); return (
-          <a key={s.id} href={har ? omradeSti(s.id) : `/login?til=${s.id}`} className={s.id === aktiv ? 'valgt' : undefined} aria-current={s.id === aktiv ? 'page' : undefined} style={s.id === aktiv ? { color: s.farge, borderColor: s.farge } : undefined} title={har ? s.navn : `${s.navn}: logg inn`}>
-            <Ikon navn={s.ikon} str={14} />{s.navn.replace('WA ', '')}</a>); })}
-      </span>
-      {children}
+    <nav className="omradeband" aria-label="Fagområder"><div className="omradeband-indre">
+      {INTERN_SEKTORER.map((s) => { const har = !t || t.includes(s.id), valgt = s.id === aktiv; return (
+        <a key={s.id} href={har ? omradeSti(s.id) : `/login?til=${s.id}`} className={valgt ? 'valgt' : undefined} aria-current={valgt ? 'page' : undefined} style={{ '--omr': s.farge } as CSSProperties} title={har ? undefined : `${s.navn}: krever innlogging`}>{s.navn}</a>); })}
     </div></nav>
   );
 }
