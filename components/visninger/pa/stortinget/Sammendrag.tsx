@@ -20,7 +20,7 @@ export function StortingSammendrag() {
   const iDag = na.slice(0, 10);
   const seter = useMemo(() => {
     const m: Record<string, number> = {};
-    for (const p of Object.values(data.personer)) if (p.aktiv && !p.vara && p.parti) m[p.parti] = (m[p.parti] || 0) + 1;
+    for (const p of Object.values(data.personer)) if (p.aktiv && p.parti) m[p.parti] = (m[p.parti] || 0) + 1;
     return m;
   }, [data]);
   const regjering = new Set((data.hod?.personer || []).filter((p) => p.statsraad && p.parti).map((p) => (p.parti === 'Ap' ? 'A' : p.parti!)));

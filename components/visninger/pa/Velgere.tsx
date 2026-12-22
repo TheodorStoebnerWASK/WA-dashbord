@@ -110,23 +110,23 @@ export function PaVelgere({ del, deler }: { del?: '2025' | '2023' | 'tid'; deler
   const netto25: GrafSpec = useMemo(() => {
     const d = D.overganger2025.nettoOverganger2021til2025.data[nettoParti] || {};
     const k = Object.keys(d).sort((a, c) => d[c] - d[a]);
-    return { id: `velg-netto25-${nettoParti}`, tittel: `${navn(nettoParti)}: netto vinning og tap 2021-2025`, undertittel: 'Prosentpoeng av alle velgere. Over null: partiet vant netto velgere fra motparten', kilde: `${KILDE25}, figur 6.3`, datatype: 'panel', form: 'stolpe', enhet: 'pp', kategorier: k.map(navn), serier: [{ navn: 'Netto', data: k.map((x) => d[x]), fargerPerPunkt: k.map(fargeFor) }] };
+    return { id: `velg-netto25-${nettoParti}`, tittel: `${navn(nettoParti)}: netto velgervandringer 2021-2025`, undertittel: 'Prosentpoeng av alle velgere. Over null: partiet vant netto velgere fra motparten', kilde: `${KILDE25}, figur 6.3`, datatype: 'panel', form: 'stolpe', enhet: 'pp', kategorier: k.map(navn), serier: [{ navn: 'Netto', data: k.map((x) => d[x]), fargerPerPunkt: k.map(fargeFor) }] };
   }, [nettoParti]);
   const nettoHist: GrafSpec = useMemo(() => {
     const d = D.nettovandringer[nettoParti === 'R' ? 'R' : nettoParti] || {};
     const motparter = PARTI.filter((p) => p !== nettoParti && d[p]);
     const perioder = D.nettovandringer._meta.perioder;
     // Én stolpe per periode, stablet med partifargene: over null vant partiet fra motparten, under null tapte det
-    return { id: `velg-nettohist-${nettoParti}`, tittel: `${navn(nettoParti)}: netto velgervandringer 1989-2021`, undertittel: 'Prosent av alle i panelet, per valgperiode. Over null: vunnet fra partiet i fargen, under null: tapt til det', kilde: 'Valgforskningsprogrammet, faktaark om nettovandringer', datatype: 'panel', form: 'stolpe', stablet: true, enhet: '%', kategorier: perioder, serier: motparter.map((x) => ({ navn: navn(x), farge: fargeFor(x), data: perioder.map((p) => d[x]?.[p] ?? 0) })) };
+    return { id: `velg-nettohist-${nettoParti}`, tittel: `${navn(nettoParti)}: netto velgervandringer 1989-2021`, undertittel: 'Prosent av alle i panelet, per valgperiode. Over null: vunnet fra partiet i fargen, under null: tapt til det', kilde: 'Valgforskningsprogrammet, faktaark om nettovandringer', datatype: 'panel', form: 'stolpe', stablet: true, enhet: '%', kategorier: perioder, serier: motparter.map((x) => ({ navn: navn(x), farge: fargeFor(x), data: perioder.map((p) => d[x]?.[p] ?? null) })) };
   }, [nettoParti]);
 
   const bytteSpec: GrafSpec = {
-    id: 'velg-bytte', tittel: 'Stadig flere bytter parti', undertittel: 'Prosent av velgerne, stortingsvalg', kilde: `${KILDE25}, figur 6.1`, datatype: 'valgundersokelse', form: 'linje', enhet: '%',
+    id: 'velg-bytte', tittel: 'Partibytte over tid', undertittel: 'Prosent av velgerne, stortingsvalg', kilde: `${KILDE25}, figur 6.1`, datatype: 'valgundersokelse', form: 'linje', enhet: '%',
     kategorier: Object.keys(b.serier.byttetPartiBareMellomPartier),
     serier: [
       { navn: 'Byttet parti', farge: '#E3001B', data: Object.values(b.serier.byttetPartiBareMellomPartier) },
-      { navn: 'Inkl. inn og ut av hjemmesitting', farge: '#0B2F6B', data: Object.keys(b.serier.byttetPartiBareMellomPartier).map((a) => b.serier.inklHjemmesittere[a] ?? 0) },
-      { navn: 'Bestemte seg i valgkampen', farge: '#8A877F', data: Object.keys(b.serier.byttetPartiBareMellomPartier).map((a) => b.serier.bestemteSegUnderValgkampen[a] ?? 0) },
+      { navn: 'Inkl. inn og ut av hjemmesitting', farge: '#0B2F6B', data: Object.keys(b.serier.byttetPartiBareMellomPartier).map((a) => b.serier.inklHjemmesittere[a] ?? null) },
+      { navn: 'Bestemte seg i valgkampen', farge: '#8A877F', data: Object.keys(b.serier.byttetPartiBareMellomPartier).map((a) => b.serier.bestemteSegUnderValgkampen[a] ?? null) },
     ],
   };
   const gruppe = Object.entries(b.etterGruppe2025.data).filter(([g]) => g !== 'Totalt');
@@ -136,7 +136,7 @@ export function PaVelgere({ del, deler }: { del?: '2025' | '2023' | 'tid'; deler
   const sakerSpec: GrafSpec = { id: 'velg-saker25', tittel: 'Viktigste saker for velgerne i 2025', undertittel: 'Prosent som nevner saken som en av de to viktigste for stemmegivningen', kilde: `${KILDE25}, tabell 5.1`, datatype: 'valgundersokelse', form: 'liggende', enhet: '%', kategorier: saker.map(([s]) => s), serier: [{ navn: '2025', farge: '#3D99C7', data: saker.map(([, v]) => v) }] };
   const topp = saker.slice(0, 7).map(([s]) => s);
   const aar = Object.keys(D.viktigsteSaker2025.tidsserie2005_2025.data[topp[0]]);
-  const sakerTidSpec: GrafSpec = { id: 'velg-sakertid', tittel: 'Sakene som avgjør, 2005-2025', undertittel: 'Prosent som nevner saken, de sju viktigste i 2025', kilde: `${KILDE25}, tabell 5.1`, datatype: 'valgundersokelse', form: 'linje', enhet: '%', kategorier: aar, serier: topp.map((s, i) => ({ navn: s, farge: ['#E3001B', '#1A7FD6', '#0B2F6B', '#F2B400', '#6AAE39', '#8A0B1F', '#00807A'][i], data: aar.map((a) => D.viktigsteSaker2025.tidsserie2005_2025.data[s][a] ?? 0) })) };
+  const sakerTidSpec: GrafSpec = { id: 'velg-sakertid', tittel: 'Sakene som avgjør, 2005-2025', undertittel: 'Prosent som nevner saken, de sju viktigste i 2025', kilde: `${KILDE25}, tabell 5.1`, datatype: 'valgundersokelse', form: 'linje', enhet: '%', kategorier: aar, serier: topp.map((s, i) => ({ navn: s, farge: ['#E3001B', '#1A7FD6', '#0B2F6B', '#F2B400', '#6AAE39', '#8A0B1F', '#00807A'][i], data: aar.map((a) => D.viktigsteSaker2025.tidsserie2005_2025.data[s][a] ?? null) })) };
   const etterParti = D.viktigsteSaker2025.etterParti.data;
   const partiSaker = Object.keys(etterParti.A || {});
 
@@ -183,14 +183,12 @@ export function PaVelgere({ del, deler }: { del?: '2025' | '2023' | 'tid'; deler
         </div>
       </Seksjon>}
 
-      {vis.has('netto25') && <Seksjon tittel="Netto vinning og tap 2021-2025" hoyre={<Segment valg={partiValg} verdi={nettoParti} sett={setNettoParti} etikett="Parti" />}>
-        <p className="dempet">Netto velgervandring mellom partiene. Positive tall er nettogevinst, negative tall nettotap.</p>
-        <Graf spec={netto25} />
+      {vis.has('netto25') && <Seksjon tittel="Netto velgervandringer 2021-2025" hoyre={<Segment valg={partiValg} verdi={nettoParti} sett={setNettoParti} etikett="Parti" />}>
+                <Graf spec={netto25} />
         <p className="dempet liten-tekst">Panelet fra valgundersøkelsen 2025 (de samme velgerne spurt ved begge valg). Grunnlaget er velgere som stemte ved minst ett av valgene, mens seriene for 1989-2021 bruker alle i panelet. Tallene for 2021-2025 er derfor ikke direkte sammenlignbare med den lange serien og vises for seg.</p>
       </Seksjon>}
 
-      {vis.has('nettoHist') && <Seksjon tittel="Netto vinning og tap ved valgene 1989-2021" hoyre={<Segment valg={partiValg} verdi={nettoParti} sett={setNettoParti} etikett="Parti" />}>
-        <p className="dempet">Netto overganger per valgperiode: hva partiet satt igjen med i bytte med hvert av de andre partiene.</p>
+      {vis.has('nettoHist') && <Seksjon tittel="Netto velgervandringer 1989-2021" hoyre={<Segment valg={partiValg} verdi={nettoParti} sett={setNettoParti} etikett="Parti" />}>
         <Graf spec={nettoHist} hoyde={380} />
       </Seksjon>}
 
@@ -206,7 +204,7 @@ export function PaVelgere({ del, deler }: { del?: '2025' | '2023' | 'tid'; deler
         <Graf spec={sakerTidSpec} hoyde={420} />
       </Seksjon>}
 
-      {vis.has('saker25') && <Seksjon tittel="Sakene velgerne stemte på i 2025">
+      {vis.has('saker25') && <Seksjon tittel="Alle saker og viktigste saker etter parti, 2025">
         <Graf spec={sakerSpec} />
         <h3 className="underoverskrift">Viktigste saker etter parti, 2025</h3>
         <div className="tabell-rull">

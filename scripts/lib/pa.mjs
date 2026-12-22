@@ -155,6 +155,9 @@ export async function hentMalinger({ fra = '2008-01-01', logg = console.log, rot
     try {
       const j = await hent(`https://valgresultat.no/api/${aar}/st`);
       valg[aar] = Object.fromEntries(j.partier.map((p) => [p.id.partikode, Math.round(p.stemmer.resultat.prosent * 10) / 10]));
+      // Målingene bruker «Andre» om alt utenfor de ni stortingspartiene. Kilden regner MDG med i «Andre» i 2009 og 2013.
+      const ni = Object.entries(valg[aar]).filter(([k]) => HOVEDPARTIER.has(k)).reduce((x, [, v]) => x + (v || 0), 0);
+      if (valg[aar].Andre != null) valg[aar].Andre = Math.round((100 - ni) * 10) / 10;
     } catch (e) { logg(`Målinger: valgresultat ${aar} feilet (${e.message.slice(0, 60)})`); }
   }
   logg(`Målinger: ${malinger.length} målinger siden ${fra}, ${snitt.length} månedssnitt`);
@@ -188,12 +191,26 @@ function utenDobbeltAndre(partier, mandater) {
   if (!andre) return partier;
   const ovrige = partier.filter((p) => p !== andre);
   const rest = (mandater || 0) - ovrige.reduce((a, p) => a + (p.man || 0), 0);
-  return rest > 0 ? [...ovrige, { ...andre, man: rest }] : ovrige;
+  return rest > 0 ? restAndre([...ovrige, { ...andre, man: rest }]) : ovrige;
+}
+// Samleraden «Andre» gjøres om til resten: prosenten (og mandatene for hele landet) til partiene utenfor Stortinget som
+// ikke har egen rad. Blanke stemmer er ikke godkjente stemmer og holdes utenfor summen. Endrer ingenting når summen
+// allerede er 100, så funksjonen kan kjøres flere ganger på de samme tallene.
+const HOVEDPARTIER = new Set(['A', 'SV', 'RØDT', 'SP', 'KRF', 'MDG', 'V', 'H', 'FRP']);
+export function restAndre(partier, medMandater = false) {
+  const andre = partier.find((p) => p.k === 'Andre');
+  const total = partier.reduce((a, p) => a + (p.k === 'BLANKE' ? 0 : p.pst || 0), 0);
+  if (!andre || total <= 100.6) return partier;
+  const egneRader = partier.filter((p) => p !== andre && p.k !== 'BLANKE' && !HOVEDPARTIER.has(p.k));
+  const pst = Math.max(0, Math.round((andre.pst - egneRader.reduce((a, p) => a + (p.pst || 0), 0)) * 10) / 10);
+  const man = medMandater && andre.man != null ? Math.max(0, andre.man - egneRader.reduce((a, p) => a + (p.man || 0), 0)) : andre.man;
+  const uten = partier.filter((p) => p !== andre);
+  return pst > 0 || man > 0 ? [...uten, { ...andre, pst, ...(man != null ? { man } : {}) }] : uten;
 }
 async function valgPerEnhet(aar, type, logg) {
   const land = await hent(`${VR}/${aar}/${type}`);
   const fylker = land._links.related;
-  const ut = { land: land.partier.map(parti).filter((p) => p.pst > 0), landFm: land.frammote?.prosent, fylker: {}, kommuner: {} };
+  const ut = { land: restAndre(land.partier.map(parti).filter((p) => p.pst > 0), true), landFm: land.frammote?.prosent, fylker: {}, kommuner: {} };
   await parallell(fylker, 3, async (f) => {
     const fj = await hent(`${VR}${f.href}`);
     ut.fylker[f.nr] = { navn: f.navn, partier: utenDobbeltAndre(fj.partier.map(parti).filter((p) => p.pst > 0 || p.man), fj.mandater?.antall), mandater: fj.mandater?.antall, sb: fj.antallsb, fm: fj.frammote?.prosent };
@@ -495,7 +512,7 @@ export async function hentLokal({ rot, logg = console.log, data = `${rot}data/pa
   const rensF = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== ''));
   for (const [nr, k] of Object.entries(kommuner)) k.fakta = rensF({ ...(fakta.kommuner[nr] || {}), ...(fakta.ssb[nr] || {}) });
   for (const [nr, f] of Object.entries(fylker)) f.fakta = rensF({ ...(Object.entries(fakta.fylker).find(([n]) => likeNavn(n, f.navn))?.[1] || {}), ...(fakta.ssb[nr] || {}) });
-  const tilHist = (x) => ({ p: x.p, fm: x.fm });
+  const tilHist = (x) => ({ p: restAndre(x.p), fm: x.fm });
   for (const [nokkel, h] of Object.entries(hist)) {
     for (const [nr, x] of Object.entries(h.kommuner || {})) {
       const ny = kommuner[nr] && likeNavn(kommuner[nr].navn, x.navn) ? nr : tilNytt(nr, x.navn);
@@ -537,7 +554,7 @@ export async function hentLokal({ rot, logg = console.log, data = `${rot}data/pa
   await vervFraNettsider({ kommuner, fylker, data, logg });
   const lokal = {
     oppdatert: new Date().toISOString(), land: { ko: ko.land, fy: fy.land, st: st.land, fm: { ko: ko.landFm, fy: fy.landFm, st: st.landFm } },
-    landHist: Object.fromEntries(Object.entries(hist).map(([n, h]) => [n, { p: h.land, fm: h.landFm }])), ssbAar: fakta.ssbAar, kommuner, fylker,
+    landHist: Object.fromEntries(Object.entries(hist).map(([n, h]) => [n, { p: restAndre(h.land), fm: h.landFm }])), ssbAar: fakta.ssbAar, kommuner, fylker,
   };
   try { await ferdigstillLokal(lokal, { rot, data }); } catch (e) { logg(`ADVARSEL: valgte representanter: ${e.message.slice(0, 80)}`); }
   logg(`Lokal: ${Object.keys(kommuner).length} kommuner i kartet, ${koblet} koblet til valget 2023, ${Object.values(kommuner).filter((k) => k.ordforer).length} med ordfører, ${Object.values(fylker).filter((f) => f.fy).length} fylker med fylkestingsvalg`);

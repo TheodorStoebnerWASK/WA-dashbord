@@ -1,7 +1,6 @@
 'use client';
-// Lokale målinger: kommunestyre- og fylkestingsmålinger fra Poll of polls i et kart, med største parti, endring fra
-// lokalvalget 2023, kommuner og fylker med størst endring, sammenligning av selvvalgte enheter, en samlet oversikt per
-// kommune eller fylke, nasjonal mot lokal oppslutning og de sist publiserte målingene. Gamle målinger merkes tydelig.
+// Lokale målinger, én side for kommuner og én for fylker med samme oppbygning: kart med siste måling, sist publiserte
+// målinger, endring fra lokalvalget 2023, sammenligning og arkiv. Nasjonal mot lokal oppslutning vises under Nasjonalt.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePaStart, paGaTil } from '../oversikt/felles';
 import * as echarts from 'echarts/core';
@@ -16,7 +15,7 @@ import { MalingTabell } from '../Malinger';
 import { kommentarerOm, PopKommentarer } from '../PopKommentarer';
 import {
   useMalinger, Laster, kortNavn, farge, fmt, pp, rund, dato, mndNavn, dagerMellom, leggTilDager, idag, snittAv, maalt, partiId,
-  POP, KILDE_EGEN, ROD, BLA, type Maling, type MalingData,
+  POP, KILDE_EGEN, ROD, BLA, LOKALVALG23 as VALG23, MalingAlder, alderTekst, mandatForklaring, type Maling, type MalingData,
 } from './felles';
 
 echarts.use([MapChart, TooltipComponent, VisualMapComponent, CanvasRenderer]);
@@ -26,7 +25,9 @@ interface Enhet { navn: string; fylke?: string; ko?: Parti[]; fy?: Parti[]; mand
 interface LokalData { kommuner: Record<string, Enhet>; fylker: Record<string, Enhet> }
 type Type = 'kommune' | 'fylke';
 type Ferskhet = '30' | '90' | '180' | '365' | 'alle';
-const VALG23 = '2023-09-11';
+type Modus = 'storst' | 'parti' | 'endring' | 'alder';
+// Aldri målt og ikke målt i perioden er to ulike ting, og har hver sin gråtone
+const ALDRI = '#F1EFE9'; const UTENFOR = '#BDB8AC';
 const FERSK: { id: Ferskhet; navn: string }[] = [{ id: '30', navn: '30 dager' }, { id: '90', navn: '90 dager' }, { id: '180', navn: '6 mnd' }, { id: '365', navn: '1 år' }, { id: 'alle', navn: 'Alle' }];
 const PARTIER9 = ['Ap', 'Høyre', 'Frp', 'SV', 'Sp', 'KrF', 'Venstre', 'MDG', 'Rødt'];
 const GAMMEL = 180;
@@ -38,7 +39,13 @@ function useLokal() {
   return d;
 }
 /** Valgresultatet 2023 for et Poll of polls-parti. */
-const res23 = (e: Enhet | undefined, type: Type, p: string) => (type === 'kommune' ? e?.ko : e?.fy)?.find((x) => partiId(x.k) === partiId(p));
+const res23 = (e: Enhet | undefined, type: Type, p: string): Parti | undefined => {
+  const l = type === 'kommune' ? e?.ko : e?.fy;
+  if (partiId(p)) return l?.find((x) => partiId(x.k) === partiId(p));
+  // «Andre»: summen av partier og lister utenfor Stortinget. Blanke stemmer holdes utenfor.
+  const andre = l?.filter((x) => !partiId(x.k) && x.k !== 'BLANKE' && x.pst != null);
+  return andre?.length ? { k: 'Andre', pst: rund(andre.reduce((a, x) => a + (x.pst || 0), 0)), man: andre.reduce((a, x) => a + (x.man || 0), 0) } : undefined;
+};
 const storstI = (m: Maling) => Object.entries(m.p).filter(([k]) => k !== 'Andre').sort((a, b) => (b[1] || 0) - (a[1] || 0))[0];
 const alder = (m?: Maling) => (m ? dagerMellom(m.d, idag()) : 9999);
 
@@ -48,7 +55,7 @@ export function Lokale({ fast }: { fast?: Type } = {}) {
   const [typeValg, setType] = useState<Type>(fast || 'kommune');
   const type = fast || typeValg;
   const [fersk, setFersk] = useState<Ferskhet>('365');
-  const [modus, setModus] = useState<'storst' | 'endring' | 'alder'>('storst');
+  const [modus, setModus] = useState<Modus>('storst');
   const [parti, setParti] = useState('Ap');
   const [valgt, setValgt] = useState('');
   // Åpnet fra Sammendrag med en bestemt kommune eller et fylke
@@ -77,14 +84,14 @@ export function Lokale({ fast }: { fast?: Type } = {}) {
         <Kart type={type} d={d} lokal={lokal} fra={fra} modus={modus} setModus={setModus} parti={parti} setParti={setParti} valgt={valgt} setValgt={setValgt} />
         <div>
           {valgt && enheter[valgt] ? <Enhetsoversikt nr={valgt} type={type} d={d} lokal={lokal} lukk={() => setValgt('')} />
-            : <Toppliste type={type} d={d} lokal={lokal} fra={fra} parti={parti} setParti={setParti} velg={setValgt} />}
+            : <SisteLokale type={type} d={d} lokal={lokal} velg={setValgt} />}
         </div>
       </div>
+      <Toppliste type={type} d={d} lokal={lokal} fra={fra} parti={parti} setParti={setParti} velg={(nr) => { setValgt(nr); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
       <Sammenlign type={type} d={d} lokal={lokal} />
-      <NasjonalMotLokal d={d} />
-      <SisteLokale d={d} lokal={lokal} velg={(t, nr) => { if (fast && t !== fast) { paGaTil(t === 'fylke' ? 'opinion/mfylke' : 'opinion/mlokal', { type: t, nr }); return; } setType(t); setValgt(nr); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
       <PopLokaltSnitt d={d} type={type} />
-      {d.lokalt.land?.[type]?.malinger.length ? <MalingTabell malinger={d.lokalt.land[type].malinger} partier={d.lokalt.land[type].partier} /> : null}
+      {d.lokalt.land?.[type]?.malinger.length ? <MalingTabell tittel={`Landsmålinger av ${type === 'kommune' ? 'kommunestyrevalget' : 'fylkestingsvalget'}`} malinger={d.lokalt.land[type].malinger} partier={d.lokalt.land[type].partier} /> : null}
+      <p><button className="knapp knapp-lys" onClick={() => paGaTil('opinion/markiv', { type: type === 'kommune' ? 'ko' : 'fy' })}>Alle {type === 'kommune' ? 'kommunemålinger' : 'fylkesmålinger'} i arkivet</button></p>
       <Metode />
     </>
   );
@@ -92,7 +99,7 @@ export function Lokale({ fast }: { fast?: Type } = {}) {
 
 // ---------- Kartet ----------
 function Kart({ type, d, lokal, fra, modus, setModus, parti, setParti, valgt, setValgt }: {
-  type: Type; d: MalingData; lokal: LokalData | null; fra: string; modus: 'storst' | 'endring' | 'alder'; setModus: (m: 'storst' | 'endring' | 'alder') => void;
+  type: Type; d: MalingData; lokal: LokalData | null; fra: string; modus: Modus; setModus: (m: Modus) => void;
   parti: string; setParti: (p: string) => void; valgt: string; setValgt: (v: string) => void;
 }) {
   const niva = type === 'kommune' ? 'kommuner' : 'fylker';
@@ -106,17 +113,19 @@ function Kart({ type, d, lokal, fra, modus, setModus, parti, setParti, valgt, se
   const enheter = (type === 'kommune' ? d.lokalt?.kommuner : d.lokalt?.fylker) || {};
   const info = useMemo(() => (nr: string) => {
     const e = enheter[nr]; const s = e?.malinger[e.malinger.length - 1];
-    if (!s) return { farge: '#F1EFE9', v: undefined as number | undefined, tekst: 'Ingen lokale målinger siden 2019' };
-    if (s.d < fra) return { farge: '#E4E1D8', v: undefined, tekst: `Ingen måling i perioden (siste ${dato(s.d)})` };
-    if (modus === 'alder') { const a = alder(s); return { farge: '', v: a, tekst: `Siste måling ${dato(s.d)} (${a} dager siden), ${s.b}` }; }
+    if (!s) return { farge: ALDRI, v: undefined as number | undefined, tekst: 'Ingen lokale målinger siden 2019' };
+    const forValg = s.d < VALG23 ? '. Tatt før valget 2023' : '';
+    if (s.d < fra) return { farge: UTENFOR, v: undefined, tekst: `Ingen måling i perioden (siste ${dato(s.d)})` };
+    if (modus === 'alder') { const a = alder(s); return { farge: '', v: a, tekst: `Siste måling ${dato(s.d)} (${alderTekst(s.d)}), ${s.b}${forValg}` }; }
+    if (modus === 'parti') { const v = maalt(s.p[parti]); return { farge: v == null ? UTENFOR : '', v: v ?? undefined, tekst: v == null ? `${kortNavn(parti)} er ikke oppgitt i målingen` : `${kortNavn(parti)}: ${fmt(v)} % (${s.b}, ${dato(s.d)})${forValg}` }; }
     if (modus === 'endring') {
       const r = res23((type === 'kommune' ? lokal?.kommuner : lokal?.fylker)?.[nr], type, parti);
       const v = maalt(s.p[parti]);
-      if (s.d < VALG23 || v == null || r?.pst == null) return { farge: '#E4E1D8', v: undefined, tekst: s.d < VALG23 ? `Siste måling er fra før valget 2023 (${dato(s.d)})` : 'Ikke sammenlignbart' };
+      if (s.d < VALG23 || v == null || r?.pst == null) return { farge: UTENFOR, v: undefined, tekst: s.d < VALG23 ? `Siste måling er fra før valget 2023 (${dato(s.d)})` : 'Ikke sammenlignbart' };
       return { farge: '', v: rund(v - r.pst), tekst: `${kortNavn(parti)}: ${fmt(v)} % (${dato(s.d)}) mot ${fmt(r.pst)} % ved valget 2023, ${pp(rund(v - r.pst))} poeng` };
     }
     const st = storstI(s);
-    return { farge: farge(st?.[0]), v: undefined, tekst: `Størst: ${kortNavn(st?.[0] || '')} ${fmt(st?.[1])} % (${s.b}, ${dato(s.d)})` };
+    return { farge: farge(st?.[0]), v: undefined, tekst: `Størst: ${kortNavn(st?.[0] || '')} ${fmt(st?.[1])} % (${s.b}, ${dato(s.d)})${forValg}` };
   }, [enheter, fra, modus, parti, lokal, type]);
   useEffect(() => {
     if (!ref.current || !geo[niva]) return;
@@ -129,10 +138,11 @@ function Kart({ type, d, lokal, fra, modus, setModus, parti, setParti, valgt, se
       tooltip: { trigger: 'item', formatter: (p: { name: string }) => `<strong>${navn(p.name)}</strong><br/>${info(p.name).tekst}` },
       series: [{
         type: 'map', map: `pa-m-${niva}`, nameProperty: nokkel, roam: true, selectedMode: 'single', data, aspectScale: 0.5, layoutCenter: ['50%', '50%'], layoutSize: '100%', scaleLimit: { min: 0.8, max: 25 },
-        itemStyle: { borderColor: '#FFFFFF', borderWidth: type === 'kommune' ? 0.3 : 1, areaColor: '#F1EFE9' },
+        itemStyle: { borderColor: '#FFFFFF', borderWidth: type === 'kommune' ? 0.3 : 1, areaColor: ALDRI },
         emphasis: { label: { show: false }, itemStyle: { borderColor: '#0A0A0A', borderWidth: 1.2 } }, select: { label: { show: false }, itemStyle: { borderColor: '#0A0A0A', borderWidth: 2 } },
       }],
       ...(modus === 'endring' ? { visualMap: { type: 'continuous', min: -15, max: 15, left: 10, bottom: 10, text: ['+15', '-15 poeng'], calculable: false, inRange: { color: ['#E5402A', '#F4F2EC', '#2E9E6E'] } } }
+        : modus === 'parti' ? { visualMap: { type: 'continuous', min: 0, max: Math.max(10, ...data.map((x) => x.value || 0)), left: 10, bottom: 10, text: ['Høyest', '0 %'], calculable: false, inRange: { color: ['#F4F2EC', farge(parti)] } } }
         : modus === 'alder' ? { visualMap: { type: 'continuous', min: 0, max: 365, left: 10, bottom: 10, text: ['1 år', 'i dag'], calculable: false, inRange: { color: ['#0A0A0A', '#C9C5BB'] } } } : { visualMap: undefined }),
     }, true);
     inst.current.off('click');
@@ -140,14 +150,20 @@ function Kart({ type, d, lokal, fra, modus, setModus, parti, setParti, valgt, se
   }, [geo, niva, info, modus, type, enheter, lokal, setValgt]);
   useEffect(() => { const i = inst.current; if (!i) return; i.dispatchAction({ type: 'unselect', seriesIndex: 0, name: Object.keys(enheter) }); if (valgt) i.dispatchAction({ type: 'select', seriesIndex: 0, name: valgt }); }, [valgt, enheter, geo]);
   useEffect(() => () => { inst.current?.dispose(); inst.current = null; }, []);
+  const storste = PARTIER9.filter((p) => Object.values(enheter).some((e) => { const s = e.malinger[e.malinger.length - 1]; return s && s.d >= fra && storstI(s)?.[0] === p; }));
   return (
     <div>
       <div className="lokale-filtre">
-        <Segment etikett="Kartet viser" verdi={modus} sett={setModus} valg={[{ id: 'storst', navn: 'Største parti' }, { id: 'endring', navn: 'Endring fra 2023' }, { id: 'alder', navn: 'Alder på målingen' }]} />
-        {modus === 'endring' && <select className="sesjonvelger" value={parti} onChange={(e) => setParti(e.target.value)} aria-label="Parti">{PARTIER9.map((p) => <option key={p} value={p}>{kortNavn(p)}</option>)}</select>}
+        <Segment etikett="Kartet viser" verdi={modus} sett={setModus} valg={[{ id: 'storst', navn: 'Største parti' }, { id: 'parti', navn: 'Ett parti' }, { id: 'endring', navn: 'Endring fra 2023' }, { id: 'alder', navn: 'Alder på målingen' }]} />
+        {(modus === 'endring' || modus === 'parti') && <select className="sesjonvelger" value={parti} onChange={(e) => setParti(e.target.value)} aria-label="Parti">{PARTIER9.map((p) => <option key={p} value={p}>{kortNavn(p)}</option>)}</select>}
+      </div>
+      <div className="kart-forklaring">
+        {modus === 'storst' && storste.map((p) => <span key={p}><i style={{ background: farge(p) }} />{kortNavn(p)}</span>)}
+        <span><i style={{ background: UTENFOR }} />{modus === 'endring' || modus === 'parti' ? 'Ikke målt i perioden eller ikke sammenlignbart' : 'Ingen måling i perioden'}</span>
+        <span><i style={{ background: ALDRI, border: '1px solid #C9C5BB' }} />Aldri målt</span>
       </div>
       <div ref={ref} className="lokal-kart" style={{ width: '100%', height: 560 }} role="img" aria-label="Kart over lokale målinger" />
-      <p className="dempet liten-tekst">Grå: ingen måling i valgt periode. Klikk for detaljer. Kartet viser siste måling i hver {type === 'kommune' ? 'kommune' : 'fylke'}, ikke et snitt.</p>
+      <p className="dempet liten-tekst">Kartet viser siste måling i {type === 'kommune' ? 'hver kommune' : 'hvert fylke'}, ikke et snitt. Klikk for hele målingen. Kilde: {POP}{modus === 'endring' ? ' og Valgdirektoratet' : ''}.</p>
     </div>
   );
 }
@@ -161,17 +177,16 @@ function Toppliste({ type, d, lokal, fra, parti, setParti, velg }: { type: Type;
     const r = res23((type === 'kommune' ? lokal?.kommuner : lokal?.fylker)?.[nr], type, parti); const v = maalt(s.p[parti]);
     return r?.pst != null && v != null ? { nr, navn: e.navn, s, v, r: r.pst, e: rund(v - r.pst) } : null;
   }).filter((x): x is NonNullable<typeof x> => !!x).sort((a, b) => b.e - a.e);
+  const opp = rader.filter((x) => x.e > 0); const ned = rader.filter((x) => x.e < 0).reverse();
   const liste = (l: typeof rader) => <ul className="enkel-liste">{l.map((x) => <li key={x.nr}><button className="lenkeknapp" onClick={() => velg(x.nr)}>{x.navn}</button> <strong className={x.e > 0 ? 'opp' : 'ned'}>{pp(x.e)}</strong> <span className="dempet liten-tekst">{fmt(x.v)} % ({x.s.b}, {dato(x.s.d)}) mot {fmt(x.r)} %</span></li>)}</ul>;
   return (
-    <div className="infoboks">
-      <h3>Størst endring fra lokalvalget 2023</h3>
-      <div className="lokale-filtre"><select className="sesjonvelger" value={parti} onChange={(e) => setParti(e.target.value)} aria-label="Parti">{PARTIER9.map((p) => <option key={p} value={p}>{kortNavn(p)}</option>)}</select></div>
-      {rader.length ? <>
-        <h4>Størst fremgang</h4>{liste(rader.slice(0, 6))}
-        <h4>Størst tilbakegang</h4>{liste([...rader].reverse().slice(0, 6))}
-      </> : <p className="dempet">Ingen målinger etter valget 2023 i valgt periode.</p>}
-      <p className="dempet liten-tekst">Siste måling i hver {type === 'kommune' ? 'kommune' : 'fylke'} etter valget 11. september 2023, minus valgresultatet. Prosentpoeng. {rader.length} {type === 'kommune' ? 'kommuner' : 'fylker'} har tall. Lokale målinger har ofte 400 til 600 svar, så feilmarginen er 3 til 5 poeng for mellomstore partier.</p>
-    </div>
+    <Seksjon tittel="Endring fra lokalvalget 2023" hoyre={<select className="sesjonvelger" value={parti} onChange={(e) => setParti(e.target.value)} aria-label="Parti">{PARTIER9.map((p) => <option key={p} value={p}>{kortNavn(p)}</option>)}</select>}>
+      {rader.length ? <div className="rutenett-2">
+        <div><h4>Størst fremgang for {kortNavn(parti)}</h4>{opp.length ? liste(opp.slice(0, 6)) : <p className="dempet">Ingen fremgang i de siste målingene.</p>}</div>
+        <div><h4>Størst tilbakegang for {kortNavn(parti)}</h4>{ned.length ? liste(ned.slice(0, 6)) : <p className="dempet">Ingen tilbakegang i de siste målingene.</p>}</div>
+      </div> : <p className="dempet">Ingen målinger etter valget 2023 i valgt periode.</p>}
+      <p className="dempet liten-tekst">Siste måling i {type === 'kommune' ? 'hver kommune' : 'hvert fylke'} etter valget 11. september 2023, minus valgresultatet. Prosentpoeng. {rader.length} {type === 'kommune' ? 'kommuner' : 'fylker'} har tall. Lokale målinger har ofte 400 til 600 svar, så feilmarginen er 3 til 5 poeng for mellomstore partier. Kilde: {KILDE_EGEN}, og Valgdirektoratet.</p>
+    </Seksjon>
   );
 }
 
@@ -182,10 +197,11 @@ function Enhetsoversikt({ nr, type, d, lokal, lukk }: { nr: string; type: Type; 
   const s = e.malinger[e.malinger.length - 1];
   const a = alder(s);
   const p = e.partier.filter((x) => x !== 'Andre');
+  const pA = e.partier.includes('Andre') ? [...p, 'Andre'] : p;
   const mot: GrafSpec = {
-    id: `pa-m-lokal-mot-${type}-${nr}`, tittel: `${e.navn}: siste måling mot valget 2023`, undertittel: `Prosent. ${s.b}${s.o ? ` for ${s.o}` : ''}, ${dato(s.d)}`,
-    kilde: `${POP}. Valgresultat: Valgdirektoratet`, datatype: 'maling', form: 'stolpe', enhet: '%', desimaler: 1, kategorier: p.map(kortNavn),
-    serier: [{ navn: 'Valget 2023', farge: '#C9C5BB', data: p.map((x) => res23(valg, type, x)?.pst ?? null) }, { navn: dato(s.d), data: p.map((x) => s.p[x] ?? null), fargerPerPunkt: p.map(farge) }],
+    id: `pa-m-lokal-mot-${type}-${nr}`, tittel: s.d < VALG23 ? `${e.navn}: måling før valget 2023 mot valgresultatet` : `${e.navn}: siste måling mot valget 2023`, undertittel: `Prosent. ${s.b}${s.o ? ` for ${s.o}` : ''}, ${dato(s.d)}`,
+    kilde: `${POP}. Valgresultat: Valgdirektoratet`, datatype: 'maling', form: 'stolpe', enhet: '%', desimaler: 1, kategorier: pA.map(kortNavn),
+    serier: [{ navn: 'Valget 2023', farge: '#C9C5BB', data: pA.map((x) => res23(valg, type, x)?.pst ?? null) }, { navn: dato(s.d), data: pA.map((x) => maalt(s.p[x])), fargerPerPunkt: pA.map(farge) }],
     merknad: a > GAMMEL ? `Målingen er ${a} dager gammel og beskriver ikke nødvendigvis situasjonen i dag.` : 'Lokale målinger har små utvalg. Endringer på noen få prosentpoeng er innenfor feilmarginen.',
   };
   const hist: GrafSpec | null = e.malinger.length > 1 ? {
@@ -207,7 +223,8 @@ function Enhetsoversikt({ nr, type, d, lokal, lukk }: { nr: string; type: Type; 
     <div className="infoboks enhet-maling">
       <button className="lukk-knapp" onClick={lukk} aria-label="Lukk">×</button>
       <h3>{e.navn}</h3>
-      {a > GAMMEL && <p className="advarsel">Siste måling er fra {dato(s.d)}, {a} dager siden. Tallene beskriver ikke nødvendigvis den politiske situasjonen i dag.</p>}
+      {s.d < VALG23 ? <p className="advarsel">Siste måling er fra {dato(s.d)}, før lokalvalget i september 2023. Den er ikke et mål på oppslutningen etter valget.</p>
+        : a > GAMMEL && <p className="advarsel">Siste måling er fra {dato(s.d)}, {alderTekst(s.d)}. Tallene beskriver ikke nødvendigvis den politiske situasjonen i dag.</p>}
       <div className="stats kompakt">
         <Stat tall={dato(s.d)} etikett="siste måling" hint={`${s.b}${s.o ? ` for ${s.o}` : ''}`} />
         <Stat tall={`${kortNavn(stN?.[0] || '')} ${fmt(stN?.[1])} %`} etikett="største parti i målingen" hint={storst23 ? `Valget 2023: ${kortNavn(storst23.k)} ${fmt(storst23.pst)} %` : undefined} />
@@ -215,8 +232,9 @@ function Enhetsoversikt({ nr, type, d, lokal, lukk }: { nr: string; type: Type; 
       </div>
       <Graf spec={mot} />
       {kanMandater ? (
-        <p className="liten-tekst">Mandater ({total} i alt, {Math.floor(total! / 2) + 1} gir flertall): rødgrønne partier (R, SV, Ap, Sp, MDG) {blokk(ROD, 'valg')} ved valget, {blokk(ROD, 'maling')} i målingen. Borgerlige partier (KrF, V, H, FrP) {blokk(BLA, 'valg')} ved valget, {blokk(BLA, 'maling')} i målingen. Lokale lister og andre partier er ikke med, og lokale flertall følger ofte ikke blokkene.</p>
-      ) : <p className="dempet liten-tekst">Målingen har ikke mandattall for alle representantene, så mulige flertallsendringer vises ikke.</p>}
+        <p className="liten-tekst">Mandater ({total} i alt, {Math.floor(total! / 2) + 1} gir flertall): rødgrønne partier (R, SV, Ap, Sp, MDG) {blokk(ROD, 'valg')} ved valget, {blokk(ROD, 'maling')} i målingen. Borgerlige partier (KrF, V, H, FrP) {blokk(BLA, 'valg')} ved valget, {blokk(BLA, 'maling')} i målingen. Lokale flertall følger ofte ikke blokkene.</p>
+      ) : null}
+      <p className="dempet liten-tekst">{mandatForklaring(s.m, total, type === 'kommune' ? 'kommunestyret' : 'fylkestinget')}</p>
       {hist && <Graf spec={hist} />}
       <MalingTabell malinger={e.malinger} partier={e.partier} />
       {komm.length > 0 && <PopKommentarer kommentarer={komm} tittel={`Poll of polls om ${e.navn}`} antall={3} />}
@@ -233,7 +251,7 @@ function Sammenlign({ type, d, lokal }: { type: Type; d: MalingData; lokal: Loka
   useEffect(() => { setValgte(Object.entries(enheter).sort((a, b) => b[1].malinger.length - a[1].malinger.length).slice(0, 3).map(([nr]) => nr)); }, [type]); // eslint-disable-line react-hooks/exhaustive-deps
   const valg = valgte.filter((nr) => enheter[nr]);
   const spec: GrafSpec = {
-    id: `pa-m-lokal-sml-${type}-${hva}-${valg.join('')}`, tittel: hva === 'siste' ? 'Siste måling i hver' : 'Endring fra valget 2023',
+    id: `pa-m-lokal-sml-${type}-${hva}-${valg.join('')}`, tittel: hva === 'siste' ? `Siste måling per ${type === 'kommune' ? 'kommune' : 'fylke'}` : 'Endring fra valget 2023',
     undertittel: hva === 'siste' ? 'Prosent' : 'Prosentpoeng, siste måling etter valget minus valgresultatet', kilde: hva === 'siste' ? POP : `${KILDE_EGEN}. Valgresultat: Valgdirektoratet`, datatype: hva === 'siste' ? 'maling' : 'egen',
     form: 'stolpe', enhet: hva === 'siste' ? '%' : 'pp', desimaler: 1, kategorier: PARTIER9.map(kortNavn),
     serier: valg.map((nr, i) => {
@@ -255,7 +273,7 @@ function Sammenlign({ type, d, lokal }: { type: Type; d: MalingData; lokal: Loka
 }
 
 // ---------- Nasjonal mot lokal ----------
-function NasjonalMotLokal({ d }: { d: MalingData }) {
+export function NasjonalMotLokal({ d }: { d: MalingData }) {
   const [p, setP] = useState('Ap');
   const fra = '2019-09';
   const mnd = d.snitt.filter((s) => s.mnd >= fra).map((s) => s.mnd);
@@ -289,21 +307,24 @@ function NasjonalMotLokal({ d }: { d: MalingData }) {
 }
 
 // ---------- Sist publiserte ----------
-function SisteLokale({ d, lokal, velg }: { d: MalingData; lokal: LokalData | null; velg: (t: Type, nr: string) => void }) {
-  const liste = useMemo(() => (['kommune', 'fylke'] as Type[]).flatMap((t) => Object.entries((t === 'kommune' ? d.lokalt?.kommuner : d.lokalt?.fylker) || {}).flatMap(([nr, e]) => e.malinger.map((m) => ({ t, nr, navn: e.navn, m })))).sort((a, b) => b.m.d.localeCompare(a.m.d)).slice(0, 15), [d]);
+function SisteLokale({ type, d, lokal, velg }: { type: Type; d: MalingData; lokal: LokalData | null; velg: (nr: string) => void }) {
+  const enheter = type === 'kommune' ? d.lokalt?.kommuner : d.lokalt?.fylker;
+  const liste = useMemo(() => Object.entries(enheter || {}).flatMap(([nr, e]) => e.malinger.map((m) => ({ nr, navn: e.navn, m }))).sort((a, b) => b.m.d.localeCompare(a.m.d)).slice(0, 10), [enheter]);
   return (
-    <Seksjon tittel="Sist publiserte lokale målinger">
+    <Seksjon tittel="Sist publiserte målinger">
       <div className="tabell-rull">
         <table className="pa-tabell">
-          <thead><tr><th>Dato</th><th>Sted</th><th>Valg</th><th>Institutt</th><th>Største parti</th><th>Endring fra 2023 for største parti</th></tr></thead>
-          <tbody>{liste.map((x, i) => { const st = storstI(x.m); const r = res23((x.t === 'kommune' ? lokal?.kommuner : lokal?.fylker)?.[x.nr], x.t, st?.[0] || ''); return (
-            <tr key={i} className="klikkbar" onClick={() => velg(x.t, x.nr)}>
-              <td>{dato(x.m.d)}</td><td>{x.navn}</td><td>{x.t === 'kommune' ? 'Kommunestyre' : 'Fylkesting'}</td><td>{x.m.b}{x.m.o ? <span className="dempet"> / {x.m.o}</span> : null}</td>
+          <thead><tr><th>{type === 'kommune' ? 'Kommune' : 'Fylke'}</th><th>Dato</th><th>Største parti</th><th className="tall">Fra 2023</th></tr></thead>
+          <tbody>{liste.map((x, i) => { const st = storstI(x.m); const r = x.m.d >= VALG23 ? res23((type === 'kommune' ? lokal?.kommuner : lokal?.fylker)?.[x.nr], type, st?.[0] || '') : undefined; return (
+            <tr key={i} className="klikkbar" onClick={() => velg(x.nr)}>
+              <td><strong>{x.navn}</strong><br /><span className="dempet liten-tekst">{x.m.b}{x.m.o ? ` / ${x.m.o}` : ''}</span></td>
+              <td>{dato(x.m.d)}<br /><MalingAlder d={x.m.d} /></td>
               <td><i className="prikk" style={{ background: farge(st?.[0]) }} /> {kortNavn(st?.[0] || '')} {fmt(st?.[1])} %</td>
               <td className="tall">{r?.pst != null && st?.[1] != null ? pp(rund(st[1] - r.pst)) : '–'}</td>
             </tr>); })}</tbody>
         </table>
       </div>
+      <p className="dempet liten-tekst">Endringen gjelder det største partiet, i prosentpoeng fra lokalvalget 2023. Kilde: {POP} og Valgdirektoratet.</p>
     </Seksjon>
   );
 }
@@ -325,7 +346,7 @@ function Metode() {
   return (
     <details className="metodeboks">
       <summary>Om de lokale målingene</summary>
-      <p>Målingene er hentet fra Poll of polls for alle kommuner og fylker i dagens inndeling, fra september 2019. Kartet og listene viser siste måling i hver kommune eller hvert fylke, ikke et snitt, og de fleste steder måles sjelden. Målinger eldre enn seks måneder er merket, og grå kommuner har ingen måling i valgt periode.</p>
+      <p>Målingene er hentet fra Poll of polls for alle kommuner og fylker i dagens inndeling, fra september 2019. Kartet og listene viser siste måling i hver kommune eller hvert fylke, ikke et snitt, og de fleste steder måles sjelden. Målinger eldre enn seks måneder og målinger fra før lokalvalget 2023 er merket.</p>
       <p>Valgresultatene fra 2023 er slått sammen til dagens kommuner og fylker. Målinger fra før en kommune- eller fylkesendring (for eksempel fylkene som ble delt i 2024) kan gjelde en annen enhet enn i dag, og endringer fra valget regnes bare for målinger tatt etter valget 11. september 2023.</p>
       <p>Lokale målinger har ofte 400 til 600 svar, så feilmarginen er større enn i nasjonale målinger. Lokale lister og mindre partier ligger i «Andre». Mandattallene i målingene er Poll of polls sine beregninger.</p>
     </details>

@@ -1,13 +1,13 @@
 'use client';
 // Målingsarkiv: alle enkeltmålinger (storting, kommunestyre og fylkesting) med filtre for dato, valgtype, institutt,
-// oppdragsgiver, kommune og fylke, søk og sortering etter parti. Klikk en måling for graf mot forrige måling fra samme
-// institutt, eller huk av flere for å sammenligne dem. Utvalget kan også vises som graf over tid.
+// oppdragsgiver, kommune og fylke, søk og sortering etter parti. Klikk en måling for graf mot forrige måling i samme
+// serie (institutt og oppdragsgiver), eller huk av flere for å sammenligne dem. Utvalget kan også vises som graf over tid.
 import { useEffect, useMemo, useState } from 'react';
 import { usePaStart } from '../oversikt/felles';
 import { Seksjon, Segment } from '../../../felles';
 import { Graf } from '../../../Graf';
 import type { GrafSpec } from '@/lib/graf';
-import { useMalinger, Laster, kortNavn, farge, fmt, dato, idag, resultatFor, maalt, POP, SISTE_VALG, type Maling } from './felles';
+import { useMalinger, Laster, kortNavn, farge, fmt, dato, idag, resultatFor, maalt, POP, SISTE_VALG, forrigeISerien, type Maling } from './felles';
 
 type Valgtype = 'st' | 'ko' | 'fy' | 'kon' | 'fyn';
 interface Rad extends Maling { sted?: string; type: Valgtype }
@@ -48,23 +48,34 @@ export function Arkiv() {
   const steder = useMemo(() => [...new Set(alle.map((m) => m.sted).filter((x): x is string => !!x))].sort((a, b) => a.localeCompare(b, 'nb')), [alle]);
   const utvalg = useMemo(() => {
     const ql = q.toLowerCase();
-    const l = alle.filter((m) => m.d >= fra && m.d <= til && (!byra || m.b === byra) && (!oppdrag || m.o === oppdrag) && (!sted || m.sted === sted) && (!ql || `${m.b} ${m.o || ''} ${m.sted || ''}`.toLowerCase().includes(ql)));
+    const l = alle.filter((m) => m.d >= fra && m.d <= til && (!byra || m.b === byra) && (!oppdrag || (m.o || '').split(' / ').includes(oppdrag)) && (!sted || m.sted === sted) && (!ql || `${m.b} ${m.o || ''} ${m.sted || ''}`.toLowerCase().includes(ql)));
     return sorter === 'dato' ? l.sort((a, b) => b.d.localeCompare(a.d)) : l.sort((a, b) => (maalt(b.p[sorter]) ?? -1) - (maalt(a.p[sorter]) ?? -1));
   }, [alle, fra, til, byra, oppdrag, sted, q, sorter]);
   if (!d?.snitt?.length) return <Laster d={d} feil={feil} />;
 
   const tell = (f: (m: Rad) => string | undefined) => [...alle.reduce((a, m) => { const k = f(m); if (k) a.set(k, (a.get(k) || 0) + 1); return a; }, new Map<string, number>()).entries()].sort((a, b) => b[1] - a[1]);
+  // En måling kan ha flere oppdragsgivere. Hver av dem kan velges for seg.
+  const tellOppdrag = [...alle.reduce((a, m) => { for (const o of (m.o || '').split(' / ').filter(Boolean)) a.set(o, (a.get(o) || 0) + 1); return a; }, new Map<string, number>()).entries()].sort((a, b) => b[1] - a[1]);
   const p = partier.filter((x) => x !== 'Andre');
+  // CSV med semikolon og desimalkomma, slik norsk Excel leser den. Eksporterer de avhukede målingene, ellers hele utvalget.
+  const eksporter = () => {
+    const rader = huket.length ? huket : utvalg;
+    const felt = (v: string) => (/[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+    const linjer = [['Dato', 'Valgtype', 'Sted', 'Institutt', 'Oppdragsgiver', ...partier.map(kortNavn), 'Kilde'], ...rader.map((m) => [m.d, TYPER.find((t) => t.id === m.type)?.navn || '', m.sted || 'Hele landet', m.b, m.o || '', ...partier.map((x) => { const v = maalt(m.p[x]); return v == null ? '' : String(v).replace('.', ','); }), 'pollofpolls.no'])];
+    const url = URL.createObjectURL(new Blob([`\uFEFF${linjer.map((l) => l.map(felt).join(';')).join('\r\n')}`], { type: 'text/csv;charset=utf-8' }));
+    const lenke = document.createElement('a'); lenke.href = url; lenke.download = `malinger-${type}-${idag()}.csv`; lenke.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   const navn = (m: Rad) => `${m.sted ? `${m.sted}: ` : ''}${m.b}${m.o ? ` / ${m.o}` : ''}, ${dato(m.d)}`;
-  const forrige = valgt ? alle.filter((m) => m.b === valgt.b && m.sted === valgt.sted && m.d < valgt.d).sort((a, b) => b.d.localeCompare(a.d))[0] : undefined;
+  const forrige = valgt ? forrigeISerien(alle.filter((m) => m.sted === valgt.sted), valgt) : undefined;
   const enkelt: GrafSpec | null = valgt ? {
-    id: `pa-m-arkiv-${valgt.b}-${valgt.d}-${valgt.sted || ''}`, tittel: navn(valgt), undertittel: forrige ? `Prosent. Mot forrige måling fra ${valgt.b}${valgt.sted ? ` i ${valgt.sted}` : ''} (${dato(forrige.d)})` : 'Prosent',
+    id: `pa-m-arkiv-${valgt.b}-${valgt.d}-${valgt.sted || ''}`, tittel: navn(valgt), undertittel: forrige ? `Prosent. Mot forrige måling fra samme institutt og oppdragsgiver${valgt.sted ? ` i ${valgt.sted}` : ''} (${dato(forrige.d)})` : 'Prosent',
     kilde: POP, datatype: 'maling', form: 'stolpe', enhet: '%', desimaler: 1, kategorier: p.map(kortNavn),
-    serier: [...(forrige ? [{ navn: `Forrige (${dato(forrige.d)})`, data: p.map((x) => forrige.p[x] ?? null), farge: '#C9C5BB' }] : []), { navn: dato(valgt.d), data: p.map((x) => valgt.p[x] ?? null), fargerPerPunkt: p.map(farge) }],
+    serier: [...(forrige ? [{ navn: `Forrige (${dato(forrige.d)})`, data: p.map((x) => maalt(forrige.p[x])), farge: '#C9C5BB' }] : []), { navn: dato(valgt.d), data: p.map((x) => maalt(valgt.p[x])), fargerPerPunkt: p.map(farge) }],
   } : null;
   const sml: GrafSpec | null = huket.length > 1 ? {
     id: `pa-m-arkiv-sml-${huket.map((m) => m.d + m.b).join('')}`, tittel: `Sammenligning av ${huket.length} målinger`, undertittel: 'Prosent', kilde: POP, datatype: 'maling', form: 'stolpe', enhet: '%', desimaler: 1,
-    kategorier: p.map(kortNavn), serier: huket.map((m, i) => ({ navn: navn(m), farge: ['#0A0A0A', '#3D99C7', '#E5402A', '#2E9E6E', '#C9A227', '#7D5BA6'][i], data: p.map((x) => m.p[x] ?? null) })),
+    kategorier: p.map(kortNavn), serier: huket.map((m, i) => ({ navn: navn(m), farge: ['#0A0A0A', '#3D99C7', '#E5402A', '#2E9E6E', '#C9A227', '#7D5BA6'][i], data: p.map((x) => maalt(m.p[x])) })),
     merknad: 'Målinger fra ulike institutter, tidspunkter og steder kan ha ulike utvalg og metoder.',
   } : null;
   const tidsgraf: GrafSpec | null = visGraf && utvalg.length > 1 ? {
@@ -85,12 +96,12 @@ export function Arkiv() {
         <label className="velger-etikett">Fra <input type="date" value={fra} min="2008-01-01" max={til} onChange={(e) => e.target.value && setFra(e.target.value)} /></label>
         <label className="velger-etikett">Til <input type="date" value={til} min={fra} max={idag()} onChange={(e) => e.target.value && setTil(e.target.value)} /></label>
         <select className="sesjonvelger" value={byra} onChange={(e) => setByra(e.target.value)} aria-label="Institutt"><option value="">Alle institutter</option>{tell((m) => m.b).map(([b, n]) => <option key={b} value={b}>{b} ({n})</option>)}</select>
-        <select className="sesjonvelger" value={oppdrag} onChange={(e) => setOppdrag(e.target.value)} aria-label="Oppdragsgiver"><option value="">Alle oppdragsgivere</option>{tell((m) => m.o).map(([b, n]) => <option key={b} value={b}>{b} ({n})</option>)}</select>
+        <select className="sesjonvelger" value={oppdrag} onChange={(e) => setOppdrag(e.target.value)} aria-label="Oppdragsgiver"><option value="">Alle oppdragsgivere</option>{tellOppdrag.map(([b, n]) => <option key={b} value={b}>{b} ({n})</option>)}</select>
         {steder.length > 0 && <select className="sesjonvelger" value={sted} onChange={(e) => setSted(e.target.value)} aria-label={type === 'ko' ? 'Kommune' : 'Fylke'}><option value="">Alle {type === 'ko' ? 'kommuner' : 'fylker'} ({steder.length})</option>{steder.map((s) => <option key={s}>{s}</option>)}</select>}
         <select className="sesjonvelger" value={sorter} onChange={(e) => setSorter(e.target.value)} aria-label="Sorter"><option value="dato">Nyeste først</option>{p.map((x) => <option key={x} value={x}>Høyest for {kortNavn(x)}</option>)}</select>
         <input className="sokefelt okonomi-sok" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Søk etter institutt, oppdragsgiver eller sted" aria-label="Søk i målinger" />
       </div>
-      <p className="dempet liten-tekst">{utvalg.length} av {alle.length} målinger. <button className="lenkeknapp" onClick={nullstill}>Nullstill filtre</button> · <button className="lenkeknapp" onClick={() => setVisGraf(!visGraf)}>{visGraf ? 'Skjul graf over tid' : 'Lag graf av utvalget'}</button>{huket.length ? <> · {huket.length} valgt for sammenligning <button className="lenkeknapp" onClick={() => setHuket([])}>Fjern</button></> : ' · Huk av opptil seks målinger for å sammenligne dem'}</p>
+      <p className="dempet liten-tekst">{utvalg.length} av {alle.length} målinger. <button className="lenkeknapp" onClick={nullstill}>Nullstill filtre</button> · <button className="lenkeknapp" onClick={() => setVisGraf(!visGraf)}>{visGraf ? 'Skjul graf over tid' : 'Lag graf av utvalget'}</button> · <button className="lenkeknapp" onClick={eksporter}>Last ned {huket.length ? `${huket.length} valgte` : `utvalget (${utvalg.length})`} som CSV</button>{huket.length ? <> · {huket.length} valgt for sammenligning <button className="lenkeknapp" onClick={() => setHuket([])}>Fjern</button></> : ' · Huk av opptil seks målinger for å sammenligne dem'}</p>
       {tidsgraf && <Graf spec={tidsgraf} hoyde={400} />}
       {sml && <Graf spec={sml} />}
       {enkelt && <div className="maling-valgt"><button className="lukk-knapp" onClick={() => setValgt(null)} aria-label="Lukk">×</button><Graf spec={enkelt} /></div>}
@@ -103,7 +114,7 @@ export function Arkiv() {
                 <tr key={i} className={`klikkbar${valgt === m ? ' valgt' : ''}`} onClick={() => setValgt(m)}>
                   <td onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={huket.includes(m)} onChange={() => veksle(m)} aria-label="Sammenlign" /></td>
                   {m.sted !== undefined && <td>{m.sted}</td>}<td>{m.b}</td><td className="dempet">{m.o || ''}</td><td>{dato(m.d)}</td>
-                  {partier.map((x) => <td key={x} className="tall">{fmt(m.p[x])}</td>)}
+                  {partier.map((x) => <td key={x} className="tall">{fmt(maalt(m.p[x]))}</td>)}
                 </tr>
               ))}
               {type === 'st' && d.valg?.[SISTE_VALG[0]] && <tr className="dempet"><td /><td><strong>Valget {SISTE_VALG[0]}</strong></td><td /><td>{dato(SISTE_VALG[1])}</td>{partier.map((x) => <td key={x} className="tall">{fmt(resultatFor(d.valg[SISTE_VALG[0]], x))}</td>)}</tr>}
@@ -112,7 +123,7 @@ export function Arkiv() {
         </div>
         {antall < utvalg.length && <button className="knapp knapp-lys vis-flere" onClick={() => setAntall(antall + 100)}>Vis flere ({utvalg.length - antall} igjen)</button>}
       </Seksjon>
-      <p className="dempet liten-tekst">Kilde: <a href="https://www.pollofpolls.no/" target="_blank" rel="noreferrer">pollofpolls.no</a>. Nasjonale stortingsmålinger fra 2008, lokale målinger fra september 2019. Hentes hver dag. Sist oppdatert {dato(d.oppdatert.slice(0, 10))}.</p>
+      <p className="dempet liten-tekst">Kilde: <a href="https://www.pollofpolls.no/" target="_blank" rel="noreferrer">pollofpolls.no</a>. Nasjonale stortingsmålinger fra 2008, lokale målinger fra september 2019. Kilden oppgir publiseringsdato, men ikke feltperiode eller antall spurte. Hentes hver dag. Sist oppdatert {dato(d.oppdatert.slice(0, 10))}.</p>
     </>
   );
 }

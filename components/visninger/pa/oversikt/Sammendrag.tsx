@@ -126,7 +126,7 @@ export function useMandatGrunnlag() {
   const { d } = useMalinger();
   const faktisk = useMemo(() => {
     const m: Record<string, number> = {};
-    for (const p of Object.values(data.personer)) if (p.aktiv && !p.vara && p.parti) m[p.parti] = (m[p.parti] || 0) + 1;
+    for (const p of Object.values(data.personer)) if (p.aktiv && p.parti) m[p.parti] = (m[p.parti] || 0) + 1;
     return m;
   }, [data]);
   const regjering = useMemo(() => new Set((data.hod?.personer || []).filter((p) => p.statsraad && p.parti).map((p) => (p.parti === 'Ap' ? 'A' : p.parti!))), [data]);
@@ -158,7 +158,7 @@ function Sammensetning() {
       </div>
       {beregnet && <Segment verdi={vis} sett={setVis} valg={[{ id: 'faktisk', navn: 'Faktisk' }, { id: 'beregnet', navn: `Beregnet (${mndNavn(beregnet.mnd)})` }]} />}
       <Halvsirkel mandater={mandater} regjering={regjering} />
-      <details className="bf-apne"><summary>Bygg et flertall</summary><ByggFlertall key={vis} mandater={mandater} start={[...regjering]} kompakt /></details>
+      <details className="bf-apne"><summary>Flertallskalkulator</summary><ByggFlertall key={vis} mandater={mandater} start={[...regjering]} kompakt /></details>
       <p className="dempet liten-tekst sammensetning-tekst">
         {vis === 'faktisk' ? `${sum} representanter på Stortinget nå.` : `Beregnet av Poll of polls fra snittet i ${mndNavn(beregnet!.mnd)}.`}
         {' '}Regjeringen ({[...regjering].map((p) => PARTIER[p]?.kort === 'A' ? 'Ap' : PARTIER[p]?.kort || p).join(', ') || 'ukjent'}) har {regSum}{regSum >= flertall ? ' mandater, som er flertall.' : ` mandater, ${flertall - regSum} fra flertall.`}
@@ -177,12 +177,11 @@ export function FaktiskOgBeregnet() {
       <section className="pa-kort">
         <div className="pa-kort-hode"><h3 className="pa-kort-tittel"><TittelIkon t="Faktisk mandatfordeling" />Faktisk mandatfordeling</h3></div>
         <Halvsirkel mandater={faktisk} regjering={regjering} />
-        <p className="liten-tekst sammensetning-tekst">Representantene på Stortinget nå. {linje(faktisk)}</p>
-        <details className="bf-apne"><summary>Bygg et flertall</summary><ByggFlertall mandater={faktisk} start={[...regjering]} /></details>
+        <p className="liten-tekst sammensetning-tekst">{Object.values(faktisk).reduce((a, b) => a + b, 0)} representanter møter på Stortinget nå, medregnet møtende vararepresentanter. {linje(faktisk)}</p>
       </section>
       <section className="pa-kort">
-        <div className="pa-kort-hode"><h3 className="pa-kort-tittel"><TittelIkon t="Beregnet fra målingene" />Beregnet fra målingene{beregnet ? ` (${mndNavn(beregnet.mnd)})` : ''}</h3></div>
-        {beregnet ? <><Halvsirkel mandater={beregnet.m} regjering={regjering} /><p className="liten-tekst sammensetning-tekst">Poll of polls sin beregning fra månedssnittet. {linje(beregnet.m)}</p><details className="bf-apne"><summary>Bygg et flertall</summary><ByggFlertall mandater={beregnet.m} start={[...regjering]} /></details></> : <p className="dempet">Henter målingene …</p>}
+        <div className="pa-kort-hode"><h3 className="pa-kort-tittel"><TittelIkon t="Beregnet fra målingene" />Beregnet mandatfordeling{beregnet ? ` (${mndNavn(beregnet.mnd)})` : ''}</h3></div>
+        {beregnet ? <><Halvsirkel mandater={beregnet.m} regjering={regjering} /><p className="liten-tekst sammensetning-tekst">Poll of polls sin beregning fra månedssnittet. {linje(beregnet.m)}</p></> : <p className="dempet">Henter målingene …</p>}
       </section>
     </div>
   );

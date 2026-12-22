@@ -32,7 +32,7 @@ export function PaStatistikk({ del = 'alle' }: { del?: StatDel } = {}) {
   const regjering = useMemo(() => new Set((data.hod?.personer || []).filter((p) => p.statsraad && p.parti).map((p) => p.parti === 'Ap' ? 'A' : p.parti!)), [data]);
   const seter = useMemo(() => {
     const m: Record<string, number> = {};
-    for (const p of Object.values(data.personer)) if (p.aktiv && !p.vara && p.parti) m[p.parti] = (m[p.parti] || 0) + 1;
+    for (const p of Object.values(data.personer)) if (p.aktiv && p.parti) m[p.parti] = (m[p.parti] || 0) + 1;
     return m;
   }, [data]);
   const partier = PARTI_REKKEFOLGE.filter((p) => sp.some((e) => parti(e) === p));

@@ -15,18 +15,18 @@ export interface VFilter { partier: string[]; omrade: string; fra: string; til: 
 const STANDARD: VFilter = { partier: [], omrade: '', fra: '1945', til: '2025', valgtype: 'st' };
 const Ctx = createContext<{ f: VFilter; sett: (e: Partial<VFilter>) => void }>({ f: STANDARD, sett: () => {} });
 export const useVFilter = () => useContext(Ctx);
-export function VFilterTilbyder({ children }: { children: React.ReactNode }) {
-  const [f, setF] = useState<VFilter>(STANDARD);
+export function VFilterTilbyder({ children, fra }: { children: React.ReactNode; fra?: string }) {
+  const [f, setF] = useState<VFilter>({ ...STANDARD, fra: fra || STANDARD.fra });
   return <Ctx.Provider value={{ f, sett: (e) => setF((x) => ({ ...x, ...e })) }}>{children}</Ctx.Provider>;
 }
 const AAR = ['1945', '1949', '1953', '1957', '1961', '1965', '1969', '1973', '1977', '1981', '1985', '1989', '1993', '1997', '2001', '2005', '2009', '2013', '2017', '2021', '2025'];
 /** Filterlinje: viser bare filtrene som gjelder for visningen. Valgene gjelder på tvers av underfanene. */
-export function FilterLinje({ vis }: { vis: ('partier' | 'omrade' | 'periode' | 'valgtype')[] }) {
+export function FilterLinje({ vis, standardFra = () => STANDARD.fra }: { vis: ('partier' | 'omrade' | 'periode' | 'valgtype')[]; standardFra?: (valgtype: VFilter['valgtype']) => string }) {
   const { f, sett } = useVFilter();
-  const aktiv = (f.partier.length ? 1 : 0) + (f.omrade ? 1 : 0) + (f.fra !== '1945' || f.til !== '2025' ? 1 : 0);
+  const aktiv = (f.partier.length ? 1 : 0) + (f.omrade ? 1 : 0) + (f.fra !== standardFra(f.valgtype) || f.til !== '2025' ? 1 : 0);
   return (
     <div className="velger-filter">
-      {vis.includes('valgtype') && <Segment etikett="Valg" verdi={f.valgtype} sett={(v) => sett({ valgtype: v })} valg={[{ id: 'st', navn: 'Stortingsvalg' }, { id: 'ko', navn: 'Kommunestyrevalg' }, { id: 'fy', navn: 'Fylkestingsvalg' }]} />}
+      {vis.includes('valgtype') && <Segment etikett="Valg" verdi={f.valgtype} sett={(v) => sett({ valgtype: v, ...(f.fra === standardFra(f.valgtype) ? { fra: standardFra(v) } : {}) })} valg={[{ id: 'st', navn: 'Stortingsvalg' }, { id: 'ko', navn: 'Kommunestyrevalg' }, { id: 'fy', navn: 'Fylkestingsvalg' }]} />}
       {vis.includes('omrade') && (
         <label className="velger-etikett">Politikkområde
           <select className="sesjonvelger" value={f.omrade} onChange={(e) => sett({ omrade: e.target.value })}>
@@ -42,7 +42,7 @@ export function FilterLinje({ vis }: { vis: ('partier' | 'omrade' | 'periode' | 
         </span>
       )}
       {vis.includes('partier') && <Chips valg={PARTI_REKKE.map((p) => ({ id: p, navn: partiNavn(p) }))} valgt={f.partier} sett={(v) => sett({ partier: v })} farge={partiFargeV} />}
-      {aktiv > 0 && <button className="knapp--stille knapp" onClick={() => sett({ partier: [], omrade: '', fra: '1945', til: '2025' })}>Nullstill filtre</button>}
+      {aktiv > 0 && <button className="knapp--stille knapp" onClick={() => sett({ partier: [], omrade: '', fra: standardFra(f.valgtype), til: '2025' })}>Nullstill filtre</button>}
     </div>
   );
 }
@@ -232,7 +232,23 @@ export function TabellVelger({ tabeller, etikett = 'Velg tabell', start, startRa
 }
 
 export const finn = (t: Tabeller | null | undefined, id: string) => t?.tabeller.find((x) => x.id === id);
-export const medTema = (t: Tabeller | null | undefined, ...tema: string[]) => (t?.tabeller || []).filter((x) => tema.includes(x.tema) && x.kilde !== 'VKS2017');
+// Modeller, rangkorrelasjoner og andre analyser som krever metodekunnskap ligger samlet under Fordypning
+const FORDYPNING = new Set(['km25-t3.1', 'km25-t3.2', 'km25-t3.V3', 'km25-t4.V1', 'km25-t9.V1', 'km25-t12.1', 'km25-t13.2', 'km25-f13.1', 'km25-f13.V1', 'lv23-t4.4']);
+const erFordypning = (x: RapportTabell) => FORDYPNING.has(x.id) || x.datatype === 'egen_beregning_i_rapporten';
+// Partiøkonomi og kandidatenes syn på partifinansiering (kapittel 18 i studien av valget 2025)
+const erPartiokonomi = (x: RapportTabell) => /^km25-[tf]18\./.test(x.id);
+export const medTema = (t: Tabeller | null | undefined, ...tema: string[]) => (t?.tabeller || []).filter((x) => tema.includes(x.tema) && x.kilde !== 'VKS2017' && !erFordypning(x) && !erPartiokonomi(x));
+export const partiokonomi = (t: Tabeller | null | undefined) => (t?.tabeller || []).filter(erPartiokonomi);
+export function Fordypning({ t, tema }: { t: Tabeller | null | undefined; tema: string[] }) {
+  const tabeller = (t?.tabeller || []).filter((x) => tema.includes(x.tema) && x.kilde !== 'VKS2017' && erFordypning(x));
+  if (!tabeller.length) return null;
+  return (
+    <details className="metodeboks">
+      <summary>Fordypning: modeller og sammenhenger i valgforskningen ({tabeller.length})</summary>
+      <TabellVelger etikett="Analyse" tabeller={tabeller} />
+    </details>
+  );
+}
 
 /** Kort forklaring av datatypene, vises der flere typer brukes side om side. */
 export function Datatyper() {
@@ -241,7 +257,7 @@ export function Datatyper() {
       <summary>Om tallene: valgresultater, målinger, valgundersøkelser, paneler og egne beregninger</summary>
       <ul className="funn-liste">
         <li><span className="datatype datatype-valgresultat">Valgresultat</span> Faktiske stemmer og mandater (Valgdirektoratet og SSB). Ingen statistisk usikkerhet.</li>
-        <li><span className="datatype datatype-maling">Meningsmåling</span> Poll of polls sine samlinger av byråenes målinger. Feilmarginen for en enkeltmåling med 1 000 svar er opptil om lag ±3 prosentpoeng.</li>
+        <li><span className="datatype datatype-maling">Meningsmåling</span> Poll of polls sine samlinger av instituttenes målinger. Feilmarginen for en enkeltmåling med 1 000 svar er opptil om lag ±3 prosentpoeng.</li>
         <li><span className="datatype datatype-valgundersokelse">Valgundersøkelse</span> Spørreundersøkelse etter valget (Institutt for samfunnsforskning og SSB), vektet til valgresultatet. Svarene om tidligere stemmegivning bygger på hukommelse.</li>
         <li><span className="datatype datatype-panel">Panelundersøkelse</span> De samme velgerne spurt ved to valg. Viser faktiske overganger, ikke erindring. Panelvandringer og erindringsbaserte vandringer fra målinger blandes ikke.</li>
         <li><span className="datatype datatype-registerdata">Registerdata</span> Valgdeltakelse fra manntallet koblet til SSBs registre (utvalg av velgere).</li>

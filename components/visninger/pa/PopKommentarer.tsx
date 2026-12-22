@@ -2,6 +2,7 @@
 // Kommentarene og analysene fra Poll of polls (RSS), eventuelt bare de som nevner en bestemt kommune eller et fylke.
 import { useState } from 'react';
 import { Seksjon } from '../../felles';
+import { helSetning } from '@/lib/tekst';
 
 export interface PopKommentar { t: string; l: string; d: string; x: string }
 const dato = (d: string) => (d ? new Date(d).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
@@ -13,9 +14,15 @@ export function kommentarerOm(liste: PopKommentar[] | undefined, navn: string[])
   return (liste || []).filter((k) => rx.some((r) => r.test(`${k.t} ${k.x}`)));
 }
 
-export function PopKommentarer({ kommentarer, tittel = 'Kommentarer og analyser fra Poll of polls', antall = 8 }: { kommentarer?: PopKommentar[]; tittel?: string; antall?: number }) {
+export function PopKommentarer({ kommentarer, tittel = 'Kommentarer og analyser fra Poll of polls', antall = 8, kompakt }: { kommentarer?: PopKommentar[]; tittel?: string; antall?: number; kompakt?: boolean }) {
   const [vis, setVis] = useState(antall);
   if (!kommentarer?.length) return null;
+  // Kompakt: bare dato og lenke til kommentaren hos Poll of polls
+  if (kompakt) return (
+    <Seksjon tittel={tittel}>
+      <ul className="enkel-liste pop-lenker">{kommentarer.slice(0, antall).map((k) => <li key={k.l}><a href={k.l} target="_blank" rel="noreferrer">{k.t}</a> <span className="dempet liten-tekst">{dato(k.d)}</span></li>)}</ul>
+    </Seksjon>
+  );
   return (
     <Seksjon tittel={`${tittel} (${kommentarer.length})`}>
       <div className="pop-kommentarer">
@@ -23,7 +30,7 @@ export function PopKommentarer({ kommentarer, tittel = 'Kommentarer og analyser 
           <article key={k.l} className="pop-kommentar">
             <div className="dempet liten-tekst">{dato(k.d)}</div>
             <h4><a href={k.l} target="_blank" rel="noreferrer">{k.t}</a></h4>
-            {k.x && <p className="liten-tekst">{k.x.length > 280 ? `${k.x.slice(0, 280).replace(/\s+\S*$/, '')} …` : k.x}</p>}
+            {k.x && <p className="liten-tekst">{helSetning(k.x, 280)}</p>}
           </article>
         ))}
       </div>

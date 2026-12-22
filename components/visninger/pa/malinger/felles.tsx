@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api } from '@/lib/sektor';
 import { Segment, Chips } from '../../../felles';
 import { farge, partiKortNavn, partiId } from '@/lib/paParti';
+import { oppdragsgiver, sammeSerie } from '@/lib/oppdragsgiver';
 import H from '@/config/pa/hendelser.json';
 import type { MalingData, Maling } from '../Malinger';
 import type { Datatype } from '@/lib/graf';
@@ -14,13 +15,22 @@ export type { MalingData, Maling };
 // ---------- Data ----------
 let cache: MalingData | null = null;
 let lover: Promise<MalingData> | null = null;
+/** Skriver ut entydige forkortelser for oppdragsgiverne, likt i alle visninger. */
+function medOppdragsgivere(j: MalingData) {
+  const lister = [j.malinger, ...Object.values(j.lokalt?.kommuner || {}).map((e) => e.malinger), ...Object.values(j.lokalt?.fylker || {}).map((e) => e.malinger), ...Object.values(j.lokalt?.land || {}).map((e) => e.malinger)];
+  for (const l of lister) for (const m of l || []) m.o = oppdragsgiver(m.o);
+}
+/** Forrige måling i samme serie (samme institutt og oppdragsgiver). Uten en slik måling vises ingen endring. */
+export function forrigeISerien<T extends Maling>(liste: T[], m: T): T | undefined {
+  return liste.filter((x) => x.d < m.d && sammeSerie(x, m)).sort((a, b) => b.d.localeCompare(a.d))[0];
+}
 export function useMalinger(): { d: MalingData | null; feil: string } {
   const [d, setD] = useState<MalingData | null>(cache);
   const [feil, setFeil] = useState('');
   useEffect(() => {
     if (cache) return;
     lover = lover || fetch(api('malinger')).then((r) => r.json());
-    lover.then((j) => { cache = j; setD(j); }).catch(() => { lover = null; setFeil('Kunne ikke laste målingene.'); });
+    lover.then((j) => { medOppdragsgivere(j); cache = j; setD(j); }).catch(() => { lover = null; setFeil('Kunne ikke laste målingene.'); });
   }, []);
   return { d, feil };
 }
@@ -39,13 +49,36 @@ export const dato = (d?: string) => (d ? `${Number(d.slice(8, 10))}.${Number(d.s
 export const datoKort = (d: string) => `${Number(d.slice(8, 10))}.${Number(d.slice(5, 7))}.${d.slice(2, 4)}`;
 export const fmt = (v?: number | null, des = 1) => (v == null || Number.isNaN(v) ? '–' : v.toLocaleString('nb-NO', { minimumFractionDigits: des, maximumFractionDigits: des }));
 export const pp = (v?: number | null) => (v == null ? '–' : `${v > 0 ? '+' : ''}${fmt(v)}`);
-export const rund = (v: number) => Math.round(v * 10) / 10;
+export const rund = (v: number) => Math.round(v * 10) / 10 + 0;
 export const snittAv = (v: number[]) => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : null);
 export const dagerMellom = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 export const leggTilDager = (d: string, n: number) => new Date(Date.parse(d) + n * 86400000).toISOString().slice(0, 10);
 export const idag = () => new Date().toISOString().slice(0, 10);
 export const kortNavn = partiKortNavn;
 export { farge, partiId };
+/** Hvor gammel en måling er, i ord. */
+export function alderTekst(d: string) {
+  const n = dagerMellom(d, idag());
+  if (n <= 0) return 'i dag';
+  if (n === 1) return '1 dag siden';
+  if (n < 60) return `${n} dager siden`;
+  if (n < 730) return `${Math.floor(n / 30.4)} måneder siden`;
+  return `${Math.floor(n / 365.25)} år siden`;
+}
+export const LOKALVALG23 = '2023-09-11';
+/** Dato med alder, og tydelig merking av målinger tatt før siste lokalvalg. */
+export function MalingAlder({ d }: { d: string }) {
+  return <span className="maling-alder"><span className="dempet">{alderTekst(d)}</span>{d < LOKALVALG23 && <span className="maling-merke forvalg">Før valget 2023</span>}</span>;
+}
+/** Mandatene i en lokal måling mot størrelsen på kommunestyret eller fylkestinget, medregnet «Andre». */
+export function mandatForklaring(m: Record<string, number | null>, total: number | undefined, organ: string): string {
+  const sum = Object.values(m).reduce((a: number, v) => a + (v || 0), 0);
+  if (!sum) return 'Kilden oppgir ikke mandater for målingen.';
+  const andre = m.Andre || 0;
+  const rest = andre ? ` ${andre} av dem går til andre partier og lokale lister, som kilden ikke navngir.` : '';
+  if (!total || sum === total) return `${sum} mandater er fordelt i målingen.${rest}`;
+  return `Målingen fordeler ${sum} mandater, mens ${organ} har ${total}. Avviket ligger i kilden, og mandatene kan ikke sammenlignes direkte.${rest}`;
+}
 
 export const POP = 'Poll of polls (pollofpolls.no)';
 export const KILDE_EGEN = `${POP}. Egne beregninger, Wergeland Apenes`;
@@ -61,10 +94,14 @@ export const regjeringPaa = (dag: string) => REGJERINGER.find((r) => dag >= r.fr
 export const ROD = ['R', 'SV', 'A', 'Sp', 'MDG'];
 export const BLA = ['KrF', 'V', 'H', 'FrP'];
 export const FLERTALL = 85;
+/** Avstanden til flertallsgrensen. 85 er akkurat flertall, 87 er to over. */
+export const flertallTekst = (sum: number) => (sum === FLERTALL ? 'akkurat flertall' : sum > FLERTALL ? `${sum - FLERTALL} over flertallsgrensen` : `mangler ${FLERTALL - sum} på flertall`);
 
 /** Valgresultatet for et parti (Poll of polls-navn) fra valgresultat.no-kodene. */
 export const resultatFor = (valg: Record<string, number> | undefined, parti: string) => {
   if (!valg) return undefined;
+  // «Andre» er samlet oppslutning for partiene utenfor Stortinget, slik målingene også bruker kategorien
+  if (parti === 'Andre') return valg.Andre;
   const id = partiId(parti);
   const kode = Object.keys(valg).find((k) => partiId(k) === id);
   return kode ? valg[kode] : undefined;
@@ -80,12 +117,11 @@ export const partierI = (partier: string[], ider: string[]) => partier.filter((p
  */
 export interface Konstellasjon { id: string; navn: string; partier: string[]; type: 'regjering' | 'samarbeid' | 'blokk'; periode?: string; merknad?: string }
 export const KONSTELLASJONER: Konstellasjon[] = [
-  { id: 'rodgronn-blokk', navn: 'Rødgrønn side', partier: ROD, type: 'blokk', merknad: 'Forenkling. MDG og Rødt har ikke vært del av en regjeringsavtale.' },
-  { id: 'borgerlig-blokk', navn: 'Borgerlig side', partier: BLA, type: 'blokk', merknad: 'Forenkling. KrF har også samarbeidet med Ap og Sp lokalt.' },
+  { id: 'rodgronn-blokk', navn: 'Rødgrønn side (Ap, Sp, SV, MDG og R)', partier: ROD, type: 'blokk', merknad: 'MDG og Rødt har ikke vært del av en regjeringsavtale.' },
+  { id: 'borgerlig-blokk', navn: 'Borgerlig side (H, FrP, V og KrF)', partier: BLA, type: 'blokk', periode: '2019-2020 i regjering, samarbeidsavtale 2013-2017', merknad: 'KrF har også samarbeidet med Ap og Sp lokalt.' },
   { id: 'ap-alene', navn: 'Ap alene (regjeringen)', partier: ['A'], type: 'regjering', periode: '2025-' },
   { id: 'ap-sp', navn: 'Ap og Sp (Støre-regjeringen)', partier: ['A', 'Sp'], type: 'regjering', periode: '2021-2025' },
   { id: 'ap-sp-sv', navn: 'Ap, Sp og SV', partier: ['A', 'Sp', 'SV'], type: 'samarbeid', periode: '2005-2013 i regjering, SV som budsjettpartner 2021-2025' },
-  { id: 'solberg4', navn: 'H, FrP, V og KrF', partier: ['H', 'FrP', 'V', 'KrF'], type: 'regjering', periode: '2019-2020 i regjering, samarbeidsavtale 2013-2017' },
   { id: 'h-frp', navn: 'H og FrP (Solberg-regjeringen)', partier: ['H', 'FrP'], type: 'regjering', periode: '2013-2020' },
 ];
 export const TYPE_NAVN = { regjering: 'Regjering', samarbeid: 'Etablert samarbeid', blokk: 'Blokk (forenkling)' } as const;
@@ -135,7 +171,7 @@ export function usePeriode(start: PeriodeId = 'valg') {
 export type Metode = 'mnd' | 'glidende' | 'enkelt';
 export const METODER: { id: Metode; navn: string }[] = [{ id: 'mnd', navn: 'Månedssnitt' }, { id: 'glidende', navn: 'Glidende 30 dager' }, { id: 'enkelt', navn: 'Enkeltmålinger' }];
 export const METODE_TEKST: Record<Metode, string> = {
-  mnd: 'Månedssnitt: med alle byråer er dette Poll of polls sitt publiserte snitt av alle nasjonale målinger i måneden. Med ett byrå eller én oppdragsgiver regner vi snittet av de valgte målingene selv. Måneder med færre enn fire målinger er markert, og inneværende måned er ikke ferdig.',
+  mnd: 'Månedssnitt: med alle institutter er dette Poll of polls sitt publiserte snitt av alle nasjonale målinger i måneden. Med ett institutt eller én oppdragsgiver regner vi snittet av de valgte målingene selv. Måneder med færre enn fire målinger er markert, og inneværende måned er ikke ferdig.',
   glidende: 'Glidende snitt: for hver uke er snittet regnet av alle målinger publisert de siste 30 dagene (enkelt gjennomsnitt, ikke vektet for byrå eller utvalgsstørrelse). Egen beregning.',
   enkelt: 'Enkeltmålinger: hver prikk er én måling. Linjen er snittet av de ti siste målingene i utvalget.',
 };

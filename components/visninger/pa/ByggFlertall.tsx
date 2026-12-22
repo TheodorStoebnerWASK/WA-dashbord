@@ -4,7 +4,7 @@
 // Mandatene er nøklet på dashbordets parti-id (A, H, FrP …).
 import { useMemo, useState } from 'react';
 import { PARTI_REKKEFOLGE, partiFarge, partiKort, partiLogo } from '@/lib/parti';
-import { KONSTELLASJONER, TYPE_NAVN } from './malinger/felles';
+import { KONSTELLASJONER, TYPE_NAVN, flertallTekst } from './malinger/felles';
 
 const FLERTALL = 85;
 const navn = (id: string) => (id === 'A' ? 'Ap' : partiKort(id));
@@ -25,7 +25,7 @@ export function ByggFlertall({ mandater, start = ['A', 'Sp', 'SV'], kompakt }: {
         <span className="bf-sum">{sum}</span>
         <span className="bf-tekst">
           <b className={flertall ? 'bf-ja' : 'bf-nei'}>{!valgt.length ? 'Velg partier' : flertall ? 'Flertall' : 'Ikke flertall'}</b>
-          <span className="dempet">{!valgt.length ? `${FLERTALL} av ${totalt} gir flertall` : flertall ? `${sum - FLERTALL + 1} over grensen på ${FLERTALL}` : `mangler ${FLERTALL - sum} til ${FLERTALL}`}</span>
+          <span className="dempet">{!valgt.length ? `${FLERTALL} av ${totalt} gir flertall` : flertallTekst(sum)}</span>
           {valgt.length > 0 && <span className="dempet liten-tekst">{kjent ? `${TYPE_NAVN[kjent.type]}${kjent.periode ? `, ${kjent.periode}` : ''}` : 'Bare et regnestykke, ikke et etablert samarbeid'}</span>}
         </span>
       </div>

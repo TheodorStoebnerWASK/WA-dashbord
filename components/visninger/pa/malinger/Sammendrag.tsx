@@ -3,7 +3,7 @@
 // fylkesmålinger, partiutviklingen og partiene rundt sperregrensen. Tallene står i grafene og tabellene, ikke i egen tekst.
 import { useMemo, useState } from 'react';
 import { Seksjon } from '../../../felles';
-import { ByggFlertall } from '../ByggFlertall';
+import { Halvsirkel } from '../oversikt/Sammendrag';
 import { Graf } from '../../../Graf';
 import type { GrafSpec } from '@/lib/graf';
 import { partiLogo } from '@/lib/parti';
@@ -13,7 +13,7 @@ import { sakSpecs } from '../Velgere';
 import {
   useMalinger, Laster, vinduSnitt, kortNavn, farge, fmt, pp, rund, dato, datoKort, mndLang, leggTilDager, idag, maalt,
   lagTidsserie, usePeriode, PeriodeFilter, PartiVelger, Metodeboks,
-  KILDE_EGEN, POP, FLERTALL, KONSTELLASJONER, partiId, type Maling, type MalingData,
+  KILDE_EGEN, POP, FLERTALL, KONSTELLASJONER, partiId, MalingAlder, forrigeISerien, flertallTekst, type Maling, type MalingData,
 } from './felles';
 
 const logo = (p: string) => partiLogo(partiId(p));
@@ -47,7 +47,7 @@ export function MalingSammendrag() {
       <Metodeboks tittel="Om tallene">
         <ul className="enkel-liste">
           <li><strong>Målingssnitt:</strong> enkelt gjennomsnitt av alle nasjonale stortingsmålinger publisert de siste 30 dagene, sammenlignet med de 30 dagene før. Egen beregning.</li>
-          <li><strong>Enkeltmålinger:</strong> tallene slik instituttet publiserte dem. Endringen er mot forrige måling fra samme institutt.</li>
+          <li><strong>Enkeltmålinger:</strong> tallene slik instituttet publiserte dem. Endringen er mot forrige måling fra samme institutt og oppdragsgiver.</li>
           <li><strong>Mandater:</strong> Poll of polls sin beregning med månedssnittet. Når inneværende måned har færre enn fire målinger, brukes forrige måned. Blokkene er en forenkling; regjerings- og samarbeidsalternativer finnes under <a href="#opinion/mmandat">Mandater og flertall</a>.</li>
           <li><strong>Usikkerhet:</strong> med om lag 1000 spurte er feilmarginen rundt ±3 poeng for et parti på 30 prosent og ±1,2 poeng for et parti på 4 prosent. Endringer under ett poeng i én måling er sjelden mer enn støy; snittet er sikrere enn enkeltmålinger.</li>
           <li><strong>Lokale målinger:</strong> kommunestyre- og fylkestingsmålinger gjelder lokalvalg og kan ikke sammenlignes direkte med stortingsmålinger. Målinger av lokalvalg for hele landet står i <a href="#opinion/markiv">Målingsarkivet</a>.</li>
@@ -61,9 +61,10 @@ export function MalingSammendrag() {
 // ---------- Nederst: velgernes viktigste saker og endringen siden forrige valg ----------
 function Prioriteringer() {
   const x = sakSpecs();
+  const viktig = { ...x.viktig, kategorier: x.viktig.kategorier.slice(0, 8), serier: x.viktig.serier.map((s) => ({ ...s, data: s.data.slice(0, 8) })), merknad: 'Åpent spørsmål. Velgerne kan nevne to saker, så summen er over 100. De åtte mest nevnte sakene vises.' };
   return (
-    <Seksjon tittel="Velgernes prioriteringer" hoyre={<a className="dempet liten-tekst" href="#opinion/vsaker">Saker og sakseierskap</a>}>
-      <div className="rutenett-2"><Graf spec={x.viktig} /><Graf spec={x.endring} /></div>
+    <Seksjon tittel={`Velgernes viktigste saker ${x.aar}`} hoyre={<a className="dempet liten-tekst" href="#opinion/vsaker">Alle saker og sakseierskap</a>}>
+      <div className="rutenett-2"><Graf spec={viktig} /><Graf spec={x.endring} /></div>
     </Seksjon>
   );
 }
@@ -87,10 +88,6 @@ function Topp({ d, partier }: { d: MalingData; partier: string[] }) {
   const mPartier = [...partier, ...(d.partier.includes('Andre') ? ['Andre'] : [])].filter((p) => (s.m[p] || 0) > 0)
     .sort((a, b) => (iBlokk(a) - iBlokk(b)) || ((s.m[b] || 0) - (s.m[a] || 0)));
 
-  const mulige = KONSTELLASJONER.filter((k) => k.type !== 'blokk')
-    .map((k) => ({ k, sum: mPartier.filter((p) => k.partier.includes(partiId(p) || '')).reduce((a, p) => a + (s.m[p] || 0), 0) }))
-    .filter((x) => x.sum >= FLERTALL).sort((a, b) => b.sum - a.sum).slice(0, 4);
-
   const snitt: GrafSpec = {
     id: 'pa-m-sammendrag-snitt', tittel: 'Målingssnitt, siste 30 dager',
     undertittel: `Prosent. ${n30} nasjonale målinger til ${dato(t)}, mot ${nFor} målinger de 30 dagene før (grå)`,
@@ -102,6 +99,8 @@ function Topp({ d, partier }: { d: MalingData; partier: string[] }) {
     ],
     merknad: 'Snittet er et enkelt gjennomsnitt av enkeltmålingene. Feilmarginen i én måling er opptil ±3 poeng.',
   };
+  const sumBlokk = (id: string) => { const k = KONSTELLASJONER.find((x) => x.id === id)!; return mPartier.filter((p) => k.partier.includes(partiId(p) || '')).reduce((a, p) => a + (s.m[p] || 0), 0); };
+  const rod = sumBlokk('rodgronn-blokk'); const bla = sumBlokk('borgerlig-blokk');
   const mId = Object.fromEntries(mPartier.filter((p) => partiId(p)).map((p) => [partiId(p)!, s.m[p] || 0]));
 
   return (
@@ -117,13 +116,18 @@ function Topp({ d, partier }: { d: MalingData; partier: string[] }) {
           <figure className="graf maling-flertall-kort">
             <figcaption className="graf-hode"><div>
               <span className="datatype datatype-maling">Meningsmåling</span>
-              <h3>Bygg et flertall</h3>
-              <p className="dempet">Beregnede mandater, {mndLang(s.mnd)} ({nMnd} målinger{uferdig ? ', måneden er ikke ferdig' : ''}). Klikk partiene av og på.</p>
+              <h3>Beregnet mandatfordeling</h3>
+              <p className="dempet">Månedssnittet for {mndLang(s.mnd)} ({nMnd} målinger{uferdig ? ', måneden er ikke ferdig' : ''})</p>
             </div></figcaption>
-            <ByggFlertall mandater={mId} start={['A', 'Sp', 'SV']} />
-            <figcaption className="graf-fot"><span>Kilde: {POP} (mandatberegning). Blokkene er en forenkling; mandatene er beregnet fra månedssnittet, ikke fra én måling.</span></figcaption>
+            <Halvsirkel mandater={mId} regjering={new Set<string>()} />
+            <div className="blokk-resultat">
+              <div className={rod >= FLERTALL ? 'flertall' : ''}><span>Rødgrønn side</span><strong>{rod}</strong><small>{flertallTekst(rod)}</small></div>
+              <div className="grense"><span>Flertall</span><strong>{FLERTALL}</strong><small>av 169</small></div>
+              <div className={bla >= FLERTALL ? 'flertall' : ''}><span>Borgerlig side</span><strong>{bla}</strong><small>{flertallTekst(bla)}</small></div>
+            </div>
+            <p><a className="knapp knapp-lys" href="#opinion/mmandat">Åpne flertallskalkulatoren</a></p>
+            <figcaption className="graf-fot"><span>Kilde: {POP} (mandatberegning). Rødgrønn side: R, SV, Ap, Sp og MDG. Borgerlig side: KrF, V, H og FrP.</span></figcaption>
           </figure>
-          <p className="liten-tekst maling-flertall maling-endringer"><span className="dempet">Etablerte flertall nå:</span> {mulige.length ? mulige.map((x, i) => <span key={x.k.id}>{i ? ' · ' : ''}{x.k.navn.replace(/ \(.*\)$/, '')} <strong>{x.sum}</strong></span>) : 'ingen av de kjente konstellasjonene'}. <a href="#opinion/mmandat">Flertallskalkulator med historikk</a></p>
         </div>
       </div>
   );
@@ -132,7 +136,7 @@ function Topp({ d, partier }: { d: MalingData; partier: string[] }) {
 // ---------- Fem siste nasjonale målinger ----------
 function SisteNasjonale({ d, partier }: { d: MalingData; partier: string[] }) {
   const siste = d.malinger.slice(-5).reverse();
-  const forrige = (m: Maling) => { const i = d.malinger.indexOf(m); for (let j = i - 1; j >= 0; j--) if (d.malinger[j].b === m.b) return d.malinger[j]; return null; };
+  const forrige = (m: Maling) => forrigeISerien(d.malinger, m);
   const apne = (m: Maling) => paGaTil('opinion/markiv', { dato: m.d, byra: m.b });
   return (
     <Seksjon tittel="Siste nasjonale målinger" hoyre={<a className="dempet liten-tekst" href="#opinion/markiv">Målingsarkivet</a>}>
@@ -147,7 +151,7 @@ function SisteNasjonale({ d, partier }: { d: MalingData; partier: string[] }) {
             </tr>); })}</tbody>
         </table>
       </div>
-      <p className="dempet liten-tekst">Prosent. Små tall: endring fra forrige måling fra samme institutt. Klikk en måling for å åpne den i arkivet.</p>
+      <p className="dempet liten-tekst">Prosent. Små tall: endring i prosentpoeng fra forrige måling fra samme institutt og oppdragsgiver. Klikk en måling for å åpne den i arkivet.</p>
     </Seksjon>
   );
 }
@@ -166,7 +170,7 @@ function SisteLokale({ d, type }: { d: MalingData; type: 'kommune' | 'fylke' }) 
           <thead><tr><th>{type === 'kommune' ? 'Kommune' : 'Fylke'}</th><th>Dato</th><th>Institutt</th><th>Oppslutning</th></tr></thead>
           <tbody>{liste.map((x) => { const st = Object.entries(x.m.p).filter(([k, v]) => k !== 'Andre' && (v || 0) > 0).sort((a, b) => (b[1] || 0) - (a[1] || 0)); return (
             <tr key={`${x.nr}-${x.m.d}-${x.m.b}`} className="klikkbar" onClick={() => paGaTil(type === 'fylke' ? 'opinion/mfylke' : 'opinion/mlokal', { type, nr: x.nr })} title={`Åpne ${x.navn}`}>
-              <td><strong>{x.navn}</strong></td><td>{datoKort(x.m.d)}</td><td>{x.m.b}{x.m.o ? <span className="dempet"> / {x.m.o}</span> : null}</td>
+              <td><strong>{x.navn}</strong></td><td>{datoKort(x.m.d)}<br /><MalingAlder d={x.m.d} /></td><td>{x.m.b}{x.m.o ? <span className="dempet"> / {x.m.o}</span> : null}</td>
               <td>
                 <span className="partifordeling" title={st.map(([k, v]) => `${kortNavn(k)} ${fmt(v)}`).join(', ')}>
                   {st.map(([k, v]) => <span key={k} className="partistolpe" style={{ flex: v || 0, background: farge(k) }} />)}

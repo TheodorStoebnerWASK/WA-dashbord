@@ -25,7 +25,7 @@ function useParti() {
   const regjering = useMemo(() => new Set((data.hod?.personer || []).filter((p) => p.statsraad && p.parti).map((p) => (p.parti === 'Ap' ? 'A' : p.parti!))), [data]);
   const seter = useMemo(() => {
     const m: Record<string, string[]> = {};
-    for (const [id, p] of Object.entries(data.personer)) if (p.aktiv && !p.vara && p.parti) (m[p.parti] ||= []).push(id);
+    for (const [id, p] of Object.entries(data.personer)) if (p.aktiv && p.parti) (m[p.parti] ||= []).push(id);
     return m;
   }, [data]);
   const ses = useMemo(() => new Set(filtrert.map((e) => e.sesjon)), [filtrert]);

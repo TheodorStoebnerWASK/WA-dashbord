@@ -73,7 +73,7 @@ function Aktivitet() {
     const m: Record<string, number> = {};
     for (const e of saker) for (const p of new Set((e.saksordforere || []).map((x) => data.personer[x]?.parti).filter(Boolean) as string[])) m[p] = (m[p] || 0) + 1;
     const seter: Record<string, number> = {};
-    for (const p of Object.values(data.personer)) if (p.aktiv && !p.vara && p.parti) seter[p.parti] = (seter[p.parti] || 0) + 1;
+    for (const p of Object.values(data.personer)) if (p.aktiv && p.parti) seter[p.parti] = (seter[p.parti] || 0) + 1;
     const ps = PARTI_REKKEFOLGE.filter((p) => m[p]);
     return { id: 'analyse-saksordforer', tittel: 'Saksordførerskap per parti', undertittel: 'Antall saker og antall per representant', form: 'stolpe', kilde: KILDE, enhet: 'saker',
       kategorier: ps.map((p) => PARTIER[p].kort), serier: [{ navn: 'Saker', farge: '#2F86B8', data: ps.map((p) => m[p]) }, { navn: 'Per representant', farge: '#DDA21A', data: ps.map((p) => (seter[p] ? Math.round((m[p] / seter[p]) * 10) / 10 : null)) }],

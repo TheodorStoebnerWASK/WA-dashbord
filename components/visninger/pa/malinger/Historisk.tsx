@@ -19,12 +19,12 @@ export function Historisk() {
   return (
     <>
       <SammeTidspunkt d={d} partier={partier} />
-      <Regjeringsslitasje d={d} partier={partier} />
+      <Regjeringspartier d={d} partier={partier} />
       <Valgkamper d={d} partier={partier} />
       <MalingMotResultat d={d} partier={partier} />
       <Treffsikkerhet d={d} partier={partier} />
       <Rekorder d={d} partier={partier} />
-      <p className="dempet liten-tekst">Blokkenes og regjeringspartienes oppslutning og mandater over tid ligger under <a href="#opinion/mmandat">Mandater og flertall</a>. Partienes historikk med valg, regjeringsskifter og partilederbytter langs tidsaksen ligger under <a href="#opinion/mparti">Partiutvikling</a>.</p>
+      <p className="dempet liten-tekst">Blokkenes og regjeringspartienes oppslutning og mandater over tid ligger under <a href="#opinion/mmandat">Mandater og flertall</a>. Partienes historikk med valg, regjeringsskifter og partilederbytter langs tidsaksen ligger i partiprofilen under <a href="#opinion/mparti">Målinger</a>.</p>
     </>
   );
 }
@@ -62,38 +62,44 @@ function SammeTidspunkt({ d, partier }: { d: MalingData; partier: string[] }) {
   );
 }
 
-// ---------- Regjeringsslitasje ----------
+// ---------- Regjeringspartienes oppslutning ----------
 const STATSMINISTERE = [
   { navn: 'Stoltenberg II', fra: '2005-10-17', til: '2013-10-16', sm: 'A' },
   { navn: 'Solberg', fra: '2013-10-16', til: '2021-10-14', sm: 'H' },
   { navn: 'Støre', fra: '2021-10-14', til: null as string | null, sm: 'A' },
 ];
-function Regjeringsslitasje({ d, partier }: { d: MalingData; partier: string[] }) {
+const SMFARGER = [['#7D7A74'], ['#0B2F6B', '#2F86B8', '#7FB8D8', '#1F5E86'], ['#E5402A', '#8A0B1F']];
+function Regjeringspartier({ d, partier }: { d: MalingData; partier: string[] }) {
   const [hva, setHva] = useState<'regjering' | 'sm'>('regjering');
   const [maal, setMaal] = useState<'nivaa' | 'endring'>('endring');
   const maks = 96;
   const kat = Array.from({ length: maks + 1 }, (_, i) => (i % 12 === 0 ? `${i / 12} år` : `${i} mnd`));
-  const serier = STATSMINISTERE.map((r, i) => {
-    let start: number | null = null;
-    const data = kat.map((_, m) => {
-      const s = d.snitt.find((x) => mndEtter(r.fra, x.mnd) === m);
-      if (!s || (r.til && `${s.mnd}-15` >= r.til)) return null;
-      const ider = hva === 'sm' ? [r.sm] : (REGJERINGER.find((g) => `${s.mnd}-15` >= g.fra && (!g.til || `${s.mnd}-15` < g.til))?.partier || []);
-      const v = rund(partier.filter((p) => ider.includes(partiId(p) || '')).reduce((a, p) => a + (s.p[p] || 0), 0));
-      if (start == null) start = v;
-      return maal === 'nivaa' ? v : rund(v - start);
+  // Regjeringspartiene: én serie per sammensetning, slik at linjen brytes når et parti går inn i eller ut av regjering.
+  // Endringen regnes fra første måned med samme sammensetning. Statsministerens parti er én serie per statsministerperiode.
+  const serier = STATSMINISTERE.flatMap((r, i) => {
+    const grupper = hva === 'sm' ? [{ navn: r.navn, fra: r.fra, til: r.til, partier: [r.sm] }] : REGJERINGER.filter((g) => g.fra >= r.fra && (!r.til || g.fra < r.til));
+    return grupper.map((g, j) => {
+      let start: number | null = null;
+      const data = kat.map((_, m) => {
+        const s = d.snitt.find((x) => mndEtter(r.fra, x.mnd) === m);
+        if (!s || `${s.mnd}-15` < g.fra || (g.til && `${s.mnd}-15` >= g.til)) return null;
+        const v = rund(partier.filter((p) => g.partier.includes(partiId(p) || '')).reduce((a, p) => a + (s.p[p] || 0), 0));
+        if (start == null) start = v;
+        return maal === 'nivaa' ? v : rund(v - start);
+      });
+      return { navn: g.navn, farge: SMFARGER[i][j % SMFARGER[i].length], data };
     });
-    return { navn: r.navn, farge: ['#7D7A74', '#2F86B8', '#E5402A'][i], data };
   });
   const spec: GrafSpec = {
     id: `pa-m-slitasje-${hva}-${maal}`, tittel: hva === 'sm' ? 'Statsministerens parti fra tiltredelse' : 'Regjeringspartienes samlede oppslutning fra tiltredelse',
-    undertittel: `${maal === 'nivaa' ? 'Prosent' : 'Endring i prosentpoeng fra første måned med snitt'}. Måneder etter at regjeringen tiltrådte`,
+    undertittel: `${maal === 'nivaa' ? 'Prosent' : hva === 'sm' ? 'Endring i prosentpoeng fra første måned med snitt' : 'Endring i prosentpoeng fra første måned med samme regjeringspartier'}. Måneder etter at regjeringen tiltrådte`,
     kilde: KILDE_EGEN, datatype: 'egen', form: 'linje', enhet: maal === 'nivaa' ? '%' : 'pp', desimaler: 1, kategorier: kat, serier,
     referanselinjer: maal === 'endring' ? [{ verdi: 0, tekst: 'Utgangspunktet' }] : undefined,
-    merknad: 'Månedssnittene starter i januar 2008, så Stoltenberg II måles fra 27 måneder etter tiltredelse og endringen regnes derfra. Solberg-regjeringen er regnet med partiene som satt i regjering hver måned (H og FrP, senere V og KrF, til slutt uten FrP). Støre-regjeringen med Ap og Sp, og Ap alene fra februar 2025. Et parti som går ut av regjering gir et brudd i serien.',
+    merknad: hva === 'sm' ? 'Månedssnittene starter i januar 2008, så Stoltenberg II måles fra 27 måneder etter tiltredelse.' : 'Hver sammensetning har sin egen linje. Brudd betyr at et parti gikk inn i eller ut av regjering, og nivåene før og etter kan ikke sammenlignes. Månedssnittene starter i januar 2008, så Stoltenberg II måles fra 27 måneder etter tiltredelse.',
+    utenEndeEtikett: true,
   };
   return (
-    <Seksjon tittel="Regjeringsslitasje" hoyre={<Segment etikett="Partier" verdi={hva} sett={setHva} valg={[{ id: 'regjering', navn: 'Regjeringspartiene' }, { id: 'sm', navn: 'Statsministerens parti' }]} />}>
+    <Seksjon tittel="Regjeringspartienes oppslutning" hoyre={<Segment etikett="Partier" verdi={hva} sett={setHva} valg={[{ id: 'regjering', navn: 'Regjeringspartiene' }, { id: 'sm', navn: 'Statsministerens parti' }]} />}>
       <div className="graf-periode"><Segment etikett="Vis" verdi={maal} sett={setMaal} valg={[{ id: 'endring', navn: 'Endring fra start' }, { id: 'nivaa', navn: 'Nivå' }]} /></div>
       <Graf spec={spec} hoyde={380} />
     </Seksjon>
@@ -118,13 +124,13 @@ function Treffsikkerhet({ d, partier }: { d: MalingData; partier: string[] }) {
     return { valg, liste: [...byraer.entries()].map(([b, r]) => { const v = Object.values(r).filter((x): x is number => x != null); return { b, r, snitt: v.length ? Math.round(snittAv(v)! * 100) / 100 : null, n: v.length }; }).sort((x, y) => (x.snitt ?? 9) - (y.snitt ?? 9)) };
   }, [d, partier, dager]);
   const spec: GrafSpec = {
-    id: `pa-m-treff-${dager}`, tittel: 'Treffsikkerhet per institutt', undertittel: `Gjennomsnittlig avvik fra valgresultatet i prosentpoeng per parti, instituttets siste måling innen ${dager} dager før valget. Lavere er bedre`,
+    id: `pa-m-treff-${dager}`, tittel: 'Avvik fra valgresultatet per institutt', undertittel: `Gjennomsnittlig avvik fra valgresultatet i prosentpoeng per parti, instituttets siste måling innen ${dager} dager før valget`,
     kilde: `${KILDE_EGEN}. ${VALGDIR}`, datatype: 'egen', form: 'stolpe', enhet: 'pp', desimaler: 2, kategorier: rader.valg,
     serier: rader.liste.filter((r) => r.n >= 2).map((r, i) => ({ navn: r.b, farge: ['#0A0A0A', '#3D99C7', '#E5402A', '#2E9E6E', '#C9A227', '#7D5BA6', '#685048', '#A8A39A'][i % 8], data: rader.valg.map((a) => r.r[a] ?? null) })),
-    merknad: 'Avviket er snittet av det absolutte avviket for de ni partiene. En måling tatt to uker før valget kan bomme fordi velgerne endrer seg sent, ikke bare fordi metoden er dårlig. Institutter som bare målte ved ett valg er utelatt fra grafen.',
+    merknad: 'Avviket er snittet av det absolutte avviket for de ni partiene. Et avvik er ikke nødvendigvis en målefeil: velgere kan bestemme seg etter at målingen er tatt. Institutter som bare målte ved ett valg er utelatt fra grafen.',
   };
   return (
-    <Seksjon tittel="Målingspresisjon over alle valg" hoyre={<Segment etikett="Siste måling innen" verdi={dager} sett={setDager} valg={[{ id: '14', navn: '14 dager' }, { id: '30', navn: '30 dager' }]} />}>
+    <Seksjon tittel="Målingsavvik ved tidligere valg" hoyre={<Segment etikett="Siste måling innen" verdi={dager} sett={setDager} valg={[{ id: '14', navn: '14 dager' }, { id: '30', navn: '30 dager' }]} />}>
       <Graf spec={spec} />
       <div className="tabell-rull">
         <table className="pa-tabell">

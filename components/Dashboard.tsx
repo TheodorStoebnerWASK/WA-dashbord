@@ -279,9 +279,9 @@ const FANER_PA = [
     { id: 'msammendrag', navn: 'Sammendrag' },
     { id: 'mparti', navn: 'Målinger', deler: [{ id: 'mparti', navn: 'Nasjonalt' }, { id: 'mlokal', navn: 'Kommune' }, { id: 'mfylke', navn: 'Fylke' }, { id: 'markiv', navn: 'Målingsarkiv' }] },
     { id: 'mmandat', navn: 'Mandater og flertall' },
-    { id: 'vvandring', navn: 'Velgeratferd', deler: [{ id: 'vvandring', navn: 'Velgervandringer' }, { id: 'vprofil', navn: 'Velgerprofiler' }, { id: 'vholdning', navn: 'Holdninger og tillit' }] },
     { id: 'vsaker', navn: 'Saker og sakseierskap' },
-    { id: 'vhistorikk', navn: 'Historikk', deler: [{ id: 'vhistorikk', navn: 'Valgresultater' }, { id: 'mhistorisk', navn: 'Målinger og valgkamper' }] },
+    { id: 'vvandring', navn: 'Velgeratferd', deler: [{ id: 'vvandring', navn: 'Velgervandringer' }, { id: 'vprofil', navn: 'Velgerprofiler' }, { id: 'vholdning', navn: 'Politiske holdninger' }] },
+    { id: 'vhistorikk', navn: 'Historikk', deler: [{ id: 'vhistorikk', navn: 'Valgresultater' }, { id: 'mhistorisk', navn: 'Målinger og valgkamper' }, { id: 'vkilder', navn: 'Kilder og metode' }] },
   ] },
   { id: 'lokal', navn: 'Lokalpolitikk', under: [
     { id: 'kommuner', navn: 'Kommunene' },
@@ -741,6 +741,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
           {vis('vsaker') && <Velgerne fane="saker" />}
           {vis('vholdning') && <Velgerne fane="holdning" />}
           {vis('vhistorikk') && <Velgerne fane="historikk" />}
+          {vis('vkilder') && <Velgerne fane="kilder" />}
           {sektor !== 'helse' && hoved === 'marked' && <MarkedSektor visning={aktivUnder === 'sammenlign' ? 'sammenlign' : 'selskaper'} />}
           {hoved === 'anbud' && <Anbud />}
           {vis('signaler') && sektor === 'maritim' && <><MaritimRadar2027 /><TidligeSignaler /></>}
