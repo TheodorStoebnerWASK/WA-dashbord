@@ -3264,14 +3264,15 @@ table > caption.bok-merknad { caption-side: bottom; padding-top: 6px; }
 .wi-identitet h1 { font: var(--type-display-2); font-size: clamp(38px, 4vw, 58px); font-weight: 400; letter-spacing: var(--tracking-display); line-height: 1.05; margin: 0; }
 .wi-identitet p { margin: 0; font-size: 17px; color: var(--text-secondary); }
 .wi-fagkort { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
-.wi-fagkort > a { display: flex; flex-direction: column; background: var(--surface-card); color: var(--text-primary); text-decoration: none; border: 1px solid var(--border-hairline); transition: var(--transition-ui); }
-.wi-fagkort > a:hover { border-color: var(--omr); box-shadow: 0 6px 20px rgba(0,0,0,.1); }
+.wi-fagkort > article { display: flex; flex-direction: column; background: var(--surface-card); color: var(--text-primary); text-decoration: none; border: 1px solid var(--border-hairline); transition: var(--transition-ui); }
+.wi-fagkort > article:hover { border-color: var(--omr); box-shadow: 0 6px 20px rgba(0,0,0,.1); }
 .wi-fagkort img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
-.wi-fagkort-flate { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 7; background: color-mix(in srgb, var(--omr) 14%, var(--surface-page)); color: var(--omr); }
+.wi-fagkort-flate { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 5; background: color-mix(in srgb, var(--omr) 14%, var(--surface-page)); color: var(--omr); }
 .wi-fagkort-tekst { flex: 1; padding: var(--space-4) var(--space-4) var(--space-3); font-size: 16px; line-height: 1.45; color: var(--text-secondary); }
 .wi-fagkort-tekst h2 { font: var(--type-display-3); font-size: clamp(21px, 1.75vw, 28px); font-weight: 500; line-height: 1.15; margin: 0 0 6px; color: var(--text-primary); }
-.wi-fagkort-knapp { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; margin: 0 var(--space-4) var(--space-4); padding: 0 16px; background: var(--omr); color: #fff; font-size: 16px; font-weight: 500; }
-.wi-fagkort > a:hover .wi-fagkort-knapp { filter: brightness(0.88); }
+.wi-fagkort-knapp { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; margin: 0 var(--space-4) var(--space-4); padding: 0 16px; background: var(--omr); color: #fff; font-size: 16px; font-weight: 500; text-decoration: none; border: 0; }
+.wi-fagkort-knapp:hover, .wi-fagkort-knapp:hover span { color: #fff; }
+.wi-fagkort-knapp:hover { filter: brightness(0.88); }
 .wi-forside .seksjon-hode h2 { font-size: clamp(23px, 1.8vw, 28px); font-weight: 500; } .wi-forside .seksjon-hode h2 > svg, .wi-forside .seksjon-hode h2 > span:has(svg) { display: none; }
 .wi-forside .seksjon-hode a, .wi-forside .seksjon-hode .dempet { font-size: 15px; }
 .wi-forside .dempet { color: var(--text-secondary); } .wi-forside b { font-weight: 600; } .wi-forside .wi-liste { font-size: 16px; } .wi-forside .liten-tekst { font-size: 14.5px; font-weight: 400; }
@@ -3292,3 +3293,43 @@ table > caption.bok-merknad { caption-side: bottom; padding-top: 6px; }
   .wi-nokkel a { padding: 10px 12px; gap: 10px; flex-wrap: wrap; } .wi-nokkel b { font-size: 23px; } .wi-nokkel b.mangler { margin-left: 0; order: 1; flex-basis: 100%; }
   .wi-forside .wi-frister a { grid-template-columns: 32px minmax(0, 1fr) auto; }
 }
+
+/* Fagområdets egen linje: navnet og menyen i områdets farge, så det er tydelig hvor man er */
+.omraderad.fag { background: var(--omr); border-top: 0; }
+.omraderad.fag .underfaner-indre { gap: 0 var(--space-5); }
+.fag-navn { display: inline-flex; align-items: center; gap: 8px; padding: 10px var(--space-5) 10px 0; margin-right: 4px; font: var(--type-display-3); font-size: 22px; font-weight: 500; line-height: 1.2; color: #fff; white-space: nowrap; }
+.omraderad.fag :is(button, .underfaner-indre > a) { color: #fff; font-size: 15px; font-weight: 500; padding: 14px 0 11px; border-bottom: 3px solid transparent; }
+.omraderad.fag :is(button, .underfaner-indre > a):hover, .omraderad.fag button.på { color: #fff; border-bottom-color: #fff; }
+.omraderad.fag :is(button, a).på .pol-ikon, .omraderad.fag .pol-ikon { color: #fff; opacity: 1; }
+.til-felles { margin-left: auto; }
+.hero-slagord { font: var(--type-display-3); font-size: clamp(20px, 2vw, 28px); font-weight: 300; color: var(--text-secondary); margin: 0 0 var(--space-2); max-width: none; }
+.hero-slagord em { color: var(--omr); }
+
+.innholdsliste { background: var(--surface-card); border: 1px solid var(--border-hairline); border-top: 3px solid var(--omr); padding: var(--space-5); margin: 0 0 var(--space-6); }
+.innholdsliste h2 { font: var(--type-display-3); font-size: clamp(21px, 1.7vw, 26px); font-weight: 500; margin: 0 0 var(--space-4); }
+.innholdsliste-indre { columns: 3 280px; column-gap: var(--space-6); }
+.innholdsliste section { break-inside: avoid; margin: 0 0 var(--space-5); }
+.innholdsliste h3 { margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border-hairline); font: var(--type-body); font-weight: 600; }
+.innholdsliste h3 svg { color: var(--omr); margin-right: 8px; vertical-align: -3px; }
+.innholdsliste ul { list-style: none; margin: 0; padding: 0; } .innholdsliste li { padding: 5px 0; font-size: 15.5px; line-height: 1.4; }
+.innholdsliste a { color: var(--text-primary); text-decoration: none; border: 0; } .innholdsliste a:hover { color: var(--omr); text-decoration: underline; }
+.innholdsliste-deler { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 2px; } .innholdsliste-deler a { font-size: 14px; color: var(--text-secondary); }
+
+.wi-organisering { background: var(--surface-card); border: 1px solid var(--border-hairline); padding: var(--space-5); margin-bottom: var(--space-5); font-size: 16px; line-height: 1.45; }
+.wi-organisering h2 { font: var(--type-display-3); font-size: clamp(23px, 1.8vw, 28px); font-weight: 500; margin: 0 0 var(--space-3); }
+.wi-organisering h3 { font: var(--type-body); font-weight: 600; margin: 0; } .wi-organisering p { margin: 0; color: var(--text-secondary); max-width: none; }
+.wi-organisering > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-7, 48px); margin-bottom: var(--space-4); }
+.wi-organisering dl { margin: var(--space-3) 0 0; } .wi-organisering dl > div { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 4px var(--space-4); padding: 6px 0; border-top: 1px solid var(--border-hairline); }
+.wi-organisering dt a { color: var(--text-primary); font-weight: 500; } .wi-organisering dd { margin: 0; color: var(--text-secondary); }
+.wi-fagkort-topp { flex: 1; display: flex; flex-direction: column; color: inherit; text-decoration: none; border: 0; }
+.wi-fagkort ul { list-style: none; margin: 0 var(--space-4) var(--space-4); padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; }
+.wi-fagkort li a { display: block; padding: 5px 0; font-size: 15px; color: var(--text-primary); text-decoration: none; border-bottom: 1px solid var(--border-hairline); } .wi-fagkort li a:hover { color: var(--omr); border-bottom-color: var(--omr); }
+@media (max-width: 960px) { .wi-organisering > div { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .innholdsliste, .wi-organisering { padding: var(--space-4); } .innholdsliste li { padding: 7px 0; } .innholdsliste-deler { gap: 6px 16px; margin-top: 4px; }
+  .wi-organisering dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  body.wa-app .omraderad.fag, body.wa-app .omraderad.fag:last-child { background: var(--omr); }
+  .fag-navn { font-size: 18px; padding-right: 6px; } body.wa-app .omraderad.fag :is(button, .underfaner-indre > a) { padding: 12px 0 9px; } .til-felles { margin-left: 0; }
+  .wi-fagkort ul { grid-template-columns: minmax(0, 1fr); margin: 0 var(--space-3) var(--space-3); } .wi-fagkort li a { padding: 8px 0; }
+}
+.delvelger .segment { width: fit-content; max-width: 100%; }

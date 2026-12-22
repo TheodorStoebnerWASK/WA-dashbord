@@ -7,7 +7,7 @@ import { kategoriOverTid, perTema } from '@/lib/byggere';
 import { dagerSiden, datoTid, telle } from '@/lib/analyse';
 import { SPORSMAL_TYPER } from '@/lib/types';
 import { useNyheter, NyhetRad } from './Nyheter';
-import type { Visning } from '../Dashboard';
+import type { Visning } from '@/lib/faner';
 
 export function Oversikt({ gaTil }: { gaTil: (f: Visning) => void }) {
   const c = useData();

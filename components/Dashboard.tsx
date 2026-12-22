@@ -1,10 +1,13 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { Metode } from './Metode';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Data } from '@/lib/types';
 import { sok, sesjonKort, datoTid, sesjonerI, settMndStart } from '@/lib/analyse';
 import { Ikon, FANE_IKON } from './Ikon';
+import { FANER_FOR, innholdI, PA_POLITIKK, type Fane, type Gruppe, type Hoved, type Visning } from '@/lib/faner';
+import { Innholdsliste } from './Innholdsliste';
+import { sektorInfo } from '@/lib/intern/typer';
 import { DataCtx, Chips, Segment, type Filtre } from './felles';
 import { SamlingProvider, SamlingKnapp } from './Samling';
 import { loggUt, PlattformTopp, visAktiv } from './plattform/Topp';
@@ -132,178 +135,6 @@ const Aktorer = dynamic(() => import('./visninger/pol/Aktorer').then((m) => m.Ak
 const PolitikkUnderUtvikling = dynamic(() => import('./visninger/pol/Utvikling').then((m) => m.PolitikkUnderUtvikling), { loading: Laster });
 const PolStatistikk = dynamic(() => import('./visninger/pol/Statistikk').then((m) => m.PolStatistikk), { loading: Laster });
 
-// Seks hovedfaner med få undervalg. Nært beslektede visninger deler et undervalg og byttes med knapper øverst.
-// Adressen er #hovedfane/visning.
-// Oversikt for de andre dashbordene: sammendrag, kalender og temaer
-const OVERSIKT_UNDER = [
-  { id: 'sammendrag', navn: 'Sammendrag' }, { id: 'kalender', navn: 'Kalender' },
-  { id: 'temaer', navn: 'Politikkområder', deler: [{ id: 'temaer', navn: 'Politikkområder' }, { id: 'endringer', navn: 'Store endringer' }] },
-] as const;
-// Politikk slik den var før forenklingen. Ingen dashbord har disse fanene lenger; listen gir bare navnene på de gamle visningene.
-const POLITIKK_FELLES = [
-  { id: 'polsammendrag', navn: 'Oversikt' },
-  { id: 'kalender', navn: 'Kalender' },
-  { id: 'temaer', navn: 'Temaer og store endringer', deler: [{ id: 'temaer', navn: 'Temaer' }, { id: 'endringer', navn: 'Store endringer' }] },
-  { id: 'sporsmal', navn: 'Spørsmål' },
-  { id: 'saker', navn: 'Saker og høringer', deler: [{ id: 'saker', navn: 'Saker og høringer' }, { id: 'innspill', navn: 'Høringsinnspill' }] },
-  { id: 'debatter', navn: 'Debatter' },
-  { id: 'komite', navn: 'Komiteen og regjeringen', deler: [{ id: 'komite', navn: 'Komiteen' }, { id: 'regjeringen', navn: 'Regjeringen' }] },
-  { id: 'etater', navn: 'Etater' },
-  { id: 'spstat', navn: 'Statistikk', deler: [{ id: 'spstat', navn: 'Spørsmål' }, { id: 'sakstat', navn: 'Saker og høringer' }, { id: 'debstat', navn: 'Debatter' }, { id: 'voteringer', navn: 'Voteringer' }] },
-] as const;
-// WA Helse: fem hovedfaner med få underfaner. Nært beslektede visninger deler en underfane og byttes med knapper øverst.
-// «skjult» er sider uten egen fane (selskapsprofilen og Min oversikt). En del med «i» hører til delen den peker på,
-// og vises som et ekstra valg inne i den (for eksempel Bestillerforum inne i Nye metoder).
-const FANER = [
-  { id: 'oversikt', navn: 'Oversikt', under: [{ id: 'sammendrag', navn: 'Sammendrag' }] },
-  { id: 'kunder', navn: 'Kunder og salg', under: [
-    { id: 'salg', navn: 'Salgsmuligheter', deler: [{ id: 'salg', navn: 'Salgsmuligheter' }, { id: 'regulatorisk', navn: 'Regulatoriske saker' }, { id: 'lister', navn: 'Egne søkelister' }] },
-    { id: 'kontakter', navn: 'Pitchliste' },
-    { id: 'pitch', navn: 'Salgsoppfølging', skjult: true, fane: 'kontakter' },
-    { id: 'moter', navn: 'Møteoversikt', skjult: true, fane: 'kontakter' },
-    { id: 'profil', navn: 'Selskapsprofil', skjult: true, fane: 'kontakter' },
-    { id: 'mitt', navn: 'Min oversikt', skjult: true },
-  ] },
-  { id: 'marked', navn: 'Marked', under: [
-    { id: 'markedsoversikt', navn: 'Markedsoversikt', deler: [{ id: 'markedsoversikt', navn: 'Oversikt' }, { id: 'selskaper', navn: 'Selskaper' }, { id: 'sammenlign', navn: 'Sammenlign' }] },
-    { id: 'faser', navn: 'Legemidler på vei til Norge', deler: [{ id: 'faser', navn: 'Status per legemiddel' }, { id: 'kommer', navn: 'Anbefalt eller godkjent i EU' }, { id: 'pipeline', navn: 'Kliniske studier (fase 3)' }, { id: 'ema', navn: 'Alle EMA-vedtak' }] },
-    { id: 'beslutning', navn: 'Legemiddeltilgang', deler: [
-      { id: 'beslutning', navn: 'Nye metoder', delNavn: 'Beslutningsforum' }, { id: 'bestilling', navn: 'Bestillerforum', i: 'beslutning' }, { id: 'metode', navn: 'Finn metode', i: 'beslutning' },
-      { id: 'blaresept', navn: 'Blå resept' },
-    ] },
-  ] },
-  { id: 'nyheter', navn: 'Nyheter', under: [] },
-  // Politikk: fem faner pluss Statistikk. Statistikken vises også på sidene den hører til.
-  { id: 'politikk', navn: 'Politikk', under: [
-    { id: 'polsammendrag', navn: 'Oversikt' },
-    { id: 'utvikling', navn: 'Politikk under utvikling', deler: [{ id: 'utvikling', navn: 'Prosesser' }, { id: 'temaer', navn: 'Temaer' }] },
-    { id: 'kalender', navn: 'Kalender' },
-    { id: 'polalle', navn: 'Politiske saker' },
-    { id: 'komite', navn: 'Politikere og aktører' },
-    { id: 'polstat', navn: 'Statistikk', deler: [
-      { id: 'polstat', navn: 'Aktivitet over tid' }, { id: 'spstat', navn: 'Spørsmål' }, { id: 'sakstat', navn: 'Saker og høringer' },
-      { id: 'debstat', navn: 'Debatter' }, { id: 'voteringer', navn: 'Voteringer' },
-    ] },
-  ] },
-] as const;
-// WA Maritim og WA Kritisk infrastruktur: samme politikkvisninger, eget marked, egen pitch og (for kritisk infrastruktur) anbud
-// Maritim og kritisk har salgsforsiden på Oversikt, som WA Helse, og politikkoversikten under Politikk
-// Politikk er bygd likt WA Helse. Gamle adresser (#politikk/sporsmal, #politikk/saker osv.) sendes til Politiske saker.
-const politikk = { id: 'politikk', navn: 'Politikk', under: [
-  { id: 'polsammendrag', navn: 'Oversikt' },
-  { id: 'kalender', navn: 'Kalender' },
-  { id: 'polalle', navn: 'Politiske saker' },
-  { id: 'temaer', navn: 'Politiske temaer' },
-  { id: 'komite', navn: 'Politikere og aktører' },
-  { id: 'polstat', navn: 'Statistikk', deler: [
-    { id: 'polstat', navn: 'Aktivitet over tid' }, { id: 'spstat', navn: 'Spørsmål' }, { id: 'sakstat', navn: 'Saker og høringer' },
-    { id: 'debstat', navn: 'Debatter' }, { id: 'voteringer', navn: 'Voteringer' },
-  ] },
-] } as const;
-// WA Maritim: Kunder og salg bygger på PA-radaren og KI-agenten (Salgsmuligheter, Tidlige signaler, Kundeoppfølging).
-// Møteoversikten ligger i Salgsoppfølging. Gamle adresser (#signaler, #kunder/moter, #marked/kundekort osv.) virker fortsatt.
-const KUNDER_SEKTOR = { id: 'kunder', navn: 'Kunder og salg', under: [
-  { id: 'salg', navn: 'Salgsmuligheter', deler: [{ id: 'salg', navn: 'Salgsmuligheter' }, { id: 'kundeoversikt', navn: 'Aktuelt om selskapene' }] },
-  { id: 'kontakter', navn: 'Pitchliste' },
-  { id: 'pitch', navn: 'Salgsoppfølging', skjult: true, fane: 'kontakter' },
-  { id: 'moter', navn: 'Møteoversikt', skjult: true, fane: 'kontakter' },
-  { id: 'profil', navn: 'Selskapsprofil', skjult: true, fane: 'kontakter' },
-  { id: 'mitt', navn: 'Min oversikt', skjult: true },
-] } as const;
-const FANER_MARITIM = [
-  { id: 'oversikt', navn: 'Oversikt', under: [{ id: 'sammendrag', navn: 'Sammendrag' }] },
-  { id: 'kunder', navn: 'Kunder og salg', under: [
-    { id: 'ksammendrag', navn: 'Sammendrag' },
-    { id: 'pitch', navn: 'Salgsoppfølging', skjult: true, fane: 'kontakter', deler: [{ id: 'pitch', navn: 'Salgsoppfølging' }, { id: 'moter', navn: 'Møteoversikt' }] },
-    { id: 'kontakter', navn: 'Pitchliste' },
-    { id: 'salg', navn: 'Salgsmuligheter' },
-    { id: 'signaler', navn: 'Tidlige signaler' },
-    { id: 'kundeoppf', navn: 'Kundeoppfølging' },
-    { id: 'profil', navn: 'Selskapsprofil', skjult: true, fane: 'kontakter' },
-    { id: 'mitt', navn: 'Min oversikt', skjult: true },
-    { id: 'kundeoversikt', navn: 'Aktuelt om selskapene', skjult: true, fane: 'kontakter' },
-  ] },
-  { id: 'marked', navn: 'Marked', under: [
-    { id: 'selskaper', navn: 'Markedsoversikt', deler: [{ id: 'selskaper', navn: 'Største selskaper' }, { id: 'sammenlign', navn: 'Sammenlign' }] },
-  ] },
-  { id: 'anbud', navn: 'Anbud', under: [] },
-  { id: 'nyheter', navn: 'Nyheter', under: [] },
-  politikk,
-] as const;
-const FANER_KRITISK = [FANER_MARITIM[0], KUNDER_SEKTOR, FANER_MARITIM[2], FANER_MARITIM[3], FANER_MARITIM[4], FANER_MARITIM[5]] as const;
-// WA Public Affairs: hele norsk politikk, uten kunder og marked
-// WA Public Affairs er delt på to valg i hovedmenyen: Politikk (den politiske kunnskapsbasen) og Fagområder › Public
-// Affairs (marked, signaler og nyheter). Adressene er de samme som før.
-const PA_POLITIKK = new Set(['oversikt', 'stortinget', 'regjering', 'okonomi', 'opinion', 'lokal']);
-const FANER_PA = [
-  { id: 'oversikt', navn: 'Oversikt', under: OVERSIKT_UNDER },
-  // Kunder og salg: Marked og Overvåking i én hovedfane, som Kunder og salg i WA Helse.
-  // Skjulte sider (profil, sammenligning, rapporter, varsling, kilder) har ingen egen fane, men adressene virker.
-  { id: 'kunder', navn: 'Kunder og salg', under: [
-    { id: 'ovsammendrag', navn: 'Sammendrag' },
-    { id: 'pselskaper', navn: 'Pitchliste' },
-    { id: 'ovmuligheter', navn: 'Salgsmuligheter' },
-    { id: 'ovsignaler', navn: 'Politiske signaler', deler: [{ id: 'ovsignaler', navn: 'Prioriterte saker' }, { id: 'ovalle', navn: 'Alle saker' }, { id: 'ovmin', navn: 'Min overvåking' }, { id: 'ovsaker', navn: 'Saker jeg følger', i: 'ovmin' }, { id: 'ovsok', navn: 'Overvåkingssøk', i: 'ovmin' }, { id: 'ovfelles', navn: 'Felles overvåking' }] },
-    { id: 'ovkunder', navn: 'Kundeoppfølging' },
-    { id: 'pprofil', navn: 'Selskapsprofil', skjult: true, fane: 'pselskaper' },
-    { id: 'psammenlign', navn: 'Sammenlign', skjult: true, fane: 'pselskaper' },
-    { id: 'pmarked', navn: 'Markedsoversikt', skjult: true, fane: 'pselskaper' },
-    { id: 'pteam', navn: 'Rådgiveroversikt', skjult: true, fane: 'pselskaper' },
-    { id: 'ovselskaper', navn: 'Kunde- og selskapsprofiler', skjult: true, fane: 'ovkunder' },
-    { id: 'ovrapporter', navn: 'Rapporter og varsling', skjult: true, fane: 'ovsammendrag', deler: [{ id: 'ovrapporter', navn: 'Ukesrapport' }, { id: 'ovvarsling', navn: 'Varsling' }, { id: 'ovkilder', navn: 'Kilder og kjøringer' }, { id: 'ovki', navn: 'KI-agent' }] },
-  ] },
-  { id: 'nyheter', navn: 'Nyheter', under: [] },
-  { id: 'stortinget', navn: 'Stortinget', under: [
-    { id: 'ssammendrag', navn: 'Sammendrag' },
-    { id: 'komiteer', navn: 'Komiteene' },
-    { id: 'representanter', navn: 'Representantene' },
-    { id: 'partier', navn: 'Partiene' },
-    { id: 'saker', navn: 'Saker og vedtak' },
-    { id: 'horinger', navn: 'Høringer' },
-    { id: 'sporsmal', navn: 'Spørsmål' },
-    { id: 'adagsorden', navn: 'Politisk analyse', deler: [{ id: 'adagsorden', navn: 'Politisk dagsorden' }, { id: 'aaktivitet', navn: 'Parlamentarisk aktivitet' }, { id: 'avoteringer', navn: 'Voteringer og samarbeid' }, { id: 'ahoringer', navn: 'Høringer og deltakelse' }, { id: 'aregjering', navn: 'Regjeringen og Stortinget' }] },
-  ] },
-  { id: 'regjering', navn: 'Regjeringen', under: [
-    { id: 'rsammendrag', navn: 'Sammendrag' },
-    { id: 'etater', navn: 'Departementene' },
-    { id: 'rledelse', navn: 'Politisk ledelse' },
-    { id: 'rforvaltning', navn: 'Statsforvaltningen' },
-    { id: 'rhoringer', navn: 'Høringer' },
-    { id: 'rutredninger', navn: 'Utredninger og strategier' },
-    { id: 'rpubliseringer', navn: 'Publiseringer' },
-  ] },
-  { id: 'okonomi', navn: 'Økonomi', under: [
-    { id: 'osammendrag', navn: 'Sammendrag' },
-    { id: 'budsjett', navn: 'Statsbudsjettet', deler: [{ id: 'budsjett', navn: 'Budsjettoversikt' }, { id: 'bendring', navn: 'Endringer og historikk' }, { id: 'bpost', navn: 'Kapitler og poster' }, { id: 'bprosess', navn: 'Budsjettprosessen' }] },
-    { id: 'prioriteringer', navn: 'Politiske prioriteringer', deler: [{ id: 'pregjering', navn: 'Regjeringenes budsjetter' }, { id: 'prioriteringer', navn: 'Per politikkområde' }] },
-    { id: 'finanspolitikk', navn: 'Finanspolitikk' },
-    { id: 'skatt', navn: 'Skatt og avgift' },
-    { id: 'naering', navn: 'Næringsliv' },
-    { id: 'nokkeltall', navn: 'Norsk økonomi', deler: [{ id: 'nokkeltall', navn: 'Konjunkturer' }, { id: 'noff', navn: 'Offentlige finanser' }, { id: 'nhus', navn: 'Husholdninger' }, { id: 'narbeid', navn: 'Arbeidsmarked' }, { id: 'nnaering', navn: 'Næringsliv' }, { id: 'nlang', navn: 'Langsiktige utviklingstrekk' }, { id: 'nint', navn: 'Internasjonalt' }, { id: 'nprognose', navn: 'Prognoser' }] },
-  ] },
-  { id: 'opinion', navn: 'Opinion', under: [
-    { id: 'msammendrag', navn: 'Sammendrag' },
-    { id: 'mparti', navn: 'Målinger', deler: [{ id: 'mparti', navn: 'Nasjonalt' }, { id: 'mlokal', navn: 'Kommune' }, { id: 'mfylke', navn: 'Fylke' }, { id: 'markiv', navn: 'Målingsarkiv' }] },
-    { id: 'mmandat', navn: 'Mandater og flertall' },
-    { id: 'vsaker', navn: 'Saker og sakseierskap', deler: [{ id: 'vsaker', navn: 'Viktighet og sakseierskap' }, { id: 'vsakmaling', navn: 'Målinger om enkeltsaker' }] },
-    { id: 'vvandring', navn: 'Velgeratferd', deler: [{ id: 'vvandring', navn: 'Velgervandringer' }, { id: 'vprofil', navn: 'Velgerprofiler' }, { id: 'vholdning', navn: 'Politiske holdninger' }] },
-    { id: 'vhistorikk', navn: 'Historikk', deler: [{ id: 'vhistorikk', navn: 'Valgresultater' }, { id: 'mhistorisk', navn: 'Målinger og valgkamper' }, { id: 'vkilder', navn: 'Kilder og metode' }] },
-  ] },
-  { id: 'lokal', navn: 'Lokalpolitikk', under: [
-    { id: 'kommuner', navn: 'Kommunene' },
-    { id: 'fylker', navn: 'Fylkene' },
-  ] },
-] as const;
-type AlleFaner = typeof FANER[number] | typeof FANER_MARITIM[number] | typeof FANER_KRITISK[number] | typeof FANER_PA[number];
-type Hoved = AlleFaner['id'];
-// Den gamle politikkinndelingen har ingen faner lenger, men adressene og visningene finnes fortsatt (WA Public Affairs og gamle lenker)
-type UnderValg = AlleFaner['under'][number] | typeof POLITIKK_FELLES[number];
-type DelIder<T> = T extends { deler: readonly { id: infer I }[] } ? I : never;
-export type Visning = Hoved | UnderValg['id'] | DelIder<UnderValg>;
-type Del = { id: string; navn: string; i?: string; delNavn?: string };
-type Gruppe = { id: string; navn: string; deler?: readonly Del[]; skjult?: boolean; fane?: string };
-type Fane = { id: Hoved; navn: string; under: readonly Gruppe[] };
-
 /** Visning → hovedfane, visning → undervalget den hører til, og sidene søket øverst kan hoppe til. */
 function lagKart(faner: readonly Fane[]) {
   const FORELDER: Record<string, Hoved> = {};
@@ -314,14 +145,14 @@ function lagKart(faner: readonly Fane[]) {
   }
   FORELDER.overvaking = 'kunder';
   GRUPPE.overvaking = GRUPPE.lister;
-  const SIDER: SokSide[] = faner.flatMap((f) => (f.under.length ? f.under.filter((u) => !u.skjult).flatMap((u) => (u.deler ? u.deler.map((d) => ({ id: d.id, navn: d.navn, sti: `${f.navn} › ${u.navn}` })) : [{ id: u.id, navn: u.navn, sti: f.navn }])) : [{ id: f.id, navn: f.navn, sti: 'Hovedfane' }]));
+  const SIDER: SokSide[] = faner.flatMap((f) => (f.under.length ? f.under.filter((u) => u.id !== 'profil' && u.id !== 'pprofil').flatMap((u) => (u.deler ? u.deler.map((d) => ({ id: d.id, navn: d.navn, sti: `${f.navn} › ${u.navn}` })) : [{ id: u.id, navn: u.navn, sti: f.navn }])) : [{ id: f.id, navn: f.navn, sti: 'Hovedfane' }]));
   return { faner, FORELDER, GRUPPE, SIDER };
 }
 const KART = {
-  helse: lagKart(FANER as unknown as readonly Fane[]),
-  maritim: lagKart(FANER_MARITIM as unknown as readonly Fane[]),
-  kritisk: lagKart(FANER_KRITISK as unknown as readonly Fane[]),
-  pa: lagKart(FANER_PA as unknown as readonly Fane[]),
+  helse: lagKart(FANER_FOR.helse),
+  maritim: lagKart(FANER_FOR.maritim),
+  kritisk: lagKart(FANER_FOR.kritisk),
+  pa: lagKart(FANER_FOR.pa),
 };
 // Faner der de globale filtrene (periode, kategori, søk) gir mening
 // WA Helse: gamle adresser i Politikk → [ny side, utvalg på siden]
@@ -390,7 +221,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
   const [data, setData] = useState<Data | null>(null);
   const [feil, setFeil] = useState('');
   const [hoved, setHoved] = useState<Hoved>('oversikt');
-  const [under, setUnder] = useState<Record<string, string>>({ oversikt: 'sammendrag', politikk: sektor !== 'pa' ? 'polsammendrag' : 'sporsmal', marked: sektor === 'helse' ? 'markedsoversikt' : 'selskaper', kunder: 'pitch', stortinget: sektor === 'pa' ? 'ssammendrag' : 'komiteer', regjering: sektor === 'pa' ? 'rsammendrag' : 'regjeringen', lokal: 'kommuner', ...(sektor === 'pa' ? { kunder: 'ovsammendrag' } : {}) });
+  const [under, setUnder] = useState<Record<string, string>>({ oversikt: 'sammendrag', politikk: sektor !== 'pa' ? 'polsammendrag' : 'sporsmal', marked: sektor === 'helse' ? 'markedsoversikt' : 'selskaper', kunder: 'salg', stortinget: sektor === 'pa' ? 'ssammendrag' : 'komiteer', regjering: sektor === 'pa' ? 'rsammendrag' : 'regjeringen', lokal: 'kommuner', ...(sektor === 'pa' ? { kunder: 'ovsammendrag' } : {}) });
   const [filtre, setF] = useState<Filtre>(FILTRE_START);
   const [person, setPerson] = useState<string | null>(null);
   const [visFiltre, setVisFiltre] = useState(false);
@@ -522,15 +353,13 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
     visAktiv();
   }, [hoved, aktivUnder, data === null]); // eslint-disable-line react-hooks/exhaustive-deps
   if (feil) return <div className="laster lastefeil">{feil}<button className="knapp knapp-lys" onClick={() => location.reload()}>Prøv igjen</button></div>;
+  const info = sektorInfo(sektor)!;
   const iPolitikk = sektor === 'pa' && PA_POLITIKK.has(hoved);
   const synligeFaner = sektor === 'pa' ? FANER_AKTIV.filter((f) => PA_POLITIKK.has(f.id) === iPolitikk) : FANER_AKTIV;
-  // Kunder og salg er felles for hele plattformen. Fagområdet beholder signalene og markedsdataene som er egne for det.
-  const faneknapper = synligeFaner.flatMap((f) => [...(f.id === 'kunder' ? [
-    <a key="felles-salg" href={`/intern#kunder/register/${sektor}`} title="Felles Kunder og salg, filtrert på fagområdet"><Ikon navn="mal" str={14} />Kunder og salg</a>] : []),
+  const faneknapper = synligeFaner.map((f) => (
     <button key={f.id} className={hoved === f.id ? 'på' : undefined} aria-current={hoved === f.id ? 'page' : undefined} onClick={() => byttFane(f.id)}>
-      <Ikon navn={FANE_IKON[f.id]} str={14} />{f.id !== 'kunder' ? f.navn : sektor === 'pa' ? 'Marked og signaler' : 'Salgsmuligheter'}
-    </button>,
-  ]);
+      <Ikon navn={FANE_IKON[f.id]} str={14} />{f.navn}
+    </button>));
   // Politikk har den nasjonale kunnskapsbasen først. Fagområdenes egne politikksider ligger ett trykk unna.
   const omraderad = iPolitikk ? (
     <nav className="underfaner omraderad" aria-label="Politikk"><div className="underfaner-indre">
@@ -539,7 +368,13 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
       <span className="omradevalg sist"><span className="dempet">Per fagområde</span>
         {INTERN_SEKTORER.filter((x) => x.id !== 'pa').map((x) => <a key={x.id} href={`${x.sti}#politikk`}>{x.navn.replace('WA ', '')}</a>)}</span>
     </div></nav>
-  ) : <nav className="underfaner omraderad" aria-label={`Sider i ${S().navn}`}><div className="underfaner-indre">{faneknapper}</div></nav>;
+  ) : (
+    <nav className="underfaner omraderad fag" aria-label={`Sider i ${S().navn}`} style={{ '--omr': info.farge } as CSSProperties}><div className="underfaner-indre">
+      <span className="fag-navn"><Ikon navn={info.ikon} str={20} />{S().navn}</span>
+      {faneknapper}
+      {sektor === 'pa' && <a href="#oversikt"><Ikon navn="storting" str={14} />Politikk</a>}
+    </div></nav>
+  );
   const omrade = iPolitikk ? undefined : sektor;
   const hovedvalg = iPolitikk ? 'politikk' as const : 'fagomrader' as const;
   if (!data || !ctx) return <><PlattformTopp aktiv={hovedvalg} omrade={omrade}>{omraderad}</PlattformTopp><div className="laster under-topp"><span className="spinner" /> Laster {iPolitikk ? 'politikken' : S().navn} …</div></>;
@@ -570,27 +405,21 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
                   </button>
                   );
                 })}
+                {hoved === 'kunder' && <a className="til-felles" href={`/intern#kunder/register/${sektor}`}>Felles kunderegister<span aria-hidden="true"> →</span></a>}
               </div>
             </nav>
           )}
         </PlattformTopp>
         {hoved === 'oversikt' && aktivUnder === 'sammendrag' && (
-          <div className={`hero${sektor === 'pa' ? ' hero--kompakt' : ''}`}>
+          <div className="hero hero--kompakt" style={{ '--omr': info.farge } as CSSProperties}>
             <div className="innhold hero-indre"><div className="hero-tekstdel">
-              {sektor !== 'pa' && <p className="eyebrow">{`${S().navn} · Salg og kunder`}</p>}
-              <h1>{S().slagord[0]}<em>{S().slagord[1]}</em></h1>
-              <p className="hero-tekst">
-                {sektor === 'helse' ? <>
-                  WA Helse samler kundene, møtene og salgsmulighetene våre med løpende innsikt i helsemarkedet og helsepolitikken.
-                </> : sektor === 'maritim' ? <>
-                  WA Maritim samler den maritime politikken og markedet på ett sted: {S().komite.toLowerCase()}, {S().ministeren} og {S().dep}, etatene, og rederiene, verftene, leverandørene, havnene og havbruks- og sjømatselskapene.
-                </> : sektor === 'pa' ? <>
-                  WA Public Affairs fanger opp politiske prosesser tidlig: fra de første signalene i utvalg, høringer og budsjettforhandlinger til vedtak, beslutningstakere og nye rådgivningsoppdrag.
-                </> : <>
-                  WA Kritisk infrastruktur samler politikken og markedet for energi, samferdsel, vann og avløp, digital infrastruktur og beredskap på ett sted, med anbud fra offentlige oppdragsgivere.
-                </>}
-                {(sektor === 'maritim' || sektor === 'kritisk') && ' Øverst ser du møtene fremover og de som er avholdt, hvem som har booket flest møter, og de aktive kundene. Politikken finner du under Politikk.'}
-              </p>
+              {sektor !== 'pa' ? <>
+                <h1>{S().navn}</h1>
+                <p className="hero-slagord">{S().slagord[0]}<em>{S().slagord[1]}</em></p>
+              </> : <>
+                <h1>{S().slagord[0]}<em>{S().slagord[1]}</em></h1>
+                <p className="hero-tekst">WA Public Affairs fanger opp politiske prosesser tidlig: fra de første signalene i utvalg, høringer og budsjettforhandlinger til vedtak, beslutningstakere og nye rådgivningsoppdrag.</p>
+              </>}
               <p className="hero-meta">Oppdatert {datoTid(data.meta.oppdatert)}</p>
             </div>
             <aside className={`hero-team${sektor === 'pa' ? ' hero-team--rutenett' : ''}`} aria-label={`Teamet bak ${S().navn}`}>
@@ -683,6 +512,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
             return m ? <Metode tittel="Om visningen">{m}</Metode> : null;
           })()}
           {sektor !== 'pa' && <MoteImport />}
+          {((sektor !== 'pa' && vis('sammendrag')) || (vis('ovsammendrag') && !tredje)) && <Innholdsliste navn={S().navn} farge={info.farge} grupper={innholdI(sektor)} sti="" />}
           {vis('sammendrag') && (sektor !== 'pa' ? <Salgsforside /> : <PaSammendrag />)}
           {vis('polsammendrag') && (sektor !== 'pa' ? <PolOversikt /> : <Oversikt gaTil={byttFane} />)}
           {vis('kalender') && (sektor !== 'pa' ? <PolKalender /> : <PaKalender />)}
