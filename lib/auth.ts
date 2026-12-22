@@ -26,7 +26,7 @@ export async function lagToken(pw: string, s: Tilgang = 'helse'): Promise<string
 
 /** Hvilket dashbord en adresse hører til. */
 export const tilgangFor = (sti: string): Tilgang | null =>
-  /^\/(api\/)?maritim(\/|$)/.test(sti) ? 'maritim' : /^\/(api\/)?kritisk(\/|$)/.test(sti) ? 'kritisk' : /^\/(api\/)?pa(\/|$)/.test(sti) ? 'pa' : /^\/(api\/)?intern(\/|$)/.test(sti) ? 'intern' : /^\/(?:api\/(tilgang|logout))?$/.test(sti) ? null : 'helse';
+  /^\/(api\/)?maritim(\/|$)/.test(sti) ? 'maritim' : /^\/(api\/)?kritisk(\/|$)/.test(sti) ? 'kritisk' : /^\/(api\/)?pa(\/|$)/.test(sti) ? 'pa' : /^\/(api\/)?intern(\/|$)/.test(sti) ? 'intern' : /^\/(?:api\/(tilgang|logout|sok))?$/.test(sti) ? null : 'helse';
 
 /** Dashbordene den innloggede har tilgang til, ut fra informasjonskapslene. */
 export async function tilganger(hent: (navn: string) => string | undefined): Promise<Tilgang[]> {

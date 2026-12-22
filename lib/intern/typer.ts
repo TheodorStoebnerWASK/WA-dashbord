@@ -19,12 +19,24 @@ export interface InternMote { id: string; dato: string; tid?: string; tema: stri
 
 /** Én virksomhet på tvers av dashbordene, med det WA Intern legger til. */
 export interface Virksomhet {
-  id: string; orgnr?: string; navn: string; logo?: string;
+  id: string; orgnr?: string; navn: string; logo?: string; bransje?: string;
+  /** Id-er virksomheten har hatt før den fikk org.nr. Prosjekter og salgsmuligheter kan fortsatt vise til dem. */
+  tidligere?: string[];
   deler: Del[];
   status?: KundeStatus; fase?: PitchFase; ansvarlige: string[];
   sistKontakt?: string; nesteMote?: string; avtaltMote?: string; nesteSteg?: string; nesteDato?: string; endret?: string;
   kontakter: (KundeKontakt & { sektor: InternSektor })[]; moter: InternMote[];
   tilbudsverdi?: number; tilbudsfrist?: string; tjenester: string[]; aktuelle: string[];
+}
+export type MulighetStatus = 'apen' | 'vunnet' | 'tapt' | 'avvist';
+export const MULIGHET_STATUS: Record<MulighetStatus, string> = { apen: 'Åpen', vunnet: 'Vunnet', tapt: 'Tapt', avvist: 'Avvist' };
+/** Én salgsmulighet. En virksomhet kan ha flere samtidig, i ulike fagområder og for ulike tjenester eller oppdrag. */
+export interface Salgsmulighet {
+  id: string; virksomhet: string; virksomhetNavn: string; navn: string; sektor: InternSektor; status: MulighetStatus; fase: PitchFase;
+  ansvarlig?: string; tjenester: string[]; verdi?: number; frist?: string; nesteSteg?: string; nesteDato?: string; behov?: string;
+  /** Den politiske saken muligheten kommer fra */
+  kilde?: { id?: string; tittel: string; url?: string };
+  prosjekt?: string; historikk: { dato: string; av: string; hva: string }[]; opprettet: string; endret: string; endretAv: string;
 }
 /** Lagres i WA Intern per virksomhet. */
 export interface VirksomhetTillegg { tilbudsverdi?: number; tilbudsfrist?: string; tjenester?: string[]; aktuelle?: string[]; endret?: string; endretAv?: string }
@@ -54,7 +66,7 @@ export const RESSURS_KATEGORIER = [
   { id: 'casebank', navn: 'Casebank', ikon: 'stjerne', farge: '#1F7A52' },
   { id: 'tilbud', navn: 'Tilbud og salgspresentasjoner', ikon: 'graf', farge: '#7A4FB0' },
   { id: 'cv', navn: 'Rådgivernes CV-er', ikon: 'person', farge: '#22709E' },
-  { id: 'strategi', navn: 'Strategier for satsingsområdene', ikon: 'mal', farge: '#5B4B8A' },
+  { id: 'strategi', navn: 'Strategier for fagområdene', ikon: 'mal', farge: '#5B4B8A' },
   { id: 'maler', navn: 'Maler og arbeidsmetoder', ikon: 'dokument', farge: '#8A6100' },
   { id: 'kurs', navn: 'Kurs og leveranser', ikon: 'skole', farge: '#C2410C' },
   { id: 'arendalsuka', navn: 'Arendalsuka 2027', ikon: 'kalender', farge: '#2F6F99' },
@@ -67,13 +79,20 @@ export interface InternLager {
   koblinger: Record<string, string>;
   prosjekter: Prosjekt[]; radgivere: Record<string, RadgiverInfo>; tjenester: Record<string, TjenesteInfo>;
   tjenesterBekreftet?: { av: string; dato: string }; ressurser: Ressurs[];
+  muligheter: Salgsmulighet[];
+  /** «virksomhet~org.nr.» som en rådgiver har sagt at ikke er samme virksomhet */
+  ikkeSamme: string[];
 }
-export const TOMT_LAGER: InternLager = { virksomheter: {}, koblinger: {}, prosjekter: [], radgivere: {}, tjenester: {}, ressurser: [] };
+export const TOMT_LAGER: InternLager = { virksomheter: {}, koblinger: {}, prosjekter: [], radgivere: {}, tjenester: {}, ressurser: [], muligheter: [], ikkeSamme: [] };
+export const hoererTil = (v: Pick<Virksomhet, 'id' | 'tidligere'>, id?: string) => !!id && (v.id === id || !!v.tidligere?.includes(id));
 
 export interface UkeTall { uke: string; planlagt: number; tilgjengelig: number; andel: number | null; oppdrag: { navn: string; timer: number }[] }
 export interface KapasitetRad { r: string; registrert: boolean; uker: UkeTall[] }
 export interface InternSvar {
   aktivert: boolean; feil?: string; sektorer: InternSektor[]; idag: string;
+  /** Den innloggede. null når det bare er brukt felles passord, da velges navnet i «Du er». */
+  bruker: { id: string; navn: string; fullt: string } | null;
+  muligheter: Salgsmulighet[];
   virksomheter: Virksomhet[]; prosjekter: Prosjekt[]; radgivere: Radgiver[]; tjenester: Tjeneste[]; tjenesterBekreftet?: { av: string; dato: string };
   skjulteTjenester: { id: string; navn: string; beskrivelse: string }[];
   ressurser: Ressurs[]; kapasitet: KapasitetRad[]; uker: string[];

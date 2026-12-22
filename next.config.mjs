@@ -2,6 +2,8 @@
 const nextConfig = {
   images: { unoptimized: true },
   poweredByHeader: false,
+  // Bare for lokale testbygg der «tsc --noEmit» kjøres ved siden av. Vercel kontrollerer typene som før.
+  typescript: { ignoreBuildErrors: process.env.TYPER_KONTROLLERT === '1' },
   // Sikkerhetshoder: siden kan ikke bygges inn i andre nettsider, nettleseren gjetter ikke filtyper,
   // og adressen sendes ikke videre til eksterne nettsider.
   async headers() {

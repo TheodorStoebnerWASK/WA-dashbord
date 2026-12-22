@@ -1,7 +1,7 @@
 // Felles nyheter på tvers av fagområdene. Filtreres og deles i sider på serveren. Viser bare fagområder man har tilgang til.
 import { fellesNyheter, nyhetskilder } from '@/lib/nyheter/felles';
 import type { InternSektor } from '@/lib/intern/typer';
-import { omraderMedTilgang } from '@/lib/tilgangServer';
+import { tilgangsprofil } from '@/lib/tilgangServer';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
@@ -9,7 +9,7 @@ const SIDE = 40;
 
 export async function GET(req: Request) {
   const p = new URL(req.url).searchParams;
-  const har = await omraderMedTilgang();
+  const har = (await tilgangsprofil()).omrader;
   const omrade = p.get('omrade') as InternSektor | null;
   const valgte = omrade ? har.filter((s) => s === omrade) : har;
   const q = (p.get('q') || '').trim().toLowerCase().slice(0, 100), kilde = p.get('kilde') || '', orgnr = p.get('orgnr') || '';

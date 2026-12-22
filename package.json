@@ -7,8 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "data": "node scripts/update-data.mjs",
-    "data:ki": "node scripts/update-data.mjs --ki"
+    "data": "node scripts/update-data.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",

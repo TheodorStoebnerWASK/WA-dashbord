@@ -72,6 +72,19 @@ fra tidligere perioder hentes etterpå fra `…/data/voteringer` og `…/data/el
 - **Hemmeligheter** står bare i Vercel-miljøvariabler og GitHub-secrets, aldri i koden. Repoet er offentlig.
 - E-postinnlogging per bruker er under arbeid. Når den er på plass, skal de felles passordene byttes.
 
+### Identitet og tilgang på plattformen
+
+`lib/tilgang/modell.ts` skiller mellom bruker, rolle, fagområder og tilgang til kunder og prosjekter. `lib/tilgangServer.ts` lager profilen
+på serveren, og alle rutene under `/api/intern` og `/api/sok` bruker den. I dag kommer fagområdene fra passordene. Identiteten kommer fra
+den personlige koden i WA Public Affairs når den finnes, ellers brukes navnet i «Du er». Innlogging med e-post kobles på i `IDENTITETER`,
+med en funksjon som leser økten og gir rådgiverens id. Da forsvinner «Du er», og navnet på endringer settes av serveren.
+
+### Kunder og salg
+
+Registreringene ligger fortsatt i kunderegisteret til hvert fagområde. Plattformen samler dem på organisasjonsnummer når de leses.
+Salgsmuligheter, koblinger til org.nr., prosjekter og ressurser ligger i `intern/data.json` i det private lageret. En bekreftet sammenslåing
+lagrer bare koblingen, tar sikkerhetskopi først og kan oppheves. Forslag fra politisk overvåking bruker sakene i `lib/radar/saker.ts`.
+
 ## Miljøvariabler
 
 Settes i Vercel (Settings → Environment Variables). Skriptene i Actions bruker GitHub-secrets med samme navn.
@@ -113,6 +126,7 @@ npx tsc --noEmit                       # typekontroll
 npx tsx scripts/radar-kvalitetstest.ts # signaler, saksmodell og selskapskoblinger mot historiske caser
 npx tsx scripts/access-test.ts         # Access-modellen i WA Helse
 npx tsx scripts/ki-budsjett-test.ts    # KI-budsjettet
+npx tsx scripts/intern-test.ts         # kapasitet, sammenslåing og tilgang på plattformen
 ```
 
 ## Design

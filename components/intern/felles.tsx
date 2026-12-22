@@ -5,19 +5,25 @@ import { finnTeam } from '@/lib/team';
 import { FASE_FARGE, FASE_NAVN } from '@/lib/salgsfaser';
 import type { KundeInfo, KundeStatus, PitchFase } from '@/lib/types';
 import { niva, NIVA_NAVN, plussDager } from '@/lib/intern/kapasitet';
-import { sektorInfo, type InternSektor, type InternSvar, type Radgiver, type Virksomhet } from '@/lib/intern/typer';
+import { hoererTil, sektorInfo, type InternSektor, type Salgsmulighet, type InternSvar, type Radgiver, type Virksomhet } from '@/lib/intern/typer';
 import { oppgave } from '../visninger/ks/felles';
 
 const NAVN = 'wa-helse-navn'; // samme valg som i dashbordene
 export const mittNavn = () => { try { return localStorage.getItem(NAVN) || ''; } catch { return ''; } };
 export const settMittNavn = (n: string) => { try { localStorage.setItem(NAVN, n); } catch { /* ok */ } window.dispatchEvent(new Event('wa-meg')); };
+/** Rådgiveren som arbeider: den innloggede når identiteten er kjent, ellers navnet valgt i «Du er». */
 export function useMeg() {
+  const bruker = useContext(InternCtx)?.d.bruker;
+  const valgt = useValgtNavn();
+  return bruker?.navn || valgt;
+}
+export function useValgtNavn() {
   const [navn, sett] = useState('');
   useEffect(() => { const f = () => sett(mittNavn()); f(); window.addEventListener('wa-meg', f); return () => window.removeEventListener('wa-meg', f); }, []);
   return navn;
 }
 
-export type Lagre = (b: Record<string, unknown>) => Promise<{ ok: boolean; id?: string; fantes?: boolean }>;
+export type Lagre = (b: Record<string, unknown>) => Promise<{ ok: boolean; id?: string; fantes?: boolean; mulighet?: string }>;
 interface Ctx { d: InternSvar; lagre: Lagre; feil: string; settFeil: (t: string) => void; lagrer: boolean }
 const InternCtx = createContext<Ctx | null>(null);
 export const useIntern = () => useContext(InternCtx)!;
@@ -48,7 +54,7 @@ export function InternProvider({ topp, children }: { topp: (d: InternSvar | null
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { settFeil(j.feil || `Kunne ikke lagre (feil ${r.status}).`); return { ok: false }; }
       settFeil(''); setD(j.data);
-      return { ok: true, id: j.id, fantes: j.fantes };
+      return { ok: true, id: j.id, fantes: j.fantes, mulighet: j.mulighet };
     } catch { settFeil('Fikk ikke kontakt med serveren. Sjekk nettet og prøv igjen.'); return { ok: false }; }
     finally { setLagrer(false); }
   }, []);
@@ -156,6 +162,21 @@ export function Soyle({ andel, etikett }: { andel: number | null; etikett?: stri
   );
 }
 
+// ---------- Salg ----------
+/** Én linje i salgsprosessen: en salgsmulighet, eller virksomheten selv når ingen mulighet er skilt ut. */
+export interface Salgslinje { id: string; v: Virksomhet; m?: Salgsmulighet; tittel: string; fase?: PitchFase; ansvarlig?: string; verdi?: number; frist?: string; nesteSteg?: string; nesteDato?: string; omrader: InternSektor[] }
+export const muligheterFor = (d: InternSvar, v: Virksomhet) => d.muligheter.filter((m) => hoererTil(v, m.virksomhet));
+/** Salgsprosess, tilbud og frister bygger på de samme linjene, så et tilbud aldri telles to ganger. */
+export function salgslinjer(d: InternSvar): Salgslinje[] {
+  return d.virksomheter.flatMap((v) => {
+    const apne = muligheterFor(d, v).filter((m) => m.status === 'apen');
+    const linjer: Salgslinje[] = apne.map((m) => ({ id: m.id, v, m, tittel: m.navn, fase: m.fase, ansvarlig: m.ansvarlig, verdi: m.verdi, frist: m.frist, nesteSteg: m.nesteSteg, nesteDato: m.nesteDato, omrader: [m.sektor] }));
+    if (!apne.length || v.tilbudsverdi != null || v.tilbudsfrist) linjer.push({ id: v.id, v, tittel: v.navn, fase: v.fase, ansvarlig: v.ansvarlige[0], verdi: v.tilbudsverdi, frist: v.tilbudsfrist, nesteSteg: v.nesteSteg, nesteDato: v.nesteDato, omrader: [...new Set(v.deler.map((x) => x.sektor))] });
+    return linjer;
+  });
+}
+export const apneTilbud = (d: InternSvar) => salgslinjer(d).filter((l) => l.fase === 'tilbud' || (l.frist && l.frist >= d.idag));
+
 // ---------- Frister ----------
 export interface Frist { dato: string; type: 'Tilbudsfrist' | 'Kundemøte' | 'Leveranse' | 'Oppfølging'; hvem?: string; hva: string; kunde?: string; href: string }
 export const FRIST_STIL: Record<Frist['type'], { ikon: string; farge: string }> = { Tilbudsfrist: { ikon: 'dokument', farge: '#7A4FB0' }, Kundemøte: { ikon: 'kalender', farge: '#A35714' }, Leveranse: { ikon: 'mal', farge: '#1F7A52' }, Oppfølging: { ikon: 'samtale', farge: '#22709E' } };
@@ -165,6 +186,10 @@ export function frister(d: InternSvar, dager = 21): Frist[] {
   const ut: Frist[] = [];
   for (const v of d.virksomheter) {
     const href = til('kunder', 'profil', v.id);
+    for (const x of muligheterFor(d, v)) if (x.status === 'apen') {
+      if (x.frist && x.frist >= d.idag) ut.push({ dato: x.frist, type: 'Tilbudsfrist', hvem: x.ansvarlig || v.ansvarlige[0], hva: x.navn, kunde: v.navn, href });
+      if (x.nesteDato) ut.push({ dato: x.nesteDato, type: 'Oppfølging', hvem: x.ansvarlig || v.ansvarlige[0], hva: x.navn, kunde: [v.navn, x.nesteSteg].filter(Boolean).join(' · '), href });
+    }
     if (v.tilbudsfrist && v.tilbudsfrist >= d.idag) ut.push({ dato: v.tilbudsfrist, type: 'Tilbudsfrist', hvem: v.ansvarlige[0], hva: v.navn, href });
     const m = v.moter.filter((x) => x.dato >= d.idag);
     for (const x of m) ut.push({ dato: x.dato, type: 'Kundemøte', hvem: x.ansvarlig || x.deltakere?.split(',')[0] || v.ansvarlige[0], hva: v.navn, kunde: x.tema !== 'Møte' ? x.tema : undefined, href });

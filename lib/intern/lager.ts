@@ -5,6 +5,7 @@ import kritiskCfg from '@/config/kritisk/selskaper.json';
 import maritimTall from '@/data/maritim/marked.json';
 import kritiskTall from '@/data/kritisk/marked.json';
 import { univers } from '@/lib/pa/univers';
+import { HOVEDNAVN } from '@/lib/radar/sektorer';
 import { endreJson, lesJson } from '../blobJson';
 import { TESTFIL, sammeNavn } from '../kundeLager';
 import { lesEkstra, type EkstraSektor } from '../markedEkstra';
@@ -27,7 +28,7 @@ export async function endreIntern<R>(f: (d: InternLager) => R): Promise<R> {
 }
 
 // ---------- Selskapsregistrene ----------
-export interface KatalogRad { orgnr?: string; navn: string; logo?: string; nokler: Partial<Record<InternSektor, string>> }
+export interface KatalogRad { orgnr?: string; navn: string; logo?: string; bransje?: string; nokler: Partial<Record<InternSektor, string>> }
 interface Katalog { rader: KatalogRad[]; perOrgnr: Map<string, KatalogRad>; perNokkel: Map<string, KatalogRad>; perNavn: Map<string, KatalogRad | null> }
 type Cfg = { selskaper: { id: string; navn: string; orgnr?: string }[] };
 type Tall = { selskaper: { id: string; logo?: string }[] };
@@ -37,10 +38,10 @@ export function fasteSelskaper(): KatalogRad[] {
   if (FAST) return FAST;
   const per = new Map<string, KatalogRad>();
   const ut: KatalogRad[] = [];
-  const legg = (sektor: InternSektor, nokkel: string, navn: string, orgnr?: string, logo?: string) => {
+  const legg = (sektor: InternSektor, nokkel: string, navn: string, orgnr?: string, logo?: string, bransje?: string) => {
     const har = orgnr ? per.get(orgnr) : undefined;
-    if (har) { har.nokler[sektor] ??= nokkel; har.logo ??= logo; return; }
-    const r: KatalogRad = { orgnr, navn, logo, nokler: { [sektor]: nokkel } };
+    if (har) { har.nokler[sektor] ??= nokkel; har.logo ??= logo; if (sektor === 'pa') har.bransje = bransje || har.bransje; return; }
+    const r: KatalogRad = { orgnr, navn, logo, bransje, nokler: { [sektor]: nokkel } };
     ut.push(r); if (orgnr) per.set(orgnr, r);
   };
   for (const s of (helseMarked as unknown as { selskaper: Selskap[] }).selskaper) legg('helse', s.nokkel, s.navn, s.orgnr, s.logo || undefined);
@@ -48,7 +49,7 @@ export function fasteSelskaper(): KatalogRad[] {
     const t = new Map((tall as unknown as Tall).selskaper.map((x) => [x.id, x]));
     for (const s of (cfg as unknown as Cfg).selskaper) legg(sektor, s.id, s.navn, s.orgnr, t.get(s.id)?.logo);
   }
-  for (const s of univers().liste) legg('pa', s.orgnr, s.navn, s.orgnr, s.logo);
+  for (const s of univers().liste) legg('pa', s.orgnr, s.navn, s.orgnr, s.logo, HOVEDNAVN[s.hoved[0]]);
   return (FAST = ut);
 }
 /** Alle kjente selskaper: de faste registrene og det teamet har lagt til. */

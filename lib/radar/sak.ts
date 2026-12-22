@@ -246,11 +246,13 @@ export function toSetninger(t?: string, maks = 260, antall = 2): string {
 
 const RANG: Record<Fase, number> = { tidlig: 0, forslag: 1, vedtatt: 2 };
 const dokDato = (s: Signal, d?: DokInfo) => (d?.dato || s.dato || s.funnet || '').slice(0, 10);
+/** Beskjed når fristen er ute. Det er ikke et rådgivningsbehov, og gir ikke forslag i Kunder og salg. */
+export const AVSLUTTET_HORING = 'Høringen er avsluttet. Videre behandling må avklares før kontakt.';
 /** Typisk rådgivningsbehov ut fra hvor saken står, når den ikke er analysert */
 function behovFor(art: Art, fase: Fase, frist?: Sak['frist'], ikraft?: Sak['ikraft'], dato?: string, iDag = new Date()): string | undefined {
   // Avsluttet høring: ikke foreslå høringssvar. Uten registrert frist regnes en høring eldre enn seks uker som avsluttet.
   const avsluttet = art === 'Høringsforslag' && (frist?.dato ? (frist.dager ?? 0) < 0 : !!dato && (iDag.getTime() - new Date(dato).getTime()) / 864e5 > 42);
-  if (avsluttet) return 'Høringen er avsluttet. Videre behandling må avklares før kontakt.';
+  if (avsluttet) return AVSLUTTET_HORING;
   // Ukjent frist: ingen standardforslag om høringssvar
   if (art === 'Høringsforslag') return frist?.dato ? `Høringssvar innen ${new Date(frist.dato).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long' })} og dialog med departementet om utformingen.` : 'Høringsfristen er ikke registrert. Kontroller fristen i høringsbrevet.';
   if (art === 'Lovforslag' || art === 'Forslag fra regjeringen') return 'Innspill til komiteen før innstillingen, og konsekvensvurdering for berørte virksomheter.';

@@ -12,7 +12,7 @@ export function useTilgang() {
   const [t, sett] = useState<string[] | null>(lagret);
   useEffect(() => {
     if (lagret) return;
-    fetch('/api/tilgang').then((r) => (r.ok ? r.json() : [])).then((l: { id: string }[]) => { lagret = l.map((x) => x.id); sett(lagret); }).catch(() => {});
+    fetch('/api/tilgang').then((r) => (r.ok ? r.json() : { omrader: [] })).then((t: { omrader: string[] }) => { lagret = t.omrader; sett(lagret); }).catch(() => {});
   }, []);
   return t;
 }

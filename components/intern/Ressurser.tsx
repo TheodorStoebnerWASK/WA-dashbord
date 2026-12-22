@@ -45,7 +45,7 @@ function RessursPanel({ r, lukk }: { r: Partial<Ressurs>; lukk: () => void }) {
           <Felt etikett="Tittel" bred><input required autoFocus value={f.tittel} onChange={(e) => setF({ ...f, tittel: e.target.value })} /></Felt>
           <Felt etikett="Adresse til dokumentet eller mappen" bred><input required type="url" placeholder="https://" value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} /></Felt>
           <Felt etikett="Kategori"><select required value={f.kategori} onChange={(e) => setF({ ...f, kategori: e.target.value })}><option value="">Velg</option>{RESSURS_KATEGORIER.map((k) => <option key={k.id} value={k.id}>{k.navn}</option>)}</select></Felt>
-          <Felt etikett="Satsingsområde"><select value={f.sektor} onChange={(e) => setF({ ...f, sektor: e.target.value })}><option value="">Alle</option>{d.sektorer.map((s) => <option key={s} value={s}>{sektorInfo(s)!.navn}</option>)}</select></Felt>
+          <Felt etikett="Fagområde"><select value={f.sektor} onChange={(e) => setF({ ...f, sektor: e.target.value })}><option value="">Alle</option>{d.sektorer.map((s) => <option key={s} value={s}>{sektorInfo(s)!.navn}</option>)}</select></Felt>
         </div>
         <label className="bryter"><input type="checkbox" checked={f.mappe} onChange={(e) => setF({ ...f, mappe: e.target.checked })} /> Mappe</label>
         <p className="dempet liten-tekst">Bare lenken lagres. Tilgangen til dokumentet styres der det ligger.</p>

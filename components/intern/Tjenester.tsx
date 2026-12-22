@@ -1,7 +1,9 @@
 'use client';
 // Tjenestekatalogen: hva WA tilbyr, og hvem som har kompetansen.
 import { useState } from 'react';
-import { Seksjon } from '../felles';
+import { Seksjon, Segment } from '../felles';
+import { Metode } from '../Metode';
+import { useFilter, VLogo } from './Kunder';
 import { IkonFlis } from '../Ikon';
 import type { Lenke, Tjeneste } from '@/lib/intern/typer';
 import { Felt, ga, Handling, Panel, Person, til, Tomt, useIntern } from './felles';
@@ -11,11 +13,13 @@ const LENKETYPER = [{ id: 'presentasjon', navn: 'Salgspresentasjon' }, { id: 'ti
 export function Tjenester({ valgt }: { valgt: string }) {
   const { d, lagre } = useIntern();
   const [ny, setNy] = useState(false);
+  if (valgt === 'matrise') return <><div className="wi-hode"><h1>Tjenester</h1></div><Visning valgt="matrise" /><Matrise /></>;
   const t = d.tjenester.find((x) => x.id === valgt);
   if (t) return <Profil t={t} />;
   return (
     <>
       <div className="wi-hode"><h1>Tjenester</h1><button className="knapp" onClick={() => setNy(true)}>Ny tjeneste</button></div>
+      <Visning valgt="" />
       {!d.tjenesterBekreftet && <p className="merknad">Listen er et forslag. Rett navn og beskrivelser så de stemmer med det WA tilbyr. <button className="lenkeknapp" onClick={() => lagre({ type: 'bekreftTjenester' })}>Listen stemmer</button></p>}
       <div className="wi-kortnett">{d.tjenester.map((x) => { const r = d.radgivere.filter((y) => y.kompetanse?.includes(x.id)); const k = d.virksomheter.filter((v) => v.tjenester.includes(x.id)).length; return (
         <a key={x.id} className="wi-tjeneste" style={{ borderTopColor: x.farge }} href={til('tjenester', x.id)}>
@@ -25,6 +29,31 @@ export function Tjenester({ valgt }: { valgt: string }) {
         </a>); })}</div>
       {d.skjulteTjenester.length > 0 && <p className="dempet liten-tekst">Skjult: {d.skjulteTjenester.map((x) => <button key={x.id} className="lenkeknapp" onClick={() => lagre({ type: 'tjeneste', tjeneste: { ...x, skjult: false } })}>Vis {x.navn} igjen</button>)}</p>}
       {ny && <TjenestePanel lukk={() => setNy(false)} />}
+    </>
+  );
+}
+
+const Visning = ({ valgt }: { valgt: '' | 'matrise' }) => <div className="wi-filtre"><Segment etikett="Visning" verdi={valgt} sett={(v) => (v ? ga('tjenester', v) : ga('tjenester'))} valg={[{ id: '', navn: 'Katalog' }, { id: 'matrise', navn: 'Kunder og tjenester' }]} /></div>;
+
+/** Hva kundene kjøper, og hva som er vurdert som aktuelt å tilby. Et trykk bytter mellom de tre valgene. */
+function Matrise() {
+  const { d, lagre, lagrer } = useIntern();
+  const f = useFilter();
+  const kunder = d.virksomheter.filter((v) => v.status === 'kunde').filter(f.passer);
+  const bytt = (v: (typeof kunder)[number], id: string) => {
+    const na = v.tjenester.includes(id) ? 'kjoper' : v.aktuelle.includes(id) ? 'aktuell' : '';
+    const ny = na === '' ? 'kjoper' : na === 'kjoper' ? 'aktuell' : '';
+    lagre({ type: 'tillegg', id: v.id, tjenester: ny === 'kjoper' ? [...v.tjenester, id] : v.tjenester.filter((x) => x !== id), aktuelle: ny === 'aktuell' ? [...v.aktuelle, id] : v.aktuelle.filter((x) => x !== id) });
+  };
+  return (
+    <>
+      <div className="wi-filtre">{f.ui}</div>
+      <p className="wi-tegn"><span><i className="m-kjoper" />Kjøper i dag</span><span><i className="m-aktuell" />Aktuell å tilby</span><span><i className="m-tom" />Ikke vurdert</span></p>
+      {kunder.length ? <div className="tabell-rull"><table className="pa-tabell wi-tabell wi-matrise">
+        <thead><tr><th>Kunde</th>{d.tjenester.map((t) => <th key={t.id}><a href={til('tjenester', t.id)}>{t.navn}</a></th>)}</tr></thead>
+        <tbody>{kunder.map((v) => <tr key={v.id}><td><a className="wi-navn" href={til('kunder', 'profil', v.id)}><VLogo v={v} str={24} />{v.navn}</a></td>{d.tjenester.map((t) => { const s = v.tjenester.includes(t.id) ? 'kjoper' : v.aktuelle.includes(t.id) ? 'aktuell' : 'tom'; const tekst = { kjoper: 'kjøper i dag', aktuell: 'aktuell å tilby', tom: 'ikke vurdert' }[s]; return <td key={t.id}><button className={`m-${s}`} disabled={lagrer} aria-label={`${v.navn}, ${t.navn}: ${tekst}. Endre`} title={`${t.navn}: ${tekst}`} onClick={() => bytt(v, t.id)} /></td>; })}</tr>)}</tbody>
+      </table></div> : <Tomt>Ingen kunder passer med filtrene.</Tomt>}
+      <Metode>Matrisen viser det rådgiverne har registrert på kundene. «Aktuell å tilby» er en vurdering, ikke en henvendelse.</Metode>
     </>
   );
 }

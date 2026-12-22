@@ -157,10 +157,10 @@ const POLITIKK_FELLES = [
 const FANER = [
   { id: 'oversikt', navn: 'Oversikt', under: [{ id: 'sammendrag', navn: 'Sammendrag' }] },
   { id: 'kunder', navn: 'Kunder og salg', under: [
-    { id: 'pitch', navn: 'Salgsoppfølging' },
-    { id: 'kontakter', navn: 'Pitchliste' },
     { id: 'salg', navn: 'Salgsmuligheter', deler: [{ id: 'salg', navn: 'Salgsmuligheter' }, { id: 'regulatorisk', navn: 'Regulatoriske saker' }, { id: 'lister', navn: 'Egne søkelister' }] },
-    { id: 'moter', navn: 'Møteoversikt' },
+    { id: 'kontakter', navn: 'Pitchliste' },
+    { id: 'pitch', navn: 'Salgsoppfølging', skjult: true, fane: 'kontakter' },
+    { id: 'moter', navn: 'Møteoversikt', skjult: true, fane: 'kontakter' },
     { id: 'profil', navn: 'Selskapsprofil', skjult: true, fane: 'kontakter' },
     { id: 'mitt', navn: 'Min oversikt', skjult: true },
   ] },
@@ -203,10 +203,10 @@ const politikk = { id: 'politikk', navn: 'Politikk', under: [
 // WA Maritim: Kunder og salg bygger på PA-radaren og KI-agenten (Salgsmuligheter, Tidlige signaler, Kundeoppfølging).
 // Møteoversikten ligger i Salgsoppfølging. Gamle adresser (#signaler, #kunder/moter, #marked/kundekort osv.) virker fortsatt.
 const KUNDER_SEKTOR = { id: 'kunder', navn: 'Kunder og salg', under: [
-  { id: 'pitch', navn: 'Salgsoppfølging' },
-  { id: 'kontakter', navn: 'Pitchliste' },
   { id: 'salg', navn: 'Salgsmuligheter', deler: [{ id: 'salg', navn: 'Salgsmuligheter' }, { id: 'kundeoversikt', navn: 'Aktuelt om selskapene' }] },
-  { id: 'moter', navn: 'Møteoversikt' },
+  { id: 'kontakter', navn: 'Pitchliste' },
+  { id: 'pitch', navn: 'Salgsoppfølging', skjult: true, fane: 'kontakter' },
+  { id: 'moter', navn: 'Møteoversikt', skjult: true, fane: 'kontakter' },
   { id: 'profil', navn: 'Selskapsprofil', skjult: true, fane: 'kontakter' },
   { id: 'mitt', navn: 'Min oversikt', skjult: true },
 ] } as const;
@@ -214,7 +214,7 @@ const FANER_MARITIM = [
   { id: 'oversikt', navn: 'Oversikt', under: [{ id: 'sammendrag', navn: 'Sammendrag' }] },
   { id: 'kunder', navn: 'Kunder og salg', under: [
     { id: 'ksammendrag', navn: 'Sammendrag' },
-    { id: 'pitch', navn: 'Salgsoppfølging', deler: [{ id: 'pitch', navn: 'Salgsoppfølging' }, { id: 'moter', navn: 'Møteoversikt' }] },
+    { id: 'pitch', navn: 'Salgsoppfølging', skjult: true, fane: 'kontakter', deler: [{ id: 'pitch', navn: 'Salgsoppfølging' }, { id: 'moter', navn: 'Møteoversikt' }] },
     { id: 'kontakter', navn: 'Pitchliste' },
     { id: 'salg', navn: 'Salgsmuligheter' },
     { id: 'signaler', navn: 'Tidlige signaler' },
@@ -524,15 +524,18 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
   if (feil) return <div className="laster lastefeil">{feil}<button className="knapp knapp-lys" onClick={() => location.reload()}>Prøv igjen</button></div>;
   const iPolitikk = sektor === 'pa' && PA_POLITIKK.has(hoved);
   const synligeFaner = sektor === 'pa' ? FANER_AKTIV.filter((f) => PA_POLITIKK.has(f.id) === iPolitikk) : FANER_AKTIV;
-  const faneknapper = synligeFaner.map((f) => (
+  // Kunder og salg er felles for hele plattformen. Fagområdet beholder signalene og markedsdataene som er egne for det.
+  const faneknapper = synligeFaner.flatMap((f) => [...(f.id === 'kunder' ? [
+    <a key="felles-salg" href={`/intern#kunder/register/${sektor}`} title="Felles Kunder og salg, filtrert på fagområdet"><Ikon navn="mal" str={14} />Kunder og salg</a>] : []),
     <button key={f.id} className={hoved === f.id ? 'på' : undefined} aria-current={hoved === f.id ? 'page' : undefined} onClick={() => byttFane(f.id)}>
-      <Ikon navn={FANE_IKON[f.id]} str={14} />{sektor === 'pa' && f.id === 'kunder' ? 'Marked og signaler' : f.navn}
-    </button>
-  ));
+      <Ikon navn={FANE_IKON[f.id]} str={14} />{f.id !== 'kunder' ? f.navn : sektor === 'pa' ? 'Marked og signaler' : 'Salgsmuligheter'}
+    </button>,
+  ]);
   // Politikk har den nasjonale kunnskapsbasen først. Fagområdenes egne politikksider ligger ett trykk unna.
   const omraderad = iPolitikk ? (
     <nav className="underfaner omraderad" aria-label="Politikk"><div className="underfaner-indre">
       {faneknapper}
+      <a href="/pa#kunder/ovsignaler">Signaler</a><a href="/pa#kunder/ovmin">Overvåking</a>
       <span className="omradevalg sist"><span className="dempet">Per fagområde</span>
         {INTERN_SEKTORER.filter((x) => x.id !== 'pa').map((x) => <a key={x.id} href={`${x.sti}#politikk`}>{x.navn.replace('WA ', '')}</a>)}</span>
     </div></nav>

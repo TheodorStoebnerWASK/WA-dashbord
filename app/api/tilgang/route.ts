@@ -1,11 +1,9 @@
-import { cookies } from 'next/headers';
-import { NAVN, STI, tilganger } from '@/lib/auth';
+import { tilgangsprofil } from '@/lib/tilgangServer';
 
-// Dashbordene den innloggede har tilgang til (brukes av velgeren øverst)
+// Hvem som er logget inn, og fagområdene vedkommende har tilgang til. Brukes av hovedmenyen.
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const c = await cookies();
-  const har = await tilganger((n) => c.get(n)?.value);
-  return Response.json(har.map((id) => ({ id, navn: NAVN[id], sti: STI[id] })), { headers: { 'Cache-Control': 'private, no-store' } });
+  const { bruker, rolle, omrader } = await tilgangsprofil();
+  return Response.json({ bruker, rolle, omrader }, { headers: { 'Cache-Control': 'private, no-store' } });
 }

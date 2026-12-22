@@ -67,7 +67,8 @@ const DEP_EIERE = ALT
   ? JSON.parse(await readFile(ROT + 'config/pa/etater.json', 'utf8')).etater.filter((e) => e.rss).map((e) => ({ id: e.rss }))
   : [S.depEier].flat().map((d) => (typeof d === 'number' ? { id: d } : d));
 const HELSE_EMNER = new Set(S.emner); // Stortingets emner som alltid regnes som relevante
-const BRUK_KI = process.argv.includes('--ki');
+// KI-klassifiseringen her fører ikke kostnad i det felles budsjettet (lib/ki/budsjett.ts) og er derfor stengt.
+const BRUK_KI = false;
 // Advarsler samles i data/<sektor>/datastatus.json, så dashbordet kan vise dem uten at noen må lese loggen
 const ADVARSLER = [];
 const logg = (...a) => {

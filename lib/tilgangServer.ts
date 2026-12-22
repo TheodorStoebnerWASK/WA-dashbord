@@ -1,11 +1,35 @@
-// Tilgang på serveren, felles for API-ene på plattformen.
+// Identitet og tilgang på serveren. Alle API-ene på plattformen henter tilgangen herfra, aldri fra det nettleseren sender.
+// Personlig innlogging med e-post kobles på i IDENTITETER: en funksjon som leser økten og gir rådgiverens id.
 import { cookies } from 'next/headers';
 import { tilganger } from './auth';
-import { INTERN_SEKTORER, type InternSektor } from './intern/typer';
+import { brukerFraCookie, COOKIE_BRUKER } from './overvaking/lager';
+import { finnTeam } from './team';
+import { INTERN_SEKTORER } from './intern/typer';
+import { passordprofil, type Bruker, type Tilgangsprofil } from './tilgang/modell';
 
-/** Fagområdene den innloggede har tilgang til. */
-export async function omraderMedTilgang(): Promise<InternSektor[]> {
-  const c = await cookies();
-  const har = await tilganger((n) => c.get(n)?.value);
-  return INTERN_SEKTORER.map((s) => s.id).filter((s) => har.includes(s));
+type LesCookie = (navn: string) => string | undefined;
+const IDENTITETER: { kilde: Bruker['kilde']; les: (c: LesCookie) => Promise<string | null> | string | null }[] = [
+  // Den personlige koden rådgiverne har laget i overvåkingen (signert informasjonskapsel)
+  { kilde: 'kode', les: (c) => brukerFraCookie(c(COOKIE_BRUKER)) },
+];
+
+async function lesIdentitet(c: LesCookie): Promise<Bruker | null> {
+  for (const i of IDENTITETER) {
+    const id = await i.les(c);
+    const p = id ? finnTeam(id) : undefined;
+    if (p) return { id: p.id, navn: p.navn, fullt: p.fullt, kilde: i.kilde };
+  }
+  return null;
+}
+
+export async function tilgangsprofil(): Promise<Tilgangsprofil> {
+  const lager = await cookies();
+  const les: LesCookie = (n) => lager.get(n)?.value;
+  const har = await tilganger(les);
+  return passordprofil(INTERN_SEKTORER.map((s) => s.id).filter((s) => har.includes(s)), await lesIdentitet(les));
+}
+/** Navnet som lagres på en endring: den innloggede når identiteten er kjent, ellers navnet som er valgt i «Du er». */
+export async function endretAv(valgt?: string): Promise<string> {
+  const lager = await cookies();
+  return (await lesIdentitet((n) => lager.get(n)?.value))?.navn || valgt || 'Ukjent';
 }

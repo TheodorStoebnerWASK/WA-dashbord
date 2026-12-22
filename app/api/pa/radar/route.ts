@@ -10,7 +10,8 @@ import { endreKunder, kunderAktivert, type KundeSektor } from '@/lib/kundeLager'
 import { analyseFor, bygg, endreRadar, kortSignal, kundeoppfolging, lesRadar, muligheter } from '@/lib/radar/visning';
 import { hentBrreg, hentFinanstilsynet, SEKTORNAVN } from '@/lib/radar/selskaper';
 import { lagRapport, periode, type RapportArt } from '@/lib/radar/rapport';
-import { byggSaker, type Sak } from '@/lib/radar/sak';
+import type { Sak } from '@/lib/radar/sak';
+import { alleSaker } from '@/lib/radar/saker';
 import { radarData } from '@/lib/radar/data';
 import { SEKTORER, HOVEDSEKTORER, POLITIKKOMRADER } from '@/lib/radar/sektorer';
 import { univers } from '@/lib/pa/univers';
@@ -37,19 +38,6 @@ const maritimInfo = (x: Pick<Sak, 'tittel' | 'hva' | 'betydning' | 'behov' | 'se
   const tekst = `${x.tittel}. ${x.hva} ${x.betydning || ''} ${x.behov || ''}`;
   return { ...eksponering(tekst, { utelat: new Set(x.selskaper.filter((y) => y.status !== 'uavklart').map((y) => y.orgnr)) }), prosess: prosessFor(tekst) };
 };
-
-// Sakene regnes ut én gang per datagrunnlag (koblinger, vurderinger og muligheter), med og uten kundedata
-let sakCache: { nøkkel: unknown; tall: string; saker: Map<boolean, Sak[]> } | null = null;
-function alleSaker(data: Awaited<ReturnType<typeof bygg>>, radar: RadarFil, medKunder: boolean, ml?: ReturnType<typeof muligheter>, kl?: ReturnType<typeof kundeoppfolging>): Sak[] {
-  const tall = `${Object.keys(radar.muligheter).length}|${Object.keys(radar.vurderinger).length}|${JSON.stringify(radar.muligheter).length}|${JSON.stringify(radar.korreksjoner || {}).length}`;
-  if (!sakCache || sakCache.nøkkel !== data.koblinger || sakCache.tall !== tall) sakCache = { nøkkel: data.koblinger, tall, saker: new Map() };
-  let s = sakCache.saker.get(medKunder);
-  if (!s) {
-    s = byggSaker(data.aktuelle, data.koblinger, data.dokumenter, radar, ml || muligheter(data.aktuelle, data.koblinger, radar), medKunder ? kl || kundeoppfolging(data.aktuelle, data.koblinger, radar) : [], { medKunder });
-    sakCache.saker.set(medKunder, s);
-  }
-  return s;
-}
 
 export async function GET(req: NextRequest) {
   // WA Maritim (/api/maritim/radar) bruker samme rute, avgrenset til maritimt relevante saker

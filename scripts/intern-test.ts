@@ -1,6 +1,8 @@
 // Kontroll av WA Intern: kapasitetsberegning og sammenslåing av kunderegistrene. Kjør: npx tsx scripts/intern-test.ts
 import { arbeidsdager, helligdager, kapasitet, mandag, niva, samlet, ukeFor, ukenr, ukerFra } from '../lib/intern/kapasitet';
+import { kjernenavn, kontroller } from '../lib/intern/kontroll';
 import { samle } from '../lib/intern/samle';
+import { kanSeOmrade, kanSeProsjekt, passordprofil } from '../lib/tilgang/modell';
 import type { Prosjekt, Radgiver } from '../lib/intern/typer';
 import type { KundeInfo } from '../lib/types';
 
@@ -44,4 +46,16 @@ lik('alle registreringene følger med', alfa.deler.map((x) => x.sektor), ['helse
 lik('høyeste status og fase', [alfa.status, alfa.fase, alfa.ansvarlige], ['kunde', 'tilbud', ['Geiro', 'Rune']]);
 lik('neste steg er det som kommer først', [alfa.nesteSteg, alfa.nesteDato, alfa.sistKontakt], ['Tidlig', '2027-01-05', '2026-12-01']);
 lik('tillegg følger org.nr.', alfa.tilbudsverdi, 5);
+
+// Kontroll av duplikater: bare forslag, og aldri på tvers av ulike org.nr.
+lik('selskapsform og landsnavn skiller ikke', [kjernenavn('Alfa Norge AS'), kjernenavn('ALFA'), kjernenavn('Asker Maritime ASA')], ['alfa', 'alfa', 'asker maritime']);
+const navngi = { status: (x: string) => x, fase: (x: string) => x };
+const ko = kontroller(v, new Map([['beta', [{ orgnr: '222222222', navn: 'Beta' }, { orgnr: '333333333', navn: 'Beta' }]]]), { virksomheter: {}, koblinger: {}, ikkeSamme: ['n-beta~333333333'] }, navngi);
+lik('forslag uten den som er avvist', ko.sammenslaing.map((x) => [x.id, x.kandidater.map((y) => y.orgnr)]), [['n-beta', ['222222222']]]);
+lik('ulik status og ansvarlig er en konflikt', ko.konflikter.filter((x) => x.id === '111111111').map((x) => x.felt), ['Kundestatus', 'Ansvarlig']);
+lik('likt navn med ulikt org.nr. slås ikke sammen', ko.naerNavn.length, 1);
+
+// Tilgang
+const pr = passordprofil(['maritim'], null);
+lik('passordtilgang følger fagområdet', [kanSeOmrade(pr, 'maritim'), kanSeOmrade(pr, 'helse'), kanSeProsjekt(pr, p({ sektor: 'helse' })), kanSeProsjekt(pr, p({ sektor: 'maritim' }))], [true, false, false, true]);
 console.log(feil ? `${feil} feil` : 'Alle kontroller bestått'); process.exit(feil ? 1 : 0);

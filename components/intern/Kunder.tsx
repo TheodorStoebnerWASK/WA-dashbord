@@ -1,15 +1,17 @@
 'use client';
-// Kunder og salg på tvers av dashbordene. Endringer lagres i kunderegisteret til dashbordet virksomheten hører til.
+// Kunder og salg på tvers av fagområdene. Endringer lagres i kunderegisteret til fagområdet virksomheten hører til.
 import { useEffect, useMemo, useState } from 'react';
 import { Seksjon, Segment } from '../felles';
 import { Metode } from '../Metode';
 import { Logo } from '../visninger/Logo';
 import { OPPGAVE_FARGE, OPPGAVE_NAVN } from '../visninger/ks/felles';
 import { FASE_FARGE, FASE_NAVN } from '@/lib/salgsfaser';
-import type { PitchFase, Selskap } from '@/lib/types';
+import type { KundeKontakt, PitchFase, Selskap } from '@/lib/types';
+import type { KundeSak } from '@/lib/intern/politikk';
+import { Kontroll, Markedsregister, Muligheter, MulighetListe, SakLinje } from './Salg';
 import { plussDager, ukenr } from '@/lib/intern/kapasitet';
-import { INTERN_SEKTORER, PROSJEKT_FARGE, PROSJEKT_STATUS, sektorInfo, type InternSektor, type Virksomhet } from '@/lib/intern/typer';
-import { datoKort, Felt, finnR, ga, Handling, kr, Merke, moterI, oppgaveFor, Panel, Person, PersonValg, PIPELINE, SektorMerke, StatusMerke, STATUS_NAVN, til, Tomt, useIntern, useMeg, lenkeI } from './felles';
+import { hoererTil, INTERN_SEKTORER, PROSJEKT_FARGE, PROSJEKT_STATUS, sektorInfo, type InternMote, type InternSektor, type Virksomhet } from '@/lib/intern/typer';
+import { datoKort, Felt, finnR, ga, Handling, kr, Merke, moterI, muligheterFor, oppgaveFor, salgslinjer, type Salgslinje, Panel, Person, PersonValg, PIPELINE, SektorMerke, StatusMerke, STATUS_NAVN, til, Tomt, useIntern, useMeg, lenkeI } from './felles';
 
 export const VLogo = ({ v, str = 28 }: { v: { navn: string; logo?: string }; str?: number }) => <Logo s={v as unknown as Selskap} str={str} />;
 const FASER: PitchFase[] = [...PIPELINE, 'vent', 'ikke-na'];
@@ -17,39 +19,53 @@ const FASER: PitchFase[] = [...PIPELINE, 'vent', 'ikke-na'];
 export function Kunder({ under, id }: { under: string; id: string }) {
   const [ny, setNy] = useState(false);
   if (under === 'profil') return <Profil id={id} />;
+  if (under === 'kontroll') return <Kontroll />;
   return (
     <>
       <div className="wi-hode"><h1>Kunder og salg</h1><button className="knapp" onClick={() => setNy(true)}>Legg til virksomhet</button></div>
-      {under === 'salg' ? <Salgsprosess /> : under === 'oppfolging' ? <Oppfolging /> : under === 'moter' ? <Moter /> : <Register start={id} />}
+      {under === 'muligheter' ? <Muligheter start={id} /> : under === 'salg' ? <Salgsprosess start={id} /> : under === 'oppfolging' ? <Oppfolging start={id} /> : under === 'moter' ? <Moter start={id} /> : <Register start={id} />}
       {ny && <NyVirksomhet lukk={() => setNy(false)} />}
     </>
   );
 }
 
-/** Felles filter: satsingsområde og ansvarlig. */
-function useFilter() {
+/** Felles filtre i Kunder og salg: fagområde, sektor og ansvarlig. Status og fase velges i visningene der de er relevante. */
+export function useFilter(start = '') {
   const { d } = useIntern();
-  const [sektor, setSektor] = useState<InternSektor | ''>('');
+  const omr = (x: string) => (d.sektorer.includes(x as InternSektor) ? (x as InternSektor) : '');
+  const [sektor, setSektor] = useState<InternSektor | ''>(omr(start));
   const [ansvarlig, setAnsvarlig] = useState('');
+  const [bransje, setBransje] = useState('');
+  useEffect(() => { setSektor(omr(start)); }, [start]); // eslint-disable-line react-hooks/exhaustive-deps
+  const bransjer = useMemo(() => [...new Set(d.virksomheter.map((v) => v.bransje).filter((x): x is string => !!x))].sort((a, b) => a.localeCompare(b, 'nb')), [d.virksomheter]);
   const valg = [{ id: '' as const, navn: 'Alle' }, ...INTERN_SEKTORER.filter((s) => d.sektorer.includes(s.id)).map((s) => ({ id: s.id, navn: s.kort }))];
-  const passer = (v: Virksomhet) => (!sektor || v.deler.some((x) => x.sektor === sektor)) && (!ansvarlig || v.deler.some((x) => (!sektor || x.sektor === sektor) && finnR(d.radgivere, x.ansvarlig)?.id === ansvarlig));
-  return { passer, ui: <>
-    <Segment<InternSektor | ''> etikett="Satsingsområde" verdi={sektor} sett={setSektor} valg={valg} />
+  const iBransje = (v: Virksomhet) => !bransje || v.bransje === bransje;
+  const passer = (v: Virksomhet) => iBransje(v) && (!sektor || v.deler.some((x) => x.sektor === sektor)) && (!ansvarlig || v.deler.some((x) => (!sektor || x.sektor === sektor) && finnR(d.radgivere, x.ansvarlig)?.id === ansvarlig));
+  const passerLinje = (l: Salgslinje) => iBransje(l.v) && (!sektor || l.omrader.includes(sektor)) && (!ansvarlig || (l.m ? finnR(d.radgivere, l.ansvarlig)?.id === ansvarlig : l.v.ansvarlige.some((x) => finnR(d.radgivere, x)?.id === ansvarlig)));
+  return { sektor, ansvarlig, passer, passerLinje, ui: <>
+    <Segment<InternSektor | ''> etikett="Fagområde" verdi={sektor} sett={setSektor} valg={valg} />
+    {bransjer.length > 1 && <label className="wi-filter"><span>Sektor</span><select value={bransje} onChange={(e) => setBransje(e.target.value)}><option value="">Alle</option>{bransjer.map((x) => <option key={x}>{x}</option>)}</select></label>}
     <label className="wi-filter"><span>Ansvarlig</span><PersonValg verdi={ansvarlig} sett={setAnsvarlig} tom="Alle" /></label>
   </> };
 }
 
+type Utvalg = 'alle' | 'kunder' | 'pitch' | 'marked';
+const erPitch = (v: Virksomhet) => v.status !== 'kunde' && v.status !== 'tidligere';
 function Register({ start }: { start: string }) {
   const { d } = useIntern();
-  const f = useFilter();
+  const f = useFilter(start);
   const [q, setQ] = useState('');
-  const [status, setStatus] = useState(start);
-  const [antall, setAntall] = useState(100);
-  useEffect(() => setStatus(start), [start]);
-  const liste = useMemo(() => d.virksomheter.filter((v) => (!q || v.navn.toLowerCase().includes(q.toLowerCase()) || v.orgnr?.includes(q.replace(/\s/g, ''))) && (!status || (status === 'uten' ? !v.status && !v.fase : v.status === status || v.fase === status))), [d.virksomheter, q, status]).filter(f.passer);
-  if (!d.sektorer.length) return <Tomt>Logg inn på et av dashbordene for å se kundene der.</Tomt>;
+  const [utvalg, setUtvalg] = useState<Utvalg>('alle');
+  const [status, setStatus] = useState('');
+  const [antall, setAntall] = useState(50);
+  useEffect(() => { setUtvalg(start === 'kunde' ? 'kunder' : start === 'marked' || start === 'pitch' ? start : 'alle'); setStatus(start === 'tidligere' || (FASER as string[]).includes(start) ? start : ''); }, [start]);
+  const liste = useMemo(() => d.virksomheter.filter((v) => (utvalg !== 'kunder' || v.status === 'kunde') && (utvalg !== 'pitch' || erPitch(v)) && (!q || v.navn.toLowerCase().includes(q.toLowerCase()) || v.orgnr?.includes(q.replace(/\s/g, ''))) && (!status || (status === 'uten' ? !v.status && !v.fase : v.status === status || v.fase === status))), [d.virksomheter, q, status, utvalg]).filter(f.passer);
+  if (!d.sektorer.length) return <Tomt>Logg inn på et av fagområdene for å se kundene der.</Tomt>;
+  const velger = <Segment<Utvalg> etikett="Utvalg" verdi={utvalg} sett={(v) => { setUtvalg(v); setAntall(50); }} valg={[{ id: 'alle', navn: 'Alle registrerte' }, { id: 'kunder', navn: 'Kunder' }, { id: 'pitch', navn: 'Pitchliste' }, { id: 'marked', navn: 'Markedsregister' }]} />;
+  if (utvalg === 'marked') return <><div className="wi-filtre">{velger}</div><Markedsregister start={f.sektor} /></>;
   return (
     <>
+      <div className="wi-filtre">{velger}<input className="sokefelt" type="search" placeholder="Søk etter virksomhet" aria-label="Søk etter virksomhet" value={q} onChange={(e) => setQ(e.target.value)} /></div>
       <div className="wi-filtre">
         {f.ui}
         <label className="wi-filter"><span>Status</span>
@@ -59,56 +75,57 @@ function Register({ start }: { start: string }) {
             <optgroup label="Salgsfase">{FASER.map((x) => <option key={x} value={x}>{FASE_NAVN[x]}</option>)}</optgroup>
           </select>
         </label>
-        <input className="sokefelt" type="search" placeholder="Søk etter virksomhet" aria-label="Søk etter virksomhet" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
-      <p className="dempet liten-tekst" role="status">{liste.length} {liste.length === 1 ? 'virksomhet' : 'virksomheter'}</p>
+      <p className="dempet liten-tekst wi-mellom" role="status"><span>{liste.length} {liste.length === 1 ? 'virksomhet' : 'virksomheter'}</span><a href={til('kunder', 'kontroll')}>Kontroller duplikater og konflikter</a></p>
       {liste.length ? <div className="tabell-rull"><table className="pa-tabell klikkbar wi-tabell">
-        <thead><tr><th>Virksomhet</th><th className="k-omrade">Område</th><th>Ansvarlig</th><th>Status</th><th className="k-bred">Siste kontakt</th><th className="k-bred">Neste møte</th><th className="k-bred">Tilbudsverdi</th></tr></thead>
-        <tbody>{liste.slice(0, antall).map((v) => (
+        <thead><tr><th>Virksomhet</th><th className="k-omrade">Fagområde</th><th>Ansvarlig</th><th>Status</th><th className="k-bred">Siste kontakt</th><th className="k-bred">Neste møte</th><th className="k-bred">Muligheter</th></tr></thead>
+        <tbody>{liste.slice(0, antall).map((v) => { const m = muligheterFor(d, v).filter((x) => x.status === 'apen').length; return (
           <tr key={v.id} className="klikkbar" onClick={() => ga('kunder', 'profil', v.id)}>
-            <td><span className="wi-navn"><VLogo v={v} /><a href={til('kunder', 'profil', v.id)} onClick={(e) => e.stopPropagation()}>{v.navn}</a></span></td>
+            <td><span className="wi-navn"><VLogo v={v} /><span><a href={til('kunder', 'profil', v.id)} onClick={(e) => e.stopPropagation()}>{v.navn}</a>{v.bransje && <span className="dempet liten-tekst wi-linje">{v.bransje}</span>}</span></span></td>
             <td className="k-omrade"><span className="wi-merker">{v.deler.map((x) => <SektorMerke key={x.sektor + x.nokkel} s={x.sektor} />)}</span></td>
             <td>{v.ansvarlige.length ? <span className="wi-merker">{v.ansvarlige.map((a) => <Person key={a} t={a} navn={v.ansvarlige.length === 1} />)}</span> : <span className="dempet">Ingen</span>}</td>
             <td><StatusMerke v={v} /></td>
-            <td className="k-bred">{datoKort(v.sistKontakt)}</td><td className="k-bred">{datoKort(v.nesteMote)}</td><td className="k-bred tall">{kr(v.tilbudsverdi)}</td>
-          </tr>))}</tbody>
+            <td className="k-bred">{datoKort(v.sistKontakt)}</td><td className="k-bred">{datoKort(v.nesteMote)}</td><td className="k-bred tall">{m || ''}</td>
+          </tr>); })}</tbody>
       </table></div> : <Tomt>Ingen virksomheter passer med filtrene.</Tomt>}
-      {liste.length > antall && <button className="lenkeknapp" onClick={() => setAntall(antall + 200)}>Vis flere</button>}
+      {liste.length > antall && <button className="lenkeknapp" onClick={() => setAntall(antall + 50)}>Vis flere</button>}
       <Metode tittel="Om registeret">
-        <p>Listen er kunderegistrene i dashbordene slått sammen på organisasjonsnummer. Står en virksomhet i flere dashbord, vises den én gang med alle områdene. Uten organisasjonsnummer brukes navnet, og bare når det er entydig.</p>
-        <p>Status viser den som er kommet lengst når dashbordene har ulik status. Profilen viser hva som står i hvert av dem.</p>
+        <p>Kunder har status «Kunde». Pitchlisten er prospekter og virksomheter i salgsprosess. Markedsregisteret er alle kjente virksomheter i fagområdene, også dem ingen arbeider med.</p>
+        <p>Registreringene i fagområdene er slått sammen på organisasjonsnummer. Uten organisasjonsnummer brukes navnet, og bare når det er entydig. Status viser den som er kommet lengst når fagområdene har ulik status.</p>
       </Metode>
     </>
   );
 }
 
-function Salgsprosess() {
+function Salgsprosess({ start }: { start: string }) {
   const { d } = useIntern();
-  const f = useFilter();
-  const liste = d.virksomheter.filter((v) => v.fase && PIPELINE.includes(v.fase)).filter(f.passer);
+  const f = useFilter(start);
+  const liste = salgslinjer(d).filter((l) => l.fase && PIPELINE.includes(l.fase)).filter(f.passerLinje);
   return (
     <>
       <div className="wi-filtre">{f.ui}</div>
       <div className="wi-tavle">
-        {PIPELINE.map((fase) => { const l = liste.filter((v) => v.fase === fase); const sum = l.reduce((a, v) => a + (v.tilbudsverdi || 0), 0); return (
+        {PIPELINE.map((fase) => { const l = liste.filter((x) => x.fase === fase); const sum = l.reduce((a, x) => a + (x.verdi || 0), 0); return (
           <section key={fase} style={{ borderTopColor: FASE_FARGE[fase] }}>
             <h2>{FASE_NAVN[fase]} <span className="dempet">{l.length}</span></h2>
             {sum > 0 && <p className="dempet liten-tekst">{kr(sum)}</p>}
-            {l.map((v) => <a key={v.id} className="wi-kort" href={til('kunder', 'profil', v.id)}>
-              <span className="wi-navn"><VLogo v={v} str={24} /><b>{v.navn}</b></span>
-              {v.nesteSteg && <span className="liten-tekst">{v.nesteSteg}</span>}
-              <span className="wi-kort-bunn">{v.ansvarlige[0] ? <Person t={v.ansvarlige[0]} str={20} /> : <span className="dempet">Ingen ansvarlig</span>}<span className="dempet">{fase === 'mote' ? datoKort(v.nesteMote) : v.tilbudsverdi != null ? kr(v.tilbudsverdi) : datoKort(v.nesteDato)}</span></span>
+            {l.slice(0, 40).map((x) => <a key={x.id} className="wi-kort" href={til('kunder', 'profil', x.v.id)}>
+              <span className="wi-navn"><VLogo v={x.v} str={24} /><span><b>{x.v.navn}</b>{x.m && <span className="liten-tekst wi-linje">{x.tittel}</span>}</span></span>
+              {x.nesteSteg && <span className="liten-tekst">{x.nesteSteg}</span>}
+              <span className="wi-kort-bunn">{x.ansvarlig ? <Person t={x.ansvarlig} str={20} /> : <span className="dempet">Ingen ansvarlig</span>}<span className="dempet">{fase === 'mote' ? datoKort(x.v.nesteMote) : x.verdi != null ? kr(x.verdi) : datoKort(x.nesteDato)}</span></span>
             </a>)}
+            {l.length > 40 && <a className="liten-tekst" href={til('kunder', 'register', fase)}>Alle {l.length}</a>}
             {!l.length && <p className="dempet liten-tekst">Ingen</p>}
           </section>); })}
       </div>
+      <Metode>En virksomhet med egne salgsmuligheter vises med ett kort per mulighet. Andre virksomheter vises med fasen som er satt på virksomheten.</Metode>
     </>
   );
 }
 
-function Oppfolging() {
+function Oppfolging({ start }: { start: string }) {
   const { d } = useIntern();
-  const f = useFilter();
+  const f = useFilter(start);
   const liste = d.virksomheter.filter(f.passer).map((v) => ({ v, o: oppgaveFor(v, d.idag) })).filter((x) => x.o).sort((a, b) => a.o!.prio - b.o!.prio || a.v.navn.localeCompare(b.v.navn, 'nb'));
   return (
     <>
@@ -123,9 +140,9 @@ function Oppfolging() {
   );
 }
 
-function Moter() {
+function Moter({ start }: { start: string }) {
   const { d } = useIntern();
-  const f = useFilter();
+  const f = useFilter(start);
   const [naar, setNaar] = useState<'uke' | 'kommende' | 'avholdt'>('kommende');
   const [fra, tilD] = naar === 'uke' ? [d.uker[0], plussDager(d.uker[0], 6)] : naar === 'kommende' ? [d.idag, '9999-12-31'] : [plussDager(d.idag, -60), plussDager(d.idag, -1)];
   const l = moterI(d, fra, tilD).filter((x) => f.passer(x.v));
@@ -144,14 +161,14 @@ function Moter() {
 }
 
 // ---------- Ny virksomhet ----------
-type Treff = { orgnr?: string; navn: string; logo?: string; nokler: Partial<Record<InternSektor, string>> };
-function NyVirksomhet({ lukk }: { lukk: () => void }) {
+export type Treff = { orgnr?: string; navn: string; logo?: string; nokler: Partial<Record<InternSektor, string>> };
+export function NyVirksomhet({ lukk, start }: { lukk: () => void; start?: Treff }) {
   const { d, lagre } = useIntern();
   const meg = useMeg();
   const [q, setQ] = useState('');
   const [treff, setTreff] = useState<Treff[] | null>(null);
-  const [valgt, setValgt] = useState<Treff | null>(null);
-  const [sektorer, setSektorer] = useState<InternSektor[]>([]);
+  const [valgt, setValgt] = useState<Treff | null>(start || null);
+  const [sektorer, setSektorer] = useState<InternSektor[]>(() => { const n = start ? (Object.keys(start.nokler) as InternSektor[]) : []; const u = n.filter((s) => s !== 'pa'); return (u.length ? u : n).slice(0, 1); });
   const [felt, setFelt] = useState({ status: 'prospekt', fase: '', ansvarlig: '', nesteSteg: '', nesteDato: '' });
   useEffect(() => { const m = finnR(d.radgivere, meg); if (m) setFelt((f) => (f.ansvarlig ? f : { ...f, ansvarlig: m.navn })); }, [meg, d.radgivere]);
   useEffect(() => {
@@ -172,7 +189,7 @@ function NyVirksomhet({ lukk }: { lukk: () => void }) {
       </> : finnes ? <p className="merknad">{valgt.navn} er allerede registrert. <a href={til('kunder', 'profil', finnes.id)} onClick={lukk}>Åpne profilen</a>. <button className="lenkeknapp" onClick={() => setValgt(null)}>Velg en annen</button></p> : (
         <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); const r = await lagre({ type: 'nySelskap', orgnr: valgt.orgnr, navn: valgt.navn, sektorer, felt }); if (r.ok) { lukk(); if (r.id) ga('kunder', 'profil', r.id); } }}>
           <div className="reg-valgt"><span className="wi-navn"><VLogo v={valgt} str={24} /><b>{valgt.navn}</b> <span className="dempet liten-tekst">{valgt.orgnr}</span></span><button type="button" className="lenkeknapp" onClick={() => setValgt(null)}>Bytt</button></div>
-          <fieldset className="wi-valg"><legend>Satsingsområde</legend>{INTERN_SEKTORER.filter((s) => d.sektorer.includes(s.id)).map((s) => <label key={s.id} className="bryter"><input type="checkbox" checked={sektorer.includes(s.id)} onChange={(e) => setSektorer(e.target.checked ? [...sektorer, s.id] : sektorer.filter((x) => x !== s.id))} /> {s.navn}</label>)}</fieldset>
+          <fieldset className="wi-valg"><legend>Fagområde</legend>{INTERN_SEKTORER.filter((s) => d.sektorer.includes(s.id)).map((s) => <label key={s.id} className="bryter"><input type="checkbox" checked={sektorer.includes(s.id)} onChange={(e) => setSektorer(e.target.checked ? [...sektorer, s.id] : sektorer.filter((x) => x !== s.id))} /> {s.navn}</label>)}</fieldset>
           <SalgFelt felt={felt} sett={(x) => setFelt({ ...felt, ...x })} />
           <Handling tekst="Legg til" sperret={!sektorer.length} />
         </form>)}
@@ -192,20 +209,35 @@ const SalgFelt = ({ felt, sett }: { felt: SF; sett: (x: Partial<SF>) => void }) 
 
 // ---------- Profil ----------
 
+interface Detaljer { kontakter: (KundeKontakt & { sektor: InternSektor })[]; moter: InternMote[]; notater: { id: string; tekst: string; av: string; dato: string; sektor: InternSektor }[]; kommentarer: { sektor: InternSektor; tekst: string; av?: string; dato?: string }[] }
 function Profil({ id }: { id: string }) {
   const { d } = useIntern();
   const [rediger, setRediger] = useState<'' | 'salg' | 'mote' | 'kontakt' | 'omrade' | 'tilbud'>('');
-  const v = d.virksomheter.find((x) => x.id === id);
-  if (!v) return <Tomt>Fant ikke virksomheten i dashbordene du er logget inn på. <a href={til('kunder')}>Til alle virksomheter</a></Tomt>;
-  const prosjekter = d.prosjekter.filter((p) => p.kunde === v.id);
+  const [valgt, setValgt] = useState<InternMote | (KundeKontakt & { sektor: InternSektor }) | null>(null);
+  const [x, setX] = useState<Detaljer | null | undefined>(undefined);
+  const v = d.virksomheter.find((y) => hoererTil(y, id));
+  const vid = v?.id;
+  useEffect(() => { setX(undefined); }, [vid]);
+  // Hentes på nytt etter hver lagring (d endres), så historikken alltid er oppdatert
+  useEffect(() => {
+    if (!vid) return;
+    let av = false;
+    fetch(`/api/intern?profil=${encodeURIComponent(vid)}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((y) => { if (!av) setX(y); }).catch(() => { if (!av) setX(null); });
+    return () => { av = true; };
+  }, [vid, d]);
+  if (!v) return /^\d{9}$/.test(id) ? <MarkedProfil orgnr={id} /> : <Tomt>Fant ikke virksomheten i fagområdene du er logget inn på. <a href={til('kunder')}>Til alle virksomheter</a></Tomt>;
+  const prosjekter = d.prosjekter.filter((p) => hoererTil(v, p.kunde));
   const o = oppgaveFor(v, d.idag);
-  const kommende = v.moter.filter((m) => m.dato >= d.idag).reverse(), tidligere = v.moter.filter((m) => m.dato < d.idag);
-  const manglerOmrade = d.sektorer.filter((s) => !v.deler.some((x) => x.sektor === s));
-  const lukk = () => setRediger('');
+  const moter = x?.moter || v.moter;
+  const kommende = moter.filter((m) => m.dato >= d.idag).reverse(), tidligere = moter.filter((m) => m.dato < d.idag);
+  const manglerOmrade = d.sektorer.filter((s) => !v.deler.some((y) => y.sektor === s));
+  const lukk = () => { setRediger(''); setValgt(null); };
+  const venter = <p className="dempet"><span className="spinner" /> Henter …</p>;
+  const feilet = <p className="dempet">Kunne ikke hente opplysningene. Last siden på nytt.</p>;
   return (
     <>
       <p className="wi-tilbake"><a href={til('kunder')}>Alle virksomheter</a></p>
-      <div className="wi-hode"><div className="wi-profilhode"><VLogo v={v} str={56} /><div><h1>{v.navn}</h1><p className="wi-merker"><StatusMerke v={v} />{v.deler.map((x) => <SektorMerke key={x.sektor + x.nokkel} s={x.sektor} />)}{v.orgnr && <span className="dempet liten-tekst">Org.nr. {v.orgnr}</span>}</p></div></div>
+      <div className="wi-hode"><div className="wi-profilhode"><VLogo v={v} str={56} /><div><h1>{v.navn}</h1><p className="wi-merker"><StatusMerke v={v} />{v.deler.map((y) => <SektorMerke key={y.sektor + y.nokkel} s={y.sektor} />)}{(v.bransje || v.orgnr) && <span className="dempet liten-tekst">{[v.bransje, v.orgnr && `Org.nr. ${v.orgnr}`].filter(Boolean).join(' · ')}</span>}</p></div></div>
         <div className="seksjon-handlinger"><button className="knapp" onClick={() => setRediger('salg')}>Oppdater salg</button><button className="knapp knapp--sekundar" onClick={() => setRediger('mote')}>Nytt møte</button></div></div>
       {o && <p className="merknad">{o.tekst}</p>}
       <div className="stats kompakt wi-fakta">
@@ -214,29 +246,78 @@ function Profil({ id }: { id: string }) {
         <div><span className="eyebrow">Neste møte</span><b>{datoKort(v.nesteMote) || 'Ikke avtalt'}</b></div>
         <div><span className="eyebrow">Tilbud</span><b>{v.tilbudsverdi != null ? kr(v.tilbudsverdi) : 'Ikke registrert'}</b>{v.tilbudsfrist && <span className="dempet liten-tekst">Frist {datoKort(v.tilbudsfrist)}</span>}<button className="lenkeknapp" onClick={() => setRediger('tilbud')}>Rediger</button></div>
       </div>
-      <Seksjon tittel="Salgsprosess" stil={{ ikon: 'vekst', farge: '#1F7A52' }} hoyre={manglerOmrade.length > 0 && <button className="lenkeknapp" onClick={() => setRediger('omrade')}>Legg til satsingsområde</button>}>
-        <div className="tabell-rull"><table className="pa-tabell wi-tabell"><thead><tr><th>Dashbord</th><th>Status</th><th>Ansvarlig</th><th>Neste steg</th><th>Følges opp</th><th></th></tr></thead><tbody>
-          {v.deler.map((x) => <tr key={x.sektor + x.nokkel}><td>{sektorInfo(x.sektor)!.navn}</td><td><StatusMerke v={x} /></td><td><Person t={x.ansvarlig} /></td><td className="bryt">{x.nesteSteg}</td><td>{datoKort(x.nesteDato)}</td><td><a href={lenkeI(x.sektor, x.nokkel, v.orgnr)}>Åpne profil{x.notater ? ` (${x.notater} ${x.notater === 1 ? 'notat' : 'notater'})` : ''}</a></td></tr>)}
+      <MulighetListe v={v} />
+      <Seksjon tittel="Status i fagområdene" stil={{ ikon: 'vekst', farge: '#1F7A52' }} hoyre={manglerOmrade.length > 0 && <button className="lenkeknapp" onClick={() => setRediger('omrade')}>Legg til fagområde</button>}>
+        <div className="tabell-rull"><table className="pa-tabell wi-tabell"><thead><tr><th>Fagområde</th><th>Status</th><th>Ansvarlig</th><th>Neste steg</th><th>Følges opp</th><th></th></tr></thead><tbody>
+          {v.deler.map((y) => <tr key={y.sektor + y.nokkel}><td>{sektorInfo(y.sektor)!.navn}</td><td><StatusMerke v={y} /></td><td><Person t={y.ansvarlig} /></td><td className="bryt">{y.nesteSteg}</td><td>{datoKort(y.nesteDato)}</td><td><a href={lenkeI(y.sektor, y.nokkel, v.orgnr)}>Marked og analyse</a></td></tr>)}
         </tbody></table></div>
       </Seksjon>
-      <TjenesteValg v={v} />
+      <Signaler orgnr={v.orgnr} deler={v.deler} />
       <div className="rutenett-2">
         <Seksjon tittel="Møter" stil={{ ikon: 'kalender', farge: '#A35714' }}>
-          {v.moter.length ? <ul className="wi-liste">{[...kommende, ...tidligere.slice(0, 6)].map((m) => <li key={m.sektor + m.id}><b>{datoKort(m.dato)}{m.tid ? ` kl. ${m.tid}` : ''}</b> {m.tema}<span className="dempet liten-tekst">{[m.deltakere && `Fra WA: ${m.deltakere}`, m.eksterne && `Fra kunden: ${m.eksterne}`, m.nesteSteg && `Neste steg: ${m.nesteSteg}`].filter(Boolean).join(' · ')}</span></li>)}</ul> : <Tomt>Ingen møter registrert.</Tomt>}
+          {moter.length ? <ul className="wi-liste">{[...kommende, ...tidligere].slice(0, 12).map((m) => <li key={m.sektor + m.id}><b>{datoKort(m.dato)}{m.tid ? ` kl. ${m.tid}` : ''}</b> {m.tema} <button className="lenkeknapp" onClick={() => { setValgt(m); setRediger('mote'); }}>Rediger</button><span className="dempet liten-tekst">{[m.deltakere && `Fra WA: ${m.deltakere}`, m.eksterne && `Fra virksomheten: ${m.eksterne}`, m.nesteSteg && `Neste steg: ${m.nesteSteg}`].filter(Boolean).join(' · ')}</span></li>)}</ul> : <Tomt>Ingen møter registrert.</Tomt>}
         </Seksjon>
         <Seksjon tittel="Kontaktpersoner" stil={{ ikon: 'person', farge: '#22709E' }} hoyre={<button className="lenkeknapp" onClick={() => setRediger('kontakt')}>Legg til</button>}>
-          {v.kontakter.length ? <ul className="wi-liste">{v.kontakter.map((k) => <li key={k.sektor + k.id}><b>{k.navn}</b> {k.rolle}<span className="dempet liten-tekst">{k.epost && <a href={`mailto:${k.epost}`}>{k.epost}</a>}{k.epost && k.mobil && ' · '}{k.mobil && <a href={`tel:${k.mobil.replace(/\s/g, '')}`}>{k.mobil}</a>}</span></li>)}</ul> : <Tomt>Ingen kontaktpersoner registrert.</Tomt>}
+          {x === undefined ? venter : !x ? feilet : x.kontakter.length ? <ul className="wi-liste">{x.kontakter.map((k) => <li key={k.sektor + k.id}><b>{k.navn}</b> {k.rolle} <button className="lenkeknapp" onClick={() => { setValgt(k); setRediger('kontakt'); }}>Rediger</button><span className="dempet liten-tekst">{k.epost && <a href={`mailto:${k.epost}`}>{k.epost}</a>}{k.epost && k.mobil && ' · '}{k.mobil && <a href={`tel:${k.mobil.replace(/\s/g, '')}`}>{k.mobil}</a>}</span></li>)}</ul> : <Tomt>Ingen kontaktpersoner registrert.</Tomt>}
         </Seksjon>
       </div>
+      <Seksjon tittel="Notater og historikk" stil={{ ikon: 'dokument', farge: '#5E5B55' }}>
+        <NyttNotat v={v} />
+        {x === undefined ? venter : !x ? feilet : <Historikk v={v} x={x} />}
+      </Seksjon>
+      <TjenesteValg v={v} />
       <Seksjon tittel="Prosjekter" stil={{ ikon: 'liste', farge: '#2F6F99' }} hoyre={<a href={til('prosjekter', 'oppdrag', `ny:${v.id}`)}>Nytt prosjekt</a>}>
         {prosjekter.length ? <ul className="wi-liste">{prosjekter.map((p) => <li key={p.id}><a href={til('prosjekter', 'oppdrag', p.id)}><b>{p.navn}</b></a> <Merke tekst={PROSJEKT_STATUS[p.status]} farge={PROSJEKT_FARGE[p.status]} /></li>)}</ul> : <Tomt>Ingen prosjekter registrert.</Tomt>}
       </Seksjon>
-      <Signaler v={v} />
       {rediger === 'salg' && <SalgPanel v={v} lukk={lukk} />}
-      {rediger === 'mote' && <MotePanel v={v} lukk={lukk} />}
-      {rediger === 'kontakt' && <KontaktPanel v={v} lukk={lukk} />}
+      {rediger === 'mote' && <MotePanel v={v} mote={valgt as InternMote | null} lukk={lukk} />}
+      {rediger === 'kontakt' && <KontaktPanel v={v} kontakt={valgt as (KundeKontakt & { sektor: InternSektor }) | null} lukk={lukk} />}
       {rediger === 'tilbud' && <TilbudPanel v={v} lukk={lukk} />}
       {rediger === 'omrade' && <OmradePanel v={v} mulige={manglerOmrade} lukk={lukk} />}
+    </>
+  );
+}
+
+function NyttNotat({ v }: { v: Virksomhet }) {
+  const { lagre, lagrer } = useIntern();
+  const [t, setT] = useState('');
+  const [s, setS] = useState<string>(v.deler[0].sektor);
+  return (
+    <form className="wi-notat" onSubmit={async (e) => { e.preventDefault(); if (t.trim() && (await lagre({ type: 'kunde', id: v.id, sektorer: [s], notat: t })).ok) setT(''); }}>
+      <textarea rows={2} aria-label="Nytt notat" placeholder="Nytt notat" value={t} onChange={(e) => setT(e.target.value)} />
+      <div>{v.deler.length > 1 && <label className="wi-filter"><span>Synlig i</span><select value={s} onChange={(e) => setS(e.target.value)}>{v.deler.map((x) => <option key={x.sektor + x.nokkel} value={x.sektor}>{sektorInfo(x.sektor)!.navn}</option>)}</select></label>}<button className="knapp knapp--sekundar" disabled={lagrer || !t.trim()}>Lagre notat</button></div>
+    </form>
+  );
+}
+function Historikk({ v, x }: { v: Virksomhet; x: Detaljer }) {
+  const { d } = useIntern();
+  const [alle, setAlle] = useState(false);
+  const rader = [
+    ...x.notater.map((n) => ({ dato: n.dato, art: 'Notat', tekst: n.tekst, av: n.av, s: n.sektor })),
+    ...x.kommentarer.map((k) => ({ dato: k.dato || '', art: 'Kommentar', tekst: k.tekst, av: k.av, s: k.sektor })),
+    ...x.moter.filter((m) => m.dato < d.idag).map((m) => ({ dato: m.dato, art: 'Møte', tekst: m.tema, av: m.ansvarlig, s: m.sektor })),
+    ...muligheterFor(d, v).flatMap((m) => m.historikk.map((h) => ({ dato: h.dato, art: 'Salgsmulighet', tekst: `${m.navn}: ${h.hva}`, av: h.av, s: m.sektor }))),
+  ].sort((a, b) => b.dato.localeCompare(a.dato));
+  if (!rader.length) return <Tomt>Ingen historikk registrert.</Tomt>;
+  return <><ul className="wi-liste">{(alle ? rader : rader.slice(0, 8)).map((r, i) => <li key={i}><b>{datoKort(r.dato) || 'Uten dato'}</b> <span className="wi-fritekst">{r.tekst}</span><span className="dempet liten-tekst">{[r.art, r.av, sektorInfo(r.s)?.navn].filter(Boolean).join(' · ')}</span></li>)}</ul>{rader.length > 8 && <button className="lenkeknapp" onClick={() => setAlle(!alle)}>{alle ? 'Vis færre' : `Vis alle ${rader.length}`}</button>}</>;
+}
+
+/** Virksomhet som står i markedsregisteret, men som ingen arbeider med ennå. */
+function MarkedProfil({ orgnr }: { orgnr: string }) {
+  const [r, setR] = useState<{ orgnr: string; navn: string; logo?: string; bransje?: string; nokler: Treff['nokler'] } | null | undefined>(undefined);
+  const [ny, setNy] = useState(false);
+  useEffect(() => { let av = false; setR(undefined); fetch(`/api/intern/register?orgnr=${orgnr}`).then((x) => (x.ok ? x.json() : null)).then((x) => { if (!av) setR(x?.virksomhet || null); }).catch(() => { if (!av) setR(null); }); return () => { av = true; }; }, [orgnr]);
+  if (r === undefined) return <p className="dempet"><span className="spinner" /> Henter …</p>;
+  if (!r) return <Tomt>Fant ikke virksomheten i fagområdene du er logget inn på. <a href={til('kunder')}>Til alle virksomheter</a></Tomt>;
+  const deler = (Object.entries(r.nokler) as [InternSektor, string][]).map(([sektor, nokkel]) => ({ sektor, nokkel }));
+  return (
+    <>
+      <p className="wi-tilbake"><a href={til('kunder', 'register', 'marked')}>Markedsregisteret</a></p>
+      <div className="wi-hode"><div className="wi-profilhode"><VLogo v={r} str={56} /><div><h1>{r.navn}</h1><p className="wi-merker"><Merke tekst="Ikke i salgsarbeidet" farge="#6F6B62" />{deler.map((x) => <SektorMerke key={x.sektor} s={x.sektor} />)}<span className="dempet liten-tekst">{[r.bransje, `Org.nr. ${r.orgnr}`].filter(Boolean).join(' · ')}</span></p></div></div>
+        <button className="knapp" onClick={() => setNy(true)}>Legg til i Kunder og salg</button></div>
+      <Signaler orgnr={r.orgnr} deler={deler} />
+      <Seksjon tittel="Marked og analyse" stil={{ ikon: 'graf', farge: '#22709E' }}><ul className="wi-liste">{deler.map((x) => <li key={x.sektor}><a href={lenkeI(x.sektor, x.nokkel, r.orgnr)}>Profilen i {sektorInfo(x.sektor)!.navn}</a></li>)}</ul></Seksjon>
+      {ny && <NyVirksomhet start={r} lukk={() => setNy(false)} />}
     </>
   );
 }
@@ -253,7 +334,7 @@ function SalgPanel({ v, lukk }: { v: Virksomhet; lukk: () => void }) {
   return (
     <Panel tittel={`Oppdater ${v.navn}`} lukk={lukk}>
       <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'kunde', id: v.id, sektorer: gjelder === 'alle' ? undefined : [gjelder], felt: endret })).ok) lukk(); }}>
-        {v.deler.length > 1 && <div><Segment etikett="Gjelder" verdi={gjelder} sett={bytt} valg={[{ id: 'alle', navn: 'Alle områdene' }, ...v.deler.map((x) => ({ id: x.sektor as string, navn: sektorInfo(x.sektor)!.kort }))]} />{ulikt && <p className="dempet liten-tekst">Dashbordene har ulike verdier. Bare feltene du endrer, lagres.</p>}</div>}
+        {v.deler.length > 1 && <div><Segment etikett="Gjelder" verdi={gjelder} sett={bytt} valg={[{ id: 'alle', navn: 'Alle områdene' }, ...v.deler.map((x) => ({ id: x.sektor as string, navn: sektorInfo(x.sektor)!.kort }))]} />{ulikt && <p className="dempet liten-tekst">Fagområdene har ulike verdier. Bare feltene du endrer, lagres.</p>}</div>}
         <SalgFelt felt={felt} sett={(x) => setFelt({ ...felt, ...x })} />
         <Handling sperret={!Object.keys(endret).length} />
       </form>
@@ -262,46 +343,46 @@ function SalgPanel({ v, lukk }: { v: Virksomhet; lukk: () => void }) {
 }
 const HvorLagres = ({ v, verdi, sett }: { v: Virksomhet; verdi: string; sett: (s: string) => void }) => (v.deler.length > 1 ? <Felt etikett="Registreres i"><select value={verdi} onChange={(e) => sett(e.target.value)}>{v.deler.map((x) => <option key={x.sektor} value={x.sektor}>{sektorInfo(x.sektor)!.navn}</option>)}</select></Felt> : null);
 
-function MotePanel({ v, lukk }: { v: Virksomhet; lukk: () => void }) {
+function MotePanel({ v, mote, lukk }: { v: Virksomhet; mote?: InternMote | null; lukk: () => void }) {
   const { d, lagre } = useIntern();
   const meg = finnR(d.radgivere, useMeg());
-  const [s, setS] = useState<string>(v.deler[0].sektor);
-  const [m, setM] = useState({ dato: d.idag, tid: '', tema: '', sted: '', eksterne: '', nesteSteg: '' });
-  const [ansvarlig, setAnsvarlig] = useState(finnR(d.radgivere, v.ansvarlige[0])?.navn || meg?.navn || '');
-  const [med, setMed] = useState<string[]>([]);
+  const [s, setS] = useState<string>(mote?.sektor || v.deler[0].sektor);
+  const [m, setM] = useState({ dato: mote?.dato || d.idag, tid: mote?.tid || '', tema: mote?.tema || '', sted: mote?.sted || '', eksterne: mote?.eksterne || '', nesteSteg: mote?.nesteSteg || '' });
+  const [ansvarlig, setAnsvarlig] = useState(mote ? mote.ansvarlig || '' : finnR(d.radgivere, v.ansvarlige[0])?.navn || meg?.navn || '');
+  const [med, setMed] = useState<string[]>(() => (mote?.deltakere || '').split(',').map((x) => x.trim()).filter((x) => x && x !== mote?.ansvarlig));
   return (
     <Panel tittel={`Møte med ${v.navn}`} lukk={lukk}>
-      <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'kunde', id: v.id, sektorer: [s], mote: { ...m, tema: m.tema || 'Møte', ansvarlig, deltakere: [...new Set([ansvarlig, ...med].filter(Boolean))].join(', ') } })).ok) lukk(); }}>
+      <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'kunde', id: v.id, fra: s, mote: { ...m, id: mote?.id, tema: m.tema || 'Møte', ansvarlig, deltakere: [...new Set([ansvarlig, ...med].filter(Boolean))].join(', ') } })).ok) lukk(); }}>
         <div className="wi-skjema">
           <Felt etikett="Dato"><input type="date" required value={m.dato} onChange={(e) => setM({ ...m, dato: e.target.value })} /></Felt>
           <Felt etikett="Klokkeslett"><input type="time" value={m.tid} onChange={(e) => setM({ ...m, tid: e.target.value })} /></Felt>
           <Felt etikett="Tema" bred><input value={m.tema} onChange={(e) => setM({ ...m, tema: e.target.value })} /></Felt>
           <Felt etikett="Ansvarlig"><PersonValg som="navn" verdi={ansvarlig} sett={setAnsvarlig} /></Felt>
           <Felt etikett="Sted"><input value={m.sted} onChange={(e) => setM({ ...m, sted: e.target.value })} /></Felt>
-          <Felt etikett="Deltakere fra kunden" bred><input value={m.eksterne} onChange={(e) => setM({ ...m, eksterne: e.target.value })} /></Felt>
+          <Felt etikett="Deltakere fra virksomheten" bred><input value={m.eksterne} onChange={(e) => setM({ ...m, eksterne: e.target.value })} /></Felt>
           <Felt etikett="Neste steg" bred><input value={m.nesteSteg} onChange={(e) => setM({ ...m, nesteSteg: e.target.value })} /></Felt>
-          <HvorLagres v={v} verdi={s} sett={setS} />
+          {!mote && <HvorLagres v={v} verdi={s} sett={setS} />}
         </div>
         <fieldset className="wi-valg"><legend>Andre deltakere fra WA</legend>{d.radgivere.filter((r) => r.navn !== ansvarlig).map((r) => <label key={r.id} className="bryter"><input type="checkbox" checked={med.includes(r.navn)} onChange={(e) => setMed(e.target.checked ? [...med, r.navn] : med.filter((x) => x !== r.navn))} /> {r.navn}</label>)}</fieldset>
-        <Handling tekst="Registrer møtet" />
+        <Handling tekst={mote ? 'Lagre' : 'Registrer møtet'} />
         <p className="dempet liten-tekst">Det sendes ingen kalenderinvitasjon.</p>
       </form>
     </Panel>
   );
 }
-function KontaktPanel({ v, lukk }: { v: Virksomhet; lukk: () => void }) {
+function KontaktPanel({ v, kontakt, lukk }: { v: Virksomhet; kontakt?: (KundeKontakt & { sektor: InternSektor }) | null; lukk: () => void }) {
   const { lagre } = useIntern();
-  const [s, setS] = useState<string>(v.deler[0].sektor);
-  const [k, setK] = useState({ navn: '', rolle: '', epost: '', mobil: '' });
+  const [s, setS] = useState<string>(kontakt?.sektor || v.deler[0].sektor);
+  const [k, setK] = useState({ navn: kontakt?.navn || '', rolle: kontakt?.rolle || '', epost: kontakt?.epost || '', mobil: kontakt?.mobil || '' });
   return (
-    <Panel tittel="Ny kontaktperson" lukk={lukk}>
-      <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'kunde', id: v.id, sektorer: [s], kontaktperson: k })).ok) lukk(); }}>
+    <Panel tittel={kontakt ? 'Rediger kontaktperson' : 'Ny kontaktperson'} lukk={lukk}>
+      <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'kunde', id: v.id, fra: s, kontaktperson: { ...k, id: kontakt?.id } })).ok) lukk(); }}>
         <div className="wi-skjema">
           <Felt etikett="Navn"><input required value={k.navn} onChange={(e) => setK({ ...k, navn: e.target.value })} /></Felt>
           <Felt etikett="Rolle"><input value={k.rolle} onChange={(e) => setK({ ...k, rolle: e.target.value })} /></Felt>
           <Felt etikett="E-post"><input type="email" value={k.epost} onChange={(e) => setK({ ...k, epost: e.target.value })} /></Felt>
           <Felt etikett="Telefon"><input type="tel" value={k.mobil} onChange={(e) => setK({ ...k, mobil: e.target.value })} /></Felt>
-          <HvorLagres v={v} verdi={s} sett={setS} />
+          {!kontakt && <HvorLagres v={v} verdi={s} sett={setS} />}
         </div><Handling />
       </form>
     </Panel>
@@ -324,10 +405,10 @@ function OmradePanel({ v, mulige, lukk }: { v: Virksomhet; mulige: InternSektor[
   const { lagre } = useIntern();
   const [valgt, setValgt] = useState<InternSektor[]>([]);
   return (
-    <Panel tittel={`Vis ${v.navn} i flere dashbord`} lukk={lukk}>
+    <Panel tittel={`Vis ${v.navn} i flere fagområder`} lukk={lukk}>
       <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'nySelskap', orgnr: v.orgnr, navn: v.navn, sektorer: valgt, felt: { status: v.status, fase: v.fase, ansvarlig: v.ansvarlige[0], nesteSteg: v.nesteSteg, nesteDato: v.nesteDato } })).ok) lukk(); }}>
-        <fieldset className="wi-valg"><legend>Satsingsområde</legend>{mulige.map((s) => <label key={s} className="bryter"><input type="checkbox" checked={valgt.includes(s)} onChange={(e) => setValgt(e.target.checked ? [...valgt, s] : valgt.filter((x) => x !== s))} /> {sektorInfo(s)!.navn}</label>)}</fieldset>
-        <p className="dempet liten-tekst">Virksomheten vises fortsatt én gang i den felles oversikten. Status og ansvarlig følger med til det nye dashbordet.</p>
+        <fieldset className="wi-valg"><legend>Fagområde</legend>{mulige.map((s) => <label key={s} className="bryter"><input type="checkbox" checked={valgt.includes(s)} onChange={(e) => setValgt(e.target.checked ? [...valgt, s] : valgt.filter((x) => x !== s))} /> {sektorInfo(s)!.navn}</label>)}</fieldset>
+        <p className="dempet liten-tekst">Virksomheten vises fortsatt én gang i den felles oversikten. Status og ansvarlig følger med til det nye fagområdet.</p>
         <Handling tekst="Legg til" sperret={!valgt.length} />
       </form>
     </Panel>
@@ -345,25 +426,31 @@ function TjenesteValg({ v }: { v: Virksomhet }) {
   );
 }
 
-/** Politiske signaler fra WA Public Affairs. Hentes når profilen åpnes; ingen KI-kjøring. */
-function Signaler({ v }: { v: Virksomhet }) {
-  const { d } = useIntern();
-  const [s, setS] = useState<{ tittel: string; dato?: string; type?: string; dokUrl?: string }[] | null | undefined>(undefined);
-  const har = d.sektorer.includes('pa') && !!v.orgnr;
+/** Politiske saker og nyheter om virksomheten. Hentes når profilen åpnes; ingen KI-kjøring. */
+function Signaler({ orgnr, deler }: { orgnr?: string; deler: { sektor: InternSektor; nokkel: string }[] }) {
+  const [s, setS] = useState<{ tilgang: boolean; liste: KundeSak[] } | null | undefined>(undefined);
+  const [n, setN] = useState<{ antall: number; liste: { tittel: string; url: string; dato: string; kilde: string }[] } | null | undefined>(undefined);
   useEffect(() => {
-    if (!har) return;
-    let av = false; setS(undefined);
-    fetch(`/api/pa/marked?del=profil&orgnr=${v.orgnr}`).then((r) => (r.ok ? r.json() : null)).then((x) => { if (!av) setS(x ? x.signaler || [] : null); }).catch(() => { if (!av) setS(null); });
+    if (!orgnr) return;
+    let av = false; setS(undefined); setN(undefined);
+    const hent = (u: string, sett: (x: never) => void) => fetch(u).then((r) => (r.ok ? r.json() : null)).then((x) => { if (!av) sett(x as never); }).catch(() => { if (!av) sett(null as never); });
+    hent(`/api/intern/forslag?del=virksomhet&orgnr=${orgnr}`, setS); hent(`/api/intern/nyheter?orgnr=${orgnr}`, setN);
     return () => { av = true; };
-  }, [har, v.orgnr]);
-  const andre = v.deler.filter((x) => x.sektor !== 'pa');
+  }, [orgnr]);
+  const venter = <p className="dempet"><span className="spinner" /> Henter …</p>, feilet = <p className="dempet">Kunne ikke hente opplysningene. Last siden på nytt.</p>;
+  const helse = deler.find((x) => x.sektor === 'helse');
   return (
-    <Seksjon tittel="Politiske og kommersielle signaler" stil={{ ikon: 'varsel', farge: '#C2410C' }} hoyre={<span className="seksjon-handlinger">{andre.map((x) => <a key={x.sektor + x.nokkel} href={lenkeI(x.sektor, x.nokkel, v.orgnr)}>Signaler i {sektorInfo(x.sektor)!.navn}</a>)}</span>}>
-      {!har ? <Tomt>{v.orgnr ? 'Politiske signaler vises når du er logget inn på WA Public Affairs.' : 'Virksomheten mangler org.nr. og kan ikke kobles til politiske signaler.'}</Tomt>
-        : s === undefined ? <p className="dempet"><span className="spinner" /> Henter signaler …</p>
-        : s === null ? <Tomt>Ingen signaler å vise akkurat nå. Virksomheten står kanskje ikke i markedsregisteret.</Tomt>
-        : s.length ? <><ul className="wi-liste">{s.slice(0, 6).map((x, i) => <li key={i}><b>{datoKort(x.dato)}</b> {x.dokUrl ? <a href={x.dokUrl} target="_blank" rel="noreferrer">{x.tittel}</a> : x.tittel}<span className="dempet liten-tekst">{x.type}</span></li>)}</ul>{s.length > 6 && <a href={`/pa#kunder/pprofil/${v.orgnr}`}>Alle {s.length} i WA Public Affairs</a>}</>
-        : <Tomt>Ingen politiske signaler er koblet til virksomheten.</Tomt>}
-    </Seksjon>
+    <div className="rutenett-2">
+      <Seksjon tittel="Politiske saker" stil={{ ikon: 'varsel', farge: '#C2410C' }}>
+        {!orgnr ? <Tomt>Virksomheten mangler org.nr. og kan ikke kobles til politiske saker.</Tomt> : s === undefined ? venter : s === null ? feilet
+          : !s.tilgang ? <Tomt>Politiske saker vises når du er logget inn på WA Public Affairs eller WA Maritim.</Tomt>
+          : s.liste.length ? <ul className="wi-saker">{s.liste.slice(0, 5).map((x) => <li key={x.sak.id}><SakLinje sak={x.sak} kobling={x.kobling} grunn={x.grunn} /></li>)}</ul> : <Tomt>Ingen politiske saker er koblet til virksomheten.</Tomt>}
+        {helse && <p className="liten-tekst"><a href={lenkeI('helse', helse.nokkel)}>Legemidler, metoder og tilgangsløp i WA Helse</a></p>}
+      </Seksjon>
+      <Seksjon tittel="Nyheter" stil={{ ikon: 'avis', farge: '#2F6F99' }}>
+        {!orgnr ? <Tomt>Virksomheten mangler org.nr. og kan ikke kobles til nyheter.</Tomt> : n === undefined ? venter : !n ? feilet
+          : n.liste.length ? <ul className="wi-liste">{n.liste.slice(0, 6).map((x) => <li key={x.url}><a href={x.url} target="_blank" rel="noreferrer">{x.tittel}</a><span className="dempet liten-tekst">{x.kilde} · {datoKort(x.dato)}</span></li>)}</ul> : <Tomt>Ingen nyheter nevner virksomheten.</Tomt>}
+      </Seksjon>
+    </div>
   );
 }

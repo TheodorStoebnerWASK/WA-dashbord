@@ -105,6 +105,7 @@ export function GlobalSok({ sider, gaTil }: { sider: SokSide[]; gaTil: (id: stri
               </div>
             );
           })}
+          <a href={`/intern#sok/${encodeURIComponent(q.trim())}`}>Søk i hele plattformen</a>
         </div>
       )}
     </div>

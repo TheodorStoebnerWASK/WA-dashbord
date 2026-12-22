@@ -7,6 +7,7 @@ import { finnTeam } from '@/lib/team';
 import { endreKunder, flyttKunde, kunderAktivert as aktivert, lesKunder, PITCHFELT, type KundeSektor } from '@/lib/kundeLager';
 import { ryddDubletter } from '@/lib/rydd';
 import { dagligKopi } from '@/lib/sikkerhetskopi';
+import { endretAv } from '@/lib/tilgangServer';
 
 /** Dagens sikkerhetskopi tas før noe leses eller lagres. Feil her skal ikke stoppe arbeidet, men logges. */
 const kopi = () => dagligKopi().catch((e) => console.error('Sikkerhetskopi feilet:', (e as Error).message));
@@ -116,7 +117,7 @@ export function lagKunderRute(sektor: KundeSektor) {
 async function POST(req: Request) {
   if (!aktivert()) return NextResponse.json({ feil: 'Lagring er ikke aktivert' }, { status: 503 });
   const b = await req.json().catch(() => null);
-  const av = tekst(b?.av, 60) || 'Ukjent';
+  const av = await endretAv(tekst(b?.av, 60));
   // Import: mange selskaper i én lagring. Fyller bare tomme felt, så ingenting teamet har skrevet overskrives.
   const importer = Array.isArray(b?.import) ? (b.import as Record<string, any>[]).slice(0, 500) : null;
   const nokkel = tekst(b?.nokkel, 60);

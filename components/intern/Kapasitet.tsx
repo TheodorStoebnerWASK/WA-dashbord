@@ -7,6 +7,8 @@ import { NIVA_NAVN, plussDager, samlet, STANDARD_TIMER, ukenr } from '@/lib/inte
 import { INTERN_SEKTORER, PROSJEKT_FARGE, PROSJEKT_STATUS, type Fravaer, type InternSektor, type Radgiver } from '@/lib/intern/typer';
 import { datoKort, Felt, finnR, ga, Handling, Merke, Panel, Person, SektorMerke, Soyle, STATUS_NAVN, til, timer, Tomt, useIntern } from './felles';
 
+/** Timer uten planlagt oppdrag. En overbooket uke trekker ikke fra de andre. */
+const ledig = (u: { planlagt: number; tilgjengelig: number }[]) => u.reduce((a, x) => a + Math.max(0, x.tilgjengelig - x.planlagt), 0);
 const ukeTekst = (u: string) => `${datoKort(u)}–${datoKort(plussDager(u, 4))}`;
 
 export function Kapasitet({ under, id }: { under: string; id: string }) {
@@ -38,7 +40,7 @@ function Uker() {
       </table></div>
       <Metode tittel="Slik beregnes kapasiteten">
         <p>Planlagte timer på oppdragene deles på tilgjengelig arbeidstid. Arbeidstiden er {STANDARD_TIMER.toLocaleString('nb-NO')} timer per uke når annet ikke er registrert, og reduseres for helligdager og registrert fravær. Oppdrag på pause og avsluttede oppdrag er ikke med.</p>
-        <p>Høy belastning er fra 80 prosent, overbooket er over 100 prosent. Tallene viser planlagt arbeid og skal ikke brukes til å måle prestasjoner. Oppdrag i dashbord du ikke er logget inn på, vises uten navn.</p>
+        <p>Høy belastning er fra 80 prosent, overbooket er over 100 prosent. Tallene viser planlagt arbeid og skal ikke brukes til å måle prestasjoner. Oppdrag i fagområder du ikke er logget inn på, vises uten navn.</p>
       </Metode>
     </>
   );
@@ -47,14 +49,21 @@ function Uker() {
 function Radgivere() {
   const { d } = useIntern();
   const [ny, setNy] = useState(false);
+  const [kompetanse, setKompetanse] = useState(''), [sektor, setSektor] = useState('');
+  const vist = d.radgivere.filter((r) => (!kompetanse || r.kompetanse?.includes(kompetanse)) && (!sektor || [...r.team, ...(r.sektorer || [])].some((x) => x === sektor)));
   return (
     <>
       <div className="wi-hode"><h1>Rådgivere</h1><button className="knapp" onClick={() => setNy(true)}>Legg til rådgiver</button></div>
-      <div className="wi-kortnett">{d.radgivere.map((r) => { const k = d.kapasitet.find((x) => x.r === r.id)!; const s = [...new Set([...r.team, ...(r.sektorer || [])])]; return (
+      <div className="wi-filtre">
+        <label className="wi-filter"><span>Kompetanse</span><select value={kompetanse} onChange={(e) => setKompetanse(e.target.value)}><option value="">Alle</option>{d.tjenester.map((t) => <option key={t.id} value={t.id}>{t.navn}</option>)}</select></label>
+        <label className="wi-filter"><span>Fagområde</span><select value={sektor} onChange={(e) => setSektor(e.target.value)}><option value="">Alle</option>{INTERN_SEKTORER.map((s) => <option key={s.id} value={s.id}>{s.navn}</option>)}</select></label>
+      </div>
+      {!vist.length && <Tomt>Ingen rådgivere er registrert med dette.</Tomt>}
+      <div className="wi-kortnett">{vist.map((r) => { const k = d.kapasitet.find((x) => x.r === r.id)!; const s = [...new Set([...r.team, ...(r.sektorer || [])])]; return (
         <a key={r.id} className="wi-radgiver" href={til('kapasitet', 'radgivere', r.id)}>
           <Person t={r.id} str={52} navn={false} />
           <span><b>{r.fullt}</b>{r.tittel && <span className="dempet">{r.tittel}</span>}<span className="wi-merker">{s.map((x) => <SektorMerke key={x} s={x} />)}</span></span>
-          <span className="wi-radgiver-kap"><span className="dempet liten-tekst">Denne uken</span>{k.registrert ? <Soyle andel={k.uker[0].andel} /> : <span className="dempet liten-tekst">Ikke registrert</span>}</span>
+          <span className="wi-radgiver-kap"><span className="dempet liten-tekst">{k.registrert ? `Ledig neste fire uker: ${timer(ledig(k.uker))}` : 'Planlagt tilgjengelighet'}</span>{k.registrert ? <Soyle andel={k.uker[0].andel} etikett="Denne uken" /> : <span className="dempet liten-tekst">Ikke registrert</span>}</span>
         </a>); })}</div>
       {ny && <RadgiverPanel lukk={() => setNy(false)} />}
     </>
@@ -99,7 +108,7 @@ function RadgiverProfil({ id }: { id: string }) {
         </Seksjon>
       </div>
       <Seksjon tittel="Kunder og salg" stil={{ ikon: 'koffert', farge: '#22709E' }}>
-        {kunder.length + salg.length ? <p className="wi-merker">{[...kunder, ...salg].map((v) => <a key={v.id} className="wi-brikke" href={til('kunder', 'profil', v.id)}>{v.navn} <span className="dempet">{v.status ? STATUS_NAVN[v.status] : 'I salgsprosess'}</span></a>)}</p> : <Tomt>Ikke ansvarlig for noen virksomheter i dashbordene du er logget inn på.</Tomt>}
+        {kunder.length + salg.length ? <p className="wi-merker">{[...kunder, ...salg].map((v) => <a key={v.id} className="wi-brikke" href={til('kunder', 'profil', v.id)}>{v.navn} <span className="dempet">{v.status ? STATUS_NAVN[v.status] : 'I salgsprosess'}</span></a>)}</p> : <Tomt>Ikke ansvarlig for noen virksomheter i fagområdene du er logget inn på.</Tomt>}
       </Seksjon>
       {rediger && <RadgiverPanel r={r} lukk={() => setRediger(false)} />}
     </>

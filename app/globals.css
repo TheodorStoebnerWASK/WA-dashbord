@@ -389,7 +389,7 @@ html:has(.login) { background: var(--surface-inverse); }
 
 /* --- Marked ----------------------------------------------------------------- */
 .logo { width: 40px; height: 40px; object-fit: contain; background: #fff; border: 1px solid var(--border-hairline); padding: 3px; flex: none; }
-.logo-init { display: inline-flex; align-items: center; justify-content: center; font: var(--type-eyebrow); letter-spacing: 0.04em; color: var(--text-secondary); background: var(--surface-card, #fff); }
+.logo-init { white-space: nowrap; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; font: var(--type-eyebrow); letter-spacing: 0.04em; color: var(--text-secondary); background: var(--surface-card, #fff); }
 .selskaper { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border-strong); }
 .selskaper > li { border-bottom: 1px solid var(--border-hairline); }
 .selskaper > li.apen { background: var(--surface-card, #fff); }
@@ -3220,6 +3220,22 @@ table > caption.bok-merknad { caption-side: bottom; padding-top: 6px; }
 .wi-skjema { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); } .wi-felt { display: flex; flex-direction: column; gap: 5px; font: var(--type-body-sm); min-width: 0; } .wi-felt > span, .wi-panel legend { font: var(--type-body-sm); font-size: 13px; color: var(--text-secondary); } .wi-felt.bred { grid-column: 1 / -1; } .wi-felt :is(input, select, textarea) { width: 100%; }
 .wi-panel fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } .wi-panel legend { padding: 0 0 6px; } body .wi-panel label.bryter { display: inline-flex; flex-direction: row; align-items: center; gap: 7px; width: auto; font: var(--type-body-sm); } .wi-panel .bryter input { width: auto; min-width: 0; margin: 0; } .wi-valg { display: flex; flex-wrap: wrap; gap: 6px 18px; } .wi-valg legend { float: left; width: 100%; }
 .wi-rader > div { display: grid; gap: 8px; align-items: center; margin-bottom: 8px; grid-template-columns: 1fr 1fr auto; } .wi-rader.team > div { grid-template-columns: minmax(0, 1fr) 90px auto; } .wi-rader.leveranser > div { grid-template-columns: minmax(0, 1.4fr) 140px minmax(0, 1fr) auto; } .wi-rader.lenker > div { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.wi-meg.innlogget { gap: 8px; color: var(--text-primary); }
+.globalsok-treff a { display: flex; flex-direction: column; gap: 1px; padding: 6px 14px; font: var(--type-body-sm); color: var(--text-primary); text-decoration: none; border: 0; } .globalsok-treff a:hover { background: var(--surface, #f3f1ec); } .globalsok-treff button[type=submit] { margin-top: 6px; border-top: 1px solid var(--border-hairline); color: var(--wa-blue); }
+.wi-mellom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; }
+.wi-saker, .wi-forslag { list-style: none; margin: 0; padding: 0; } .wi-saker > li { padding: 10px 0; border-bottom: 1px solid var(--border-hairline); }
+.wi-sak { min-width: 0; font: var(--type-body-sm); overflow-wrap: anywhere; } .wi-sak p { margin: 3px 0; max-width: 80ch; }
+.wi-forslag > li { display: grid; grid-template-columns: 230px minmax(0, 1fr) auto; gap: var(--space-5); padding: var(--space-3) 0; border-bottom: 1px solid var(--border-hairline); align-items: start; }
+.wi-forslag > li > .wi-navn { color: var(--text-primary); text-decoration: none; border: 0; align-items: flex-start; } .wi-forslag > li > .wi-navn b { display: block; margin-bottom: 4px; overflow-wrap: anywhere; }
+.wi-forslag > li > p { margin: 0; } .wi-forslag-handling { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; } .wi-forslagssak { padding: var(--space-4) 0 var(--space-5); border-top: 1px solid var(--border-strong); } .wi-forslagssak .wi-forslag { margin-top: var(--space-2); } .wi-forslagssak .wi-forslag > li:last-child { border-bottom: 0; }
+.wi-notat { margin-bottom: var(--space-4); } .wi-notat textarea { width: 100%; border: 1px solid var(--border-hairline); background: var(--surface-card); padding: 8px 10px; font: var(--type-body-sm); resize: vertical; } .wi-notat > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 6px; flex-wrap: wrap; } .wi-notat .knapp { margin-left: auto; }
+.wi-soketreff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-6); align-items: start; } .wi-soketreff .wi-liste .liten-tekst { display: block; }
+.wi-fagomrade-salg { margin: var(--space-3) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--border-hairline); font: var(--type-body-sm); }
+.wi-matrise th:not(:first-child) { font-size: 12px; min-width: 84px; max-width: 110px; white-space: normal; vertical-align: bottom; } .wi-matrise td:first-child, .wi-matrise th:first-child { position: sticky; left: 0; background: var(--surface-page); z-index: 1; }
+.wi-matrise td button { width: 26px; height: 26px; border: 1px solid var(--border-hairline); cursor: pointer; padding: 0; } .wi-tegn i.m-tom { border: 1px solid var(--border-strong); }
+.m-kjoper { background: #2E9E6E !important; } .m-aktuell { background: #EFE3F7 !important; border: 2px solid #7A4FB0 !important; } .m-tom { background: var(--surface-card); }
+@media (max-width: 960px) { .wi-forslag > li { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); } }
+@media (max-width: 720px) { .wi-soketreff { grid-template-columns: minmax(0, 1fr); } .wi-notat textarea { font-size: 16px; } .wi-matrise td:first-child { min-width: 130px; } }
 @media (max-width: 960px) { .wi-omrader { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) {
   body.intern-app .topp-hoyre { justify-content: space-between; } .wi-meg select, .wi select, .wi-panel :is(input, select, textarea) { font-size: 16px !important; }

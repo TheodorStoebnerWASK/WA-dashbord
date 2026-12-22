@@ -4,9 +4,10 @@ import { useState } from 'react';
 import { Seksjon, Segment } from '../felles';
 import { FristListe } from './Oversikt';
 import { TilbudPanel, VLogo } from './Kunder';
+import { MulighetPanel } from './Salg';
 import { LenkeRader } from './Tjenester';
-import { INTERN_SEKTORER, PROSJEKT_FARGE, PROSJEKT_STATUS, sektorInfo, type InternSektor, type Lenke, type Leveranse, type Prosjekt, type ProsjektStatus, type Virksomhet } from '@/lib/intern/typer';
-import { datoKort, Felt, finnR, frister, ga, Handling, kr, Merke, Panel, Person, PersonValg, SektorMerke, til, timer, Tomt, useIntern, useMeg } from './felles';
+import { hoererTil, INTERN_SEKTORER, PROSJEKT_FARGE, PROSJEKT_STATUS, sektorInfo, type InternSektor, type Lenke, type Leveranse, type Prosjekt, type ProsjektStatus, type Virksomhet } from '@/lib/intern/typer';
+import { apneTilbud, type Salgslinje, datoKort, Felt, finnR, frister, ga, Handling, kr, Merke, Panel, Person, PersonValg, SektorMerke, til, timer, Tomt, useIntern, useMeg } from './felles';
 
 const neste = (p: Prosjekt) => p.leveranser.filter((l) => !l.ferdig).sort((a, b) => (a.dato || '9').localeCompare(b.dato || '9'))[0];
 
@@ -32,7 +33,7 @@ function Oppdrag() {
   return (
     <>
       <div className="wi-filtre"><Segment etikett="Status" verdi={vis} sett={setVis} valg={[{ id: 'aktive', navn: 'Pågående' }, { id: 'ferdig', navn: 'Avsluttede' }]} />
-        <Segment<InternSektor | ''> etikett="Satsingsområde" verdi={sektor} sett={setSektor} valg={[{ id: '', navn: 'Alle' }, ...INTERN_SEKTORER.filter((s) => d.sektorer.includes(s.id)).map((s) => ({ id: s.id, navn: s.kort }))]} /></div>
+        <Segment<InternSektor | ''> etikett="Fagområde" verdi={sektor} sett={setSektor} valg={[{ id: '', navn: 'Alle' }, ...INTERN_SEKTORER.filter((s) => d.sektorer.includes(s.id)).map((s) => ({ id: s.id, navn: s.kort }))]} /></div>
       {liste.length ? <div className="tabell-rull"><table className="pa-tabell klikkbar wi-tabell">
         <thead><tr><th>Prosjekt</th><th className="k-omrade">Område</th><th>Ansvarlig</th><th className="k-bred">Team</th><th>Neste leveranse</th><th>Status</th></tr></thead>
         <tbody>{liste.map((p) => { const n = neste(p); return (
@@ -49,16 +50,16 @@ function Oppdrag() {
 
 function Tilbud() {
   const { d } = useIntern();
-  const [v, setV] = useState<Virksomhet | null>(null);
-  const liste = d.virksomheter.filter((x) => x.fase === 'tilbud' || (x.tilbudsfrist && x.tilbudsfrist >= d.idag)).sort((a, b) => (a.tilbudsfrist || '9').localeCompare(b.tilbudsfrist || '9') || a.navn.localeCompare(b.navn, 'nb'));
-  const sum = liste.reduce((a, x) => a + (x.tilbudsverdi || 0), 0), uten = liste.filter((x) => x.tilbudsverdi == null).length;
-  if (!liste.length) return <Tomt>Ingen åpne tilbud. Virksomheter i fasen «Tilbud sendt» og med kommende tilbudsfrist vises her.</Tomt>;
+  const [apen, setApen] = useState<Salgslinje | null>(null);
+  const liste = apneTilbud(d).sort((a, b) => (a.frist || '9').localeCompare(b.frist || '9') || a.v.navn.localeCompare(b.v.navn, 'nb'));
+  const sum = liste.reduce((a, x) => a + (x.verdi || 0), 0), uten = liste.filter((x) => x.verdi == null).length;
+  if (!liste.length) return <Tomt>Ingen åpne tilbud. Salgsmuligheter og virksomheter i fasen «Tilbud sendt» eller med kommende tilbudsfrist vises her.</Tomt>;
   return (
     <>
       <div className="tabell-rull"><table className="pa-tabell wi-tabell"><thead><tr><th>Virksomhet</th><th>Område</th><th>Ansvarlig</th><th>Siste kontakt</th><th>Frist</th><th>Verdi</th><th></th></tr></thead>
-        <tbody>{liste.map((x) => <tr key={x.id}><td><span className="wi-navn"><VLogo v={x} /><a href={til('kunder', 'profil', x.id)}>{x.navn}</a></span></td><td><span className="wi-merker">{x.deler.map((y) => <SektorMerke key={y.sektor + y.nokkel} s={y.sektor} />)}</span></td><td><Person t={x.ansvarlige[0]} /></td><td>{datoKort(x.sistKontakt)}</td><td>{datoKort(x.tilbudsfrist)}</td><td className="tall">{x.tilbudsverdi != null ? kr(x.tilbudsverdi) : <span className="dempet">Ikke registrert</span>}</td><td><button className="lenkeknapp" onClick={() => setV(x)}>Rediger</button></td></tr>)}
+        <tbody>{liste.map((x) => <tr key={x.id}><td><span className="wi-navn"><VLogo v={x.v} /><span><a href={til('kunder', 'profil', x.v.id)}>{x.v.navn}</a>{x.m && <span className="dempet liten-tekst wi-linje">{x.tittel}</span>}</span></span></td><td><span className="wi-merker">{x.omrader.map((y) => <SektorMerke key={y} s={y} />)}</span></td><td><Person t={x.ansvarlig} /></td><td>{datoKort(x.v.sistKontakt)}</td><td>{datoKort(x.frist)}</td><td className="tall">{x.verdi != null ? kr(x.verdi) : <span className="dempet">Ikke registrert</span>}</td><td><button className="lenkeknapp" onClick={() => setApen(x)}>Rediger</button></td></tr>)}
           {sum > 0 && <tr className="wi-sum"><td colSpan={5}>Samlet{uten ? `, ${uten} uten verdi` : ''}</td><td className="tall">{kr(sum)}</td><td /></tr>}</tbody></table></div>
-      {v && <TilbudPanel v={v} lukk={() => setV(null)} />}
+      {apen && (apen.m ? <MulighetPanel v={apen.v} m={apen.m} lukk={() => setApen(null)} /> : <TilbudPanel v={apen.v} lukk={() => setApen(null)} />)}
     </>
   );
 }
@@ -71,7 +72,7 @@ function Leveranser() {
 function Profil({ p }: { p: Prosjekt }) {
   const { d, lagre, lagrer } = useIntern();
   const [rediger, setRediger] = useState(false);
-  const v = d.virksomheter.find((x) => x.id === p.kunde);
+  const v = d.virksomheter.find((x) => hoererTil(x, p.kunde));
   return (
     <>
       <p className="wi-tilbake"><a href={til('prosjekter')}>Alle oppdrag</a></p>
@@ -111,7 +112,7 @@ function ProsjektPanel({ p, kunde, lukk }: { p?: Prosjekt; kunde?: Virksomhet; l
         <div className="wi-skjema">
           <Felt etikett="Prosjekt" bred><input required autoFocus value={f.navn} onChange={(e) => setF({ ...f, navn: e.target.value })} /></Felt>
           <Felt etikett="Kunde" bred><select value={f.kunde} onChange={(e) => { const v = d.virksomheter.find((x) => x.id === e.target.value); setF({ ...f, kunde: v?.id || '', kundeNavn: v?.navn || '', sektor: f.sektor || v?.deler[0].sektor || '', ansvarlig: f.ansvarlig || finnR(d.radgivere, v?.ansvarlige[0])?.id || '' }); }}><option value="">Internt prosjekt eller ikke i registeret</option>{f.kunde && !valgtKunde && <option value={f.kunde}>{f.kundeNavn}</option>}{d.virksomheter.map((v) => <option key={v.id} value={v.id}>{v.navn}</option>)}</select></Felt>
-          <Felt etikett="Satsingsområde"><select required value={f.sektor} onChange={(e) => setF({ ...f, sektor: e.target.value as InternSektor })}><option value="">Velg</option>{d.sektorer.map((s) => <option key={s} value={s}>{sektorInfo(s)!.navn}</option>)}</select></Felt>
+          <Felt etikett="Fagområde"><select required value={f.sektor} onChange={(e) => setF({ ...f, sektor: e.target.value as InternSektor })}><option value="">Velg</option>{d.sektorer.map((s) => <option key={s} value={s}>{sektorInfo(s)!.navn}</option>)}</select></Felt>
           <Felt etikett="Ansvarlig rådgiver"><PersonValg verdi={f.ansvarlig} sett={(x) => setF({ ...f, ansvarlig: x })} /></Felt>
           <Felt etikett="Start"><input type="date" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} /></Felt>
           <Felt etikett="Slutt"><input type="date" min={f.start || undefined} value={f.slutt} onChange={(e) => setF({ ...f, slutt: e.target.value })} /></Felt>
