@@ -1,7 +1,7 @@
 'use client';
 // WA Helse: profil for en politiker. Verv over tid, temaer, spørsmål, forslag, saksordførerskap og debattinnlegg, med søk.
 import { useEffect, useMemo, useState } from 'react';
-import { useData, Portrett, PartiMerke, Segment } from '../../felles';
+import { useData, Portrett, PartiMerke, Segment, Stat } from '../../felles';
 import { useLat } from '../Innspill';
 import { S, api } from '@/lib/sektor';
 import { datoKort } from '@/lib/analyse';
@@ -88,10 +88,10 @@ export function PolitikerPanel({ id, lukk }: { id: string; lukk: () => void }) {
         {per && partiI(data, id, per.id) !== p.parti && partiI(data, id, per.id) && <p className="dempet liten-tekst">I {per.navn} representerte {p.navn} {PARTIER[partiI(data, id, per.id)!]?.navn}.</p>}
 
         <div className="stats kompakt">
-          <button className="stat klikkbar" onClick={() => setFane('sporsmal')}><div className="stat-tall">{sp.length}</div><div className="stat-etikett">spørsmål</div></button>
-          <button className="stat klikkbar" onClick={() => setFane('forslag')}><div className="stat-tall">{fo.length}</div><div className="stat-etikett">forslag</div></button>
-          <button className="stat klikkbar" onClick={() => setFane('ordforer')}><div className="stat-tall">{so.length}</div><div className="stat-etikett">saksordfører</div></button>
-          <button className="stat klikkbar" onClick={() => setFane('innlegg')}><div className="stat-tall">{deb ? innlegg.length : '…'}</div><div className="stat-etikett">debattinnlegg</div></button>
+          <Stat tall={sp.length} etikett="spørsmål" onClick={() => setFane('sporsmal')} />
+          <Stat tall={fo.length} etikett="forslag" onClick={() => setFane('forslag')} />
+          <Stat tall={so.length} etikett="saksordfører" onClick={() => setFane('ordforer')} />
+          <Stat tall={deb ? innlegg.length : '…'} etikett="debattinnlegg" onClick={() => setFane('innlegg')} />
         </div>
         <p className="dempet liten-tekst">Gjelder {S().id === 'helse' ? 'helsesakene' : `sakene i ${S().navn}`} i dataene. Aktivitet er ikke det samme som innflytelse.</p>
         {temaer.length > 0 && <p className="tema-rad">{temaer.map(([t, n]) => <button key={t} className="tema-merke" onClick={() => { lukk(); visTema(t); }}>{temaNavn(t)} {n}</button>)}</p>}

@@ -1,6 +1,7 @@
 'use client';
 // WA Public Affairs › Oversikt › Sammendrag: inngangssiden. Et raskt bilde av den politiske situasjonen og det som
 // skjer fremover, uten å gjengi alt innholdet fra de andre fanene.
+import { TittelIkon } from '../../../Ikon';
 import { useEffect, useMemo, useState } from 'react';
 import { ByggFlertall } from '../ByggFlertall';
 import { useData, Seksjon, Stat, Segment, PartiMerke } from '../../../felles';
@@ -60,7 +61,7 @@ export function PaSammendrag() {
 function SisteMaling() {
   const { d, feil } = useMalinger();
   const [vis, setVis] = useState<'siste' | 'snitt'>('siste');
-  if (!d?.malinger?.length) return <section className="pa-kort"><h3 className="pa-kort-tittel">Meningsmålinger</h3><p className="tomt">{feil ? 'Kunne ikke laste målingene.' : 'Laster …'}</p></section>;
+  if (!d?.malinger?.length) return <section className="pa-kort"><h3 className="pa-kort-tittel"><TittelIkon t="Meningsmålinger" />Meningsmålinger</h3><p className="tomt">{feil ? 'Kunne ikke laste målingene.' : 'Laster …'}</p></section>;
   const ms = [...d.malinger].sort((a, b) => a.d.localeCompare(b.d));
   const siste = ms[ms.length - 1];
   // Forrige sammenlignbare måling: samme byrå (og oppdragsgiver når den finnes)
@@ -83,7 +84,7 @@ function SisteMaling() {
   return (
     <section className="pa-kort">
       <div className="pa-kort-hode">
-        <h3 className="pa-kort-tittel">Meningsmålinger</h3>
+        <h3 className="pa-kort-tittel"><TittelIkon t="Meningsmålinger" />Meningsmålinger</h3>
         <a className="lenkeknapp" href="#opinion/msammendrag">Målinger</a>
       </div>
       {snitt && <Segment verdi={vis} sett={setVis} etikett="Måling eller snitt" valg={[{ id: 'siste', navn: 'Siste måling' }, { id: 'snitt', navn: `Snitt ${mndNavn(snitt.mnd)}` }]} />}
@@ -152,7 +153,7 @@ function Sammensetning() {
   return (
     <section className="pa-kort">
       <div className="pa-kort-hode">
-        <h3 className="pa-kort-tittel">Stortingets sammensetning</h3>
+        <h3 className="pa-kort-tittel"><TittelIkon t="Stortingets sammensetning" />Stortingets sammensetning</h3>
         <a className="lenkeknapp" href="#opinion/mmandat">Mandater og flertall</a>
       </div>
       {beregnet && <Segment verdi={vis} sett={setVis} valg={[{ id: 'faktisk', navn: 'Faktisk' }, { id: 'beregnet', navn: `Beregnet (${mndNavn(beregnet.mnd)})` }]} />}
@@ -174,13 +175,13 @@ export function FaktiskOgBeregnet() {
   return (
     <div className="rutenett-2">
       <section className="pa-kort">
-        <div className="pa-kort-hode"><h3 className="pa-kort-tittel">Faktisk mandatfordeling</h3></div>
+        <div className="pa-kort-hode"><h3 className="pa-kort-tittel"><TittelIkon t="Faktisk mandatfordeling" />Faktisk mandatfordeling</h3></div>
         <Halvsirkel mandater={faktisk} regjering={regjering} />
         <p className="liten-tekst sammensetning-tekst">Representantene på Stortinget nå. {linje(faktisk)}</p>
         <details className="bf-apne"><summary>Bygg et flertall</summary><ByggFlertall mandater={faktisk} start={[...regjering]} /></details>
       </section>
       <section className="pa-kort">
-        <div className="pa-kort-hode"><h3 className="pa-kort-tittel">Beregnet fra målingene{beregnet ? ` (${mndNavn(beregnet.mnd)})` : ''}</h3></div>
+        <div className="pa-kort-hode"><h3 className="pa-kort-tittel"><TittelIkon t="Beregnet fra målingene" />Beregnet fra målingene{beregnet ? ` (${mndNavn(beregnet.mnd)})` : ''}</h3></div>
         {beregnet ? <><Halvsirkel mandater={beregnet.m} regjering={regjering} /><p className="liten-tekst sammensetning-tekst">Poll of polls sin beregning fra månedssnittet. {linje(beregnet.m)}</p><details className="bf-apne"><summary>Bygg et flertall</summary><ByggFlertall mandater={beregnet.m} start={[...regjering]} /></details></> : <p className="dempet">Henter målingene …</p>}
       </section>
     </div>

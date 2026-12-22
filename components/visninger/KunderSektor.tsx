@@ -212,7 +212,6 @@ function SalgRad({ x, nr }: { x: Signaler; nr: number }) {
     <li>
       <div className="salg-hode">
         <span className="nr">{nr}</span>
-        <Logo s={x.s} />
         <div>
           <SelskapNavn s={x.s} status={k?.status} />
           <div className="salg-grunner">{x.grunner.map((g) => <span key={g} className="tema-merke">{g}</span>)}</div>

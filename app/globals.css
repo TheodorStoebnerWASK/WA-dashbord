@@ -50,7 +50,7 @@ code { font-size: 0.9em; background: var(--surface-sunken); border: 1px solid va
 .rad { display: flex; gap: var(--space-3); align-items: center; }
 
 /* Sperret versal – designsystemets mest gjentatte element */
-.eyebrow, .type, .stat-etikett, .faner button, .kalender time, .rolle, .graf-verktoy button, .knapp, .lenkeknapp, .tall-etikett {
+.eyebrow, .type, .faner button, .kalender time, .rolle, .graf-verktoy button, .knapp, .lenkeknapp, .tall-etikett {
   font: var(--type-eyebrow);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
@@ -133,16 +133,19 @@ aside .seksjon-hode h2 { font-size: 24px; }
 .infoboks.bred { margin-bottom: var(--space-5); }
 
 /* --- Nøkkeltall (som nettsidens .tall) ------------------------------------- */
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); border-top: 1px solid var(--border-strong); border-bottom: 1px solid var(--border-hairline); margin-bottom: var(--space-7); }
-.stat { background: none; border: 0; padding: var(--space-5) var(--space-5) var(--space-5) 0; text-align: left; color: inherit; }
-.stat + .stat { border-left: 1px solid var(--border-hairline); padding-left: var(--space-5); }
-.stat.klikkbar { transition: var(--transition-ui); }
-.stat.klikkbar:hover .stat-tall { color: var(--wa-blue-deep); }
-.stat-tall { font: var(--type-display-2); font-size: clamp(40px, 4vw, 56px); letter-spacing: var(--tracking-display); color: var(--text-primary); line-height: 1; transition: var(--transition-ui); }
-.stat-etikett { margin-top: var(--space-3); color: var(--text-secondary); }
-.stat-hint { margin-top: var(--space-1); font: var(--type-body-sm); color: var(--text-muted); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-3); margin-bottom: var(--space-7); }
+.stat { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: center; column-gap: 12px; background: var(--surface-card); border: 1px solid var(--border-subtle); border-top: 4px solid; padding: var(--space-4); text-align: left; color: inherit; transition: var(--transition-ui); }
+.stat.klikkbar { cursor: pointer; }
+.stat.klikkbar:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); transform: translateY(-1px); }
+.stat-tall { font: var(--type-display-2); font-size: 38px; letter-spacing: var(--tracking-display); color: var(--text-primary); line-height: 1; }
+.stat-etikett { grid-column: 1 / -1; margin-top: var(--space-3); font-weight: 500; color: var(--text-primary); }
+.stat-hint { grid-column: 1 / -1; margin-top: 2px; font: var(--type-body-sm); color: var(--text-muted); }
 .stats.kompakt { margin-bottom: var(--space-5); }
-.stats.kompakt .stat-tall { font-size: 34px; }
+.stats.kompakt .stat { padding: var(--space-3) var(--space-4); }
+.stats.kompakt .stat-tall { font-size: 28px; }
+.stats.kompakt .stat-etikett { margin-top: var(--space-2); }
+.med-seksjonsikon { display: flex; align-items: center; gap: 10px; }
+.seksjonsikon { display: inline-flex; flex: none; }
 
 /* --- Grafer ------------------------------------------------------------------ */
 .graf { position: relative; margin: 0 0 var(--space-5); background: var(--surface-card); border: 1px solid var(--border-hairline); padding: var(--space-5) var(--space-5) var(--space-4); min-width: 0; }
@@ -290,8 +293,11 @@ aside .seksjon-hode h2 { font-size: 24px; }
   .faner-indre { gap: 0 var(--space-4); }
   .element { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .element-meta { flex-direction: row; flex-wrap: wrap; gap: 10px; }
-  .stat + .stat { border-left: 0; padding-left: 0; }
-  .stat { border-bottom: 1px solid var(--border-hairline); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats .stat { padding: var(--space-3); column-gap: 8px; }
+  .stats .stat .stat-tall { font-size: 26px; }
+  .stats .stat .pol-ikonflis { width: 30px !important; height: 30px !important; }
+  .faner .pol-ikon { display: none; }
   .panel { padding: var(--space-5) var(--space-4) var(--space-7); }
   .panel .element { grid-template-columns: minmax(0, 1fr); }
   .graf { padding: var(--space-4) var(--space-3) var(--space-3); }
@@ -921,7 +927,6 @@ button.topp-produkt:hover .pil { color: var(--text-primary); }
 /* Faktabokser: lange etiketter (ADMINISTRASJONSSENTER) brytes i stedet for å flyte inn i neste boks */
 .stat { min-width: 0; }
 .stat-etikett, .stat-tall { overflow-wrap: anywhere; hyphens: auto; }
-.stats.seks .stat-etikett { letter-spacing: 0.06em; }
 .graf-periode { display: flex; justify-content: flex-end; margin: var(--space-5) 0 calc(-1 * var(--space-2)); }
 @media (max-width: 700px) { .graf-periode { justify-content: flex-start; overflow-x: auto; } }
 
@@ -978,10 +983,6 @@ button.topp-produkt:hover .pil { color: var(--text-primary); }
 .moterangering .tall small { display: block; font-family: var(--font-sans, inherit); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted, #8a877f); }
 .moterangering li { grid-template-columns: 28px 56px minmax(180px, 300px) 1fr 64px; }
 .flere-faerre { display: flex; gap: var(--space-4); margin-top: var(--space-2); }
-/* Salgsforsiden: blå tall, og alle tallene på samme høyde også når boksen er en knapp */
-.salg-stats .stat { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; }
-.salg-stats .stat-tall { color: #3D99C7; }
-.salg-stats .stat.klikkbar:hover .stat-tall { color: var(--wa-blue-deep); }
 
 /* Grafer med datatype (Velgerne og Målinger): hva slags tall det er, og kilde/merknad under grafen */
 .datatype { display: inline-block; font: 500 10px/1 var(--font-sans, 'DM Sans', sans-serif); letter-spacing: .08em; text-transform: uppercase; padding: 4px 6px; margin-bottom: 6px; border: 1px solid currentColor; border-radius: 2px; color: #4A4843; }
@@ -1566,7 +1567,6 @@ details.laer[open] > summary::before { content: '−'; }
 .profil-panel .tema-rad { display: flex; flex-wrap: wrap; gap: 6px; }
 .profil-panel .kilde-merke.kilde-kilde { color: #1F7A52; }
 /* Klikkbare nøkkeltall (knapper) skal toppjusteres som de vanlige, og fristlista skal ha typen på egen linje */
-.helse button.stat { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
 .helse .kal-kort-rad .eyebrow { display: block; margin-bottom: 2px; }
 /* Selskapsregisteret: kontaktperson og ansvarlig rett i tabellen */
 .register .kontakt-celle { white-space: nowrap; }
@@ -1590,9 +1590,6 @@ details.laer[open] > summary::before { content: '−'; }
 .hoved.pa-fane .seksjon-hode { margin-bottom: var(--space-3); padding-bottom: var(--space-2); }
 .hoved.pa-fane .seksjon-hode h2 { font-size: clamp(20px, 1.6vw, 24px); }
 .hoved.pa-fane .stats { margin-bottom: var(--space-5); }
-.hoved.pa-fane .stat-tall { font-size: clamp(30px, 3vw, 42px); }
-.hoved.pa-fane .stat.klikkbar { cursor: pointer; }
-.hoved.pa-fane .stat.klikkbar:hover .stat-etikett { text-decoration: underline; text-underline-offset: 3px; }
 .hoved.pa-fane .graf { padding: var(--space-4); margin-bottom: var(--space-4); }
 .hoved.pa-fane .graf-hode h3 { font-size: 17px; }
 .hoved.pa-fane .visning-intro { margin-bottom: var(--space-4); }
@@ -1764,7 +1761,7 @@ a.pa-kal-tittel:hover { text-decoration: underline; }
 @media (max-width: 1000px) { .pa-nyhet-oppsett { grid-template-columns: minmax(0, 1fr); } }
 .pa-kal-kompakt a, .pa-kal-kompakt .pa-kal-rad > span:last-child > span:last-child { font: var(--type-body-sm); color: var(--text-primary); line-height: 1.35; }
 .pa-prosess-tittel, .pa-utv-tittel, .pa-nyhet-tittel, .pa-kal-tittel, .pa-kal-kompakt a { border-bottom: 0; }
-@media (max-width: 600px) { .hoved.pa-fane .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hoved.pa-fane .stat:nth-child(odd) { border-left: 0; padding-left: 0; } }
+@media (max-width: 600px) { .hoved.pa-fane .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- PA › Regjeringen ---------- */
 .nowrap { white-space: nowrap; }
@@ -1974,8 +1971,6 @@ a.pa-kal-tittel:hover { text-decoration: underline; }
 .velgere .graf-verktoy, .velgere .graf-eksport, .maling-forside .graf-verktoy, .maling-forside .graf-eksport { flex-shrink: 0; white-space: nowrap; }
 @media (max-width: 640px) {
   .velger-nokkel { display: grid !important; grid-template-columns: 1fr 1fr; }
-  .velger-nokkel .stat { padding: var(--space-3) var(--space-2) !important; border-left: 0 !important; }
-  .velger-nokkel .stat-tall { font-size: 26px; }
 }
 
 /* ---------- WA Public Affairs › Overvåking ---------- */
@@ -3021,13 +3016,6 @@ body.pa-app .rd-prosess-felt dt { font-weight: 600; color: var(--text-primary); 
 
 /* ---------- Politikk › Oversikt: farger, ikoner og bilder ---------- */
 .pol-ikonflis { display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; flex: none; }
-.pol-tall { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-3); margin-bottom: var(--space-7); }
-.pol-tallflis { display: grid; grid-template-columns: auto 1fr; align-content: start; column-gap: 12px; align-items: center; text-align: left; background: var(--surface-card); border: 1px solid var(--border-subtle); border-top: 4px solid; padding: var(--space-4); color: inherit; cursor: pointer; transition: var(--transition-ui); }
-.pol-tallflis:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); transform: translateY(-1px); }
-.pol-tallflis .pol-ikonflis { grid-row: 1 / span 1; }
-.pol-tallflis-tall { font: var(--type-display-2); font-size: 40px; line-height: 1; letter-spacing: var(--tracking-display); }
-.pol-tallflis-etikett { grid-column: 1 / -1; margin-top: var(--space-3); color: var(--text-primary); font-weight: 500; }
-.pol-tallflis-hint { grid-column: 1 / -1; font: var(--type-body-sm); color: var(--text-muted); }
 .helse .viktig-kort--bilde { display: grid; grid-template-columns: 56px 1fr; gap: var(--space-4); border-left: 4px solid; }
 .avsender-bilde { position: relative; width: 56px; height: 56px; display: block; }
 .avsender-bilde > img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: center top; display: block; }
@@ -3047,3 +3035,14 @@ body.pa-app .rd-prosess-felt dt { font-weight: 600; color: var(--text-primary); 
 .helse .kal-kort-dato b { font-size: 20px; font-weight: 700; }
 .helse .kal-kort-dato small { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; }
 .helse .kal-kort-dato.omtrentlig { background: none; border: 1px dashed var(--kf, var(--border-strong)); }
+.temakort-navn.med-ikon, .pa-omrade-navn.med-ikon, .pa-sektor-navn.med-ikon { min-width: 0; max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
+.pa-sektor-navn.med-ikon { gap: 8px; margin-bottom: 4px; }
+.salg-liste { list-style: none; margin: 0; padding: 0; }
+.salg-liste > li { padding: var(--space-3) 0; border-bottom: 1px solid var(--border-hairline); }
+.salg-hode { display: grid; grid-template-columns: 24px 1fr auto; gap: var(--space-3); align-items: start; }
+.salg-hode .nr { color: var(--text-muted); padding-top: 4px; }
+.salg-grunner { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.faner button .pol-ikon { display: inline-block; vertical-align: -3px; margin-right: 6px; opacity: .75; }
+.faner button.på .pol-ikon { color: var(--wa-blue-deep); opacity: 1; }
+.pa-omrade-navn.med-ikon, .temakort-navn.med-ikon { gap: 10px; }
+.pa-kort-tittel .seksjonsikon { vertical-align: -3px; margin-right: 8px; }

@@ -1,6 +1,7 @@
 'use client';
 // Publiseringer: hele arkivet og den løpende strømmen fra regjeringen.no. Bred strøm med statsrådens portrett ved hver sak; analysen ligger i et sammenleggbart panel.
 // Høringer og utredninger har egne sider; her lenkes det videre.
+import { TittelIkon } from '../../../Ikon';
 import { useMemo, useState } from 'react';
 import { useData, Segment } from '../../../felles';
 import { Graf } from '../../../Graf';
@@ -94,7 +95,7 @@ export function Publiseringer() {
             <Graf spec={tidSpec} />
             <Graf spec={depSpec} />
             <section className="pa-kort">
-              <h3 className="pa-kort-tittel">Politikkområder med økende aktivitet</h3>
+              <h3 className="pa-kort-tittel"><TittelIkon t="Politikkområder med økende aktivitet" />Politikkområder med økende aktivitet</h3>
               <p className="dempet liten-tekst">Vesentlige saker siste 90 dager mot de 90 dagene før.</p>
               {okning.length ? (
                 <table className="tabell kompakt">

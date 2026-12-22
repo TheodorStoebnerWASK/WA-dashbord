@@ -5,6 +5,7 @@
 import { api } from '@/lib/sektor';
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Seksjon, Segment, Stat, useUnderside } from '../../../felles';
+import { IkonFlis, temaStil } from '../../../Ikon';
 import { Graf } from '../../../Graf';
 import { Logo } from '../../Marked';
 import { KundeFelt, MoteDager, Notater, useKunder, STATUS_NAVN, STATUS_FARGE } from '../../kunder';
@@ -117,10 +118,10 @@ function Inngang({ d, velg }: { d: Oversikt; velg: (id: string) => void }) {
         <div className="pa-sektor-rutenett">
           {[...d.sektorer].sort((a, b) => b.omsetning - a.omsetning).map((s) => (
             <button key={s.id} className="pa-sektor-kort" onClick={() => velg(s.id)}>
-              <span className="pa-sektor-navn">{s.navn}</span>
+              <span className="pa-sektor-navn med-ikon"><IkonFlis {...temaStil(s.navn)} str={28} />{s.navn}</span>
               <span className="pa-sektor-tall"><b>{tall(s.antall)}</b> virksomheter</span>
               <span className="pa-sektor-tall dempet">{kr(s.omsetning)} kr · {tall(s.ansatte)} ansatte</span>
-              <i className="pa-sektor-stav" style={{ width: `${Math.max(2, (s.omsetning / Math.max(...d.sektorer.map((x) => x.omsetning), 1)) * 100)}%` }} />
+              <i className="pa-sektor-stav" style={{ background: temaStil(s.navn).farge, width: `${Math.max(2, (s.omsetning / Math.max(...d.sektorer.map((x) => x.omsetning), 1)) * 100)}%` }} />
             </button>
           ))}
         </div>

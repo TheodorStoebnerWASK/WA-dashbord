@@ -3,6 +3,7 @@
 // (samme saker, KI-analyser og saksprofil), avgrenset til maritime saker på serveren (/api/maritim/radar).
 // Selskapsutvikling (kommersielle hendelser) og eksempler på virksomheter kommer fra vanlige regler (lib/maritim).
 // Ingen virksomheter kontaktes eller overføres automatisk til aktiv salgsoppfølging.
+import { IkonFlis, temaStil } from '../../Ikon';
 import { useEffect, useMemo, useState } from 'react';
 import { Metode } from '@/components/Metode';
 import { Seksjon, Segment, useUnderside } from '../../felles';
@@ -315,9 +316,9 @@ function Radar2027({ r }: { r: MTilstand }) {
   return (
     <Seksjon tittel="Politisk radar 2027">
       <ul className="ms-prosesser">{l.map((p) => (
-        <li key={p.id} className="ms-prosess">
+        <li key={p.id} className="ms-prosess" style={{ borderTop: `4px solid ${temaStil(p.navn).farge}` }}>
           <p className="ms-etikett">{p.ansvarlig || 'Fast overvåking'}{p.sist ? ` · siste treff ${dato(p.sist)}` : ' · ingen treff ennå'}</p>
-          <h3>{p.navn}</h3>
+          <h3 className="med-ikon"><IkonFlis {...temaStil(p.navn)} str={36} />{p.navn}</h3>
           <p className="liten-tekst">{p.bakgrunn}</p>
           <p className="liten-tekst"><b>Rådgivningsinngang:</b> {p.inngang}</p>
           {p.treff.length > 0 && <details className="ks-detaljer"><summary>Treff ({p.antall})</summary>

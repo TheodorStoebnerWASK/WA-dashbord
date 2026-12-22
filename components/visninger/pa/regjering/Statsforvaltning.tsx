@@ -1,6 +1,7 @@
 'use client';
 // Statsforvaltningen: hvordan staten er organisert. Alle statlige virksomheter fra Enhetsregisteret, organisasjonskart og
 // offisiell tilknytningsform fra Forvaltningsdatabasen, budsjett fra statsregnskapet (DFØ) og publiseringer fra regjeringen.no.
+import { TittelIkon } from '../../../Ikon';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useData, Seksjon, Stat, Segment, useUnderside } from '../../../felles';
 import { Graf } from '../../../Graf';
@@ -305,22 +306,22 @@ function Omrade({ liste }: { liste: Virk[] }) {
       </div>
       <div className="ansvar-rutenett">
         <section className="pa-kort">
-          <h3 className="pa-kort-tittel">Departementer ({deper.length})</h3>
+          <h3 className="pa-kort-tittel"><TittelIkon t="Departementer" />Departementer ({deper.length})</h3>
           {deper.length ? <ul className="reg-virk-liste">{deper.map((d) => <li key={d.nokkel}><a href={`#regjering/etater/${d.nokkel}`}>{d.rent}</a>{d.rolle && <span className="dempet liten-tekst"> {d.rolle}</span>}</li>)}</ul> : <p className="tomt">Ingen departementer nevner fagområdet i ansvarsbeskrivelsen.</p>}
           <p className="dempet liten-tekst">Kilde: departementenes ansvarsbeskrivelse (regjeringen.no){ordRx ? '' : ' og dashbordets kobling mellom departement og politikkområde'}.</p>
         </section>
         <section className="pa-kort">
-          <h3 className="pa-kort-tittel">Politisk ledelse ({personer.length})</h3>
+          <h3 className="pa-kort-tittel"><TittelIkon t="Politisk ledelse" />Politisk ledelse ({personer.length})</h3>
           {personer.length ? <ul className="reg-virk-liste">{personer.slice(0, 12).map((p) => <li key={p.navn + p.rolle}><a href={`#regjering/rledelse/${slug(p.navn)}`}>{p.navn}</a> <span className="dempet liten-tekst">{p.rolle}</span></li>)}</ul> : <p className="tomt">Ingen.</p>}
           <p className="dempet liten-tekst">Kilde: regjeringen.no. Statsråder og statssekretærer i departementene over.</p>
         </section>
         <section className="pa-kort">
-          <h3 className="pa-kort-tittel">Avdelinger i departementene ({avdelinger.length})</h3>
+          <h3 className="pa-kort-tittel"><TittelIkon t="Avdelinger i departementene" />Avdelinger i departementene ({avdelinger.length})</h3>
           {avdelinger.length ? <ul className="reg-virk-liste">{avdelinger.slice(0, 25).map((a, i) => <li key={i}>{a.n} <span className="dempet liten-tekst">{a.dep.kort}</span></li>)}</ul> : <p className="tomt">{fdb?.oppdatert ? 'Ingen avdelinger med dette i navnet.' : 'Avdelingene hentes fra Forvaltningsdatabasen.'}</p>}
           <p className="dempet liten-tekst">Kilde: Forvaltningsdatabasen (Sikt). Søket gjelder avdelingsnavnet.</p>
         </section>
         <section className="pa-kort">
-          <h3 className="pa-kort-tittel">Direktorater og tilsyn ({direktorater.length})</h3>
+          <h3 className="pa-kort-tittel"><TittelIkon t="Direktorater og tilsyn" />Direktorater og tilsyn ({direktorater.length})</h3>
           {direktorater.length ? <Virkliste l={direktorater} /> : <p className="tomt">Ingen.</p>}
           <p className="dempet liten-tekst">Kilde: Enhetsregisteret og Forvaltningsdatabasen (navn, næring og COFOG-område).</p>
         </section>

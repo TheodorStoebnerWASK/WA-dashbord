@@ -1,6 +1,7 @@
 'use client';
 // Utredninger og strategier: hvilke prosesser som pågår og hvordan de utvikler seg. Status og oppfølging bygger bare på
 // dokumenterte koblinger (dokumentnummer i senere dokumenter eller Stortingets saker), aldri på antakelser.
+import { TittelIkon } from '../../../Ikon';
 import { useEffect, useMemo, useState } from 'react';
 import { useData, Segment } from '../../../felles';
 import type { Element } from '@/lib/types';
@@ -242,9 +243,9 @@ function UtvalgListe({ utvalg }: { utvalg: Utvalg[] }) {
   );
   return (
     <>
-      <h3 className="pa-kort-tittel">Oppnevnt, uten dokumentert leveranse ({pagar.length})</h3>
+      <h3 className="pa-kort-tittel"><TittelIkon t="Oppnevnt, uten dokumentert leveranse" />Oppnevnt, uten dokumentert leveranse ({pagar.length})</h3>
       {pagar.length ? <Tabell l={pagar} /> : <p className="tomt">Ingen.</p>}
-      <h3 className="pa-kort-tittel" style={{ marginTop: 20 }}>Levert ({levert.length})</h3>
+      <h3 className="pa-kort-tittel" style={{ marginTop: 20 }}><TittelIkon t="Levert" />Levert ({levert.length})</h3>
       {levert.length ? <Tabell l={levert} /> : <p className="tomt">Ingen.</p>}
       <p className="dempet liten-tekst">Bygger på departementenes nyheter om oppnevning og overlevering, som bare går noen måneder tilbake for departementer som publiserer mye. Utvalg oppnevnt før det er bare med hvis leveransen er omtalt.</p>
     </>

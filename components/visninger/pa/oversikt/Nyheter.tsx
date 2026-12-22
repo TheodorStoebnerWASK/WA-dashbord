@@ -3,6 +3,7 @@
 // Medieanalysen ligger i et sammenleggbart panel.
 // Mediene er lagt til på ulike tidspunkter. Uker der ikke alle mediene var med, markeres, og sammenligninger over tid
 // bruker bare medier som var med i hele perioden, slik at manglende data ikke ser ut som manglende medieomtale.
+import { TittelIkon } from '../../../Ikon';
 import { useMemo, useState } from 'react';
 import { useData, Segment } from '../../../felles';
 import { Graf } from '../../../Graf';
@@ -179,7 +180,7 @@ export function PaNyheter() {
         </section>
         <aside className="pa-nyheter-side">
           <section className="pa-kort">
-            <h3 className="pa-kort-tittel">Mest omtalt</h3>
+            <h3 className="pa-kort-tittel"><TittelIkon t="Mest omtalt" />Mest omtalt</h3>
             <p className="dempet liten-tekst">Artikler siste {periode} dager i utvalget. Klikk for å filtrere.</p>
             {topp.length === 0 ? <p className="tomt">Ingen artikler med politikkområde.</p> : (
               <ul className="pa-toppliste">
@@ -196,7 +197,7 @@ export function PaNyheter() {
             )}
           </section>
           <section className="pa-kort">
-            <h3 className="pa-kort-tittel">Økende oppmerksomhet</h3>
+            <h3 className="pa-kort-tittel"><TittelIkon t="Økende oppmerksomhet" />Økende oppmerksomhet</h3>
             <p className="dempet liten-tekst">Siste {okning.n} dager mot de {okning.n} dagene før. Bare medier som var med i begge periodene ({okning.med.length} av {aktiveKilder.length}).</p>
             {okning.med.length === 0 ? <p className="tomt">For kort datagrunnlag ennå. De fleste mediene ble lagt til i november og desember 2026.</p>
               : okning.rader.length === 0 ? <p className="tomt">Ingen politikkområder med tydelig økning (minst 3 artikler).</p> : (
@@ -209,7 +210,7 @@ export function PaNyheter() {
             )}
           </section>
           <section className="pa-kort">
-            <h3 className="pa-kort-tittel">Mest aktive medier</h3>
+            <h3 className="pa-kort-tittel"><TittelIkon t="Mest aktive medier" />Mest aktive medier</h3>
             <ul className="pa-toppliste pa-toppliste--medier">
               {medieTopp.map(([id, n]) => (
                 <li key={id}><span className="pa-toppliste-navn"><i className="prikk" style={{ background: kildeFarge(id, kilder) }} />{navnAv(id)}</span><span className="pa-toppliste-tall">{n}</span>

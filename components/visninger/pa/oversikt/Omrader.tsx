@@ -3,6 +3,7 @@
 // side per område med underkategorier, saker, høringer, aktører og utvikling over tid.
 import { useMemo } from 'react';
 import { useData, Seksjon, PersonLenke, useUnderside } from '../../../felles';
+import { IkonFlis, temaStil } from '../../../Ikon';
 import { Graf } from '../../../Graf';
 import { maneder, mndNavn } from '@/lib/analyse';
 import { SPORSMAL_TYPER, type Element } from '@/lib/types';
@@ -44,7 +45,7 @@ function OmradeRutenett({ apne }: { apne: (id: string) => void }) {
       <div className="pa-omrade-rutenett">
         {kort.map(({ k, prosesser, horinger, nye }) => (
           <button key={k.id} className="pa-omrade-kort" style={{ ['--kf' as string]: k.farge }} onClick={() => apne(k.id)}>
-            <span className="pa-omrade-navn">{k.navn}</span>
+            <span className="pa-omrade-navn med-ikon"><IkonFlis ikon={temaStil(k.navn).ikon} farge={k.farge || temaStil(k.navn).farge} str={34} />{k.navn}</span>
             <span className="pa-omrade-tall"><b>{prosesser}</b> <span className="dempet">saker til behandling</span></span>
             <span className="pa-omrade-store">{horinger} åpne innspillsfrister · {nye} nye forslag og høringer siste 30 dager</span>
           </button>

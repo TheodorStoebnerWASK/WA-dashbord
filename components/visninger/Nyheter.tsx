@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useData, Seksjon, Stat, Segment, Chips, KategoriMerke } from '../felles';
+import { NYHET_STIL } from '../Ikon';
 import { Graf } from '../Graf';
 import { useLat } from './Innspill';
 import { datoKort, ukeNokkel } from '@/lib/analyse';
@@ -130,15 +131,15 @@ function NyhetListe({ filter, ekstra, topp, enkel, tomt }: ListeValg = {}) {
   const endringValg = S().id !== 'pa' && <label className="bryter"><input type="checkbox" checked={kunEndring} onChange={(e) => setKunEndring(e.target.checked)} /> Kun store endringer</label>;
   const sokefelt = <input className="sokefelt nyhetssok" type="search" placeholder="Søk i nyhetene" value={sok} onChange={(e) => setSok(e.target.value)} />;
   const stats = S().id !== 'pa' && <div className="stats">
-    <Stat tall={siste7.length} etikett="saker siste 7 dager" />
+    <Stat tall={siste7.length} etikett="saker siste 7 dager" stil={NYHET_STIL} />
     {kilder.filter((k) => k.type === 'medie' && liste.some((n) => n.k === k.id)).map((k) => (
-      <Stat key={k.id} tall={siste7.filter((n) => n.k === k.id).length} etikett={`${k.navn} siste 7 dager`} />
+      <Stat key={k.id} tall={siste7.filter((n) => n.k === k.id).length} etikett={`${k.navn} siste 7 dager`} stil={NYHET_STIL} />
     ))}
     <Stat tall={siste7.filter((n) => n.se).length} etikett="store endringer siste 7 dager" />
   </div>;
   const flereAktive = valgte.length + (gruppe ? 1 : 0) + (kunEndring ? 1 : 0);
   const sakliste = (
-    <Seksjon tittel={`Saker (${utvalg.length})`}>
+    <Seksjon tittel={`Saker (${utvalg.length})`} stil={NYHET_STIL}>
       {utvalg.length === 0 && <p className="tomt">{tomt || 'Ingen saker i utvalget.'}</p>}
       <ul className="elementer">{utvalg.slice(0, antall).map((n) => <NyhetRad key={n.url} n={n} ekstra={ekstra?.(n)} />)}</ul>
       {antall < utvalg.length && <button className="knapp knapp-lys vis-flere" onClick={() => setAntall(antall + 80)}>Vis flere ({utvalg.length - antall} igjen)</button>}{antall > 40 && <button className="knapp knapp-lys vis-flere" onClick={() => setAntall(40)}>Vis færre</button>}

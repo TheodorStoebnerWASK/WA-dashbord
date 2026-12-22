@@ -1,8 +1,8 @@
 'use client';
 // Politikk › Oversikt: politikken akkurat nå (WA Helse, WA Maritim, WA Kritisk infrastruktur).
 import { useMemo, useState } from 'react';
-import { useData, Seksjon, Segment, Portrett } from '../../felles';
-import { Ikon, IkonFlis, PROSESS_STIL, typeStil } from './Ikon';
+import { useData, Seksjon, Segment, Portrett, Stat } from '../../felles';
+import { Ikon, IkonFlis, PROSESS_STIL, typeStil } from '../../Ikon';
 import { Metode } from '../../Metode';
 import { useLat } from '../Innspill';
 import { horingsfrist } from '../pa/regjering/felles';
@@ -65,11 +65,11 @@ export function PolOversikt() {
     <div className="pol-oversikt">
       <h2 className="side-tittel">{S().politikken} akkurat nå</h2>
 
-      <div className="pol-tall">
-        <TallFlis ikon="stjerne" farge={TYPE_FARGE.regjering} tall={tall.viktige.length} etikett="viktige saker siste 30 dager" hint="Strategier, utredninger, meldinger, lovforslag og høringer" onClick={() => gaTil('polalle', { type: 'viktige' })} />
-        <TallFlis ikon="mikrofon" farge={TYPE_FARGE.horing} tall={tall.horinger} etikett="pågående stortingshøringer" hint={`I ${S().komite.toLowerCase()}`} onClick={() => gaTil('kalender', { vis: 'horinger' })} />
-        <TallFlis ikon="storting" farge={TYPE_FARGE.sak} tall={tall.tilBeh.length} etikett="saker til behandling" hint={`I ${S().komite.toLowerCase()}`} onClick={() => gaTil('polalle', { type: 'sak', status: 'til' })} />
-        <TallFlis ikon="klokke" farge={TYPE_FARGE.sporsmal} tall={tall.frister.length} etikett="frister neste 30 dager" hint="Innspill, høringer og innstillinger" onClick={() => gaTil('kalender', { vis: 'frister' })} />
+      <div className="stats">
+        <Stat stil={{ ikon: 'stjerne', farge: TYPE_FARGE.regjering }} tall={tall.viktige.length} etikett="viktige saker siste 30 dager" hint="Strategier, utredninger, meldinger, lovforslag og høringer" onClick={() => gaTil('polalle', { type: 'viktige' })} />
+        <Stat stil={{ ikon: 'mikrofon', farge: TYPE_FARGE.horing }} tall={tall.horinger} etikett="pågående stortingshøringer" hint={`I ${S().komite.toLowerCase()}`} onClick={() => gaTil('kalender', { vis: 'horinger' })} />
+        <Stat stil={{ ikon: 'storting', farge: TYPE_FARGE.sak }} tall={tall.tilBeh.length} etikett="saker til behandling" hint={`I ${S().komite.toLowerCase()}`} onClick={() => gaTil('polalle', { type: 'sak', status: 'til' })} />
+        <Stat stil={{ ikon: 'klokke', farge: TYPE_FARGE.sporsmal }} tall={tall.frister.length} etikett="frister neste 30 dager" hint="Innspill, høringer og innstillinger" onClick={() => gaTil('kalender', { vis: 'frister' })} />
       </div>
 
       <div className="rutenett-sidepanel">
@@ -117,17 +117,6 @@ export function PolOversikt() {
         Pressemeldinger, rapporter og høringer om samme prosess slås sammen. Rutinemeldinger og presseinvitasjoner teller ikke.
       </Metode>
     </div>
-  );
-}
-
-function TallFlis({ ikon, farge, tall, etikett, hint, onClick }: { ikon: string; farge: string; tall: number; etikett: string; hint: string; onClick: () => void }) {
-  return (
-    <button className="pol-tallflis" style={{ borderTopColor: farge }} onClick={onClick}>
-      <IkonFlis ikon={ikon} farge={farge} str={36} />
-      <span className="pol-tallflis-tall">{tall}</span>
-      <span className="pol-tallflis-etikett">{etikett}</span>
-      <span className="pol-tallflis-hint">{hint}</span>
-    </button>
   );
 }
 

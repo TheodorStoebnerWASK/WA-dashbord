@@ -8,6 +8,7 @@ import { api } from '@/lib/sektor';
 import { Metode } from '@/components/Metode';
 import { useEffect, useMemo, useState } from 'react';
 import { Seksjon, Segment, useUnderside } from '../../../felles';
+import { IkonFlis, etikettStil } from '../../../Ikon';
 import { KATEGORINAVN, type Referansecase, type SakKorreksjon, type SelskapKategori } from '@/lib/radar/typer';
 import { MedRadar, SignalDetalj, gjorRadar, lastRadar, tilRadar, tilSak, navnPaa, type RKundeRad, type RSak, type RTilstand } from '../overvaking/radar/felles';
 import { MulighetRad, ProfilDetalj, RadarMuligheter } from '../overvaking/radar/Muligheter';
@@ -484,8 +485,8 @@ function Begreper({ n }: { n: { signaler: number; salg: number; kunder: number |
   return (
     <section className="ks-begreper" aria-label="Kunder og salg">
       {B.map((b) => (
-        <a key={b.t} className="ks-begrep" href={`#kunder/${b.fane}`}>
-          <span className="ks-begrep-hode"><b>{b.t}</b>{b.tall != null && <span className="ks-begrep-tall">{b.tall} <span className="dempet">{b.enhet}</span></span>}</span>
+        <a key={b.t} className="ks-begrep" style={{ borderTopColor: etikettStil(b.t).farge }} href={`#kunder/${b.fane}`}>
+          <span className="ks-begrep-hode"><b className="med-ikon"><IkonFlis {...etikettStil(b.t)} str={32} />{b.t}</b>{b.tall != null && <span className="ks-begrep-tall">{b.tall} <span className="dempet">{b.enhet}</span></span>}</span>
         </a>
       ))}
       {n.frister > 0 && <p className="ks-begrep-fase liten-tekst dempet">{n.frister} frister de neste 30 dagene.</p>}

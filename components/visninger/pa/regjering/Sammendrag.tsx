@@ -1,6 +1,7 @@
 'use client';
 // Regjeringen › Sammendrag: politiske prioriteringer, regulatoriske endringer og kommende beslutninger.
 // Nøkkeltall åpner riktig underfane med filter. Status og faser bygger bare på dokumenterte steg i kildene.
+import { TittelIkon } from '../../../Ikon';
 import { useMemo } from 'react';
 import { useData } from '../../../felles';
 import { FilterRad, useRegFilter, usePubliseringer, vesentlig, grupper, sokTreff, depTreff, depAvRss, datoKort, Laster, Kilde, dokNr, forsteSetning, forhandsvelg, type Pub } from './felles';
@@ -117,7 +118,7 @@ export function RegSammendrag() {
           <div className="pa-to-kolonner">
             <section className="pa-kort">
               <div className="pa-kort-hode">
-                <h3 className="pa-kort-tittel">Siste politiske utvikling</h3>
+                <h3 className="pa-kort-tittel"><TittelIkon t="Siste politiske utvikling" />Siste politiske utvikling</h3>
                 <button className="lenkeknapp" onClick={() => til('rpubliseringer', { status: 'v', periode: '30d', dep: f.dep, omrade: f.omrade, sok: f.sok })}>Se alle</button>
               </div>
               {siste.length ? (
@@ -141,7 +142,7 @@ export function RegSammendrag() {
             </section>
             <section className="pa-kort">
               <div className="pa-kort-hode">
-                <h3 className="pa-kort-tittel">Kommende frister</h3>
+                <h3 className="pa-kort-tittel"><TittelIkon t="Kommende frister" />Kommende frister</h3>
                 <a className="lenkeknapp" href="#regjering/rhoringer">Høringer</a>
               </div>
               {frister.length ? (
@@ -166,7 +167,7 @@ export function RegSammendrag() {
 
           <section className="pa-kort">
             <div className="pa-kort-hode">
-              <h3 className="pa-kort-tittel">Politikk under utvikling</h3>
+              <h3 className="pa-kort-tittel"><TittelIkon t="Politikk under utvikling" />Politikk under utvikling</h3>
               <a className="lenkeknapp" href="#regjering/rutredninger">Utredninger og strategier</a>
             </div>
             {prosesser.length ? (

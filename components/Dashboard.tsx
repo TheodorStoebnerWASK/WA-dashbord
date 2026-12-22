@@ -4,6 +4,7 @@ import { Metode } from './Metode';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Data } from '@/lib/types';
 import { sok, sesjonKort, datoTid, sesjonerI, settMndStart } from '@/lib/analyse';
+import { Ikon, FANE_IKON } from './Ikon';
 import { DataCtx, Chips, Segment, type Filtre } from './felles';
 import { SamlingProvider, SamlingKnapp } from './Samling';
 import { PersonPanel } from './PersonPanel';
@@ -559,7 +560,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
             <div className="faner-indre">
               {FANER_AKTIV.map((f) => (
                 <button key={f.id} className={[hoved === f.id ? 'på' : '', sektor === 'pa' && GRUPPESTART.has(f.id) ? 'gruppe-start' : ''].filter(Boolean).join(' ') || undefined} aria-current={hoved === f.id ? 'page' : undefined} onClick={() => byttFane(f.id)}>
-                  {f.navn}
+                  <Ikon navn={FANE_IKON[f.id]} str={15} />{f.navn}
                 </button>
               ))}
             </div>

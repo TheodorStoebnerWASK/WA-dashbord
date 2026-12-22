@@ -15,7 +15,7 @@ import { HELSE_PROSESSER, prosessFrister, prosessStatus, type ProsessStatus } fr
 import type { AccessData, MarkedData } from '@/lib/types';
 import { KortListe, PolRad, sakLenke } from './felles';
 import { KalKortListe } from './Oversikt';
-import { IkonFlis, PROSESS_STIL } from './Ikon';
+import { IkonFlis, PROSESS_STIL } from '../../Ikon';
 
 const stil = (id: string) => PROSESS_STIL[id] || { ikon: 'dokument', farge: '#5E5B55' };
 

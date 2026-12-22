@@ -1,5 +1,6 @@
 'use client';
 // WA Helse › Politikk › Helsepolitiske temaer: temagrupper, fritt søk og en side per tema.
+import { IkonFlis, temaStil } from '../../Ikon';
 import { useEffect, useMemo, useState } from 'react';
 import { useData, Seksjon, Portrett, PartiMerke, useUnderside } from '../../felles';
 import { Graf } from '../../Graf';
@@ -94,8 +95,8 @@ function TemaOversikt({ apne }: { apne: (id: string) => void }) {
               {l.map(({ t, n90, forrige, iPer }) => {
                 const endr = forrige ? Math.round(((n90 - forrige) / forrige) * 100) : null;
                 return (
-                  <button key={t.id} className="temakort" onClick={() => apne(t.id)}>
-                    <span className="temakort-navn">{t.navn}</span>
+                  <button key={t.id} className="temakort" style={{ borderTop: `3px solid ${temaStil(t.navn).farge}` }} onClick={() => apne(t.id)}>
+                    <span className="temakort-navn med-ikon"><IkonFlis {...temaStil(t.navn)} str={32} />{t.navn}</span>
                     <span className="temakort-tall">{n90}<span className="dempet liten-tekst"> siste 90 d.</span></span>
                     <span className="dempet liten-tekst">
                       {endr !== null ? <span className={endr > 0 ? 'opp' : endr < 0 ? 'ned' : ''}>{endr > 0 ? '▲' : endr < 0 ? '▼' : '–'} {Math.abs(endr)} % fra samme periode i fjor</span> : 'Ingen å sammenligne med'}

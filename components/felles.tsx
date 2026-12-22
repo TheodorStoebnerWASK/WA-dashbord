@@ -1,4 +1,5 @@
 'use client';
+import { IkonFlis, TittelIkon, etikettStil, type Stil } from './Ikon';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { S } from '@/lib/sektor';
 import type { Data, Element } from '@/lib/types';
@@ -100,10 +101,13 @@ export function PersonLenke({ id, bilde = true }: { id: string; bilde?: boolean 
   );
 }
 
-export function Stat({ tall, etikett, hint, onClick }: { tall: ReactNode; etikett: string; hint?: ReactNode; onClick?: () => void }) {
+/** Nøkkeltall. Ikon og farge følger av etiketten (components/Ikon.tsx), med mindre siden oppgir egne. */
+export function Stat({ tall, etikett, hint, onClick, stil }: { tall: ReactNode; etikett: string; hint?: ReactNode; onClick?: () => void; stil?: Stil }) {
   const Tag = onClick ? 'button' : 'div';
+  const s = stil || etikettStil(etikett);
   return (
-    <Tag className={`stat${onClick ? ' klikkbar' : ''}`} onClick={onClick}>
+    <Tag className={`stat${onClick ? ' klikkbar' : ''}`} style={{ borderTopColor: s.farge }} onClick={onClick}>
+      <IkonFlis {...s} str={36} />
       <div className="stat-tall">{tall}</div>
       <div className="stat-etikett">{etikett}</div>
       {hint && <div className="stat-hint">{hint}</div>}
@@ -111,11 +115,11 @@ export function Stat({ tall, etikett, hint, onClick }: { tall: ReactNode; etiket
   );
 }
 
-export function Seksjon({ tittel, children, hoyre, id }: { tittel: string; children: ReactNode; hoyre?: ReactNode; id?: string }) {
+export function Seksjon({ tittel, children, hoyre, id, stil }: { tittel: string; children: ReactNode; hoyre?: ReactNode; id?: string; stil?: Stil }) {
   return (
     <section className="seksjon" id={id}>
       <div className="seksjon-hode">
-        <h2>{tittel}</h2>
+        <h2 className="med-seksjonsikon"><TittelIkon t={tittel} str={20} stil={stil} />{tittel}</h2>
         {hoyre}
       </div>
       {children}

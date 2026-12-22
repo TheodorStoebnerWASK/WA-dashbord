@@ -1,6 +1,7 @@
 'use client';
 // WA Public Affairs: alle Stortingets fagkomiteer. Oversikt med medlemmer, saker, høringer og spørsmål på komiteens
 // område (spørsmål har ingen komité, så de følger statsrådens område), og detaljer for én komité.
+import { TittelIkon } from '../../Ikon';
 import { useMemo, useState } from 'react';
 import { useData, ElementListe, PersonLenke, PartiMerke, Portrett, Segment, useUnderside } from '../../felles';
 import { NyhetRad, useNyheter } from '../Nyheter';
@@ -210,7 +211,7 @@ function KomiteProfil({ k, komiteer, setValgt }: { k: Komite; komiteer: Komite[]
 
       <div className="pa-to-kolonner like" id="komite-aktuelt">
         <section className="pa-kort">
-          <div className="pa-kort-hode"><h3 className="pa-kort-tittel">Saker til behandling ({k.aapne.length})</h3><button className="lenkeknapp" onClick={() => visListe('aapne')}>Se alle</button></div>
+          <div className="pa-kort-hode"><h3 className="pa-kort-tittel"><TittelIkon t="Saker til behandling" />Saker til behandling ({k.aapne.length})</h3><button className="lenkeknapp" onClick={() => visListe('aapne')}>Se alle</button></div>
           {tilBeh.length ? <ul className="pa-utvikling">{tilBeh.slice(0, 8).map((e) => { const n = neste(e); const so = (e.saksordforere || [])[0]; return (
             <li key={e.id}>
               <span className="pa-dato">{n ? datoKort(n.d) : ''}</span>
@@ -222,7 +223,7 @@ function KomiteProfil({ k, komiteer, setValgt }: { k: Komite; komiteer: Komite[]
             </li>); })}</ul> : <p className="tomt">Ingen saker til behandling.</p>}
         </section>
         <section className="pa-kort">
-          <div className="pa-kort-hode"><h3 className="pa-kort-tittel">Kommende høringer og innstillinger</h3><button className="lenkeknapp" onClick={() => gaTil('horinger')}>Høringer</button></div>
+          <div className="pa-kort-hode"><h3 className="pa-kort-tittel"><TittelIkon t="Kommende høringer og innstillinger" />Kommende høringer og innstillinger</h3><button className="lenkeknapp" onClick={() => gaTil('horinger')}>Høringer</button></div>
           {fremover.length ? <ul className="pa-utvikling">{fremover.slice(0, 8).map((x, i) => (
             <li key={i}>
               <span className="pa-dato">{datoKort(x.d)}</span>
@@ -236,7 +237,7 @@ function KomiteProfil({ k, komiteer, setValgt }: { k: Komite; komiteer: Komite[]
 
       <section className="pa-kort komite-sammensetning" id="komite-sammensetning">
         <div className="pa-kort-hode">
-          <h3 className="pa-kort-tittel">Sammensetning ({k.medlemmer.length})</h3>
+          <h3 className="pa-kort-tittel"><TittelIkon t="Sammensetning" />Sammensetning ({k.medlemmer.length})</h3>
           <Segment etikett="Vis" verdi={gruppert ? 'parti' : 'alle'} sett={(v) => setGruppert(v === 'parti')} valg={[{ id: 'alle', navn: 'Alle' }, { id: 'parti', navn: 'Gruppert etter parti' }]} />
         </div>
         <div className="komite-topp">

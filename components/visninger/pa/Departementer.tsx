@@ -1,6 +1,7 @@
 'use client';
 // WA Public Affairs: alle departementene som kort, og en profil per departement med interne faner: oversikt,
 // politisk ledelse, embetsverket, underliggende virksomheter, politiske prosesser, budsjett og dokumenter.
+import { TittelIkon } from '../../Ikon';
 import { Metode } from '@/components/Metode';
 import { useEffect, useMemo, useState } from 'react';
 import { useData, Seksjon, ElementListe, Stat, Segment, useUnderside } from '../../felles';
@@ -231,7 +232,7 @@ function Embetsverk({ dep, leder, ansatte }: { dep: Dep; leder?: string; ansatte
           {avd > 0 && <Stat tall={avd} etikett="avdelinger og enheter" hint="Forvaltningsdatabasen" />}
         </div>
       </Seksjon>
-      <h3 className="pa-kort-tittel">Avdelinger og ansvarsområder</h3>
+      <h3 className="pa-kort-tittel"><TittelIkon t="Avdelinger og ansvarsområder" />Avdelinger og ansvarsområder</h3>
       {rot && avd > 0 ? <OrgKart rot={rot} tittel={`Embetsverket i ${dep.rent}`} kilde="Forvaltningsdatabasen (Sikt)" /> : <p className="dempet">{fdb?.oppdatert ? 'Avdelingene er ikke registrert i Forvaltningsdatabasen.' : 'Avdelingene og seksjonene hentes fra Forvaltningsdatabasen ved neste ukentlige oppdatering.'}</p>}
       <p className="dempet liten-tekst">Navnene på ekspedisjonssjefene og avdelingsdirektørene står på departementets organisasjonsside på regjeringen.no, som ikke kan hentes automatisk. {dep.url && <a href={`${lenke(dep.url)}org/`} target="_blank" rel="noreferrer">Se organisasjonen på regjeringen.no ↗</a>}</p>
       {fdb?.oppdatert && <Kilde kilde="Forvaltningsdatabasen (Sikt) og Enhetsregisteret" oppdatert={fdb.oppdatert} />}

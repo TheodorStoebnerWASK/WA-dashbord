@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo } from 'react';
 import { S } from '@/lib/sektor';
-import { useData, Portrett, PartiMerke, ElementListe } from './felles';
+import { useData, Portrett, PartiMerke, ElementListe, Stat } from './felles';
 import { Graf } from './Graf';
 import { perTema } from '@/lib/byggere';
 import { PARTIER, representantUrl } from '@/lib/parti';
@@ -41,10 +41,10 @@ export function PersonPanel({ id, lukk }: { id: string; lukk: () => void }) {
           </div>
         </div>
         <div className="stats kompakt">
-          <div className="stat"><div className="stat-tall">{sp.length}</div><div className="stat-etikett">{S().sp}</div></div>
-          <div className="stat"><div className="stat-tall">{mine.filter((e) => e.saksordforere?.includes(id)).length}</div><div className="stat-etikett">saksordfører</div></div>
-          <div className="stat"><div className="stat-tall">{mine.filter((e) => e.forslagstillere?.includes(id)).length}</div><div className="stat-etikett">forslag</div></div>
-          <div className="stat"><div className="stat-tall">{sp.filter((e) => e.storEndring).length}</div><div className="stat-etikett">om store endringer</div></div>
+          <Stat tall={sp.length} etikett={S().sp} />
+          <Stat tall={mine.filter((e) => e.saksordforere?.includes(id)).length} etikett="saksordfører" />
+          <Stat tall={mine.filter((e) => e.forslagstillere?.includes(id)).length} etikett="forslag" />
+          <Stat tall={sp.filter((e) => e.storEndring).length} etikett="om store endringer" />
         </div>
         {sp.length > 0 && <Graf spec={temaSpec} />}
         <h3>Aktivitet</h3>
