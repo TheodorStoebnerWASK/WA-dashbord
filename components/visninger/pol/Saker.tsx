@@ -7,7 +7,7 @@ import { useLat } from '../Innspill';
 import { api } from '@/lib/sektor';
 import { datoKort } from '@/lib/analyse';
 import { PARTIER, PARTI_REKKEFOLGE } from '@/lib/parti';
-import { partiI, perioder, sakStatus, sesjonerI, sokTekst, elementTekst, taStart, TEMADEF, treffTema, treffTemaDebatt, temaDef, iDag, type SakStatus } from '@/lib/politikk';
+import { partiI, perioder, sakStatus, sesjonerI, sokTekst, elementTekst, taStart, TEMADEF, treffTema, treffTemaDebatt, temaDef, iDag, type SakStatus, erViktig, skjultHoring } from '@/lib/politikk';
 import type { DebattData, Debattdel, Element } from '@/lib/types';
 import { SPORSMAL_TYPER } from '@/lib/types';
 import { KortListe, PolRad, polType, POL_TYPE_NAVN, type PolType } from './felles';
@@ -66,7 +66,8 @@ function SakListe({ startType }: { startType: string }) {
     const s = q.trim() ? sokTekst(q) : null;
     return data.elementer.filter((e) => {
       if (!ses.has(e.sesjon)) return false;
-      if (type === 'viktige') { if (!e.storEndring) return false; }
+      if (skjultHoring(data, e)) return false;
+      if (type === 'viktige') { if (!erViktig(e)) return false; }
       else if (type !== 'alle' && polType(e) !== type) return false;
       if (status) {
         if (e.type === 'sak' && ['til', 'behandlet', 'trukket'].includes(status)) { if (sakStatus(e) !== status) return false; }

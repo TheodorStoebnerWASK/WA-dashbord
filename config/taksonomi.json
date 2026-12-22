@@ -1,5 +1,6 @@
 {
   "_kommentar": "Tre nivåer: kategori → tema → undertema. Temaene klassifiseres av KI (med nøkkelord som reserve); undertemaene settes alltid med nøkkelordene under. Rediger fritt – endringer brukes ved neste datakjøring. Ordregler: ordet matcher fra ordstart («fastleg» treffer «fastlegene»). «*ord» treffer også inni sammensatte ord («*kreft» treffer «brystkreft»). «\\b» på slutten krever helt ord («ki\\b» treffer ikke «kino»).",
+  "utenom": ["*gjødsel", "*gjødsl", "animalie", "dyrevelferd", "dyrehold", "husdyr", "*dyrehelse", "plantevern", "*plantehelse", "slakteri", "\\bfôr\\b", "veterinær", "fiskehelse", "akvakultur", "matkontroll", "næringsmiddel", "matproduks", "matsystem"],
   "kategorier": [
     {
       "id": "legemidler",

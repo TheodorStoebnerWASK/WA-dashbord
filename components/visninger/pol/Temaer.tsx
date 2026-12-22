@@ -65,17 +65,19 @@ function TemaOversikt({ apne }: { apne: (id: string) => void }) {
   const { data } = useData();
   const [q, setQ] = useState('');
   const stat = useMemo(() => TEMADEF.map((t) => {
-    const l = data.elementer.filter((e) => dagerSiden(e.dato) <= 180 && treffTema(t, e));
+    // Sammenlignes med de samme 90 dagene i fjor, så sommerferie og budsjetthøst ikke gir kunstige økninger
+    const l = data.elementer.filter((e) => treffTema(t, e));
     const n90 = l.filter((e) => dagerSiden(e.dato) <= 90).length;
-    const iPer = data.elementer.filter((e) => e.sesjon >= `${data.meta.periode.slice(0, 4)}-` && treffTema(t, e)).length;
-    return { t, n90, forrige: l.length - n90, iPer };
+    const forrige = l.filter((e) => { const d = dagerSiden(e.dato); return d > 365 && d <= 455; }).length;
+    const iPer = l.filter((e) => e.sesjon >= `${data.meta.periode.slice(0, 4)}-`).length;
+    return { t, n90, forrige, iPer };
   }), [data]);
   const topp = [...stat].sort((a, b) => b.n90 - a.n90).slice(0, 12);
   const graf: GrafSpec = {
     id: 'temaer-90', tittel: `${S().id === 'helse' ? 'Helsepolitiske temaer' : 'Politiske temaer'} siste 90 dager`, undertittel: 'Saker, høringer, spørsmål og regjeringsdokumenter. Klikk på en stolpe for å åpne temaet.', form: 'liggende', enhet: 'stk',
     kategorier: topp.map((x) => x.t.navn),
-    serier: [{ navn: 'Siste 90 dager', data: topp.map((x) => x.n90), farge: '#2F86B8' }, { navn: '90 dager før', data: topp.map((x) => x.forrige), farge: '#B9C7D3' }],
-    merknad: 'En sak kan høre til flere temaer, så tallene kan ikke legges sammen.', kilde: 'Stortinget og regjeringen.no',
+    serier: [{ navn: 'Siste 90 dager', data: topp.map((x) => x.n90), farge: '#2F86B8' }, { navn: 'Samme 90 dager i fjor', data: topp.map((x) => x.forrige), farge: '#B9C7D3' }],
+    merknad: 'En sak kan høre til flere temaer, så tallene kan ikke legges sammen. Sammenlignet med samme 90 dager året før, så sesongen er lik.', kilde: 'Stortinget og regjeringen.no',
   };
   return (
     <div className="pol-temaer">
@@ -96,7 +98,7 @@ function TemaOversikt({ apne }: { apne: (id: string) => void }) {
                     <span className="temakort-navn">{t.navn}</span>
                     <span className="temakort-tall">{n90}<span className="dempet liten-tekst"> siste 90 d.</span></span>
                     <span className="dempet liten-tekst">
-                      {endr !== null ? <span className={endr > 0 ? 'opp' : endr < 0 ? 'ned' : ''}>{endr > 0 ? '▲' : endr < 0 ? '▼' : '–'} {Math.abs(endr)} % fra forrige 90 d.</span> : 'Ingen å sammenligne med'}
+                      {endr !== null ? <span className={endr > 0 ? 'opp' : endr < 0 ? 'ned' : ''}>{endr > 0 ? '▲' : endr < 0 ? '▼' : '–'} {Math.abs(endr)} % fra samme periode i fjor</span> : 'Ingen å sammenligne med'}
                       {' · '}{iPer} i perioden
                     </span>
                     {erSokebasert(t) && <span className="kilde-merke kilde-auto">Søkebasert</span>}
@@ -108,7 +110,7 @@ function TemaOversikt({ apne }: { apne: (id: string) => void }) {
         );
       })}
       <Graf spec={graf} onPunkt={(k) => apne(topp[k].t.id)} />
-      <p className="dempet liten-tekst">Temaene kan overlappe. KI-sortering fra 2021, nøkkelord før 2021; enkelte temaer bygger på søk.</p>
+      <p className="dempet liten-tekst">Temaene kan overlappe. Temaene settes med nøkkelord i tittel og omtale; enkelte temaer bygger på søk.</p>
     </div>
   );
 }
@@ -199,7 +201,7 @@ function TemaSide({ id, tilbake }: { id: string; tilbake: () => void }) {
     id: `tema-perioder-${id}`, tittel: `${los.navn}: de første ${nMnd} månedene i hver periode`, undertittel: 'Like lange tidsrom fra periodens start. Klikk på en stolpe for å se sakene.', form: 'stolpe', enhet: 'stk',
     kategorier: sammen.map((x) => x.p.navn + (x.harData ? '' : ' (mangler data)')),
     serier: (['sporsmal', 'sak', 'horing'] as PolType[]).map((t) => ({ navn: navn[t], farge: TYPE_FARGE[t], data: sammen.map((x) => (x.harData ? x.l.filter((e) => polType(e) === t).length : null)) })) as GrafSpec['serier'],
-    merknad: 'Regjeringens dokumenter er utelatt fordi de bare er med fra 2024. 2017–2021 er sortert med nøkkelord, de senere periodene med KI, så tallene er ikke helt like målt.',
+    merknad: 'Regjeringens dokumenter er utelatt fordi de bare er med fra 2024. Alle perioder er sortert med de samme nøkkelordene.',
     kilde: 'Stortinget',
   };
   const partiSpec: GrafSpec = {

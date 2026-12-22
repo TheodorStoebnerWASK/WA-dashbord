@@ -6,7 +6,7 @@ import { useLat } from '../Innspill';
 import { useKunder, mittNavn } from '../kunder';
 import { datoKort } from '@/lib/analyse';
 import { S, api } from '@/lib/sektor';
-import { perioder, sakStatus, SAK_STATUS_NAVN, type PolTeam } from '@/lib/politikk';
+import { perioder, sakStatus, SAK_STATUS_NAVN, type PolTeam, erViktig, horingFrister, utviklingType } from '@/lib/politikk';
 import { selskapsOrd, ordRegex } from '@/lib/selskapsanalyse';
 import type { Element, MarkedData, Selskap } from '@/lib/types';
 import { SPORSMAL_TYPER } from '@/lib/types';
@@ -174,7 +174,7 @@ export function PolRad({ e, ekstra, visTemaer = true }: { e: Element; ekstra?: R
   const { team } = usePolTeam();
   const hvem = e.fra || e.forslagstillere?.[0] || e.saksordforere?.[0];
   const p = hvem ? data.personer[hvem] : undefined;
-  const beskr = e.type === 'regjering' ? e.beskrivelse : e.type === 'sak' ? [e.henvisning, e.fullTittel && e.fullTittel !== e.tittel ? e.fullTittel : ''].filter(Boolean).join(' · ') : SPORSMAL_TYPER.includes(e.type) ? (e.til ? `Til ${e.til}` : '') : e.type === 'horing' && e.frist ? `Frist for innspill ${datoKort(e.frist.slice(0, 10))}` : '';
+  const beskr = e.type === 'regjering' ? e.beskrivelse : e.type === 'sak' ? [e.henvisning, e.fullTittel && e.fullTittel !== e.tittel ? e.fullTittel : ''].filter(Boolean).join(' · ') : SPORSMAL_TYPER.includes(e.type) ? (e.til ? `Til ${e.til}` : '') : e.type === 'horing' ? horingFrister(data, e) : '';
   return (
     <li className={`pol-rad${team?.merket[e.id] ? ' merket' : ''}`}>
       <div className="pol-rad-meta">
@@ -192,7 +192,7 @@ export function PolRad({ e, ekstra, visTemaer = true }: { e: Element; ekstra?: R
             </span>
           )}
           <StatusMerke e={e} />
-          {e.storEndring && <span className="flagg" title={e.begrunnelse ? `Automatisk vurdering: ${e.begrunnelse}` : 'Automatisk vurdert som mulig stor endring'}>Viktig sak</span>}
+          {erViktig(e) && <span className="flagg" title={`Automatisk vurdert ut fra dokumenttypen (${utviklingType(e)?.toLowerCase()}) og hvor ny saken er`}>Viktig sak</span>}
           {team?.merket[e.id] && <span className="flagg merket-flagg" title={`Markert av ${team.merket[e.id].av}`}>★ Teamet</span>}
           {visTemaer && e.temaer.filter((t) => t !== 'annet').slice(0, 2).map((t) => <span key={t} className="tema-merke stille">{temaNavn(t)}</span>)}
           {ekstra}

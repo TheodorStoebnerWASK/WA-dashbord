@@ -5,7 +5,8 @@ import { useMemo, useState } from 'react';
 import { useData, Segment } from '../../felles';
 import { Graf } from '../../Graf';
 import { maneder, mndNavn, mndNokkel } from '@/lib/analyse';
-import { maanederI, perioder, plussMnd, iDag } from '@/lib/politikk';
+import { maanederI, perioder, plussMnd, iDag, TEMADEF, treffTema } from '@/lib/politikk';
+import { dagerSiden } from '@/lib/analyse';
 import type { Element } from '@/lib/types';
 import type { GrafSpec } from '@/lib/graf';
 import { PeriodeVelger, polType, usePeriode, type PolType } from './felles';
@@ -47,11 +48,24 @@ export function PolStatistikk() {
     id: `polstat-sammen-${n}`, tittel: `De første ${n} månedene i hver stortingsperiode`, undertittel: 'Like lange tidsrom fra periodens start (1. oktober). Klikk på en stolpe for å se sakene.', form: 'stolpe', enhet: 'stk',
     kategorier: sammen.map(({ x, komplett, harData }) => `${x.navn}${!harData ? ' (mangler data)' : !komplett ? ' (ufullstendig)' : ''}`),
     serier: (['sporsmal', 'sak', 'horing'] as PolType[]).map((t) => ({ navn: NAVN[t], farge: TYPE_FARGE[t], data: sammen.map((s) => (s.harData ? s.l.filter((e) => polType(e) === t).length : null)) })) as GrafSpec['serier'],
-    merknad: `Regjeringens dokumenter er utelatt fordi de bare finnes fra 2024. 2017–2021 er sortert med nøkkelord, senere perioder med KI, så utvalget av saker utenfor ${S().id === 'helse' ? 'helsekomiteen' : S().komite.toLowerCase()} kan avvike noe.`,
+    merknad: "Regjeringens dokumenter er utelatt fordi de bare finnes fra 2024. Alle perioder er sortert med de samme nøkkelordene.",
     kilde: 'Stortinget',
+  };
+  // Saker per politikkområde siste 90 dager, sammenlignet med de samme 90 dagene året før (lik sesong)
+  const temaStat = TEMADEF.map((t) => {
+    const l = data.elementer.filter((e) => treffTema(t, e));
+    return { t, n: l.filter((e) => dagerSiden(e.dato) <= 90), fjor: l.filter((e) => { const d = dagerSiden(e.dato); return d > 365 && d <= 455; }) };
+  }).filter((x) => x.n.length > 0).sort((a, b) => b.n.length - a.n.length).slice(0, 12);
+  const temaSpec: GrafSpec = {
+    id: 'polstat-temaer', tittel: 'Saker per politikkområde siste 90 dager', undertittel: 'Sammenlignet med de samme 90 dagene året før. Klikk på en stolpe for å se sakene.', form: 'liggende', enhet: 'stk',
+    kategorier: temaStat.map((x) => x.t.navn),
+    serier: [{ navn: 'Siste 90 dager', data: temaStat.map((x) => x.n.length), farge: '#2F86B8' }, { navn: 'Samme periode i fjor', data: temaStat.map((x) => x.fjor.length), farge: '#B9C7D3' }],
+    merknad: 'En sak kan høre til flere områder, så tallene kan ikke legges sammen. Regjeringens dokumenter er med fra 2024, og antall kilder har økt over tid.',
+    kilde: 'Stortinget og regjeringen.no',
   };
   return (
     <>
+      <Graf spec={temaSpec} onPunkt={(k, s) => setUtvalg({ tittel: `${temaStat[k].t.navn}, ${s ? 'samme periode i fjor' : 'siste 90 dager'}`, liste: s ? temaStat[k].fjor : temaStat[k].n })} />
       <div className="lokale-filtre"><PeriodeVelger verdi={periode} sett={(v) => { setPeriode(v); setUtvalg(null); }} /></div>
       <DekningMerknad periode={periode} />
       <Graf spec={tid} onPunkt={(k, s) => setUtvalg({ tittel: `${NAVN[typer[s]]} i ${mndNavn(mnd[k])}`, liste: iPer.filter((e) => e.dato && mndNokkel(e.dato) === mnd[k] && polType(e) === typer[s]) })} />

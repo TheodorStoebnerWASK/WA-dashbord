@@ -360,7 +360,7 @@ if (ALT) for (const k of kandidater) {
 
 // ---------- Bygg dashboard.json ----------
 const elementer = kandidater
-  .filter((k) => k.direkte || cache[k.id].relevant)
+  .filter((k) => (k.direkte || cache[k.id].relevant) && !cache[k.id].utenfor) // utenfor: f.eks. gjødsel og dyrehelse fra departementets feed
   .map((k) => {
     const c = cache[k.id];
     return rens({

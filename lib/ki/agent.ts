@@ -12,6 +12,8 @@ import accessModell from '@/config/ki/access-modell.json';
 export const PA_TJENESTER: string[] = paTjenester.tjenester;
 /** Kort Access-instruks (P3) som bare sendes med når bunken inneholder saker fra WA Helse */
 const ACCESS_INSTRUKS: string = (accessModell as { instruks: string }).instruks;
+// WA Helse: hvilke deler av virksomheten en politisk sak kan berøre. Bare der det finnes en konkret sammenheng.
+const HELSE_DIMENSJONER = 'For helsesaker: vurder om saken påvirker markedsadgang, finansiering og refusjon, innføring av nye behandlingsmetoder, kliniske studier, anskaffelser, private aktørers vilkår eller medisinsk og digital teknologi. Nevn bare dimensjoner med en konkret sammenheng til virksomheten. Ikke alle politiske saker er salgsmuligheter.';
 /** Kommunikasjonstjenester for WA Maritim (selskapsutvikling). Modellen kan bare velge herfra. */
 export const MARITIM_TJENESTER: string[] = maritimUtvikling.tjenester;
 const HELSE_TJENESTER: string[] = Object.values(accessModell.tjenester as Record<string, { liste: string[] }>).flatMap((t) => t.liste);
@@ -169,7 +171,7 @@ export function sakTekst(g: SakGrunnlag) {
  * Kaster BudsjettStopp ved API-feil (kjøringen skal avsluttes). Returnerer [] når budsjettet ikke strekker til.
  */
 export async function analyserBunke(kj: KiKjoring, bunke: SakGrunnlag[], { modell = MODELL_BILLIG, maxTokens = 9000, pott, formaal = 'løpende', ekstra = '' }: { modell?: string; maxTokens?: number; pott?: 'lopende' | 'viktig' | 'manuell'; formaal?: string; ekstra?: string } = {}): Promise<KiAnalyse[]> {
-  const access = bunke.some((g) => g.plattform === 'helse') ? `Access-modellen (WA Helse):\n${ACCESS_INSTRUKS}\n` : '';
+  const access = bunke.some((g) => g.plattform === 'helse') ? `Access-modellen (WA Helse):\n${ACCESS_INSTRUKS}\n${HELSE_DIMENSJONER}\n` : '';
   const maritim = bunke.some((g) => g.plattform === 'maritim') ? `WA Maritim, selskapsutvikling: sakene er kommersielle hendelser fra nyheter og fagmedier, ikke politiske dokumenter. Bruk endringstype «enkeltsak» og aktør «annen». Vurder om hendelsen gir et konkret behov for kommunikasjonsrådgivning eller myndighetskontakt nå, og for hvem. Tjenester kan bare velges fra: ${MARITIM_TJENESTER.join('; ')}.\n` : '';
   const brukerTekst = `Dagens dato: ${new Date().toISOString().slice(0, 10)}.\n${access}${maritim}${ekstra}Analyser hver sak for seg. Én oppføring per sak, med samme sak-ID.\n${bunke.map(sakTekst).join('\n')}`;
   const svar = await kj.kall({ modell, maxTokens, innTekst: PRINSIPPER + brukerTekst + '#'.repeat(2500), dokumenter: bunke.flatMap((g) => g.dokumenter.map((d) => d.id)), formaal, pott }, async () => {

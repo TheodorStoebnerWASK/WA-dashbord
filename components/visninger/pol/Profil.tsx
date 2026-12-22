@@ -11,6 +11,7 @@ import type { DebattData, Element } from '@/lib/types';
 import { SPORSMAL_TYPER } from '@/lib/types';
 import { KortListe, PolRad, KildeMerke } from './felles';
 import { debattRader } from './Saker';
+import { HELSE_PROSESSER } from '@/lib/helse/prosesser';
 
 type Fane = 'sporsmal' | 'forslag' | 'ordforer' | 'innlegg';
 
@@ -42,6 +43,9 @@ export function PolitikerPanel({ id, lukk }: { id: string; lukk: () => void }) {
     for (const e of mine) for (const t of e.temaer) if (t !== 'annet') m.set(t, (m.get(t) || 0) + 1);
     return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
   }, [mine]);
+  // Områdene i Politikk under utvikling der representanten har en dokumentert rolle (WA Helse)
+  const omrader = useMemo(() => (S().id !== 'helse' ? [] : HELSE_PROSESSER.map((pr) => ({ pr, n: mine.filter((e) => pr.rx.test(`${e.tittel}. ${e.fullTittel || ''}. ${e.beskrivelse || ''}`)).length })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n)), [mine]);
+  const sisteUtspill = mine[0];
   const verv = (data.verv?.[id] || []).slice().sort((a, b) => String(b.f).localeCompare(String(a.f)));
   const statsrad = (data.statsrader || []).filter((x) => x.id === id);
   if (!p) return null;
@@ -92,6 +96,8 @@ export function PolitikerPanel({ id, lukk }: { id: string; lukk: () => void }) {
         <p className="dempet liten-tekst">Gjelder {S().id === 'helse' ? 'helsesakene' : `sakene i ${S().navn}`} i dataene. Aktivitet er ikke det samme som innflytelse.</p>
         {temaer.length > 0 && <p className="tema-rad">{temaer.map(([t, n]) => <button key={t} className="tema-merke" onClick={() => { lukk(); visTema(t); }}>{temaNavn(t)} {n}</button>)}</p>}
 
+        {omrader.length > 0 && <p className="tema-rad"><span className="eyebrow">Politikk under utvikling</span> {omrader.map(({ pr }) => <a key={pr.id} className="tema-merke" href={`#politikk/utvikling/${pr.id}`} onClick={lukk}>{pr.navn}</a>)}</p>}
+        {sisteUtspill && <p className="liten-tekst"><b>Siste:</b> {sisteUtspill.tittel} <span className="dempet">({sisteUtspill.dato ? datoKort(String(sisteUtspill.dato).slice(0, 10)) : ''})</span></p>}
         <Segment etikett="Vis" verdi={fane} sett={setFane} valg={[{ id: 'sporsmal', navn: 'Spørsmål' }, { id: 'forslag', navn: 'Forslag' }, { id: 'ordforer', navn: 'Saksordfører' }, { id: 'innlegg', navn: 'Debattinnlegg' }]} />
         {fane !== 'innlegg' ? (
           <KortListe liste={liste} start={10} tom={q ? `Ingen treff på «${q}».` : 'Ingen i valgt periode.'} render={(e) => <PolRad key={e.id} e={e} visTemaer={false} />} />

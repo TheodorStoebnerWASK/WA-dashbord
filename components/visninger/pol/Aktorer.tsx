@@ -10,7 +10,8 @@ import { useLat } from '../Innspill';
 import { S, api } from '@/lib/sektor';
 import { dagerSiden, datoKort } from '@/lib/analyse';
 import { PARTIER, PARTI_REKKEFOLGE, partiFarge } from '@/lib/parti';
-import { komiteIPeriode, komiteVed, lederskifter, partiI, periodeAv, sesjonerI, ministerRekke, plussMnd, iDag } from '@/lib/politikk';
+import { komiteIPeriode, komiteVed, lederskifter, partiI, periodeAv, sesjonerI, ministerRekke, plussMnd, iDag, TEMADEF, treffTema } from '@/lib/politikk';
+import { HELSE_PROSESSER } from '@/lib/helse/prosesser';
 import type { Element, InnspillData } from '@/lib/types';
 import { SPORSMAL_TYPER } from '@/lib/types';
 import type { GrafSpec } from '@/lib/graf';
@@ -92,6 +93,7 @@ function Stortinget({ periode }: { periode: string }) {
   return (
     <>
       <DekningMerknad periode={periode} />
+      <EngasjerteITema iPer={iPer} periode={periode} />
       <Seksjon tittel={`${data.komite.navn}${p.pagar && dato === iDag() ? ' i dag' : ` ${datoKort(dato)}`}`} hoyre={
         k.kilde === 'historikk' ? <label className="velger liten"><span className="eyebrow">Sammensetning per dato</span><input type="date" value={dato} min={p.start} max={sisteDag} onChange={(e) => setDato(e.target.value || sisteDag)} /></label> : undefined
       }>
@@ -119,6 +121,57 @@ function Stortinget({ periode }: { periode: string }) {
       )}
       <Graf spec={partiSpec} />
     </>
+  );
+}
+
+// ---------- Engasjerte politikere i et tema ----------
+// Viser dokumenterte roller (saksordfører, forslagsstiller, spørsmålsstiller) og siste sak. Sorteres på rolle og navn,
+// ikke på antall: antall spørsmål er ikke et mål på innflytelse.
+function EngasjerteITema({ iPer, periode }: { iPer: Element[]; periode: string }) {
+  const { data, visPerson } = useData();
+  const [tema, setTema] = useState('');
+  const valg = useMemo(() => [
+    ...(S().id === 'helse' ? HELSE_PROSESSER.map((p) => ({ id: `p:${p.id}`, navn: p.navn, treff: (e: Element) => p.rx.test(`${e.tittel}. ${e.fullTittel || ''}. ${e.beskrivelse || ''}`) })) : []),
+    ...TEMADEF.map((t) => ({ id: `t:${t.id}`, navn: t.navn, treff: (e: Element) => treffTema(t, e) })),
+  ], []);
+  const v = valg.find((x) => x.id === tema);
+  const personer = useMemo(() => {
+    if (!v) return [];
+    const m = new Map<string, { roller: Set<string>; siste: Element }>();
+    const add = (id: string | undefined, r: string, e: Element) => {
+      if (!id || !data.personer[id]) return;
+      const x = m.get(id) || { roller: new Set<string>(), siste: e };
+      x.roller.add(r); if (String(e.dato) > String(x.siste.dato)) x.siste = e; m.set(id, x);
+    };
+    for (const e of iPer) {
+      if (!v.treff(e)) continue;
+      for (const id of e.saksordforere || []) add(id, 'saksordfører', e);
+      for (const id of e.forslagstillere || []) add(id, 'forslagsstiller', e);
+      if (SPORSMAL_TYPER.includes(e.type)) add(e.fra, 'har stilt spørsmål', e);
+    }
+    const rang = (r: Set<string>) => (r.has('saksordfører') ? 0 : r.has('forslagsstiller') ? 1 : 2);
+    return [...m.entries()].sort((a, b) => rang(a[1].roller) - rang(b[1].roller) || data.personer[a[0]].navn.localeCompare(data.personer[b[0]].navn, 'nb'));
+  }, [v, iPer, data]);
+  return (
+    <Seksjon tittel="Engasjerte politikere i et tema" hoyre={
+      <label className="velger liten"><span className="eyebrow">Tema</span>
+        <select value={tema} onChange={(e) => setTema(e.target.value)}>
+          <option value="">Velg tema</option>
+          {S().id === 'helse' && <optgroup label="Politikk under utvikling">{valg.filter((x) => x.id.startsWith('p:')).map((x) => <option key={x.id} value={x.id}>{x.navn}</option>)}</optgroup>}
+          <optgroup label="Temaer">{valg.filter((x) => x.id.startsWith('t:')).map((x) => <option key={x.id} value={x.id}>{x.navn}</option>)}</optgroup>
+        </select>
+      </label>
+    }>
+      {!v ? <p className="dempet liten-tekst">Velg et tema for å se hvem som har vært saksordfører, fremmet forslag eller stilt spørsmål om det i perioden.</p>
+        : !personer.length ? <p className="tomt">Ingen representanter med en dokumentert rolle i {v.navn.toLowerCase()} i perioden.</p> : (
+          <ul className="pol-personer">{personer.slice(0, 30).map(([id, x]) => (
+            <li key={id}>
+              <button className="lenkeknapp" onClick={() => visPerson(id)}><b>{data.personer[id].navn}</b></button> <PartiMerke parti={partiI(data, id, periode)} />{' '}
+              <span className="dempet liten-tekst">{[...x.roller].join(', ')}. Siste: <a href={sakLenke(x.siste.id)}>{x.siste.tittel}</a> ({datoKort(String(x.siste.dato).slice(0, 10))})</span>
+            </li>
+          ))}</ul>
+        )}
+    </Seksjon>
   );
 }
 

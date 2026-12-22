@@ -209,17 +209,19 @@ export function nesteSteg(data: Data, e: Element): { tekst: string; dato?: strin
 }
 
 // ---------- Kalender ----------
-export type KalType = 'horing' | 'horingsfrist' | 'regfrist' | 'innstilling' | 'salen' | 'budsjett' | 'beslutningsforum' | 'bestillerforum' | 'fast';
+export type KalType = 'horing' | 'horingsfrist' | 'regfrist' | 'innstilling' | 'salen' | 'budsjett' | 'beslutningsforum' | 'bestillerforum' | 'fast' | 'varslet';
 export interface KalHendelse {
   id: string; dato: string; type: KalType; tittel: string; url?: string; detalj?: string; komite?: string;
   /** Anslått dato (budsjettåret), ikke hentet fra en kilde */ omtrentlig?: boolean;
   /** Har klokkeslett fra kilden */ harTid?: boolean;
   element?: string; omrade: 'storting' | 'regjering' | 'budsjett' | 'legemiddel' | 'faste';
   /** Hva fristen gjelder, i klartekst */ gjelder?: string;
+  /** Overstyrer typenavnet (for eksempel påmeldingsfrist til muntlig høring) */ etikett?: string;
+  /** Typen fast prosess (Styring, Møte, Arrangement …) */ kategori?: string;
 }
 export const KAL_NAVN: Record<KalType, string> = {
   horing: 'Høring i Stortinget', horingsfrist: 'Innspillsfrist, Stortinget', regfrist: 'Høringsfrist, departementet', innstilling: 'Frist for innstilling', salen: 'Behandling i salen',
-  budsjett: 'Budsjettåret', beslutningsforum: 'Beslutningsforum', bestillerforum: 'Bestillerforum', fast: 'Fast prosess',
+  budsjett: 'Budsjettåret', beslutningsforum: 'Beslutningsforum', bestillerforum: 'Bestillerforum', fast: 'Fast prosess', varslet: 'Varslet frist, regjeringen',
 };
 const tidFra = (iso: string) => { const k = new Date(iso).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Oslo' }); return k !== '00:00' && k !== '23:59'; };
 
@@ -246,7 +248,7 @@ function fasteProsesser(liste: FastProsess[], aar: number): KalHendelse[] {
   return liste.filter((p) => p.hyppighet === 'årlig' || (p.hyppighet === 'partall') === (aar % 2 === 0)).map((p) => ({
     // En prosess som pågår over flere måneder (eller resten av måneden), vises på dagens dato så lenge den varer
     id: `fast-${p.id}-${aar}`, dato: !p.dag && iAar && mndNa >= p.mnd && mndNa <= (p.tilMnd || p.mnd) ? iDag() : `${aar}-${String(p.mnd).padStart(2, '0')}-${String(p.dag || 15).padStart(2, '0')}`, type: 'fast' as const, tittel: p.tittel, url: p.url,
-    omtrentlig: !p.dag, omrade: 'faste' as const, gjelder: p.hvorfor,
+    omtrentlig: !p.dag, omrade: 'faste' as const, gjelder: p.hvorfor, kategori: p.type, etikett: p.type === 'Arrangement' || p.type === 'Bransjetreff' ? 'Arrangement' : undefined,
     detalj: [p.type, p.nivaa, p.hvem, !p.dag ? (p.tilMnd ? `${MND[p.mnd - 1]} til ${MND[p.tilMnd - 1]}` : `i løpet av ${MND[p.mnd - 1]}`) : ''].filter(Boolean).join(' · '),
   }));
 }
@@ -261,8 +263,10 @@ export function kalenderHendelser(data: Data, acc?: AccessData | null, horingsfr
         if (/skriftlig/i.test(t.sted || '')) continue; // skriftlige høringer har bare en innspillsfrist
         ut.push({ id: `${e.id}-${t.tid}`, dato: t.tid, type: 'horing', tittel: e.tittel, url: e.url, detalj: t.sted, komite: e.komite, harTid: tidFra(t.tid), element: e.id, omrade: 'storting', gjelder: 'Muntlig høring der organisasjoner legger fram synspunktene sine for komiteen.' });
       }
+      const skr = hoSkriftlig(e);
       if (e.frist) ut.push({ id: `${e.id}-frist`, dato: e.frist, type: 'horingsfrist', tittel: e.tittel, url: e.url, komite: e.komite, harTid: tidFra(e.frist), element: e.id, omrade: 'storting',
-        gjelder: e.skriftlig ? 'Siste frist for å sende skriftlig innspill til komiteen.' : 'Siste frist for å melde seg på den muntlige høringen.' });
+        etikett: skr ? undefined : 'Påmeldingsfrist, Stortinget',
+        gjelder: skr ? 'Siste frist for å sende skriftlig innspill til komiteen.' : 'Siste frist for å melde seg på den muntlige høringen.' });
     }
     if (e.type === 'sak' && e.komite === komite && e.frister?.avgivelsesfrist) {
       ut.push({ id: `${e.id}-innst`, dato: e.frister.avgivelsesfrist, type: 'innstilling', tittel: e.tittel, url: e.url, detalj: e.henvisning, komite: e.komite, element: e.id, omrade: 'storting',
@@ -271,6 +275,15 @@ export function kalenderHendelser(data: Data, acc?: AccessData | null, horingsfr
     if (horingsfrist && e.type === 'regjering' && e.dokType === 'Høring' && e.dato) {
       const f = horingsfrist({ beskrivelse: e.beskrivelse, dato: e.dato });
       if (f) ut.push({ id: `${e.id}-frist`, dato: f, type: 'regfrist', tittel: e.tittel, url: e.url, element: e.id, omrade: 'regjering', gjelder: 'Frist for å svare på departementets høring. Datoen er lest ut av omtalen på regjeringen.no.' });
+    }
+  }
+  // Frister regjeringen selv har varslet i omtalen: «utvalget skal levere innen 1. juni 2027», «frist for innstilling er …»
+  for (const e of data.elementer) {
+    if (e.type !== 'regjering' || !e.beskrivelse) continue;
+    for (const v of varsledeFrister(`${e.tittel}. ${e.beskrivelse}`)) {
+      if (v.dato < iDag()) continue;
+      ut.push({ id: `${e.id}-varslet-${v.dato}`, dato: v.dato, type: 'varslet', tittel: e.tittel, url: e.url, element: e.id, omrade: 'regjering', omtrentlig: v.omtrentlig,
+        detalj: `«${v.sitat}»`, gjelder: 'Fristen står i omtalen på regjeringen.no. Den kan bli endret.' });
     }
   }
   for (const s of data.kalender?.salen || []) {
@@ -315,4 +328,173 @@ export function taStart(side: string) { const v = start[side]; delete start[side
 export interface PolTeam {
   merket: Record<string, { av: string; tid: string; notat?: string }>;
   koblinger: Record<string, { legg?: string[]; fjern?: string[]; av?: string; tid?: string }>;
+}
+
+// ---------- Høringer i Stortinget: skriftlig og muntlig om samme sak er én høring ----------
+const hoSkriftlig = (e: Element) => e.skriftlig ?? (!!e.tider?.length && e.tider.every((t) => /skriftlig/i.test(t.sted || '')));
+const horingNokkel = (e: Element) => `${e.komite}|${(e.saker || []).slice().sort().join(',') || e.tittel.toLowerCase().replace(/\s+/g, ' ').trim()}`;
+const horingKart = new WeakMap<Data, Map<string, Element[]>>();
+function horingerFor(data: Data, e: Element) {
+  let m = horingKart.get(data);
+  if (!m) {
+    m = new Map();
+    for (const x of data.elementer) if (x.type === 'horing') { const k = horingNokkel(x); m.set(k, [...(m.get(k) || []), x]); }
+    horingKart.set(data, m);
+  }
+  return m.get(horingNokkel(e)) || [e];
+}
+/** Den skriftlige høringen vises sammen med den muntlige om samme sak, ikke som egen rad. */
+export const skjultHoring = (data: Data, e: Element) => e.type === 'horing' && hoSkriftlig(e) && horingerFor(data, e).some((x) => x !== e && !hoSkriftlig(x));
+/** Fristene i høringen i klartekst: muntlig høring, påmelding og skriftlige innspill. */
+export function horingFrister(data: Data, e: Element): string {
+  if (e.type !== 'horing') return '';
+  const kort = (iso: string) => new Date(iso).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', timeZone: 'Europe/Oslo' });
+  const kl = (iso: string) => { const t = new Date(iso).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Oslo' }); return t !== '00:00' && t !== '23:59' ? ` kl. ${t}` : ''; };
+  const deler: string[] = [];
+  for (const x of horingerFor(data, e).slice().sort((a, b) => Number(hoSkriftlig(a)) - Number(hoSkriftlig(b)))) {
+    if (hoSkriftlig(x)) { if (x.frist) deler.push(`Skriftlige innspill innen ${kort(x.frist)}`); continue; }
+    const tid = (x.tider || []).find((t) => !/skriftlig/i.test(t.sted || ''))?.tid;
+    if (tid) deler.push(`Muntlig høring ${kort(tid)}${kl(tid)}`);
+    if (x.frist) deler.push(`påmelding innen ${kort(x.frist)}`);
+  }
+  const t = deler.join(', ');
+  return t ? `${t.charAt(0).toUpperCase()}${t.slice(1)}${t.endsWith(".") ? "" : "."}` : "";
+}
+export const erSkriftligHoring = hoSkriftlig;
+
+// ---------- Politisk vekt og politiske utviklinger ----------
+// «Viktig» bygger på hva slags dokument det er (strategi, utredning, melding, lovforslag, høring), ikke på enkeltord.
+// En pressemelding, et dokument og en presseinvitasjon om samme plan regnes som én utvikling.
+export type UtviklingType = 'Strategi' | 'Utredning' | 'Melding' | 'Lovforslag' | 'Proposisjon' | 'Høring' | 'Budsjett' | 'Ikrafttredelse' | 'Forskrift' | 'Rapport'
+  | 'Representantforslag' | 'Høring i Stortinget' | 'Nyhet' | 'Presseinvitasjon';
+export const UTVIKLING_VEKT: Record<UtviklingType, number> = {
+  Strategi: 90, Utredning: 85, Melding: 85, Lovforslag: 80, Proposisjon: 70, Høring: 65, Budsjett: 60, Ikrafttredelse: 55, Forskrift: 50, Rapport: 45,
+  Representantforslag: 45, 'Høring i Stortinget': 40, Nyhet: 25, Presseinvitasjon: 0,
+};
+const RUTINE = /^presseinvitasjon|\bbesøker\b|\bbesøk til\b|gratuler|julehilsen|\bny (leder|leiar|direktør)\b|\butnevnt|\bmarkerer\b|\btaler på\b|\bdeltar på\b/i;
+export function utviklingType(e: Element): UtviklingType | null {
+  const t = `${e.tittel} ${e.fullTittel || ''}`;
+  if (SPORSMAL_TYPER.includes(e.type)) return null;
+  if (e.type === 'horing') return 'Høring i Stortinget';
+  if (e.type === 'sak') {
+    if (e.dokType === 'Melding') return 'Melding';
+    if (e.dokType === 'Proposisjon') return /statsbudsjett|prop\.\s*1\s*s/i.test(t) ? 'Budsjett' : /\blov\b|loven|lova\b|lovendring|endringer i .*lov/i.test(t) ? 'Lovforslag' : 'Proposisjon';
+    if (e.dokType === 'Representantforslag') return 'Representantforslag';
+    return null;
+  }
+  if (e.type !== 'regjering') return null;
+  if (e.dokType === 'Presseinvitasjon' || /^presseinvitasjon/i.test(t)) return 'Presseinvitasjon';
+  if (e.dokType === 'NOU') return 'Utredning';
+  if (e.dokType === 'Stortingsmelding') return 'Melding';
+  if (e.dokType === 'Proposisjon') return /\blov/i.test(t) ? 'Lovforslag' : 'Proposisjon';
+  if (e.dokType === 'Strategi/plan') return 'Strategi';
+  if (e.dokType === 'Høring') return 'Høring';
+  // Nyheter og dokumenter: tittelen sier hva som er lagt fram
+  if (/(fra|frå) 1\. \w+ 20\d\d|trer i kraft|trår i kraft|tek til å gjelde|i kraft (fra|frå)/i.test(t)) return 'Ikrafttredelse';
+  if (/\bhøring|\bhøyring|på høring|på høyring/i.test(t)) return 'Høring';
+  if (/\bnou\b|utval(g|et|ets)?\b|ekspertutval|ekspertpanel|utredning|utgreiing|innstilling fra|innstilling frå/i.test(t)) return 'Utredning';
+  if (/strategi(en)?\b|handlingsplan|opptrappingsplan|\w+plan( 20\d\d|en)?\b|\bplan for\b/i.test(t) && !/planlegg/i.test(t)) return 'Strategi';
+  if (/statsbudsjett|revidert nasjonalbudsjett/i.test(t)) return 'Budsjett';
+  if (/stortingsmelding|meld\. st/i.test(t)) return 'Melding';
+  if (/lovforslag|endringer i .*lov|endringar i .*lov|ny lov/i.test(t)) return 'Lovforslag';
+  if (e.dokType === 'Forskrift' || /forskrift/i.test(t)) return 'Forskrift';
+  if (e.dokType === 'Rapport' || /rapport|evaluering/i.test(t)) return 'Rapport';
+  return 'Nyhet';
+}
+const dagerTil = (iso?: string) => (iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 864e5) : 999);
+/** Politisk vekt 0–100+: dokumenttypen teller mest, så sektorrelevans og hvor nytt det er. */
+export function politiskVekt(e: Element): number {
+  const ty = utviklingType(e);
+  if (!ty) return 0;
+  let v = UTVIKLING_VEKT[ty];
+  if (RUTINE.test(e.tittel)) v -= 40;
+  if (e.storEndring) v += 10;
+  if (!e.temaer?.some((t) => t !== 'annet')) v -= 20;
+  if (e.type === 'sak' && sakStatus(e) !== 'til') v -= 30;
+  return v - Math.min(30, Math.max(0, dagerTil(e.dato)) / 3);
+}
+/** Viktig sak: tydelig politisk dokument (strategi, utredning, melding, lovforslag, høring) som er nytt eller til behandling. */
+export const erViktig = (e: Element) => politiskVekt(e) >= 50;
+
+export interface Utvikling {
+  id: string; tittel: string; type: UtviklingType; vekt: number;
+  /** Første og siste publisering i prosessen */ forst: string; sist: string;
+  hoved: Element; elementer: Element[]; temaer: string[];
+}
+const STOPP = new Set(('regjeringen regjeringa legger leggjer frem fram presenterte lanserer lanserte mottok overleverte overlevert sin sitt sine ' +
+  'forslag endringer endringar høring høyring rapport nyhet presseinvitasjon dokument sendt sender skal vil nytt ny nye første andre ' +
+  'helse omsorg statsråd minister departementet norge norsk norske kommunene kommuner tjenester tenester arbeidet arbeid med for til som ' +
+  'statsbudsjettet budsjettet milliarder millioner kroner januar februar mars april mai juni juli august september oktober november desember').split(' '));
+function nokkelord(e: Element) {
+  const t = `${e.tittel} ${e.fullTittel || ''}`;
+  const ut = new Set<string>();
+  for (const m of t.matchAll(/\b[A-ZÆØÅ]{2,6}\b/g)) if (!['NOU', 'RNB', 'HOD', 'OG'].includes(m[0])) ut.add(m[0].toLowerCase());
+  for (const m of t.matchAll(/nou\s*\d{4}\s*:\s*\d+/gi)) ut.add(m[0].toLowerCase().replace(/\s+/g, ''));
+  const aar = new Date().getFullYear();
+  for (const w of t.toLowerCase().split(/[^\p{L}\d]+/u)) {
+    if (/^\d{4}$/.test(w)) { if (Math.abs(Number(w) - aar) > 1) ut.add(w); continue; } // «Demensplan 2035», ikke «statsbudsjettet 2027»
+    if (w.length >= 7 && !STOPP.has(w)) ut.add(w.slice(0, 10)); // stamme: ekspertpanel/ekspertpanelets
+  }
+  return ut;
+}
+const nynorsk = (s: string) => /\b(frå|ikkje|eit|ein|korleis|høyring|utvalet|regjeringa|leiar|utgreiing|saman)\b/i.test(s);
+const visningsTittel = (l: Element[], hoved: Element) => {
+  const nyhet = l.filter((x) => utviklingType(x) !== 'Presseinvitasjon' && x.dokType === 'Nyhet');
+  return (nyhet.find((x) => !nynorsk(x.tittel)) || nyhet[0] || hoved).tittel;
+};
+/**
+ * Politiske utviklinger siste «dager»: elementer om samme prosess (felles sjeldne ord eller forkortelser innen tre uker)
+ * slås sammen. Spørsmål og debatter er ikke politiske utviklinger og tas ikke med.
+ */
+export function grupperUtviklinger(elementer: Element[], dager = 60): Utvikling[] {
+  const grense = new Date(Date.now() - dager * 864e5).toISOString().slice(0, 10);
+  const na = iDag();
+  const kand = elementer.filter((e) => e.dato && dag(e.dato) >= grense && dag(e.dato) <= na && utviklingType(e) && politiskVekt(e) > 0);
+  const ord = kand.map(nokkelord);
+  const df = new Map<string, number>();
+  for (const s of ord) for (const w of s) df.set(w, (df.get(w) || 0) + 1);
+  const forelder = kand.map((_, i) => i);
+  const rot = (i: number): number => (forelder[i] === i ? i : (forelder[i] = rot(forelder[i])));
+  for (let i = 0; i < kand.length; i++) for (let j = i + 1; j < kand.length; j++) {
+    if (Math.abs(new Date(kand[i].dato!).getTime() - new Date(kand[j].dato!).getTime()) > 21 * 864e5) continue;
+    if ((kand[i].type === 'regjering') !== (kand[j].type === 'regjering')) continue;
+    // Stortinget: høringen hører til saken den gjelder (saksnummer), ikke til saker med like ord
+    if (kand[i].type !== 'regjering') {
+      const sid = (e: Element) => (e.type === 'sak' ? [Number(e.id.replace('sak-', ''))] : e.saker || []);
+      if (sid(kand[i]).some((x) => sid(kand[j]).includes(x))) forelder[rot(i)] = rot(j);
+      continue;
+    }
+    // Samme forkortelse eller NOU-nummer, eller minst to sjeldne ord felles (ett felles ord er for svakt)
+    const felles = [...ord[i]].filter((w) => ord[j].has(w) && (df.get(w) || 0) <= 5);
+    if (felles.some((w) => /^[a-zæøå]{2,6}$/.test(w) && w === w.toLowerCase() && /[A-ZÆØÅ]{2,6}/.test(kand[i].tittel) && kand[i].tittel.includes(w.toUpperCase()) || w.startsWith('nou')) || felles.length >= 2) forelder[rot(i)] = rot(j);
+  }
+  const grupper = new Map<number, Element[]>();
+  kand.forEach((e, i) => grupper.set(rot(i), [...(grupper.get(rot(i)) || []), e]));
+  return [...grupper.values()].map((l) => {
+    const sortert = l.slice().sort((a, b) => politiskVekt(b) - politiskVekt(a));
+    const hoved = sortert[0];
+    const typer = l.map(utviklingType).filter((t): t is UtviklingType => !!t && t !== 'Presseinvitasjon');
+    const type = typer.sort((a, b) => UTVIKLING_VEKT[b] - UTVIKLING_VEKT[a])[0] || utviklingType(hoved)!;
+    const datoer = l.map((x) => dag(x.dato)).sort();
+    return {
+      id: hoved.id, tittel: visningsTittel(l, hoved), type, hoved, elementer: l.slice().sort((a, b) => String(b.dato).localeCompare(String(a.dato))),
+      vekt: Math.max(...l.map(politiskVekt)) + Math.min(10, (l.length - 1) * 3) + (UTVIKLING_VEKT[type] - UTVIKLING_VEKT[utviklingType(hoved)!]),
+      forst: datoer[0], sist: datoer[datoer.length - 1],
+      temaer: [...new Set(l.flatMap((x) => x.temaer || []).filter((t) => t !== 'annet'))],
+    };
+  }).filter((u) => u.type !== 'Presseinvitasjon').sort((a, b) => b.vekt - a.vekt);
+}
+
+// ---------- Varslede frister i regjeringens egne tekster ----------
+const MND_NR: Record<string, number> = { januar: 1, februar: 2, mars: 3, april: 4, mai: 5, juni: 6, juli: 7, august: 8, september: 9, oktober: 10, november: 11, desember: 12 };
+/** Leser frister som «skal levere innen 1. juni 2027» eller «leverer rapporten innen utgangen av 2027». Bare med eksplisitt dato eller måned og år. */
+export function varsledeFrister(tekst: string): { dato: string; omtrentlig: boolean; sitat: string }[] {
+  const ut: { dato: string; omtrentlig: boolean; sitat: string }[] = [];
+  const rx = /(skal|skulle|vil|kjem til å|kommer til å)?\s*(levere|leggje fram|legge fram|legges fram|leggast fram|overlevere|avgi|ferdigstille|ferdig)[^.]{0,80}?\b(innen|innan|i løpet av|før)\s+(?:(\d{1,2})\.\s*)?(januar|februar|mars|april|mai|juni|juli|august|september|oktober|november|desember)\s+(20\d\d)/gi;
+  for (const m of tekst.matchAll(rx)) {
+    const mnd = MND_NR[m[5].toLowerCase()], aar = Number(m[6]), d = m[4] ? Number(m[4]) : 0;
+    if (!m[1] && !/legges fram|leggast fram/i.test(m[2])) continue; // må være varslet framover, ikke en historisk opplysning
+    ut.push({ dato: `${aar}-${String(mnd).padStart(2, '0')}-${String(d || 15).padStart(2, '0')}`, omtrentlig: !d, sitat: m[0].trim().replace(/\s+/g, ' ') });
+  }
+  return ut;
 }

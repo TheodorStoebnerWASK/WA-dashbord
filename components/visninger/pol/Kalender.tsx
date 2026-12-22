@@ -17,7 +17,9 @@ const FILTER: { id: Filter; navn: string }[] = [
 ];
 const passer = (f: Filter, h: KalHendelse) =>
   f === 'alle' ? true : f === 'storting' ? h.omrade === 'storting' : f === 'regjering' ? h.omrade === 'regjering' : f === 'horinger' ? ['horing', 'horingsfrist', 'regfrist'].includes(h.type)
-  : f === 'budsjett' ? h.omrade === 'budsjett' : f === 'legemiddel' ? h.omrade === 'legemiddel' : f === 'faste' ? h.omrade === 'faste' : f === 'frister' ? ['horingsfrist', 'regfrist', 'innstilling'].includes(h.type) : false;
+  : f === 'budsjett' ? h.omrade === 'budsjett' : f === 'legemiddel' ? h.omrade === 'legemiddel' : f === 'faste' ? h.omrade === 'faste' && !erArrangement(h)
+  : f === 'arrangementer' ? erArrangement(h) : f === 'frister' ? ['horingsfrist', 'regfrist', 'innstilling', 'varslet'].includes(h.type) : false;
+const erArrangement = (h: KalHendelse) => h.omrade === 'faste' && /^(Arrangement|Bransjetreff)$/.test(h.kategori || '');
 const OMRADE_NAVN: Record<KalHendelse['omrade'], string> = { storting: 'Politisk · Stortinget', regjering: 'Politisk · Regjeringen', budsjett: 'Budsjett', legemiddel: 'Regulatorisk · Nye metoder', faste: 'Fast prosess i sektoren' };
 
 const dagTekst = (iso: string) => new Date(iso).toLocaleDateString('nb-NO', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/Oslo' });
@@ -58,8 +60,8 @@ export function PolKalender() {
         <span className="dempet"> «Bekreftet» er datoer fra Stortinget, regjeringen.no{S().id === 'helse' ? ' og nyemetoder.no' : ''}. «Omtrentlig» er anslag ut fra hvordan budsjettåret{data.kalender?.faste?.length ? ' og de faste prosessene' : ''} pleier å gå. Klokkeslett vises bare når kilden oppgir det.</span>
       </p>
       {filter === 'frister' && <p className="merknad">Viser frister: innspill til Stortinget, høringsfrister i departementet og frister for komiteens innstilling. <button className="lenkeknapp" onClick={() => setFilter('alle')}>Vis alt</button></p>}
-      {filter === 'arrangementer' ? (
-        <p className="tomt">Vi har foreløpig ingen datakilde for konferanser og arrangementer. Arrangementer vises her når en kilde er koblet til.</p>
+      {filter === 'arrangementer' && !vis.length ? (
+        <p className="tomt">Ingen arrangementer er lagt inn for dette dashbordet.</p>
       ) : visning === 'maned' ? (
         <Maned hendelser={vis} mnd={mnd} setMnd={setMnd} />
       ) : (
@@ -87,7 +89,7 @@ function KalRad({ h, startApen = false }: { h: KalHendelse; startApen?: boolean 
       <div className="kal-dato">{h.omtrentlig ? <>ca. {new Date(h.dato).toLocaleDateString('nb-NO', { month: 'short' })}</> : <>{dagTekst(h.dato)}{h.harTid && <span> kl. {kl(h.dato)}</span>}</>}</div>
       <div className="kal-innhold">
         <p className="kal-topp">
-          <span className="kal-type">{KAL_NAVN[h.type]}</span>
+          <span className="kal-type">{h.etikett || KAL_NAVN[h.type]}</span>
           <span className={`dato-merke ${h.omtrentlig ? 'omtrentlig' : 'bekreftet'}`}>{h.omtrentlig ? 'Omtrentlig' : 'Bekreftet'}</span>
         </p>
         <button className="kal-tittel lenkeknapp" aria-expanded={apen} onClick={() => setApen(!apen)}>{h.tittel}</button>
@@ -144,7 +146,7 @@ function Maned({ hendelser, mnd, setMnd }: { hendelser: KalHendelse[]; mnd: stri
           <div key={i} className={`kal-rute${d === iDagNr ? ' i-dag' : ''}${d ? '' : ' tom'}`}>
             {d && <span className="kal-rute-nr">{d}</span>}
             {d && (perDag.get(d) || []).slice(0, 4).map((h) => (
-              <button key={h.id} className={`kal-hendelse kal-omrade-${h.omrade}`} title={`${KAL_NAVN[h.type]}: ${h.tittel}`} onClick={() => setValgt(h)}>{KAL_NAVN[h.type]}</button>
+              <button key={h.id} className={`kal-hendelse kal-omrade-${h.omrade}`} title={`${h.etikett || KAL_NAVN[h.type]}: ${h.tittel}`} onClick={() => setValgt(h)}>{h.etikett || KAL_NAVN[h.type]}</button>
             ))}
             {d && (perDag.get(d) || []).length > 4 && <span className="dempet liten-tekst">+{perDag.get(d)!.length - 4}</span>}
           </div>

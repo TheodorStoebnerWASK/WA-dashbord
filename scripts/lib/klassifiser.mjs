@@ -9,8 +9,16 @@ const tilRegex = (ord, flagg) =>
     flagg,
   ); // «*ord» = treff også inni sammensatte ord (f.eks. *sykehus → Finnmarkssykehuset)
 
+// Navn på departementer, statsråder og komiteer sier hvem som avsender eller mottar, ikke hva saken handler om.
+// «Helse- og omsorgsdepartementet» i en ingress om gjødsel eller vannverk skal ikke gi treff på omsorg eller helse.
+const INSTITUSJON = /(?:[\p{L}]+-\s+og\s+|[\p{L}]+,\s+)*[\p{L}]*(?:departementet|departementets|departementa|departementene|departement|ministeren|ministerens|ministrane|ministrene|minister|statsråden|komiteen|komiteens|komitéen|komitéens|sektoren|sektorens|sektor)(?![\p{L}])/giu;
+// «Helse- og omsorgstjenesten» er hele tjenesten, ikke eldreomsorg
+export const vaskTekst = (s) => String(s || '').replace(/helse-\s+og\s+omsorgs(?=tjenest|tenest)/giu, 'helse').replace(INSTITUSJON, ' ');
+
 export function lagRegler(taks) {
   return {
+    // Saker fra departementets ansvarsområde som ikke er sektorpolitikk (for helse: mat, dyr, gjødsel, plantevern)
+    utenom: taks.utenom?.length ? tilRegex(taks.utenom, 'iu') : null,
     helse: tilRegex(taks.sektorord || taks.helseord, 'iu'), // «helse» = relevant for dashbordet
     storEndring: tilRegex(taks.storEndring.ord, 'iu'),
     storEndringSp: tilRegex(taks.storEndring.sporsmalOrd || taks.storEndring.ord, 'iu'),
@@ -22,7 +30,7 @@ export function lagRegler(taks) {
 
 /** Undertemaer (nivå 3) settes alltid med nøkkelord, også når KI har valgt temaene. Bare undertemaer under elementets temaer tas med. */
 export function finnUndertemaer(item, temaer, regler) {
-  const tekst = `${item.tittel} ${item.ekstra || ''}`.toLowerCase();
+  const tekst = vaskTekst(`${item.tittel} ${item.ekstra || ''}`).toLowerCase();
   return regler.undertemaer
     .filter((u) => temaer.includes(u.tema))
     .map((u) => ({ id: u.id, n: (tekst.match(u.rx) || []).length }))
@@ -36,7 +44,7 @@ export const hashTekst = (s) => createHash('sha1').update(s).digest('hex').slice
 
 /** Regelbasert klassifisering – brukes som utgangspunkt og som reserve hvis KI ikke er tilgjengelig. */
 export function regelKlassifiser(item, regler, kategoriAv) {
-  const tekst = `${item.tittel} ${item.ekstra || ''}`.toLowerCase();
+  const tekst = vaskTekst(`${item.tittel} ${item.ekstra || ''}`).toLowerCase();
   const treff = regler.temaer
     .map((t) => ({ id: t.id, n: (tekst.match(t.rx) || []).length }))
     .filter((t) => t.n > 0)
@@ -58,6 +66,8 @@ export function regelKlassifiser(item, regler, kategoriAv) {
     storEndring: !!endringTreff,
     begrunnelse: endringTreff ? `Nøkkelord: «${endringTreff[0].trim().slice(0, 50)}»` : undefined,
     relevant: item.direkte || regler.helse.test(tekst),
+    // Utenfor sektoren: treffer unntakslisten og ingen av sektorens egne ord. Fjernes selv om kilden er direkte.
+    utenfor: !!regler.utenom?.test(tekst) && !regler.helse.test(tekst) || undefined,
     kilde: 'regel',
   };
 }

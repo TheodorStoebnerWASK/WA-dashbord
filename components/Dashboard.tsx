@@ -123,6 +123,7 @@ const PolKalender = dynamic(() => import('./visninger/pol/Kalender').then((m) =>
 const PolitiskeSaker = dynamic(() => import('./visninger/pol/Saker').then((m) => m.PolitiskeSaker), { loading: Laster });
 const TemaSider = dynamic(() => import('./visninger/pol/Temaer').then((m) => m.TemaSider), { loading: Laster });
 const Aktorer = dynamic(() => import('./visninger/pol/Aktorer').then((m) => m.Aktorer), { loading: Laster });
+const PolitikkUnderUtvikling = dynamic(() => import('./visninger/pol/Utvikling').then((m) => m.PolitikkUnderUtvikling), { loading: Laster });
 const PolStatistikk = dynamic(() => import('./visninger/pol/Statistikk').then((m) => m.PolStatistikk), { loading: Laster });
 
 // Seks hovedfaner med få undervalg. Nært beslektede visninger deler et undervalg og byttes med knapper øverst.
@@ -169,9 +170,9 @@ const FANER = [
   // Politikk: fem faner pluss Statistikk. Statistikken vises også på sidene den hører til.
   { id: 'politikk', navn: 'Politikk', under: [
     { id: 'polsammendrag', navn: 'Oversikt' },
+    { id: 'utvikling', navn: 'Politikk under utvikling', deler: [{ id: 'utvikling', navn: 'Prosesser' }, { id: 'temaer', navn: 'Temaer' }] },
     { id: 'kalender', navn: 'Kalender' },
     { id: 'polalle', navn: 'Politiske saker' },
-    { id: 'temaer', navn: 'Helsepolitiske temaer' },
     { id: 'komite', navn: 'Politikere og aktører' },
     { id: 'polstat', navn: 'Statistikk', deler: [
       { id: 'polstat', navn: 'Aktivitet over tid' }, { id: 'spstat', navn: 'Spørsmål' }, { id: 'sakstat', navn: 'Saker og høringer' },
@@ -691,6 +692,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
           {vis('sammendrag') && (sektor !== 'pa' ? <Salgsforside /> : <PaSammendrag />)}
           {vis('polsammendrag') && (sektor !== 'pa' ? <PolOversikt /> : <Oversikt gaTil={byttFane} />)}
           {vis('kalender') && (sektor !== 'pa' ? <PolKalender /> : <PaKalender />)}
+          {vis('utvikling') && <PolitikkUnderUtvikling />}
           {vis('temaer') && (sektor !== 'pa' ? <TemaSider valgt={tema} setValgt={setTema} /> : !tema ? <PaOmrader /> : <Temaer valgt={tema} setValgt={setTema} />)}
           {vis('polstat') && <PolStatistikk />}
           {vis('endringer') && (sektor === 'pa' ? <PaEndringer /> : <StoreEndringer />)}
