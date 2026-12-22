@@ -7,7 +7,7 @@ import { sok, sesjonKort, datoTid, sesjonerI, settMndStart } from '@/lib/analyse
 import { Ikon, FANE_IKON } from './Ikon';
 import { DataCtx, Chips, Segment, type Filtre } from './felles';
 import { SamlingProvider, SamlingKnapp } from './Samling';
-import { DashbordVelger } from './DashbordVelger';
+import { loggUt, OmradeRad, PlattformTopp, visAktiv } from './plattform/Topp';
 import { Bokvilkar } from './Bokvilkar';
 import { PersonPanel } from './PersonPanel';
 import { Oversikt } from './visninger/Oversikt';
@@ -17,6 +17,7 @@ import { Salgsforside } from './visninger/Salgsforside';
 import { GlobalSok, type SokSide } from './GlobalSok';
 import { team } from '@/lib/team';
 import { S, settSektor, type SektorId } from '@/lib/sektor';
+import { INTERN_SEKTORER } from '@/lib/intern/typer';
 import { LokaltFilter } from './visninger/pa/stortinget/felles';
 import { PaSammendrag } from './visninger/pa/oversikt/Sammendrag';
 import { ProfilMeny } from './visninger/pa/overvaking/felles';
@@ -231,8 +232,9 @@ const FANER_MARITIM = [
 ] as const;
 const FANER_KRITISK = [FANER_MARITIM[0], KUNDER_SEKTOR, FANER_MARITIM[2], FANER_MARITIM[3], FANER_MARITIM[4], FANER_MARITIM[5]] as const;
 // WA Public Affairs: hele norsk politikk, uten kunder og marked
-// Hovednavigasjonen i WA Public Affairs i tre grupper: arbeidsverktøy, politisk informasjon og politisk analyse
-const GRUPPESTART = new Set(['nyheter', 'opinion']);
+// WA Public Affairs er delt på to valg i hovedmenyen: Politikk (den politiske kunnskapsbasen) og Fagområder › Public
+// Affairs (marked, signaler og nyheter). Adressene er de samme som før.
+const PA_POLITIKK = new Set(['oversikt', 'stortinget', 'regjering', 'okonomi', 'opinion', 'lokal']);
 const FANER_PA = [
   { id: 'oversikt', navn: 'Oversikt', under: OVERSIKT_UNDER },
   // Kunder og salg: Marked og Overvåking i én hovedfane, som Kunder og salg i WA Helse.
@@ -517,45 +519,41 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
   useEffect(() => { if (sektor !== 'pa') return; const t = setTimeout(forhandslastRadar, 300); return () => clearTimeout(t); }, [sektor]);
   // Hold aktiv fane synlig i de horisontalt rullbare menyene på mobil
   useEffect(() => {
-    for (const el of document.querySelectorAll<HTMLElement>('.faner-indre button.på, .underfaner-indre button.på')) {
-      const rad = el.parentElement!;
-      rad.scrollLeft += el.getBoundingClientRect().left - rad.getBoundingClientRect().left - (rad.clientWidth - el.offsetWidth) / 2;
-    }
+    visAktiv();
   }, [hoved, aktivUnder, data === null]); // eslint-disable-line react-hooks/exhaustive-deps
   if (feil) return <div className="laster lastefeil">{feil}<button className="knapp knapp-lys" onClick={() => location.reload()}>Prøv igjen</button></div>;
-  if (!data || !ctx) return <div className="laster"><span className="spinner" /> Laster {S().navn} …</div>;
+  const iPolitikk = sektor === 'pa' && PA_POLITIKK.has(hoved);
+  const synligeFaner = sektor === 'pa' ? FANER_AKTIV.filter((f) => PA_POLITIKK.has(f.id) === iPolitikk) : FANER_AKTIV;
+  const faneknapper = synligeFaner.map((f) => (
+    <button key={f.id} className={hoved === f.id ? 'på' : undefined} aria-current={hoved === f.id ? 'page' : undefined} onClick={() => byttFane(f.id)}>
+      <Ikon navn={FANE_IKON[f.id]} str={14} />{sektor === 'pa' && f.id === 'kunder' ? 'Marked og signaler' : f.navn}
+    </button>
+  ));
+  // Politikk har den nasjonale kunnskapsbasen først. Fagområdenes egne politikksider ligger ett trykk unna.
+  const omraderad = iPolitikk ? (
+    <nav className="underfaner omraderad" aria-label="Politikk"><div className="underfaner-indre">
+      {faneknapper}
+      <span className="omradevalg sist"><span className="dempet">Per fagområde</span>
+        {INTERN_SEKTORER.filter((x) => x.id !== 'pa').map((x) => <a key={x.id} href={`${x.sti}#politikk`}>{x.navn.replace('WA ', '')}</a>)}</span>
+    </div></nav>
+  ) : <OmradeRad aktiv={sektor}>{faneknapper}</OmradeRad>;
+  const hovedvalg = iPolitikk ? 'politikk' as const : 'fagomrader' as const;
+  if (!data || !ctx) return <><PlattformTopp aktiv={hovedvalg}>{omraderad}</PlattformTopp><div className="laster under-topp"><span className="spinner" /> Laster {iPolitikk ? 'politikken' : S().navn} …</div></>;
 
   return (
     <DataCtx.Provider value={ctx}>
       <SamlingProvider>
         {sektor === 'pa' && <Bokvilkar />}
-        <header className="topp">
-          <div className="topp-indre">
-            <a className="topp-logo" href={S().sti} aria-label={`${S().navn}, til forsiden`}>
-              <img src="/wa-logo.svg" alt="Wergeland/Apenes" width={401} height={26} />
-            </a>
-            <DashbordVelger aktiv={S().id} navn={S().navn} />
-            <GlobalSok sider={SIDER} gaTil={(id) => byttFane(id as Visning)} />
-            <div className="topp-hoyre">
-              {sektor !== 'pa' && <Snarveier />}
-              {sektor === 'pa' ? <>
-                <SamlingKnapp kompakt />
-                <ProfilMeny />
-              </> : <>
-                <SamlingKnapp />
-                <button className="knapp knapp--naken" onClick={async () => { await fetch('/api/logout', { method: 'POST' }); location.href = '/login'; }}>Logg ut</button>
-              </>}
-            </div>
-          </div>
-          <nav className="faner" aria-label="Hovedfaner">
-            <div className="faner-indre">
-              {FANER_AKTIV.map((f) => (
-                <button key={f.id} className={[hoved === f.id ? 'på' : '', sektor === 'pa' && GRUPPESTART.has(f.id) ? 'gruppe-start' : ''].filter(Boolean).join(' ') || undefined} aria-current={hoved === f.id ? 'page' : undefined} onClick={() => byttFane(f.id)}>
-                  <Ikon navn={FANE_IKON[f.id]} str={15} />{f.navn}
-                </button>
-              ))}
-            </div>
-          </nav>
+        <PlattformTopp aktiv={hovedvalg}
+          sok={<GlobalSok sider={SIDER} gaTil={(id) => byttFane(id as Visning)} />}
+          hoyre={<>
+            {sektor !== 'pa' && <Snarveier />}
+            {sektor === 'pa' ? <><SamlingKnapp kompakt /><ProfilMeny /></> : <>
+              <SamlingKnapp />
+              <button className="knapp knapp--naken" onClick={loggUt}>Logg ut</button>
+            </>}
+          </>}>
+          {omraderad}
           {aktivFane.under.length > 0 && !(hoved === 'oversikt' && aktivFane.under.length === 1) && (
             <nav className="underfaner" aria-label={`Visninger i ${aktivFane.navn}`}>
               <div className="underfaner-indre">
@@ -571,7 +569,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
               </div>
             </nav>
           )}
-        </header>
+        </PlattformTopp>
         {hoved === 'oversikt' && aktivUnder === 'sammendrag' && (
           <div className={`hero${sektor === 'pa' ? ' hero--kompakt' : ''}`}>
             <div className="innhold hero-indre"><div className="hero-tekstdel">

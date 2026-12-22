@@ -1,5 +1,5 @@
 'use client';
-// WA Intern: felles data, navigasjon og små byggeklosser.
+// Plattformen: felles data, navigasjon og små byggeklosser.
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { finnTeam } from '@/lib/team';
 import { FASE_FARGE, FASE_NAVN } from '@/lib/salgsfaser';
@@ -22,7 +22,8 @@ interface Ctx { d: InternSvar; lagre: Lagre; feil: string; settFeil: (t: string)
 const InternCtx = createContext<Ctx | null>(null);
 export const useIntern = () => useContext(InternCtx)!;
 
-export function InternProvider({ children }: { children: ReactNode }) {
+/** «topp» tegnes med en gang, også før dataene er hentet. */
+export function InternProvider({ topp, children }: { topp: (d: InternSvar | null) => ReactNode; children: ReactNode }) {
   const [d, setD] = useState<InternSvar | null>(null);
   const [feil, settFeil] = useState('');
   const [lagrer, setLagrer] = useState(false);
@@ -51,17 +52,19 @@ export function InternProvider({ children }: { children: ReactNode }) {
     } catch { settFeil('Fikk ikke kontakt med serveren. Sjekk nettet og prøv igjen.'); return { ok: false }; }
     finally { setLagrer(false); }
   }, []);
-  if (!d) return feil
-    ? <div className="laster lastefeil">{feil}<button className="knapp knapp-lys" onClick={() => location.reload()}>Prøv igjen</button></div>
-    : <div className="laster"><span className="spinner" /> Laster WA Intern …</div>;
-  if (!d.aktivert) return <div className="laster lastefeil">Lagringen i Vercel er ikke koblet til. Kundedata, kapasitet og prosjekter vises når den er på plass.</div>;
-  return <InternCtx.Provider value={{ d, lagre, feil, settFeil, lagrer }}>{children}</InternCtx.Provider>;
+  const melding = !d
+    ? feil ? <div className="laster lastefeil under-topp">{feil}<button className="knapp knapp-lys" onClick={() => location.reload()}>Prøv igjen</button></div> : <div className="laster under-topp"><span className="spinner" /> Laster …</div>
+    : !d.aktivert ? <div className="laster lastefeil under-topp">Lagringen i Vercel er ikke koblet til. Kundedata, kapasitet og prosjekter vises når den er på plass.</div> : null;
+  return <>{topp(d?.aktivert ? d : null)}{melding || <InternCtx.Provider value={{ d: d!, lagre, feil, settFeil, lagrer }}>{children}</InternCtx.Provider>}</>;
 }
 
 // ---------- Adresser ----------
 export const lesHash = () => (typeof location === 'undefined' ? [] : location.hash.slice(1).split('/').map((x) => { try { return decodeURIComponent(x); } catch { return x; } }));
 export const til = (...ledd: string[]) => '#' + ledd.map(encodeURIComponent).join('/');
 export const ga = (...ledd: string[]) => { location.hash = til(...ledd).slice(1); window.scrollTo({ top: 0 }); };
+
+/** Virksomhetsprofilen i et fagområde. */
+export const lenkeI = (s: InternSektor, nokkel: string, orgnr?: string) => (s === 'pa' ? `/pa#kunder/pprofil/${orgnr || nokkel}` : `${sektorInfo(s)!.sti}#kunder/profil/${encodeURIComponent(nokkel)}`);
 
 // ---------- Tekst og tall ----------
 export const datoKort = (s?: string) => (s ? new Date(s.slice(0, 10) + 'T12:00').toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', ...(s.slice(0, 4) !== String(new Date().getFullYear()) ? { year: 'numeric' } : {}) }) : '');

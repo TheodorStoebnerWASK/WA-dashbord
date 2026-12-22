@@ -9,7 +9,7 @@ import { FASE_FARGE, FASE_NAVN } from '@/lib/salgsfaser';
 import type { PitchFase, Selskap } from '@/lib/types';
 import { plussDager, ukenr } from '@/lib/intern/kapasitet';
 import { INTERN_SEKTORER, PROSJEKT_FARGE, PROSJEKT_STATUS, sektorInfo, type InternSektor, type Virksomhet } from '@/lib/intern/typer';
-import { datoKort, Felt, finnR, ga, Handling, kr, Merke, moterI, oppgaveFor, Panel, Person, PersonValg, PIPELINE, SektorMerke, StatusMerke, STATUS_NAVN, til, Tomt, useIntern, useMeg } from './felles';
+import { datoKort, Felt, finnR, ga, Handling, kr, Merke, moterI, oppgaveFor, Panel, Person, PersonValg, PIPELINE, SektorMerke, StatusMerke, STATUS_NAVN, til, Tomt, useIntern, useMeg, lenkeI } from './felles';
 
 export const VLogo = ({ v, str = 28 }: { v: { navn: string; logo?: string }; str?: number }) => <Logo s={v as unknown as Selskap} str={str} />;
 const FASER: PitchFase[] = [...PIPELINE, 'vent', 'ikke-na'];
@@ -191,7 +191,6 @@ const SalgFelt = ({ felt, sett }: { felt: SF; sett: (x: Partial<SF>) => void }) 
 );
 
 // ---------- Profil ----------
-const lenkeI = (s: InternSektor, nokkel: string, orgnr?: string) => (s === 'pa' ? `/pa#kunder/pprofil/${orgnr || nokkel}` : `${sektorInfo(s)!.sti}#kunder/profil/${encodeURIComponent(nokkel)}`);
 
 function Profil({ id }: { id: string }) {
   const { d } = useIntern();
@@ -328,7 +327,7 @@ function OmradePanel({ v, mulige, lukk }: { v: Virksomhet; mulige: InternSektor[
     <Panel tittel={`Vis ${v.navn} i flere dashbord`} lukk={lukk}>
       <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'nySelskap', orgnr: v.orgnr, navn: v.navn, sektorer: valgt, felt: { status: v.status, fase: v.fase, ansvarlig: v.ansvarlige[0], nesteSteg: v.nesteSteg, nesteDato: v.nesteDato } })).ok) lukk(); }}>
         <fieldset className="wi-valg"><legend>Satsingsområde</legend>{mulige.map((s) => <label key={s} className="bryter"><input type="checkbox" checked={valgt.includes(s)} onChange={(e) => setValgt(e.target.checked ? [...valgt, s] : valgt.filter((x) => x !== s))} /> {sektorInfo(s)!.navn}</label>)}</fieldset>
-        <p className="dempet liten-tekst">Virksomheten vises fortsatt én gang i WA Intern. Status og ansvarlig følger med til det nye dashbordet.</p>
+        <p className="dempet liten-tekst">Virksomheten vises fortsatt én gang i den felles oversikten. Status og ansvarlig følger med til det nye dashbordet.</p>
         <Handling tekst="Legg til" sperret={!valgt.length} />
       </form>
     </Panel>

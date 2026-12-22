@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { STI, tilgangFor, tilganger } from './lib/auth';
+import { tilgangFor, tilganger } from './lib/auth';
 
 export async function middleware(req: NextRequest) {
   const har = await tilganger((n) => req.cookies.get(n)?.value);
@@ -8,10 +8,8 @@ export async function middleware(req: NextRequest) {
   if (req.nextUrl.pathname.startsWith('/api/')) return new NextResponse('Ikke innlogget', { status: 401 });
   const url = req.nextUrl.clone();
   url.search = '';
-  // Innlogget på et annet dashbord: gå dit i stedet for å vise innloggingen
-  if (har.length && req.nextUrl.pathname === '/') { url.pathname = STI[har[0]]; return NextResponse.redirect(url); }
   url.pathname = '/login';
-  if (trenger && trenger !== 'intern' && req.nextUrl.pathname !== '/') url.searchParams.set('til', trenger);
+  if (trenger && trenger !== 'intern') url.searchParams.set('til', trenger);
   return NextResponse.redirect(url);
 }
 

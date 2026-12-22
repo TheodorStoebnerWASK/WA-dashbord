@@ -31,7 +31,7 @@
    "kategori": "skipsfart",
    "ord": [
     "rederi",
-    "*rederi",
+    "*rederi(?!k)",
     "nettolønn",
     "tonnasjeskatt",
     "skipsregist",
@@ -340,7 +340,7 @@
   "sjøfart",
   "*sjøfart",
   "rederi",
-  "*rederi",
+  "*rederi(?!k)",
   "\\bskip\\b",
   "skipet",
   "skipa\\b",

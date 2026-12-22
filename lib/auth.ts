@@ -7,8 +7,8 @@
 // siden repoet kan være offentlig. Mangler variabelen, slipper ingen inn på det dashbordet.
 export type Tilgang = 'helse' | 'maritim' | 'kritisk' | 'pa' | 'intern';
 export const TILGANGER: Tilgang[] = ['intern', 'helse', 'maritim', 'kritisk', 'pa'];
-export const STI: Record<Tilgang, string> = { helse: '/', maritim: '/maritim', kritisk: '/kritisk', pa: '/pa', intern: '/intern' };
-export const NAVN: Record<Tilgang, string> = { helse: 'WA Helse', maritim: 'WA Maritim', kritisk: 'WA Kritisk infrastruktur', pa: 'WA Public Affairs', intern: 'WA Intern' };
+export const STI: Record<Tilgang, string> = { helse: '/helse', maritim: '/maritim', kritisk: '/kritisk', pa: '/pa', intern: '/intern' };
+export const NAVN: Record<Tilgang, string> = { helse: 'WA Helse', maritim: 'WA Maritim', kritisk: 'WA Kritisk infrastruktur', pa: 'WA Public Affairs', intern: 'Wergeland Apenes' };
 export const COOKIE = 'wa_helse_tilgang';
 export const cookieFor = (s: Tilgang) => (s === 'helse' ? COOKIE : `wa_${s}_tilgang`);
 
@@ -26,7 +26,7 @@ export async function lagToken(pw: string, s: Tilgang = 'helse'): Promise<string
 
 /** Hvilket dashbord en adresse hører til. */
 export const tilgangFor = (sti: string): Tilgang | null =>
-  /^\/(api\/)?maritim(\/|$)/.test(sti) ? 'maritim' : /^\/(api\/)?kritisk(\/|$)/.test(sti) ? 'kritisk' : /^\/(api\/)?pa(\/|$)/.test(sti) ? 'pa' : /^\/(api\/)?intern(\/|$)/.test(sti) ? 'intern' : /^\/api\/(tilgang|logout)$/.test(sti) ? null : 'helse';
+  /^\/(api\/)?maritim(\/|$)/.test(sti) ? 'maritim' : /^\/(api\/)?kritisk(\/|$)/.test(sti) ? 'kritisk' : /^\/(api\/)?pa(\/|$)/.test(sti) ? 'pa' : /^\/(api\/)?intern(\/|$)/.test(sti) ? 'intern' : /^\/(?:api\/(tilgang|logout))?$/.test(sti) ? null : 'helse';
 
 /** Dashbordene den innloggede har tilgang til, ut fra informasjonskapslene. */
 export async function tilganger(hent: (navn: string) => string | undefined): Promise<Tilgang[]> {

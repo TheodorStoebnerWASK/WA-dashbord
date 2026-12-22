@@ -33,7 +33,7 @@ type Cfg = { selskaper: { id: string; navn: string; orgnr?: string }[] };
 type Tall = { selskaper: { id: string; logo?: string }[] };
 
 let FAST: KatalogRad[] | null = null;
-function faste(): KatalogRad[] {
+export function fasteSelskaper(): KatalogRad[] {
   if (FAST) return FAST;
   const per = new Map<string, KatalogRad>();
   const ut: KatalogRad[] = [];
@@ -53,7 +53,7 @@ function faste(): KatalogRad[] {
 }
 /** Alle kjente selskaper: de faste registrene og det teamet har lagt til. */
 export async function katalog(): Promise<Katalog> {
-  const rader = faste().map((r) => ({ ...r, nokler: { ...r.nokler } }));
+  const rader = fasteSelskaper().map((r) => ({ ...r, nokler: { ...r.nokler } }));
   const perOrgnr = new Map(rader.filter((r) => r.orgnr).map((r) => [r.orgnr!, r]));
   const ekstra = await Promise.all((['helse', 'maritim', 'kritisk'] as EkstraSektor[]).map(async (s) => [s, (await lesEkstra(s).catch(() => ({ data: {} as Record<string, Selskap> }))).data] as const));
   for (const [sektor, d] of ekstra) for (const s of Object.values(d)) {

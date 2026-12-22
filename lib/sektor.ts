@@ -28,7 +28,7 @@ export interface Sektor {
 
 export const SEKTORER: Record<SektorId, Sektor> = {
   helse: {
-    id: 'helse', navn: 'WA Helse', sti: '/', feltet: 'helsefeltet', politikken: 'Helsepolitikken',
+    id: 'helse', navn: 'WA Helse', sti: '/helse', feltet: 'helsefeltet', politikken: 'Helsepolitikken',
     sp: 'helsespørsmål', Sp: 'Helsespørsmål', saker: 'helsesaker', Saker: 'Helsesaker', debattene: 'helsedebattene', horingene: 'helsehøringene', relevante: 'helserelevante',
     komite: 'Helse- og omsorgskomiteen', komiteKort: 'Helsekomiteen', komiteId: 'HELSEOMS',
     dep: 'Helse- og omsorgsdepartementet', depKort: 'HOD', depUrl: 'https://www.regjeringen.no/no/dep/hod/id421/',

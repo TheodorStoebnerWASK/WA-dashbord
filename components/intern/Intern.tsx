@@ -1,78 +1,76 @@
 'use client';
-// WA Intern: startsiden for byrået. Samler det dashbordene allerede registrerer om kunder og salg, og legger til
-// kapasitet, prosjekter, tjenester og ressurser. Dashbordene er fortsatt fagverktøyene.
+// Plattformens fellessider: oversikt, kunder og salg, prosjekter, fagområder, nyheter og byrået. Kundedataene leses fra
+// de samme registrene som fagområdene bruker. Politikk og fagsidene ligger på egne adresser med samme topp.
 import { useEffect, useState } from 'react';
-import { DashbordVelger } from '../DashbordVelger';
-import { Ikon } from '../Ikon';
+import { loggUt, PlattformTopp, visAktiv, type Hovedvalg } from '../plattform/Topp';
 import { InternProvider, lesHash, settMittNavn, til, useIntern, useMeg } from './felles';
-import { sektorInfo } from '@/lib/intern/typer';
+import { sektorInfo, type InternSvar } from '@/lib/intern/typer';
 import { Oversikt } from './Oversikt';
 import { Kunder } from './Kunder';
 import { Kapasitet } from './Kapasitet';
 import { Tjenester } from './Tjenester';
 import { Prosjekter } from './Prosjekter';
 import { Ressurser } from './Ressurser';
+import { Fagomrader } from './Fagomrader';
+import { Nyheter } from './Nyheter';
 
-const FANER: { id: string; navn: string; ikon: string; under?: { id: string; navn: string }[] }[] = [
-  { id: 'oversikt', navn: 'Oversikt', ikon: 'hus' },
-  { id: 'kunder', navn: 'Kunder og salg', ikon: 'mal', under: [{ id: 'register', navn: 'Virksomheter' }, { id: 'salg', navn: 'Salgsprosess' }, { id: 'oppfolging', navn: 'Oppfølging' }, { id: 'moter', navn: 'Møter' }] },
-  { id: 'kapasitet', navn: 'Kapasitet', ikon: 'graf', under: [{ id: 'uker', navn: 'Uke for uke' }, { id: 'radgivere', navn: 'Rådgivere' }] },
-  { id: 'tjenester', navn: 'Tjenester', ikon: 'koffert' },
-  { id: 'prosjekter', navn: 'Prosjekter', ikon: 'liste', under: [{ id: 'oppdrag', navn: 'Oppdrag' }, { id: 'tilbud', navn: 'Tilbud' }, { id: 'leveranser', navn: 'Leveranser' }] },
-  { id: 'ressurser', navn: 'Ressurser', ikon: 'dokument' },
-];
+interface Undervalg { navn: string; hash: string[] }
+const UNDER: Partial<Record<Hovedvalg, Undervalg[]>> = {
+  kunder: [{ navn: 'Virksomheter', hash: ['kunder', 'register'] }, { navn: 'Salgsprosess', hash: ['kunder', 'salg'] }, { navn: 'Oppfølging', hash: ['kunder', 'oppfolging'] }, { navn: 'Møter', hash: ['kunder', 'moter'] }],
+  prosjekter: [{ navn: 'Oppdrag', hash: ['prosjekter', 'oppdrag'] }, { navn: 'Tilbud', hash: ['prosjekter', 'tilbud'] }, { navn: 'Leveranser', hash: ['prosjekter', 'leveranser'] }],
+  byraet: [{ navn: 'Kapasitet', hash: ['kapasitet', 'uker'] }, { navn: 'Rådgivere', hash: ['kapasitet', 'radgivere'] }, { navn: 'Tjenester', hash: ['tjenester'] }, { navn: 'Ressurser', hash: ['ressurser'] }],
+};
+/** Sidene i Byrået har beholdt adressene de hadde som egne hovedfaner. */
+const VALG: Record<string, Hovedvalg> = { oversikt: 'oversikt', kunder: 'kunder', prosjekter: 'prosjekter', fagomrader: 'fagomrader', nyheter: 'nyheter', byraet: 'byraet', kapasitet: 'byraet', tjenester: 'byraet', ressurser: 'byraet' };
+const STANDARD: Record<string, string> = { kunder: 'register', prosjekter: 'oppdrag', kapasitet: 'uker' };
 
-function Innhold() {
-  const { d, feil } = useIntern();
+function MegValg({ d }: { d: InternSvar }) {
   const meg = useMeg();
-  const [hash, setHash] = useState<string[]>([]);
-  useEffect(() => { const f = () => setHash(lesHash()); f(); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
-  const fane = FANER.find((f) => f.id === hash[0]) || FANER[0];
-  const under = hash[1] || fane.under?.[0].id || '';
-  const id = hash[2] || '';
-  useEffect(() => {
-    for (const el of document.querySelectorAll<HTMLElement>('.faner-indre .på, .underfaner-indre .på')) {
-      const rad = el.parentElement!;
-      rad.scrollLeft += el.getBoundingClientRect().left - rad.getBoundingClientRect().left - (rad.clientWidth - el.offsetWidth) / 2;
-    }
-  }, [fane, under]);
   return (
-    <>
-      <header className="topp">
-        <div className="topp-indre">
-          <a className="topp-logo" href="#oversikt" aria-label="WA Intern, til forsiden"><img src="/wa-logo.svg" alt="Wergeland/Apenes" width={401} height={26} /></a>
-          <DashbordVelger aktiv="intern" navn="WA Intern" />
-          <div className="topp-hoyre">
-            <label className="wi-meg"><span>Du er</span>
-              <select value={d.radgivere.find((r) => r.navn === meg || r.fullt === meg)?.navn || ''} onChange={(e) => settMittNavn(e.target.value)}>
-                <option value="">Velg navn</option>{d.radgivere.map((r) => <option key={r.id} value={r.navn}>{r.fullt}</option>)}
-              </select>
-            </label>
-            <button className="knapp knapp--naken" onClick={async () => { await fetch('/api/logout', { method: 'POST' }); location.href = '/login'; }}>Logg ut</button>
-          </div>
-        </div>
-        <nav className="faner" aria-label="Hovedfaner"><div className="faner-indre">
-          {FANER.map((f) => <a key={f.id} className={f === fane ? 'på' : undefined} aria-current={f === fane ? 'page' : undefined} href={til(f.id)}><Ikon navn={f.ikon} str={15} />{f.navn}</a>)}
-        </div></nav>
-        {fane.under && <nav className="underfaner" aria-label={`Visninger i ${fane.navn}`}><div className="underfaner-indre">
-          {fane.under.map((u) => { const paa = u.id === under || (under === 'profil' && u.id === 'register'); return <a key={u.id} className={paa ? 'på' : undefined} aria-current={paa ? 'page' : undefined} href={til(fane.id, u.id)}>{u.navn}</a>; })}
-        </div></nav>}
-      </header>
-      <main className="innhold hoved helse wi">
-        {d.mangler.length > 0 && <p className="merknad" role="alert">Kundedata fra {d.mangler.map((s) => sektorInfo(s)?.navn).join(' og ')} kunne ikke leses. Tallene er ikke komplette. Last siden på nytt.</p>}
-        {feil && <p className="feilmelding" role="alert">{feil}</p>}
-        {fane.id === 'oversikt' && <Oversikt />}
-        {fane.id === 'kunder' && <Kunder under={under} id={id} />}
-        {fane.id === 'kapasitet' && <Kapasitet under={under} id={id} />}
-        {fane.id === 'tjenester' && <Tjenester valgt={under} />}
-        {fane.id === 'prosjekter' && <Prosjekter under={under} id={id} />}
-        {fane.id === 'ressurser' && <Ressurser />}
-      </main>
-    </>
+    <label className="wi-meg"><span>Du er</span>
+      <select value={d.radgivere.find((r) => r.navn === meg || r.fullt === meg)?.navn || ''} onChange={(e) => settMittNavn(e.target.value)}>
+        <option value="">Velg navn</option>{d.radgivere.map((r) => <option key={r.id} value={r.navn}>{r.fullt}</option>)}
+      </select>
+    </label>
+  );
+}
+
+function Innhold({ side, under, id }: { side: string; under: string; id: string }) {
+  const { d, feil } = useIntern();
+  return (
+    <main className="innhold hoved helse wi">
+      {d.mangler.length > 0 && <p className="merknad" role="alert">Kundedata fra {d.mangler.map((s) => sektorInfo(s)?.navn).join(' og ')} kunne ikke leses. Tallene er ikke komplette. Last siden på nytt.</p>}
+      {feil && <p className="feilmelding" role="alert">{feil}</p>}
+      {side === 'oversikt' && <Oversikt />}
+      {side === 'kunder' && <Kunder under={under} id={id} />}
+      {side === 'prosjekter' && <Prosjekter under={under} id={id} />}
+      {side === 'fagomrader' && <Fagomrader />}
+      {side === 'nyheter' && <Nyheter omrade={under} />}
+      {side === 'kapasitet' && <Kapasitet under={under} id={id} />}
+      {side === 'tjenester' && <Tjenester valgt={under} />}
+      {side === 'ressurser' && <Ressurser />}
+    </main>
   );
 }
 
 export default function Intern() {
+  const [hash, setHash] = useState<string[]>([]);
   useEffect(() => { document.body.classList.add('wa-app', 'intern-app'); return () => document.body.classList.remove('wa-app', 'intern-app'); }, []);
-  return <InternProvider><Innhold /></InternProvider>;
+  useEffect(() => { const f = () => setHash(lesHash()); f(); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
+  const side = !VALG[hash[0]] ? 'oversikt' : hash[0] === 'byraet' ? 'kapasitet' : hash[0];
+  const under = hash[1] || STANDARD[side] || '';
+  const valg = VALG[side];
+  useEffect(visAktiv, [side, under]);
+  const paa = (u: Undervalg) => u.hash[0] === side && (!u.hash[1] || u.hash[1] === under || (u.hash[1] === 'register' && under === 'profil'));
+  return (
+    <InternProvider topp={(d) => (
+      <PlattformTopp aktiv={valg} hoyre={<>{d && <MegValg d={d} />}<button className="knapp knapp--naken" onClick={loggUt}>Logg ut</button></>}>
+        {UNDER[valg] && <nav className="underfaner" aria-label="Visninger"><div className="underfaner-indre">
+          {UNDER[valg]!.map((u) => <a key={u.navn} className={paa(u) ? 'på' : undefined} aria-current={paa(u) ? 'page' : undefined} href={til(...u.hash)}>{u.navn}</a>)}
+        </div></nav>}
+      </PlattformTopp>
+    )}>
+      <Innhold side={side} under={under} id={hash[2] || ''} />
+    </InternProvider>
+  );
 }

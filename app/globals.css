@@ -764,16 +764,6 @@ ul.brreg-treff button:disabled { opacity: .5; cursor: default; }
 .etat-kort h3 a:hover { color: var(--wa-blue-deep); }
 .etat-kort p { margin: var(--space-1) 0; font: var(--type-body-sm); }
 
-/* Dashbordvelger: navnet øverst er en meny */
-.dashbordvelger { position: relative; }
-button.topp-produkt { background: none; border: 0; border-left: 1px solid var(--border-hairline); padding: 0 0 0 var(--space-5); cursor: pointer; color: var(--text-primary); display: inline-flex; align-items: center; gap: 6px; }
-button.topp-produkt .pil { font-size: 0.55em; color: var(--text-secondary); }
-button.topp-produkt:hover .pil { color: var(--text-primary); }
-.dashbordmeny { position: absolute; top: calc(100% + 8px); left: 0; z-index: 60; min-width: 260px; background: var(--surface-card); border: 1px solid var(--border-hairline); box-shadow: var(--shadow-3); display: flex; flex-direction: column; padding: 6px 0; }
-.dashbordmeny a { padding: 9px 16px; font: var(--type-body-sm); color: var(--text-primary); text-decoration: none; border: 0; }
-.dashbordmeny a:hover { background: var(--surface-page); }
-.dashbordmeny a.på { font-weight: 600; box-shadow: inset 2px 0 0 var(--wa-blue-deep, #2F86B8); }
-
 /* Markedslisten for maritim og kritisk infrastruktur */
 .marked-rad { cursor: pointer; }
 .marked-rad:hover td { background: var(--surface-sunken, rgba(0,0,0,.03)); }
@@ -2239,10 +2229,9 @@ a.pa-kal-tittel:hover { text-decoration: underline; }
    ========================================================================== */
 @media (max-width: 720px) {
   /* Toppen: én rad med logo, dashbord og logg ut; søk under; menyene som én rullbar rad hver */
-  body.wa-app .topp { position: static; box-shadow: none; }
+  body.wa-app .topp { display: contents; }
   body.wa-app .topp-indre { padding: calc(var(--space-3) + env(safe-area-inset-top, 0px)) var(--marg) var(--space-2); gap: var(--space-2) var(--space-3); flex-wrap: wrap; }
   body.wa-app .topp-logo img { height: 13px; }
-  body.wa-app button.topp-produkt { font-size: 14px; padding-left: var(--space-3); }
   body.wa-app .topp-hoyre { gap: var(--space-2); margin-left: auto; }
   body.pa-app .topp-hoyre .samling { display: none; }
   body.wa-app:not(.pa-app) .topp-hoyre { flex-basis: 100%; margin-left: 0; }
@@ -2257,11 +2246,14 @@ a.pa-kal-tittel:hover { text-decoration: underline; }
     gap: 0 var(--space-4); padding: 0 var(--marg); scroll-padding: 0 var(--marg);
   }
   body.wa-app .faner-indre::-webkit-scrollbar, body.wa-app .underfaner-indre::-webkit-scrollbar { display: none; }
-  body.wa-app .faner button, body.wa-app .underfaner button { flex: 0 0 auto; }
-  body.wa-app .faner button { padding: var(--space-2) 0; }
-  body.wa-app .underfaner button { padding: 10px 0; }
+  body.wa-app .faner a, body.wa-app .underfaner button, body.wa-app .underfaner a, body.wa-app .omradevalg { flex: 0 0 auto; }
+  body.wa-app .faner a { padding: var(--space-2) 0 10px; }
+  body.wa-app .underfaner button, body.wa-app .underfaner-indre > a { padding: 10px 0; }
+  body.wa-app .omradevalg.sist { margin-left: 0; }
+  body.wa-app .wi-fagomrader { grid-template-columns: minmax(0, 1fr); }
+  body.wa-app .ny-liste li { grid-template-columns: minmax(0, 1fr); }
   /* Underfanene følger med når man ruller, så man alltid kan bytte visning */
-  body.wa-app .underfaner { position: sticky; top: 0; z-index: 39; background: var(--surface-page); box-shadow: var(--shadow-1); }
+  body.wa-app .underfaner:last-child { position: sticky; top: 0; z-index: 39; background: var(--surface-page); box-shadow: var(--shadow-1); }
 
   /* Knapperader og segmenter: én rullbar rad i stedet for mange brutte linjer */
   body.wa-app .segment { display: flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
@@ -2303,8 +2295,6 @@ a.pa-kal-tittel:hover { text-decoration: underline; }
 }
 
 /* Toppbar i WA Public Affairs: menygrupper, kompakt presentasjon og profilmeny */
-.faner button.gruppe-start { margin-left: var(--space-5); position: relative; }
-.faner button.gruppe-start::before { content: ''; position: absolute; left: calc(-1 * var(--space-5)); top: 30%; height: 40%; border-left: 1px solid var(--border-hairline); }
 .samling-kompakt { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 9px; border: 1px solid var(--border-hairline); background: var(--surface-card); color: var(--text-secondary); cursor: pointer; }
 .samling-kompakt:hover { color: var(--text-primary); border-color: var(--wa-black); }
 .profilmeny { position: relative; }
@@ -2316,7 +2306,6 @@ a.pa-kal-tittel:hover { text-decoration: underline; }
 .profilmeny-panel button { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); text-align: left; border: 0; background: none; padding: 9px var(--space-4); font: var(--type-body-sm); color: var(--text-primary); cursor: pointer; }
 .profilmeny-panel button:hover { background: var(--surface-raised, #f3f1ec); }
 .profilmeny-ut { border-top: 1px solid var(--border-hairline) !important; margin-top: var(--space-1); }
-@media (max-width: 720px) { body.pa-app .faner button.gruppe-start { margin-left: var(--space-4); } body.pa-app .faner button.gruppe-start::before { left: calc(-0.5 * var(--space-4)); } }
 /* Oversikt: grupperte milepæler og funn fra Overvåking */
 .pa-kal-gruppe summary { cursor: pointer; font: var(--type-body-sm); color: var(--text-primary); }
 .pa-kal-gruppe ul { margin: 4px 0 0; padding-left: 16px; font: var(--type-body-sm); }
@@ -3042,8 +3031,8 @@ body.pa-app .rd-prosess-felt dt { font-weight: 600; color: var(--text-primary); 
 .salg-hode { display: grid; grid-template-columns: 24px 1fr auto; gap: var(--space-3); align-items: start; }
 .salg-hode .nr { color: var(--text-muted); padding-top: 4px; }
 .salg-grunner { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.faner button .pol-ikon { display: inline-block; vertical-align: -3px; margin-right: 6px; opacity: .75; }
-.faner button.på .pol-ikon { color: var(--wa-blue-deep); opacity: 1; }
+:is(.faner, .underfaner) :is(a, button) .pol-ikon { display: inline-block; vertical-align: -3px; margin-right: 6px; opacity: .75; }
+:is(.faner, .underfaner) :is(a, button).på .pol-ikon { color: var(--wa-blue-deep); opacity: 1; }
 .pa-omrade-navn.med-ikon, .temakort-navn.med-ikon { gap: 10px; }
 .pa-kort-tittel .seksjonsikon { vertical-align: -3px; margin-right: 8px; }
 /* Mobil: lange tall på én linje, og feltnavn venstrestilt over feltet */
@@ -3162,12 +3151,27 @@ table > caption.bok-merknad { caption-side: bottom; padding-top: 6px; }
 .bokvilkar .knapp:disabled { opacity: .4; cursor: not-allowed; }
 
 /* WA Intern */
-body.intern-app .faner a, body.intern-app .underfaner a { color: var(--text-secondary); white-space: nowrap; border: 0; text-decoration: none; }
-body.intern-app .faner a { font: var(--type-label); letter-spacing: var(--tracking-wide); text-transform: uppercase; display: inline-flex; align-items: center; gap: 7px; padding: var(--space-2) 0 var(--space-3); border-bottom: 1px solid transparent; }
-body.intern-app .underfaner a { font: var(--type-body-sm); padding: var(--space-3) 0; border-bottom: 2px solid transparent; }
-body.intern-app .faner a:hover, body.intern-app .underfaner a:hover { color: var(--text-primary); }
-body.intern-app .faner a.på { color: var(--text-primary); border-bottom-color: var(--border-strong); }
-body.intern-app .underfaner a.på { color: var(--text-primary); border-bottom-color: var(--wa-blue, #3D99C7); }
+/* Den faste toppen på plattformen: hovedmeny, fagområder og undervalg */
+.faner a, .underfaner a { color: var(--text-secondary); white-space: nowrap; border: 0; text-decoration: none; }
+.faner a { font: var(--type-label); letter-spacing: var(--tracking-wide); text-transform: uppercase; display: inline-flex; align-items: center; padding: var(--space-2) 0 var(--space-3); border-bottom: 2px solid transparent; }
+.underfaner a { font: var(--type-body-sm); padding: var(--space-3) 0; border-bottom: 2px solid transparent; }
+.faner a:hover, .underfaner a:hover { color: var(--text-primary); }
+.faner a.på { color: var(--text-primary); border-bottom-color: var(--border-strong); }
+.underfaner a.på { color: var(--text-primary); border-bottom-color: var(--wa-blue, #3D99C7); }
+.topp.plattform { top: -60px; } /* logoraden ruller bort, menyene blir stående */
+.omraderad .underfaner-indre { align-items: center; }
+.omradevalg { display: inline-flex; align-items: center; gap: 4px; padding-right: var(--space-4); border-right: 1px solid var(--border-hairline); }
+.omradevalg a { padding: 4px 10px; border: 1px solid transparent; font-size: 13px; }
+.omradevalg a.valgt { background: var(--surface-card); font-weight: 500; }
+.omradevalg.sist { margin-left: auto; padding: 0; border: 0; font: var(--type-body-sm); font-size: 13px; }
+.laster.under-topp { min-height: 50vh; }
+.wi-fagomrader { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.wi-fagomrade { background: var(--surface-card); border: 1px solid var(--border-hairline); border-top: 2px solid; padding: var(--space-5); }
+.wi-fagomrade > .wi-navn { color: var(--text-primary); text-decoration: none; border: 0; } .wi-fagomrade .wi-navn b { display: block; font: var(--type-subhead); } .wi-fagomrade .wi-navn .dempet { font: var(--type-body-sm); }
+.wi-fagomrade ul { list-style: none; margin: var(--space-4) 0 0; padding: 0; columns: 2; column-gap: var(--space-5); } .wi-fagomrade li { padding: 5px 0; break-inside: avoid; font: var(--type-body-sm); }
+.ny-liste { list-style: none; margin: 0; padding: 0; } .ny-liste li { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--border-hairline); }
+.ny-liste h2 { font: var(--type-body); font-weight: 500; margin: 0; } .ny-liste h2 a { color: var(--text-primary); border: 0; } .ny-liste p { margin: 4px 0 0; font: var(--type-body-sm); color: var(--text-secondary); max-width: 78ch; }
+.ny-liste time, .ny-meta { font: var(--type-body-sm); font-size: 13px; color: var(--text-secondary); } .ny-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 6px; } .ny-meta .wi-navn { gap: 6px; } .ny-meta .logo { width: 20px; height: 20px; padding: 1px; }
 .wi-meg { display: inline-flex; align-items: center; gap: 8px; font: var(--type-body-sm); color: var(--text-secondary); } .wi-meg select { max-width: 190px; }
 .wi { padding-bottom: var(--space-8); }
 .wi .seksjon { margin: var(--space-6) 0; } .wi .rutenett-2 { margin: 0; } .wi .rutenett-2 .seksjon { margin: 0 0 var(--space-6); }
@@ -3218,7 +3222,6 @@ body.intern-app .underfaner a.på { color: var(--text-primary); border-bottom-co
 .wi-rader > div { display: grid; gap: 8px; align-items: center; margin-bottom: 8px; grid-template-columns: 1fr 1fr auto; } .wi-rader.team > div { grid-template-columns: minmax(0, 1fr) 90px auto; } .wi-rader.leveranser > div { grid-template-columns: minmax(0, 1.4fr) 140px minmax(0, 1fr) auto; } .wi-rader.lenker > div { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
 @media (max-width: 960px) { .wi-omrader { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) {
-  body.intern-app .faner a, body.intern-app .underfaner a { flex: 0 0 auto; }
   body.intern-app .topp-hoyre { justify-content: space-between; } .wi-meg select, .wi select, .wi-panel :is(input, select, textarea) { font-size: 16px !important; }
   .wi .rutenett-2, .wi-tre, .wi-skjema { grid-template-columns: minmax(0, 1fr); }
   .wi-tabell .k-bred, .wi-tabell .k-omrade { display: none; } .wi-tabell td:first-child { white-space: normal; min-width: 110px; } .wi-tabell :is(th, td) { padding: 9px 5px; } .wi-tabell .wi-merke { font-size: 11.5px; padding: 1px 5px; } .wi-tabell .wi-navn { gap: 7px; }

@@ -3,8 +3,8 @@ import './tokens.css'; // WA-designsystemet, kopiert uendret fra nettsiden (wask
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'WA Helse · Wergeland Apenes',
-  description: 'Oversikt over helse- og omsorgskomiteen, spørsmål, høringer, saker og regjeringen',
+  title: 'Wergeland Apenes',
+  description: 'Arbeidsplattform for kunder, politikk og marked',
   robots: { index: false, follow: false },
   icons: { icon: '/wa-mark.svg' },
 };

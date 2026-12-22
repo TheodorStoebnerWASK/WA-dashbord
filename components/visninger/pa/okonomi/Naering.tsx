@@ -229,7 +229,7 @@ function Profil({ b, n, f, sk }: { b: Bransje; n: NokkelFil | null | undefined; 
           {omtale.length ? <ul className="elementer">{omtale.map((x) => <NyhetRad key={x.url} n={x} />)}</ul> : <p className="tomt">Ingen nyheter om bransjen nå.</p>}
         </Seksjon>
       </div>
-      <p className="dempet liten-tekst">Selskaper og kunder følges i sektordashbordene: <a href="/">WA Helse</a>, <a href="/maritim">WA Maritim</a> og <a href="/kritisk">WA Kritisk infrastruktur</a>.</p>
+      <p className="dempet liten-tekst">Selskaper og kunder følges i sektordashbordene: <a href="/helse">WA Helse</a>, <a href="/maritim">WA Maritim</a> og <a href="/kritisk">WA Kritisk infrastruktur</a>.</p>
       <BegrepLinje ider={['fastlandbnp', 'virkemidler', 'produktivitet']} />
       <KildeNote kilde="SSB (nasjonalregnskapet, konkursstatistikken), DFØ (bevilgninger) og Lovdata (skattevedtak)" oppdatert={n?.oppdatert} />
     </>

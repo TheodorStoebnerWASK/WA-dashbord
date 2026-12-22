@@ -1,11 +1,12 @@
 # WA-dashbord
 
-Fire dashbord for Wergeland Apenes i én kodebase:
+Felles arbeidsplattform for Wergeland Apenes, med fire fagområder i én kodebase. Alle sidene har samme hovedmeny
+(`components/plattform/Topp.tsx`):
 
-| Dashbord | Adresse | Passord (miljøvariabel) |
+| Del | Adresse | Passord (miljøvariabel) |
 |---|---|---|
-| WA Intern (startsiden) | `/intern` | `DASHBOARD_PASSWORD_INTERN` (valgfri) |
-| WA Helse | `/` | `DASHBOARD_PASSWORD` |
+| Plattformen (oversikt, kunder og salg, prosjekter, nyheter, byrået) | `/intern` | `DASHBOARD_PASSWORD_INTERN` (valgfri) |
+| WA Helse | `/helse` (gamle lenker til `/#…` sendes hit) | `DASHBOARD_PASSWORD` |
 | WA Maritim | `/maritim` | `DASHBOARD_PASSWORD_MARITIM` |
 | WA Kritisk infrastruktur | `/kritisk` | `DASHBOARD_PASSWORD_KRITISK` |
 | WA Public Affairs | `/pa` | `DASHBOARD_PASSWORD_PA` |
@@ -77,7 +78,7 @@ Settes i Vercel (Settings → Environment Variables). Skriptene i Actions bruker
 
 | Variabel | Brukes til |
 |---|---|
-| `DASHBOARD_PASSWORD_INTERN` | Valgfritt eget passord for WA Intern. Uten den har alle som er logget inn på minst ett dashbord tilgang, men de ser bare kunder og prosjekter fra dashbordene de er logget inn på |
+| `DASHBOARD_PASSWORD_INTERN` | Valgfritt eget passord for fellessidene. Uten den har alle som er logget inn på minst ett dashbord tilgang, men de ser bare kunder og prosjekter fra dashbordene de er logget inn på |
 | `DASHBOARD_PASSWORD`, `…_MARITIM`, `…_KRITISK`, `…_PA` | Passord per dashbord |
 | `AUTH_SECRET` | Salt for innloggingen. Byttes den, logges alle ut |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob (egne data) |
