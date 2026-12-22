@@ -81,8 +81,8 @@ export function Rapport() {
           <p className="eyebrow">{sektor}</p>
           <h1>{s.navn}{k?.status && <span className="rapport-status"> · {STATUS_NAVN[k.status]}</span>}</h1>
           <p>
-            {s.ansatte != null && <>{s.ansatte.toLocaleString('nb-NO')} ansatte i Norge · </>}
-            {na?.omsetning != null && <>omsetning {mill(na.omsetning, na.valuta)!.toLocaleString('nb-NO')} mill. kr i {na.aar}</>}
+            {s.ansatte != null && <>{s.ansatte.toLocaleString('nb-NO')} registrerte ansatte · </>}
+            {na?.omsetning != null && <>omsetning {mill(na.omsetning, na.valuta, na.aar)!.toLocaleString('nb-NO')} mill. kr i {na.aar}</>}
             {vekst != null && <> ({vekst >= 0 ? '+' : ''}{vekst} % fra {forrige.aar})</>}
             {s.orgnr && <> · org.nr. {s.orgnr}</>}
           </p>

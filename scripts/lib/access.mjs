@@ -6,6 +6,7 @@ import { writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { hentTekst, hentBuffer, avkod } from './nett.mjs';
+import { lesXlsx, excelDato } from './xlsx.mjs';
 
 const NM = 'https://www.nyemetoder.no';
 const ID_RX = /ID\d{4}_\d{3}/g;
@@ -48,6 +49,29 @@ export async function hentEma({ fra }) {
     }
   }
   return { hendelser: ut.sort((a, b) => b.dato.localeCompare(a.dato)), register };
+}
+
+/**
+ * Søknader om markedsføringstillatelse som CHMP vurderer nå (EMAs månedlige regneark). Listen oppgir virkestoff og
+ * indikasjon, men ikke hvem som søker. Koblingen til et selskap må derfor gå via virkestoffet.
+ */
+export async function hentEmaSoknader() {
+  const side = 'https://www.ema.europa.eu/en/medicines/medicines-human-use-under-evaluation';
+  const html = await hentTekst(side);
+  // Nyeste måned først på siden
+  const sti = /href="([^"]*applications-new-human-medicines-under-evaluation-([a-z]+-\d{4})[^"]*\.xlsx)"/.exec(html);
+  if (!sti) throw new Error('fant ikke regnearket');
+  const rader = lesXlsx(await hentBuffer(new URL(sti[1], side).href)).map((r) => r.celler);
+  const h = rader.findIndex((r) => /^International non-proprietary name/i.test(r[0] || ''));
+  if (h < 0) throw new Error('ukjent format');
+  const kol = (rx) => rader[h].findIndex((c) => rx.test(c));
+  const [ind, orphan, generisk, prime, start] = [/^Indication/i, /^Orphan/i, /^Generic/i, /^Is PRIME/i, /^Start of evaluation/i].map(kol);
+  const liste = rader.slice(h + 1).filter((r) => r[0]).map((r) => ({
+    v: r[0], ind: r[ind] || undefined, start: excelDato(r[start]) || undefined,
+    generisk: r[generisk] === 'Y' || undefined, orphan: r[orphan] === 'Y' || undefined, prime: r[prime] === 'Y' || undefined,
+  }));
+  if (liste.length < 20) throw new Error(`bare ${liste.length} rader`);
+  return { url: side, maned: sti[2], liste };
 }
 
 // ---------- Nye metoder: møtearkiv ----------

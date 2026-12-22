@@ -5,10 +5,10 @@ type NyhetMedUrl = Nyhet & { url: string };
 import { legemiddelNokkel, veienTilNorge, terapiomrade } from './studier';
 import { sakslisteTreff, blaresept, konkurrenter, merkenavn, rxAv, BLA_STATUS_FORKLARING } from './kundesignal';
 import { datoKort } from './analyse';
+import { tilNok } from './valuta';
 
 export const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const KURS: Record<string, number> = { NOK: 1, EUR: 11.6, USD: 10.6, SEK: 1.0, DKK: 1.55, GBP: 13.6, CHF: 12.4 };
-export const mill = (v: number | null | undefined, valuta = 'NOK') => (v == null ? null : Math.round((v * (KURS[valuta] || 1)) / 1e6));
+export const mill = (v: number | null | undefined, valuta = 'NOK', aar?: number) => { const n = tilNok(v, valuta, aar); return n == null ? null : Math.round(n / 1e6); };
 const dagerSiden = (d: string) => Math.round((Date.now() - new Date(d).getTime()) / 86400000);
 export const mndSiden = (d: string) => Math.max(0, Math.round(dagerSiden(d) / 30.4));
 const BESTILT = ['full', 'forenklet', 'prisnotat'];
@@ -77,7 +77,7 @@ export function analyserSelskap(s: Selskap, acc: AccessData, opts: { nyheter?: N
   const ord = selskapsOrd(s, merker, opts.ekstra);
   const ordRx = ordRegex(ord);
   const omtale = (opts.nyheter || []).filter((n) => ordRx.test(`${n.t} ${n.i || ''}`));
-  const pipeline = (s.studier || []).map((x) => ({ ...x, veien: veienTilNorge(x.ferdig), omrade: terapiomrade(`${x.tilstand.join(' ')} ${x.t}`), nokkel: legemiddelNokkel(x.legemiddel) }));
+  const pipeline = (s.studier || []).map((x) => ({ ...x, veien: veienTilNorge(x), omrade: terapiomrade(`${x.tilstand.join(' ')} ${x.t}`), nokkel: legemiddelNokkel(x.legemiddel) }));
   const grense = aarSiden.slice(0, 7);
   const naer = (f?: string) => (!f ? '9999' : f.slice(0, 7) < grense ? `5${f}` : f);
   pipeline.sort((a, b) => naer(a.ferdig).localeCompare(naer(b.ferdig)));

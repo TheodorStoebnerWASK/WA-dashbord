@@ -66,7 +66,7 @@ export function Kundekort() {
               <p className="eyebrow">{[sektor, s.gruppe].filter(Boolean).join(' · ')}</p>
               <h2>{s.navn} {k?.status && <span className="status-merke" style={{ ['--sf' as string]: STATUS_FARGE[k.status] }}>{STATUS_NAVN[k.status]}</span>}</h2>
               <p className="dempet">
-                {[s.ansatte != null && `${s.ansatte.toLocaleString('nb-NO')} ansatte i Norge`, rs?.omsetning != null && `omsetning ${mill(rs.omsetning, rs.valuta)?.toLocaleString('nb-NO')} mill. kr (${rs.aar})`].filter(Boolean).join(' · ')}
+                {[s.ansatte != null && `${s.ansatte.toLocaleString('nb-NO')} registrerte ansatte`, rs?.omsetning != null && `omsetning ${mill(rs.omsetning, rs.valuta, rs.aar)?.toLocaleString('nb-NO')} mill. kr (${rs.aar})`].filter(Boolean).join(' · ')}
               </p>
               <p className="kunde-lenker">
                 <a className="knapp" href={`/rapport?selskap=${s.nokkel}`} target="_blank" rel="noreferrer">Selskapsrapport (PDF)</a>

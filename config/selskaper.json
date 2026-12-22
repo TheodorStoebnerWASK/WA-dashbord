@@ -1,9 +1,9 @@
 {
- "_forklaring": "Selskaper i Marked-fanen. Tall (ansatte, omsetning, resultat) hentes automatisk fra Brønnøysundregistrene. 'match' er navnet slik det står hos EMA og i nyheter (regex, uten store/små bokstaver). 'sponsor' er navnet i ClinicalTrials.gov. Legg til et selskap ved å legge inn organisasjonsnummeret. Selskaper uten norsk enhet har 'id' i stedet for 'orgnr' og vises med EMA-saker, studier og omtale, men uten norske regnskapstall. Listen skal bare inneholde private selskaper (ikke helseforetak, statsforetak eller offentlig eide selskaper).",
+ "_forklaring": "WA Helse: selskapsregisteret. Hver virksomhet har org.nr. eller, for internasjonale selskaper uten norsk enhet, en id som starter med «int-». match: regulært uttrykk mot innehaver hos EMA, Nye metoder og nyheter. sponsor: navn i ClinicalTrials.gov. gruppe: underkategori. konsern: virksomheter i samme konsern. bred: har betydelig virksomhet utenfor helse, og holdes utenfor sektorens omsetning. Listen skal bare inneholde private selskaper og organisasjoner (ikke helseforetak, statsforetak eller offentlig eide selskaper).",
  "sektorer": [
   {
    "id": "legemidler",
-   "navn": "Legemidler & Biotek",
+   "navn": "Legemidler og bioteknologi",
    "kategori": "legemidler",
    "selskaper": [
     {
@@ -11,600 +11,1802 @@
      "navn": "Roche Norge",
      "domene": "roche.no",
      "match": "\\broche\\b",
-     "sponsor": "Hoffmann-La Roche"
+     "sponsor": "Hoffmann-La Roche",
+     "gruppe": "Legemiddelselskaper",
+     "konsern": "Roche"
     },
     {
      "orgnr": "965599614",
      "navn": "Novartis Norge",
      "domene": "novartis.com",
      "match": "novartis",
-     "sponsor": "Novartis Pharmaceuticals"
+     "sponsor": "Novartis Pharmaceuticals",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "915213596",
      "navn": "Pfizer",
      "domene": "pfizer.no",
      "match": "pfizer",
-     "sponsor": "Pfizer"
+     "sponsor": "Pfizer",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "921386540",
      "navn": "MSD (Norge)",
      "domene": "msd.no",
      "match": "merck sharp|\\bmsd\\b",
-     "sponsor": "Merck Sharp & Dohme LLC"
+     "sponsor": "Merck Sharp & Dohme LLC",
+     "gruppe": "Legemiddelselskaper",
+     "konsern": "MSD"
     },
     {
      "orgnr": "918209999",
      "navn": "AstraZeneca",
      "domene": "astrazeneca.no",
      "match": "astrazeneca",
-     "sponsor": "AstraZeneca"
+     "sponsor": "AstraZeneca",
+     "gruppe": "Legemiddelselskaper",
+     "konsern": "AstraZeneca"
     },
     {
      "orgnr": "918229353",
      "navn": "Novo Nordisk Norway",
      "domene": "novonordisk.no",
      "match": "novo nordisk",
-     "sponsor": "Novo Nordisk A/S"
+     "sponsor": "Novo Nordisk A/S",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "976335147",
      "navn": "Sanofi-aventis Norge",
      "domene": "sanofi.no",
      "match": "sanofi",
-     "sponsor": "Sanofi"
+     "sponsor": "Sanofi",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "930606308",
      "navn": "GlaxoSmithKline",
      "domene": "gsk.com",
      "match": "glaxosmithkline|\\bgsk\\b|viiv",
-     "sponsor": "GlaxoSmithKline"
+     "sponsor": "GlaxoSmithKline",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "911268647",
      "navn": "Bayer",
      "domene": "bayer.no",
      "match": "\\bbayer\\b",
-     "sponsor": "Bayer"
+     "sponsor": "Bayer",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "865684452",
      "navn": "Eli Lilly Norge",
      "domene": "lilly.com",
      "match": "eli lilly|\\blilly\\b",
-     "sponsor": "Eli Lilly and Company"
+     "sponsor": "Eli Lilly and Company",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "998085497",
      "navn": "AbbVie",
      "domene": "abbvie.no",
      "match": "abbvie",
-     "sponsor": "AbbVie"
+     "sponsor": "AbbVie",
+     "gruppe": "Legemiddelselskaper",
+     "konsern": "AbbVie"
     },
     {
      "orgnr": "891297262",
      "navn": "Bristol-Myers Squibb Norway",
      "domene": "bms.com",
      "match": "bristol.myers|\\bbms\\b|celgene",
-     "sponsor": "Bristol-Myers Squibb"
+     "sponsor": "Bristol-Myers Squibb",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "975332802",
      "navn": "Janssen-Cilag (J&J Innovative Medicine)",
      "domene": "janssen.com",
      "match": "janssen|johnson ?& ?johnson",
-     "sponsor": "Janssen Research & Development, LLC"
+     "sponsor": "Janssen Research & Development, LLC",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "980347257",
      "navn": "Takeda",
      "domene": "takeda.com",
      "match": "takeda",
-     "sponsor": "Takeda"
+     "sponsor": "Takeda",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "932264064",
      "navn": "Boehringer Ingelheim",
      "domene": "boehringer-ingelheim.com",
      "match": "boehringer",
-     "sponsor": "Boehringer Ingelheim"
+     "sponsor": "Boehringer Ingelheim",
+     "gruppe": "Legemiddelselskaper",
+     "konsern": "Boehringer Ingelheim"
     },
     {
      "orgnr": "982725038",
      "navn": "Amgen",
      "domene": "amgen.com",
      "match": "amgen",
-     "sponsor": "Amgen"
+     "sponsor": "Amgen",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "991461841",
      "navn": "Gilead Sciences Norway",
      "domene": "gilead.com",
      "match": "gilead|kite pharma",
-     "sponsor": "Gilead Sciences"
+     "sponsor": "Gilead Sciences",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "982222311",
      "navn": "Teva Norway",
      "domene": "teva.no",
      "match": "\\bteva\\b",
-     "sponsor": "Teva Branded Pharmaceutical Products R&D, Inc."
+     "sponsor": "Teva Branded Pharmaceutical Products R&D, Inc.",
+     "gruppe": "Generika og biotilsvarende"
     },
     {
      "orgnr": "967727970",
      "navn": "Orion Pharma",
      "domene": "orionpharma.no",
      "match": "orion (pharma|corporation)",
-     "sponsor": "Orion Corporation, Orion Pharma"
+     "sponsor": "Orion Corporation, Orion Pharma",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "946397369",
      "navn": "LEO Pharma",
      "domene": "leo-pharma.no",
      "match": "leo pharma",
-     "sponsor": "LEO Pharma"
+     "sponsor": "LEO Pharma",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "914158877",
      "navn": "Viatris",
      "domene": "viatris.no",
      "match": "viatris|mylan",
-     "sponsor": "Viatris Inc."
+     "sponsor": "Viatris Inc.",
+     "gruppe": "Generika og biotilsvarende"
     },
     {
      "orgnr": "933727289",
      "navn": "Merck (Merck KGaA)",
      "domene": "merckgroup.com",
      "match": "merck (europe|kgaa|healthcare)",
-     "sponsor": "Merck KGaA, Darmstadt, Germany"
+     "sponsor": "Merck KGaA, Darmstadt, Germany",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "980785122",
      "navn": "Biogen Norway",
      "domene": "biogen.com",
      "match": "biogen",
-     "sponsor": "Biogen"
+     "sponsor": "Biogen",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "914022940",
      "navn": "H. Lundbeck",
      "domene": "lundbeck.com",
      "match": "lundbeck",
-     "sponsor": "H. Lundbeck A/S"
+     "sponsor": "H. Lundbeck A/S",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "975859932",
      "navn": "Ferring Legemidler",
      "domene": "ferring.com",
      "match": "ferring",
-     "sponsor": "Ferring Pharmaceuticals"
+     "sponsor": "Ferring Pharmaceuticals",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "976281918",
      "navn": "UCB Pharma",
      "domene": "ucb.com",
      "match": "\\bucb\\b",
-     "sponsor": "UCB Biopharma SRL"
+     "sponsor": "UCB Biopharma SRL",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "924421819",
      "navn": "Organon Norway",
      "domene": "organon.com",
      "match": "organon",
-     "sponsor": "Organon and Co"
+     "sponsor": "Organon and Co",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "976313682",
      "navn": "Sobi (Swedish Orphan Biovitrum)",
      "domene": "sobi.com",
      "match": "swedish orphan|\\bsobi\\b",
-     "sponsor": "Swedish Orphan Biovitrum"
+     "sponsor": "Swedish Orphan Biovitrum",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "937866348",
      "navn": "STADA Norway",
      "domene": "stada.com",
-     "match": "\\bstada\\b"
+     "match": "\\bstada\\b",
+     "gruppe": "Generika og biotilsvarende"
     },
     {
      "orgnr": "996838196",
      "navn": "ALK-Abelló Nordic",
      "domene": "alk.net",
      "match": "\\balk\\b|alk-abell",
-     "sponsor": "ALK-Abelló A/S"
+     "sponsor": "ALK-Abelló A/S",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "980250008",
      "navn": "Fresenius Kabi Norge",
      "domene": "fresenius-kabi.com",
      "match": "fresenius kabi",
-     "sponsor": "Fresenius Kabi"
+     "sponsor": "Fresenius Kabi",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "914829674",
      "navn": "GE HealthCare",
      "domene": "gehealthcare.com",
      "match": "ge healthcare",
-     "sponsor": "GE Healthcare"
+     "sponsor": "GE Healthcare",
+     "gruppe": "Radiologi og kontrastmidler",
+     "konsern": "GE HealthCare"
     },
     {
      "orgnr": "920777457",
      "navn": "Daiichi Sankyo",
      "domene": "daiichi-sankyo.eu",
      "match": "daiichi",
-     "sponsor": "Daiichi Sankyo"
+     "sponsor": "Daiichi Sankyo",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "996890465",
      "navn": "Alexion (AstraZeneca Rare Disease)",
      "domene": "alexion.com",
      "match": "alexion",
-     "sponsor": "Alexion Pharmaceuticals, Inc."
+     "sponsor": "Alexion Pharmaceuticals, Inc.",
+     "gruppe": "Legemiddelselskaper",
+     "konsern": "AstraZeneca"
     },
     {
      "orgnr": "922884889",
      "navn": "Chiesi",
      "domene": "chiesi.com",
      "match": "chiesi",
-     "sponsor": "Chiesi Farmaceutici S.p.A."
+     "sponsor": "Chiesi Farmaceutici S.p.A.",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "968090364",
      "navn": "Astellas",
      "domene": "astellas.com",
      "match": "astellas",
-     "sponsor": "Astellas Pharma Global Development, Inc."
+     "sponsor": "Astellas Pharma Global Development, Inc.",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "915140009",
      "navn": "Vertex Pharmaceuticals",
      "domene": "vrtx.com",
      "match": "vertex",
-     "sponsor": "Vertex Pharmaceuticals Incorporated"
+     "sponsor": "Vertex Pharmaceuticals Incorporated",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "986200584",
      "navn": "Otsuka",
      "domene": "otsuka.com",
      "match": "otsuka",
-     "sponsor": "Otsuka Pharmaceutical Co., Ltd."
+     "sponsor": "Otsuka Pharmaceutical Co., Ltd.",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "991972072",
      "navn": "Ipsen",
      "domene": "ipsen.com",
      "match": "ipsen",
-     "sponsor": "Ipsen"
+     "sponsor": "Ipsen",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "990048037",
      "navn": "Norgine Norge",
      "domene": "norgine.com",
-     "match": "norgine"
+     "match": "norgine",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "931241818",
      "navn": "HP Halden Pharma",
      "domene": "hphaldenpharma.com",
-     "match": "halden pharma"
+     "match": "halden pharma",
+     "gruppe": "Kontraktsproduksjon"
     },
     {
      "orgnr": "928041069",
      "navn": "Agilera Pharma",
      "domene": "agilera.no",
-     "match": "agilera"
+     "match": "agilera",
+     "gruppe": "Kontraktsproduksjon"
     },
     {
      "orgnr": "815146352",
      "navn": "Curida",
      "domene": "curida.no",
-     "match": "curida"
+     "match": "curida",
+     "gruppe": "Kontraktsproduksjon"
     },
     {
      "orgnr": "967598593",
      "navn": "Photocure",
      "domene": "photocure.com",
      "match": "photocure",
-     "sponsor": "Photocure"
+     "sponsor": "Photocure",
+     "gruppe": "Biotek"
     },
     {
      "orgnr": "990646066",
      "navn": "Nykode Therapeutics",
      "domene": "nykode.com",
      "match": "nykode",
-     "sponsor": "Nykode Therapeutics ASA"
+     "sponsor": "Nykode Therapeutics ASA",
+     "gruppe": "Biotek"
     },
     {
      "orgnr": "985012059",
      "navn": "Navamedic",
      "domene": "navamedic.com",
-     "match": "navamedic"
+     "match": "navamedic",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "927997894",
      "navn": "Almirall",
      "domene": "almirall.com",
      "match": "almirall",
-     "sponsor": "Almirall, S.A."
+     "sponsor": "Almirall, S.A.",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "931642464",
      "navn": "Angelini Pharma Nordics",
      "domene": "angelinipharma.com",
      "match": "angelini",
-     "sponsor": "Angelini Pharma S.p.A"
+     "sponsor": "Angelini Pharma S.p.A",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "933141918",
      "navn": "Grifols Nordic",
      "domene": "grifols.com",
      "match": "grifols",
-     "sponsor": "Grifols Therapeutics LLC"
+     "sponsor": "Grifols Therapeutics LLC",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "916941528",
      "navn": "Allergan (AbbVie)",
      "domene": "allergan.com",
-     "match": "allergan"
+     "match": "allergan",
+     "gruppe": "Legemiddelselskaper",
+     "konsern": "AbbVie"
     },
     {
      "orgnr": "828882082",
      "navn": "Moderna Norway",
      "domene": "modernatx.com",
      "match": "moderna",
-     "sponsor": "ModernaTX, Inc."
+     "sponsor": "ModernaTX, Inc.",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "995603454",
      "navn": "CSL Behring",
      "domene": "cslbehring.com",
      "match": "csl behring|\\bcsl\\b|seqirus",
-     "sponsor": "CSL Behring"
+     "sponsor": "CSL Behring",
+     "gruppe": "Legemiddelselskaper",
+     "konsern": "CSL"
     },
     {
      "orgnr": "994033964",
      "navn": "Vifor Pharma (CSL Vifor)",
      "domene": "viforpharma.com",
      "match": "vifor",
-     "sponsor": "Vifor (International) Inc."
+     "sponsor": "Vifor (International) Inc.",
+     "gruppe": "Legemiddelselskaper",
+     "konsern": "CSL"
     },
     {
      "orgnr": "991465944",
      "navn": "Grünenthal Norway",
      "domene": "grunenthal.com",
      "match": "gr[üu]nenthal",
-     "sponsor": "Grünenthal GmbH"
+     "sponsor": "Grünenthal GmbH",
+     "gruppe": "Legemiddelselskaper"
     },
     {
      "orgnr": "968671340",
      "navn": "Sana Pharma Medical",
      "domene": "sanapharma.com",
-     "match": "sana pharma"
+     "match": "sana pharma",
+     "gruppe": "Reseptfritt og egenpleie"
     },
     {
      "orgnr": "917296200",
      "navn": "Karo Healthcare",
      "domene": "karohealthcare.com",
-     "match": "\\bkaro (pharma|healthcare)"
+     "match": "\\bkaro (pharma|healthcare)",
+     "gruppe": "Reseptfritt og egenpleie"
     },
     {
      "orgnr": "970983082",
      "navn": "Signum Life Science",
      "domene": "signum.no",
-     "match": "signum life ?sci"
+     "match": "signum life ?sci",
+     "gruppe": "Rådgivning og utprøving"
     },
     {
      "orgnr": "994297422",
      "navn": "Thor Medical",
      "domene": "thormedical.no",
-     "match": "thor medical"
+     "match": "thor medical",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "985889635",
+     "navn": "Lytix Biopharma",
+     "domene": "lytixbiopharma.com",
+     "match": "lytix",
+     "sponsor": "Lytix Biopharma AS",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "996162095",
+     "navn": "Circio",
+     "domene": "circio.com",
+     "match": "\\bcircio\\b|targovax",
+     "sponsor": "Circio",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "996713008",
+     "navn": "Zelluna",
+     "domene": "zelluna.com",
+     "match": "zelluna|ultimovacs",
+     "sponsor": "Zelluna",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "992219688",
+     "navn": "Oncoinvent",
+     "domene": "oncoinvent.com",
+     "match": "oncoinvent",
+     "sponsor": "Oncoinvent",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "998317487",
+     "navn": "Exact Therapeutics",
+     "domene": "exact-tx.com",
+     "match": "exact therapeutics",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "926563807",
+     "navn": "Tribune Therapeutics",
+     "domene": "tribunetx.com",
+     "match": "tribune therapeutics",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "932255189",
+     "navn": "Calluna Pharma",
+     "domene": "callunapharma.com",
+     "match": "calluna pharma",
+     "sponsor": "Calluna Pharma",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "994191632",
+     "navn": "ArcticZymes",
+     "domene": "arcticzymes.com",
+     "match": "arcticzymes",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "994464663",
+     "navn": "Hofseth Biocare",
+     "domene": "hofsethbiocare.no",
+     "match": "hofseth bio",
+     "sponsor": "Hofseth Biocare",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "918850317",
+     "navn": "NacaMed",
+     "domene": "nacamed.com",
+     "match": "nacamed",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "983644600",
+     "navn": "Cytovation",
+     "domene": "cytovation.com",
+     "match": "cytovation",
+     "sponsor": "Cytovation",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "921663846",
+     "navn": "Serca Pharmaceuticals",
+     "domene": "sercapharma.com",
+     "match": "serca pharma",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "998516390",
+     "navn": "SoftOx Solutions",
+     "domene": "softox.com",
+     "match": "softox",
+     "sponsor": "SoftOx Solutions",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "925333409",
+     "navn": "Hemispherian",
+     "domene": "hemispherian.com",
+     "match": "hemispherian",
+     "sponsor": "Hemispherian",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "987221518",
+     "navn": "Kinn Therapeutics",
+     "domene": "kinntherapeutics.com",
+     "match": "kinn therapeutics",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "995495899",
+     "navn": "Inven2",
+     "domene": "inven2.com",
+     "match": "\\binven2\\b",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "979455518",
+     "navn": "ACD Pharmaceuticals",
+     "domene": "acdpharma.com",
+     "match": "acd pharma",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "964911444",
+     "navn": "AlgiPharma",
+     "domene": "algipharma.com",
+     "match": "algipharma",
+     "sponsor": "AlgiPharma AS",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "996638812",
+     "navn": "Arctic Bioscience",
+     "domene": "arctic-bioscience.com",
+     "match": "arctic bioscience",
+     "sponsor": "Arctic Bioscience",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "912575586",
+     "navn": "Asamedic",
+     "domene": "asamedic.com",
+     "match": "asamedic",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "925128554",
+     "navn": "InsuLife",
+     "domene": "insulife.no",
+     "match": "insulife",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "926191942",
+     "navn": "Oncosyne",
+     "domene": "oncosyne.com",
+     "match": "oncosyne",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "813120232",
+     "navn": "Vistin Pharma",
+     "domene": "vistin.com",
+     "match": "vistin",
+     "gruppe": "Kontraktsproduksjon"
+    },
+    {
+     "orgnr": "918275452",
+     "navn": "Palla Pharma Norway",
+     "domene": "pallapharma.com",
+     "match": "palla pharma",
+     "gruppe": "Kontraktsproduksjon"
+    },
+    {
+     "orgnr": "986358692",
+     "navn": "Norsk medisinsk syklotronsenter",
+     "domene": "syklotronsenteret.no",
+     "match": "syklotronsenter",
+     "gruppe": "Kontraktsproduksjon"
+    },
+    {
+     "orgnr": "929107187",
+     "navn": "Asker Contract Manufacturing",
+     "match": "asker contract manufacturing",
+     "gruppe": "Kontraktsproduksjon"
+    },
+    {
+     "orgnr": "912228738",
+     "navn": "Sero",
+     "domene": "sero.no",
+     "match": "\\bsero as\\b",
+     "gruppe": "Kontraktsproduksjon"
+    },
+    {
+     "orgnr": "971135123",
+     "navn": "Xellia Pharmaceuticals",
+     "domene": "xellia.com",
+     "match": "xellia",
+     "gruppe": "Kontraktsproduksjon"
+    },
+    {
+     "orgnr": "975384047",
+     "navn": "LINK Medical Research",
+     "domene": "linkmedical.com",
+     "match": "link medical",
+     "gruppe": "Rådgivning og utprøving"
+    },
+    {
+     "orgnr": "970913297",
+     "navn": "Smerud Medical Research",
+     "domene": "smerud.com",
+     "match": "smerud medical",
+     "sponsor": "Smerud Medical Research",
+     "gruppe": "Rådgivning og utprøving"
+    },
+    {
+     "orgnr": "959021740",
+     "navn": "Mericon",
+     "domene": "mericon.no",
+     "match": "mericon as",
+     "gruppe": "Rådgivning og utprøving"
+    },
+    {
+     "orgnr": "914596947",
+     "navn": "Haleon",
+     "domene": "haleon.com",
+     "match": "haleon",
+     "sponsor": "Haleon",
+     "gruppe": "Reseptfritt og egenpleie"
+    },
+    {
+     "orgnr": "918081089",
+     "navn": "Pierre Fabre Dermo-Cosmétique",
+     "domene": "pierre-fabre.com",
+     "match": "pierre fabre dermo",
+     "gruppe": "Reseptfritt og egenpleie"
+    },
+    {
+     "orgnr": "989453750",
+     "navn": "Vitalis Pharma",
+     "domene": "vitalis.no",
+     "match": "vitalis pharma",
+     "gruppe": "Reseptfritt og egenpleie"
+    },
+    {
+     "orgnr": "979996233",
+     "navn": "Orifarm",
+     "domene": "orifarm.no",
+     "match": "orifarm",
+     "gruppe": "Generika og biotilsvarende"
+    },
+    {
+     "orgnr": "990335710",
+     "navn": "Krka",
+     "domene": "krka.no",
+     "match": "\\bkrka\\b",
+     "sponsor": "Krka",
+     "gruppe": "Generika og biotilsvarende"
+    },
+    {
+     "id": "int-accord",
+     "navn": "Accord Healthcare",
+     "domene": "accord-healthcare.com",
+     "match": "accord healthcare",
+     "gruppe": "Generika og biotilsvarende"
+    },
+    {
+     "orgnr": "950177365",
+     "navn": "Octapharma",
+     "domene": "octapharma.com",
+     "match": "octapharma",
+     "sponsor": "Octapharma",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "orgnr": "989955411",
+     "navn": "Eisai",
+     "domene": "eisai.eu",
+     "match": "\\beisai\\b",
+     "sponsor": "Eisai Inc.",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "orgnr": "990208344",
+     "navn": "Pierre Fabre Pharma",
+     "domene": "pierre-fabre.com",
+     "match": "pierre fabre med|pierre fabre pharma",
+     "sponsor": "Pierre Fabre Medicament",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "orgnr": "877191362",
+     "navn": "Desitin",
+     "domene": "desitin.no",
+     "match": "desitin",
+     "sponsor": "Desitin",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "orgnr": "982188768",
+     "navn": "Mundipharma",
+     "domene": "mundipharma.com",
+     "match": "mundipharma",
+     "sponsor": "Mundipharma",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "orgnr": "999046886",
+     "navn": "Gedeon Richter",
+     "domene": "gedeonrichter.com",
+     "match": "gedeon richter",
+     "sponsor": "Gedeon Richter",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "orgnr": "879394392",
+     "navn": "Santen",
+     "domene": "santen.com",
+     "match": "\\bsanten\\b",
+     "sponsor": "Santen",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "orgnr": "982731062",
+     "navn": "Galderma",
+     "domene": "galderma.com",
+     "match": "galderma",
+     "sponsor": "Galderma",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "orgnr": "933737071",
+     "navn": "Unimedic Pharma",
+     "domene": "unimedicpharma.com",
+     "match": "unimedic",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "orgnr": "922215871",
+     "navn": "Jazz Pharmaceuticals",
+     "domene": "jazzpharma.com",
+     "match": "jazz pharma",
+     "sponsor": "Jazz Pharmaceuticals",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "orgnr": "927947935",
+     "navn": "BeOne Medicines (BeiGene)",
+     "domene": "beonemedicines.com",
+     "match": "beone med|beigene",
+     "sponsor": "BeiGene",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "orgnr": "913537572",
+     "navn": "Incyte Biosciences",
+     "domene": "incyte.com",
+     "match": "incyte",
+     "sponsor": "Incyte Corporation",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "orgnr": "920137253",
+     "navn": "Camurus",
+     "domene": "camurus.com",
+     "match": "camurus",
+     "sponsor": "Camurus AB",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "orgnr": "999034802",
+     "navn": "Kyowa Kirin",
+     "domene": "kyowakirin.com",
+     "match": "kyowa kirin",
+     "sponsor": "Kyowa Kirin",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-regeneron",
+     "navn": "Regeneron",
+     "domene": "regeneron.com",
+     "match": "regeneron",
+     "sponsor": "Regeneron Pharmaceuticals",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-alnylam",
+     "navn": "Alnylam",
+     "domene": "alnylam.com",
+     "match": "alnylam",
+     "sponsor": "Alnylam Pharmaceuticals",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-argenx",
+     "navn": "argenx",
+     "domene": "argenx.com",
+     "match": "argenx",
+     "sponsor": "argenx",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-ptc",
+     "navn": "PTC Therapeutics",
+     "domene": "ptcbio.com",
+     "match": "ptc therapeutics",
+     "sponsor": "PTC Therapeutics",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-servier",
+     "navn": "Servier",
+     "domene": "servier.com",
+     "match": "servier",
+     "sponsor": "Servier",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-genmab",
+     "navn": "Genmab",
+     "domene": "genmab.com",
+     "match": "genmab",
+     "sponsor": "Genmab",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-immedica",
+     "navn": "Immedica Pharma",
+     "domene": "immedica.com",
+     "match": "immedica",
+     "sponsor": "Immedica Pharma AB",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-rhythm",
+     "navn": "Rhythm Pharmaceuticals",
+     "domene": "rhythmtx.com",
+     "match": "rhythm pharma",
+     "sponsor": "Rhythm Pharmaceuticals, Inc.",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-aop",
+     "navn": "AOP Health",
+     "domene": "aop-health.com",
+     "match": "aop orphan|aop health",
+     "sponsor": "AOP Orphan Pharmaceuticals AG",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-topalliance",
+     "navn": "TopAlliance Biosciences",
+     "domene": "topalliancebio.com",
+     "match": "topalliance",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-atnahs",
+     "navn": "Atnahs (Pharmanovia)",
+     "domene": "pharmanovia.com",
+     "match": "atnahs|pharmanovia",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-pharmaand",
+     "navn": "pharma&",
+     "domene": "pharmaand.com",
+     "match": "pharmaand",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-revmed",
+     "navn": "Revolution Medicines",
+     "domene": "revmed.com",
+     "match": "revolution medicines",
+     "sponsor": "Revolution Medicines, Inc.",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-insmed",
+     "navn": "Insmed",
+     "domene": "insmed.com",
+     "match": "insmed",
+     "sponsor": "Insmed Incorporated",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-cytokinetics",
+     "navn": "Cytokinetics",
+     "domene": "cytokinetics.com",
+     "match": "cytokinetics",
+     "sponsor": "Cytokinetics",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-madrigal",
+     "navn": "Madrigal Pharmaceuticals",
+     "domene": "madrigalpharma.com",
+     "match": "madrigal pharma",
+     "sponsor": "Madrigal Pharmaceuticals, Inc.",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-krystal",
+     "navn": "Krystal Biotech",
+     "domene": "krystalbio.com",
+     "match": "krystal biotech",
+     "sponsor": "Krystal Biotech, Inc.",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-ascendis",
+     "navn": "Ascendis Pharma",
+     "domene": "ascendispharma.com",
+     "match": "ascendis",
+     "sponsor": "Ascendis Pharma",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-zealand",
+     "navn": "Zealand Pharma",
+     "domene": "zealandpharma.com",
+     "match": "zealand pharma",
+     "sponsor": "Zealand Pharma",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-bavarian",
+     "navn": "Bavarian Nordic",
+     "domene": "bavarian-nordic.com",
+     "match": "bavarian nordic",
+     "sponsor": "Bavarian Nordic",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-immunocore",
+     "navn": "Immunocore",
+     "domene": "immunocore.com",
+     "match": "immunocore",
+     "sponsor": "Immunocore Ltd",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-stemline",
+     "navn": "Stemline (Menarini)",
+     "domene": "menarini.com",
+     "match": "stemline|menarini",
+     "sponsor": "Stemline Therapeutics, Inc.",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-mirum",
+     "navn": "Mirum Pharmaceuticals",
+     "domene": "mirumpharma.com",
+     "match": "mirum pharma",
+     "sponsor": "Mirum Pharmaceuticals, Inc.",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-ultragenyx",
+     "navn": "Ultragenyx",
+     "domene": "ultragenyx.com",
+     "match": "ultragenyx",
+     "sponsor": "Ultragenyx Pharmaceutical Inc",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-amicus",
+     "navn": "Amicus Therapeutics",
+     "domene": "amicusrx.com",
+     "match": "amicus thera",
+     "sponsor": "Amicus Therapeutics",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-crinetics",
+     "navn": "Crinetics",
+     "domene": "crinetics.com",
+     "match": "crinetics",
+     "sponsor": "Crinetics Pharmaceuticals Inc.",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-scholarrock",
+     "navn": "Scholar Rock",
+     "domene": "scholarrock.com",
+     "match": "scholar rock",
+     "sponsor": "Scholar Rock, Inc.",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-iovance",
+     "navn": "Iovance Biotherapeutics",
+     "domene": "iovance.com",
+     "match": "iovance",
+     "sponsor": "Iovance Biotherapeutics, Inc.",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-oncopeptides",
+     "navn": "Oncopeptides",
+     "domene": "oncopeptides.com",
+     "match": "oncopeptides",
+     "sponsor": "Oncopeptides AB",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-pharming",
+     "navn": "Pharming",
+     "domene": "pharming.com",
+     "match": "pharming tech|pharming group",
+     "sponsor": "Pharming Technologies B.V.",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-deciphera",
+     "navn": "Deciphera",
+     "domene": "deciphera.com",
+     "match": "deciphera",
+     "sponsor": "Deciphera Pharmaceuticals, LLC",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-neuraxpharm",
+     "navn": "Neuraxpharm",
+     "domene": "neuraxpharm.com",
+     "match": "neuraxpharm",
+     "sponsor": "Neuraxpharm",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-drfalk",
+     "navn": "Dr. Falk Pharma",
+     "domene": "drfalkpharma.com",
+     "match": "falk pharma",
+     "sponsor": "Dr. Falk Pharma GmbH",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "id": "int-advanz",
+     "navn": "Advanz Pharma",
+     "domene": "advanzpharma.com",
+     "match": "advanz",
+     "sponsor": "Advanz Pharma",
+     "gruppe": "Legemiddelselskaper"
+    },
+    {
+     "orgnr": "920749453",
+     "navn": "ARTBIO",
+     "domene": "artbio.com",
+     "match": "\\bartbio\\b",
+     "sponsor": "ARTBIO Inc.",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "923831762",
+     "navn": "Adjutec Pharma",
+     "domene": "adjutecpharma.com",
+     "match": "adjutec",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "929761758",
+     "navn": "MiPhic",
+     "domene": "miphic.co",
+     "match": "miphic",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "917999244",
+     "navn": "Pharma Holdings",
+     "domene": "pharmaholdings.no",
+     "match": "pharma holdings as",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "988214205",
+     "navn": "SCI Group",
+     "domene": "sci-group.no",
+     "match": "sci group as",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "929594622",
+     "navn": "Nadeno Nanoscience",
+     "domene": "nadeno.com",
+     "match": "nadeno",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "917330514",
+     "navn": "Bio-Me",
+     "domene": "bio-me.com",
+     "match": "\\bbio-me\\b",
+     "gruppe": "Biotek"
+    },
+    {
+     "orgnr": "830472452",
+     "navn": "Akigai",
+     "domene": "akigai.no",
+     "match": "\\bakigai\\b",
+     "gruppe": "Biotek"
     }
    ]
   },
   {
    "id": "medtek",
-   "navn": "Medtek & diagnostikk",
+   "navn": "Medtek og diagnostikk",
    "kategori": "medtek",
    "selskaper": [
     {
      "orgnr": "979484488",
      "navn": "Laerdal Medical",
      "domene": "laerdal.com",
-     "match": "laerdal"
+     "match": "laerdal",
+     "gruppe": "Medisinsk utstyr"
     },
     {
      "orgnr": "938937583",
      "navn": "GE Vingmed Ultrasound",
      "domene": "gehealthcare.com",
-     "match": "vingmed"
+     "match": "vingmed",
+     "gruppe": "Bildediagnostikk",
+     "konsern": "GE HealthCare"
     },
     {
      "orgnr": "932310449",
      "navn": "Siemens Healthineers",
      "domene": "siemens-healthineers.com",
-     "match": "siemens health"
+     "match": "siemens health",
+     "gruppe": "Bildediagnostikk"
     },
     {
      "orgnr": "915213952",
      "navn": "Philips Norge",
      "domene": "philips.no",
-     "match": "philips"
+     "match": "philips",
+     "gruppe": "Medisinsk utstyr"
     },
     {
      "orgnr": "975806529",
      "navn": "Medtronic Norge",
      "domene": "medtronic.com",
-     "match": "medtronic"
+     "match": "medtronic",
+     "gruppe": "Medisinsk utstyr"
     },
     {
      "orgnr": "957212158",
      "navn": "Abbott Norge",
      "domene": "abbott.no",
-     "match": "\\babbott\\b"
+     "match": "\\babbott\\b",
+     "gruppe": "Medisinsk utstyr",
+     "konsern": "Abbott"
     },
     {
      "orgnr": "981363019",
      "navn": "Abbott Diagnostics Technologies",
      "domene": "abbott.com",
-     "match": "abbott diagnostics"
+     "match": "abbott diagnostics",
+     "gruppe": "Diagnostikk og laboratorium",
+     "konsern": "Abbott"
     },
     {
      "orgnr": "987852208",
      "navn": "Roche Diagnostics Norge",
      "domene": "roche.no",
-     "match": "roche diagnostics"
+     "match": "roche diagnostics",
+     "gruppe": "Diagnostikk og laboratorium",
+     "konsern": "Roche"
     },
     {
      "orgnr": "914113172",
      "navn": "B. Braun Medical",
      "domene": "bbraun.no",
-     "match": "b\\.? braun"
+     "match": "b\\.? braun",
+     "gruppe": "Medisinsk utstyr"
     },
     {
      "orgnr": "981080262",
      "navn": "Mediq Norge",
      "domene": "mediq.no",
-     "match": "mediq"
+     "match": "mediq",
+     "gruppe": "Distributører"
     },
     {
      "orgnr": "931925822",
      "navn": "Coloplast Norge",
      "domene": "coloplast.no",
-     "match": "coloplast"
+     "match": "coloplast",
+     "gruppe": "Medisinsk utstyr"
     },
     {
      "orgnr": "914120349",
      "navn": "Ottobock Care Norge",
      "domene": "ottobock.com",
-     "match": "ottobock"
+     "match": "ottobock",
+     "gruppe": "Hjelpemidler og ortopedi"
     },
     {
      "orgnr": "987985240",
      "navn": "Becton Dickinson Norway",
      "domene": "bd.com",
-     "match": "becton|\\bbd\\b"
+     "match": "becton|\\bbd\\b",
+     "gruppe": "Medisinsk utstyr"
     },
     {
      "orgnr": "933183947",
      "navn": "Smith & Nephew",
      "domene": "smith-nephew.com",
-     "match": "smith ?& ?nephew"
+     "match": "smith ?& ?nephew",
+     "gruppe": "Medisinsk utstyr"
     },
     {
      "orgnr": "995610930",
      "navn": "Zimmer Biomet Norway",
      "domene": "zimmerbiomet.com",
-     "match": "zimmer biomet"
+     "match": "zimmer biomet",
+     "gruppe": "Medisinsk utstyr"
     },
     {
      "orgnr": "950637323",
      "navn": "Olympus Norge",
      "domene": "olympus.no",
-     "match": "olympus"
+     "match": "olympus",
+     "gruppe": "Medisinsk utstyr"
     },
     {
      "orgnr": "958625820",
      "navn": "Getinge Norge",
      "domene": "getinge.com",
-     "match": "getinge"
+     "match": "getinge",
+     "gruppe": "Medisinsk utstyr"
     },
     {
      "orgnr": "936079679",
      "navn": "Dräger Norge",
      "domene": "draeger.com",
-     "match": "dr[äa]ger"
+     "match": "\\bdräger\\b|\\bdraeger\\b|drager norge",
+     "gruppe": "Medisinsk utstyr"
     },
     {
      "orgnr": "936656013",
      "navn": "Medistim",
      "domene": "medistim.com",
-     "match": "medistim"
+     "match": "medistim",
+     "gruppe": "Medisinsk utstyr"
     },
     {
      "orgnr": "891043082",
      "navn": "NordicNeuroLab",
      "domene": "nordicneurolab.com",
-     "match": "nordicneurolab"
+     "match": "nordicneurolab",
+     "gruppe": "Bildediagnostikk"
     },
     {
      "orgnr": "979512341",
      "navn": "Mölnlycke Health Care",
      "domene": "molnlycke.no",
-     "match": "m[öoø]lnlycke"
+     "match": "m[öoø]lnlycke",
+     "gruppe": "Medisinsk utstyr"
     },
     {
      "orgnr": "981062310",
      "navn": "bioMérieux Norge",
      "domene": "biomerieux.no",
-     "match": "biom[ée]rieux"
+     "match": "biom[ée]rieux",
+     "gruppe": "Diagnostikk og laboratorium"
     },
     {
      "orgnr": "953424894",
      "navn": "OneMed",
      "domene": "onemed.no",
-     "match": "onemed"
+     "match": "onemed",
+     "gruppe": "Distributører"
     },
     {
      "orgnr": "966042028",
      "navn": "Sunrise Medical",
      "domene": "sunrisemedical.no",
-     "match": "sunrise medical"
+     "match": "sunrise medical",
+     "gruppe": "Hjelpemidler og ortopedi"
     },
     {
      "orgnr": "876597152",
      "navn": "Etac",
      "domene": "etac.com",
-     "match": "\\betac\\b"
+     "match": "\\betac\\b",
+     "gruppe": "Hjelpemidler og ortopedi"
     },
     {
      "orgnr": "992780118",
      "navn": "ConvaTec Norway",
      "domene": "convatec.com",
-     "match": "convatec"
+     "match": "convatec",
+     "gruppe": "Medisinsk utstyr"
     },
     {
      "orgnr": "980344320",
      "navn": "Stryker",
      "domene": "stryker.com",
-     "match": "stryker"
+     "match": "stryker",
+     "gruppe": "Medisinsk utstyr"
     },
     {
      "orgnr": "814380572",
      "navn": "Boston Scientific",
      "domene": "bostonscientific.com",
-     "match": "boston scientific"
+     "match": "boston scientific",
+     "gruppe": "Medisinsk utstyr"
     },
     {
      "orgnr": "848236632",
      "navn": "Vingmed (distributør)",
      "domene": "vingmed.no",
-     "match": "vingmed as"
+     "match": "vingmed as",
+     "gruppe": "Distributører"
     },
     {
      "orgnr": "937162103",
      "navn": "Hepro",
      "domene": "hepro.no",
-     "match": "hepro"
+     "match": "hepro",
+     "gruppe": "Hjelpemidler og ortopedi"
     },
     {
      "orgnr": "986400990",
      "navn": "Thermo Fisher Diagnostics",
      "domene": "thermofisher.com",
-     "match": "thermo fisher"
+     "match": "thermo fisher",
+     "gruppe": "Diagnostikk og laboratorium"
     },
     {
      "orgnr": "993346292",
      "navn": "Karl Storz Endoskopi Norge",
      "domene": "karlstorz.com",
-     "match": "karl storz"
+     "match": "karl storz",
+     "gruppe": "Medisinsk utstyr"
     },
     {
      "orgnr": "971648457",
      "navn": "Dansac / Hollister",
      "domene": "hollister.com",
-     "match": "hollister|dansac"
+     "match": "hollister|dansac",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "979819234",
+     "navn": "Gentian",
+     "domene": "gentian.com",
+     "match": "\\bgentian\\b",
+     "gruppe": "Diagnostikk og laboratorium"
+    },
+    {
+     "orgnr": "933783405",
+     "navn": "Abbott Rapid Diagnostics",
+     "domene": "abbott.com",
+     "match": "abbott rapid",
+     "gruppe": "Diagnostikk og laboratorium",
+     "konsern": "Abbott"
+    },
+    {
+     "orgnr": "918679618",
+     "navn": "Sysmex Norway",
+     "domene": "sysmex.no",
+     "match": "sysmex",
+     "gruppe": "Diagnostikk og laboratorium"
+    },
+    {
+     "orgnr": "988156027",
+     "navn": "QIAGEN Norge",
+     "domene": "qiagen.com",
+     "match": "qiagen",
+     "gruppe": "Diagnostikk og laboratorium"
+    },
+    {
+     "orgnr": "819187002",
+     "navn": "Illumina Norway",
+     "domene": "illumina.com",
+     "match": "illumina\\b",
+     "gruppe": "Diagnostikk og laboratorium"
+    },
+    {
+     "orgnr": "927063018",
+     "navn": "Cepheid Norway",
+     "domene": "cepheid.com",
+     "match": "cepheid",
+     "gruppe": "Diagnostikk og laboratorium"
+    },
+    {
+     "orgnr": "919981210",
+     "navn": "Bio-Rad Norway",
+     "domene": "bio-rad.com",
+     "match": "bio-rad",
+     "gruppe": "Diagnostikk og laboratorium"
+    },
+    {
+     "orgnr": "993434914",
+     "navn": "Beckman Coulter",
+     "domene": "beckmancoulter.com",
+     "match": "beckman coulter",
+     "gruppe": "Diagnostikk og laboratorium"
+    },
+    {
+     "orgnr": "963538952",
+     "navn": "Triolab",
+     "domene": "triolab.no",
+     "match": "triolab",
+     "gruppe": "Diagnostikk og laboratorium"
+    },
+    {
+     "orgnr": "914553695",
+     "navn": "Nerliens Meszansky",
+     "domene": "nerliens.no",
+     "match": "nerliens",
+     "gruppe": "Diagnostikk og laboratorium"
+    },
+    {
+     "orgnr": "919825723",
+     "navn": "Age Labs",
+     "domene": "agelabs.no",
+     "match": "age labs",
+     "gruppe": "Diagnostikk og laboratorium"
+    },
+    {
+     "orgnr": "925769681",
+     "navn": "DoMore Diagnostics",
+     "domene": "domorediagnostics.com",
+     "match": "domore diagnostics",
+     "gruppe": "Diagnostikk og laboratorium"
+    },
+    {
+     "orgnr": "968655973",
+     "navn": "Vitas",
+     "domene": "vitas.no",
+     "match": "vitas as\\b",
+     "gruppe": "Diagnostikk og laboratorium"
+    },
+    {
+     "orgnr": "926293621",
+     "navn": "GE HealthCare Norge",
+     "domene": "gehealthcare.com",
+     "match": "ge healthcare norge",
+     "gruppe": "Bildediagnostikk",
+     "konsern": "GE HealthCare"
+    },
+    {
+     "orgnr": "990251657",
+     "navn": "Lifecare",
+     "domene": "lifecare.no",
+     "match": "lifecare asa|\\blifecare\\b",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "995042762",
+     "navn": "Otivio",
+     "domene": "otivio.com",
+     "match": "otivio",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "915417310",
+     "navn": "Respinor",
+     "domene": "respinor.com",
+     "match": "respinor",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "915685625",
+     "navn": "EpiGuard",
+     "domene": "epiguard.com",
+     "match": "epiguard",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "994338668",
+     "navn": "Cardiaccs",
+     "domene": "cardiaccs.com",
+     "match": "cardiaccs",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "915108598",
+     "navn": "Ably Medical",
+     "domene": "ablymedical.com",
+     "match": "ably medical",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "995109670",
+     "navn": "Holberg EEG",
+     "domene": "holbergeeg.com",
+     "match": "holberg eeg",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "922184534",
+     "navn": "Sonitor Technologies",
+     "domene": "sonitor.com",
+     "match": "sonitor",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "983950124",
+     "navn": "Edwards Lifesciences",
+     "domene": "edwards.com",
+     "match": "edwards lifesciences",
+     "sponsor": "Edwards Lifesciences",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "991200665",
+     "navn": "Intuitive Surgical",
+     "domene": "intuitive.com",
+     "match": "intuitive surgical",
+     "sponsor": "Intuitive Surgical",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "916325940",
+     "navn": "Ambu Norge",
+     "domene": "ambu.com",
+     "match": "\\bambu\\b",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "927723662",
+     "navn": "Wellspect",
+     "domene": "wellspect.no",
+     "match": "wellspect",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "915620019",
+     "navn": "Essity Norway",
+     "domene": "essity.com",
+     "match": "essity",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "937871619",
+     "navn": "Dexcom Norway",
+     "domene": "dexcom.com",
+     "match": "dexcom",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "922832471",
+     "navn": "Hologic",
+     "domene": "hologic.com",
+     "match": "hologic",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "929485599",
+     "navn": "Lohmann & Rauscher",
+     "domene": "lohmann-rauscher.com",
+     "match": "lohmann ?& ?rauscher",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "915459528",
+     "navn": "Arthrex Norway",
+     "domene": "arthrex.com",
+     "match": "arthrex",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "986554521",
+     "navn": "Elekta",
+     "domene": "elekta.com",
+     "match": "\\belekta\\b",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "979138628",
+     "navn": "Bausch + Lomb",
+     "domene": "bausch.com",
+     "match": "bausch",
+     "sponsor": "Bausch & Lomb Incorporated",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "930239070",
+     "navn": "Permobil",
+     "domene": "permobil.com",
+     "match": "permobil",
+     "gruppe": "Hjelpemidler og ortopedi"
+    },
+    {
+     "orgnr": "987380993",
+     "navn": "Invacare",
+     "domene": "invacare.no",
+     "match": "invacare",
+     "gruppe": "Hjelpemidler og ortopedi"
+    },
+    {
+     "orgnr": "914561973",
+     "navn": "Topro",
+     "domene": "topro.no",
+     "match": "\\btopro\\b",
+     "gruppe": "Hjelpemidler og ortopedi"
+    },
+    {
+     "orgnr": "979299753",
+     "navn": "Hjelpemiddelspesialisten",
+     "domene": "hjelpemiddelspesialisten.no",
+     "match": "hjelpemiddelspesialisten",
+     "gruppe": "Hjelpemidler og ortopedi"
+    },
+    {
+     "orgnr": "930614785",
+     "navn": "Ortopediteknikk",
+     "domene": "ortopediteknikk.no",
+     "match": "ortopediteknikk",
+     "gruppe": "Hjelpemidler og ortopedi"
+    },
+    {
+     "orgnr": "936787819",
+     "navn": "Formotion Norway",
+     "match": "formotion",
+     "gruppe": "Hjelpemidler og ortopedi"
+    },
+    {
+     "orgnr": "986116710",
+     "navn": "Sophies Minde Ortopedi",
+     "domene": "sophiesminde.no",
+     "match": "sophies minde",
+     "gruppe": "Hjelpemidler og ortopedi"
+    },
+    {
+     "orgnr": "938998582",
+     "navn": "Ortomedic",
+     "domene": "ortomedic.no",
+     "match": "ortomedic",
+     "gruppe": "Distributører"
+    },
+    {
+     "orgnr": "966250003",
+     "navn": "Medema Norge",
+     "domene": "medema.no",
+     "match": "\\bmedema\\b",
+     "gruppe": "Distributører"
+    },
+    {
+     "orgnr": "941668844",
+     "navn": "Kebomed",
+     "domene": "kebomed.no",
+     "match": "kebomed",
+     "gruppe": "Distributører"
+    },
+    {
+     "orgnr": "988598348",
+     "navn": "Mediplast",
+     "domene": "mediplast.com",
+     "match": "mediplast",
+     "gruppe": "Distributører"
+    },
+    {
+     "orgnr": "932079712",
+     "navn": "RAB Diagnostics",
+     "domene": "rabdiagnostics.com",
+     "match": "rab diagnostics",
+     "gruppe": "Diagnostikk og laboratorium"
+    },
+    {
+     "orgnr": "897365812",
+     "navn": "NorGenoTech",
+     "domene": "norgenotech.no",
+     "match": "norgenotech",
+     "gruppe": "Diagnostikk og laboratorium"
+    },
+    {
+     "orgnr": "982277086",
+     "navn": "Regenics",
+     "domene": "regenics.no",
+     "match": "\\bregenics\\b",
+     "gruppe": "Diagnostikk og laboratorium"
+    },
+    {
+     "orgnr": "988521493",
+     "navn": "Kongsberg Beam Technology",
+     "domene": "kongsbergbeamtech.com",
+     "match": "kongsberg beam",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "918070370",
+     "navn": "Alfred Surgery",
+     "match": "alfred surgery",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "918707719",
+     "navn": "AppSens",
+     "domene": "appsens.no",
+     "match": "\\bappsens\\b",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "920387438",
+     "navn": "Aidee Health",
+     "domene": "aidee.io",
+     "match": "aidee health",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "816650402",
+     "navn": "Mode Sensors",
+     "domene": "modesensors.com",
+     "match": "mode sensors",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "923149430",
+     "navn": "Nordic Brain Tech",
+     "domene": "nordicbraintech.com",
+     "match": "nordic brain tech",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "923156445",
+     "navn": "Cimon Medical",
+     "domene": "cimonmedical.com",
+     "match": "cimon medical",
+     "gruppe": "Medisinsk utstyr"
+    },
+    {
+     "orgnr": "924413026",
+     "navn": "Varda Care",
+     "domene": "vardacare.com",
+     "match": "varda care",
+     "gruppe": "Medisinsk utstyr"
     }
    ]
   },
@@ -617,236 +1819,490 @@
      "orgnr": "979543883",
      "navn": "DIPS",
      "domene": "dips.no",
-     "match": "\\bdips\\b"
+     "match": "\\bdips\\b",
+     "gruppe": "Journal- og fagsystemer"
     },
     {
      "orgnr": "933012867",
      "navn": "Tietoevry (Tieto Norway)",
      "domene": "tietoevry.com",
-     "match": "tietoevry|\\btieto\\b"
+     "match": "tietoevry|\\btieto\\b",
+     "gruppe": "Journal- og fagsystemer",
+     "bred": "Leverer IT-tjenester til mange bransjer"
     },
     {
      "orgnr": "933287335",
      "navn": "Visma Flyt",
      "domene": "visma.no",
-     "match": "visma"
+     "match": "visma",
+     "gruppe": "Journal- og fagsystemer",
+     "bred": "Leverer programvare til hele kommunal sektor"
     },
     {
      "orgnr": "966585404",
      "navn": "CompuGroup Medical Norway",
      "domene": "cgm.com",
-     "match": "compugroup|\\bcgm\\b"
+     "match": "compugroup",
+     "gruppe": "Journal- og fagsystemer"
     },
     {
      "orgnr": "921572166",
      "navn": "WebMed EPJ",
      "domene": "webmed.no",
-     "match": "webmed"
+     "match": "webmed",
+     "gruppe": "Journal- og fagsystemer"
     },
     {
      "orgnr": "963310439",
      "navn": "DNV Imatis",
      "domene": "imatis.com",
-     "match": "imatis"
+     "match": "imatis",
+     "gruppe": "Journal- og fagsystemer"
     },
     {
      "orgnr": "996362337",
      "navn": "Dignio",
      "domene": "dignio.com",
-     "match": "dignio"
+     "match": "dignio",
+     "gruppe": "Velferdsteknologi og hjemmeoppfølging"
     },
     {
      "orgnr": "919415223",
      "navn": "Sensio",
      "domene": "sensio.no",
-     "match": "sensio"
+     "match": "sensio",
+     "gruppe": "Velferdsteknologi og hjemmeoppfølging"
     },
     {
      "orgnr": "927384302",
      "navn": "Aidn",
      "domene": "aidn.no",
-     "match": "\\baidn\\b"
+     "match": "\\baidn\\b",
+     "gruppe": "Journal- og fagsystemer"
     },
     {
      "orgnr": "990808414",
      "navn": "EG Checkware",
      "domene": "checkware.com",
-     "match": "checkware"
+     "match": "checkware",
+     "gruppe": "Digitale helsetjenester"
     },
     {
      "orgnr": "912719103",
      "navn": "Pridok",
      "domene": "pridok.no",
-     "match": "pridok"
+     "match": "pridok",
+     "gruppe": "Journal- og fagsystemer"
     },
     {
      "orgnr": "975353265",
      "navn": "Sectra Norge",
      "domene": "sectra.com",
-     "match": "sectra"
+     "match": "sectra",
+     "gruppe": "Journal- og fagsystemer"
     },
     {
      "orgnr": "995412020",
      "navn": "Appex",
      "domene": "appex.no",
-     "match": "\\bappex\\b"
+     "match": "\\bappex\\b",
+     "gruppe": "Digitale helsetjenester"
     },
     {
      "orgnr": "917519919",
      "navn": "Tellu",
      "domene": "tellu.no",
-     "match": "\\btellu\\b"
+     "match": "\\btellu\\b",
+     "gruppe": "Velferdsteknologi og hjemmeoppfølging"
     },
     {
      "orgnr": "996101894",
      "navn": "Bliksund",
      "domene": "bliksund.com",
-     "match": "bliksund"
+     "match": "bliksund",
+     "gruppe": "Journal- og fagsystemer"
     },
     {
      "orgnr": "918343814",
      "navn": "Mia Health",
      "domene": "miahealth.no",
-     "match": "mia health"
+     "match": "mia health",
+     "gruppe": "Digitale helsetjenester"
     },
     {
      "orgnr": "998354528",
      "navn": "Legelisten.no",
      "domene": "legelisten.no",
-     "match": "legelisten"
+     "match": "legelisten",
+     "gruppe": "Digitale helsetjenester"
     },
     {
      "orgnr": "912220036",
      "navn": "Diffia",
      "domene": "diffia.com",
-     "match": "diffia"
+     "match": "diffia",
+     "gruppe": "Digitale helsetjenester"
     },
     {
      "orgnr": "916293739",
      "navn": "Youwell",
      "domene": "youwell.no",
-     "match": "youwell"
+     "match": "youwell",
+     "gruppe": "Digitale helsetjenester"
     },
     {
      "orgnr": "919329211",
      "navn": "VitalThings",
      "domene": "vitalthings.com",
-     "match": "vitalthings|vita things"
+     "match": "vitalthings|vita things",
+     "gruppe": "Velferdsteknologi og hjemmeoppfølging"
     },
     {
      "orgnr": "936869335",
      "navn": "Abilia",
      "domene": "abilia.com",
-     "match": "abilia"
+     "match": "abilia",
+     "gruppe": "Velferdsteknologi og hjemmeoppfølging"
     },
     {
      "orgnr": "933474224",
      "navn": "Oiva Health",
      "domene": "oivahealth.com",
-     "match": "\\boiva\\b"
+     "match": "\\boiva\\b",
+     "gruppe": "Velferdsteknologi og hjemmeoppfølging"
+    },
+    {
+     "orgnr": "998138833",
+     "navn": "Omda",
+     "domene": "omda.com",
+     "match": "\\bomda\\b|csam health",
+     "gruppe": "Journal- og fagsystemer"
+    },
+    {
+     "orgnr": "983439977",
+     "navn": "Aspit",
+     "domene": "aspit.no",
+     "match": "\\baspit\\b",
+     "gruppe": "Journal- og fagsystemer"
+    },
+    {
+     "orgnr": "987403594",
+     "navn": "Extensor",
+     "domene": "extensor.no",
+     "match": "\\bextensor\\b",
+     "gruppe": "Journal- og fagsystemer"
+    },
+    {
+     "orgnr": "995781778",
+     "navn": "Compilo",
+     "domene": "compilo.no",
+     "match": "compilo",
+     "gruppe": "Journal- og fagsystemer"
+    },
+    {
+     "orgnr": "917137137",
+     "navn": "Ledidi",
+     "domene": "ledidi.com",
+     "match": "ledidi",
+     "gruppe": "Journal- og fagsystemer"
+    },
+    {
+     "orgnr": "986616500",
+     "navn": "Careium Norge",
+     "domene": "careium.no",
+     "match": "careium",
+     "gruppe": "Velferdsteknologi og hjemmeoppfølging"
+    },
+    {
+     "orgnr": "912580857",
+     "navn": "Motitech",
+     "domene": "motitech.no",
+     "match": "motitech",
+     "gruppe": "Velferdsteknologi og hjemmeoppfølging"
+    },
+    {
+     "orgnr": "815716272",
+     "navn": "No Isolation",
+     "domene": "noisolation.com",
+     "match": "no isolation",
+     "gruppe": "Velferdsteknologi og hjemmeoppfølging"
+    },
+    {
+     "orgnr": "915704190",
+     "navn": "Braive",
+     "domene": "braive.com",
+     "match": "\\bbraive\\b",
+     "gruppe": "Digitale helsetjenester"
+    },
+    {
+     "orgnr": "921192622",
+     "navn": "Norse Feedback",
+     "domene": "norsefeedback.no",
+     "match": "norse feedback",
+     "gruppe": "Digitale helsetjenester"
+    },
+    {
+     "orgnr": "915582567",
+     "navn": "Picterus",
+     "domene": "picterus.com",
+     "match": "picterus",
+     "gruppe": "Digitale helsetjenester"
+    },
+    {
+     "orgnr": "987026960",
+     "navn": "Helsetelefonen",
+     "domene": "helsetelefonen.no",
+     "match": "helsetelefonen",
+     "gruppe": "Digitale helsetjenester"
+    },
+    {
+     "orgnr": "919085061",
+     "navn": "Ascom Norway",
+     "domene": "ascom.com",
+     "match": "\\bascom\\b",
+     "gruppe": "Velferdsteknologi og hjemmeoppfølging"
+    },
+    {
+     "orgnr": "936285163",
+     "navn": "Previto",
+     "domene": "previto.ai",
+     "match": "\\bprevito\\b",
+     "gruppe": "Digitale helsetjenester"
     }
    ]
   },
   {
    "id": "tjenester",
-   "navn": "Helsetjenester og apotek",
+   "navn": "Helsetjenester",
    "kategori": "regulering",
    "selskaper": [
     {
      "orgnr": "943545634",
      "navn": "Aleris Helse",
      "domene": "aleris.no",
-     "match": "aleris"
+     "match": "aleris",
+     "gruppe": "Klinikker og legesentre"
     },
     {
      "orgnr": "953164701",
      "navn": "Volvat Medisinske Senter",
      "domene": "volvat.no",
-     "match": "volvat"
+     "match": "volvat",
+     "gruppe": "Klinikker og legesentre"
     },
     {
      "orgnr": "965985166",
      "navn": "Lovisenberg Diakonale Sykehus",
      "domene": "lovisenberg.no",
-     "match": "lovisenberg"
+     "match": "lovisenberg",
+     "gruppe": "Sykehus",
+     "konsern": "Lovisenberg"
     },
     {
      "orgnr": "982791952",
      "navn": "Diakonhjemmet Sykehus",
      "domene": "diakonhjemmetsykehus.no",
-     "match": "diakonhjemmet"
+     "match": "diakonhjemmet",
+     "gruppe": "Sykehus",
+     "konsern": "Diakonhjemmet"
     },
     {
      "orgnr": "981230787",
      "navn": "Unilabs Norge",
      "domene": "unilabs.no",
-     "match": "unilabs"
+     "match": "unilabs",
+     "gruppe": "Laboratorier og bildediagnostikk"
     },
     {
      "orgnr": "931469851",
      "navn": "Dr. Fürst Medisinsk Laboratorium",
      "domene": "furst.no",
-     "match": "f[üu]rst"
+     "match": "f[üu]rst",
+     "gruppe": "Laboratorier og bildediagnostikk"
     },
     {
      "orgnr": "919149795",
      "navn": "Dr.Dropin",
      "domene": "drdropin.no",
-     "match": "dr\\.? ?dropin"
+     "match": "dr\\.? ?dropin",
+     "gruppe": "Klinikker og legesentre",
+     "konsern": "Dr.Dropin"
     },
     {
      "orgnr": "922716552",
      "navn": "Betanien Sykehus",
      "domene": "betanien.no",
-     "match": "betanien"
+     "match": "betanien",
+     "gruppe": "Sykehus"
     },
     {
      "orgnr": "985773238",
      "navn": "Revmatismesykehuset",
      "domene": "revmatismesykehuset.no",
-     "match": "revmatismesykehuset"
-    },
-    {
-     "orgnr": "983044778",
-     "navn": "Apotek 1 Gruppen",
-     "domene": "apotek1.no",
-     "match": "apotek ?1"
-    },
-    {
-     "orgnr": "965336796",
-     "navn": "Norsk Medisinaldepot (Vitusapotek)",
-     "domene": "vitusapotek.no",
-     "match": "vitusapotek|medisinaldepot"
-    },
-    {
-     "orgnr": "982547822",
-     "navn": "Alliance Healthcare (Boots apotek)",
-     "domene": "boots.no",
-     "match": "boots|alliance healthcare"
-    },
-    {
-     "orgnr": "957423426",
-     "navn": "MDCO",
-     "domene": "mdco.no",
-     "match": "\\bmdco\\b"
+     "match": "revmatismesykehuset",
+     "gruppe": "Sykehus"
     },
     {
      "orgnr": "918605878",
      "navn": "Hjemmelegene",
      "domene": "hjemmelegene.no",
-     "match": "hjemmelegene"
+     "match": "hjemmelegene",
+     "gruppe": "Klinikker og legesentre"
     },
     {
-     "orgnr": "982718112",
-     "navn": "Grethe Roede",
-     "domene": "greteroede.no",
-     "match": "grethe roede|\\broede as"
+     "orgnr": "984027737",
+     "navn": "Haraldsplass Diakonale Sykehus",
+     "domene": "haraldsplass.no",
+     "match": "haraldsplass",
+     "gruppe": "Sykehus"
     },
     {
-     "orgnr": "934930339",
-     "navn": "Trolle Care",
-     "domene": "trollecare.no",
-     "match": "trolle care"
+     "orgnr": "970107592",
+     "navn": "Modum Bad",
+     "domene": "modum-bad.no",
+     "match": "modum bad",
+     "gruppe": "Sykehus"
+    },
+    {
+     "orgnr": "980064921",
+     "navn": "Ibsensykehusene",
+     "domene": "ibsensykehuset.no",
+     "match": "ibsensykehus",
+     "gruppe": "Sykehus"
+    },
+    {
+     "orgnr": "827370592",
+     "navn": "Spiren Fertilitetsklinikk",
+     "match": "spiren fertilitet",
+     "gruppe": "Klinikker og legesentre"
+    },
+    {
+     "orgnr": "994675273",
+     "navn": "Idrettens Helsesenter",
+     "domene": "idrettenshelsesenter.no",
+     "match": "idrettens helsesenter",
+     "gruppe": "Klinikker og legesentre"
+    },
+    {
+     "orgnr": "918041958",
+     "navn": "Evidia Norge",
+     "domene": "evidia.no",
+     "match": "evidia",
+     "gruppe": "Laboratorier og bildediagnostikk"
+    },
+    {
+     "orgnr": "924212446",
+     "navn": "Lovisenberg Rehabilitering",
+     "domene": "lovisenberg.no",
+     "match": "lovisenberg rehab",
+     "gruppe": "Rehabilitering",
+     "konsern": "Lovisenberg"
+    },
+    {
+     "orgnr": "971436875",
+     "navn": "Beitostølen Helsesportsenter",
+     "domene": "bhss.no",
+     "match": "beitostølen helsesport",
+     "gruppe": "Rehabilitering"
+    },
+    {
+     "orgnr": "979757751",
+     "navn": "CatoSenteret",
+     "domene": "catosenteret.no",
+     "match": "catosenteret",
+     "gruppe": "Rehabilitering"
+    },
+    {
+     "orgnr": "983213421",
+     "navn": "Hernes Institutt",
+     "domene": "hernesinstitutt.no",
+     "match": "hernes institutt",
+     "gruppe": "Rehabilitering"
+    },
+    {
+     "orgnr": "961721652",
+     "navn": "Muritunet",
+     "domene": "muritunet.no",
+     "match": "muritunet",
+     "gruppe": "Rehabilitering"
+    },
+    {
+     "orgnr": "919865636",
+     "navn": "Solli DPS",
+     "domene": "solli.no",
+     "match": "solli dps",
+     "gruppe": "Psykisk helse og rus"
+    },
+    {
+     "orgnr": "961025311",
+     "navn": "Tyrilistiftelsen",
+     "domene": "tyrili.no",
+     "match": "tyrili",
+     "gruppe": "Psykisk helse og rus"
+    },
+    {
+     "orgnr": "996980103",
+     "navn": "Furukollen Psykiatriske Senter",
+     "match": "furukollen",
+     "gruppe": "Psykisk helse og rus"
+    },
+    {
+     "orgnr": "930329797",
+     "navn": "Norsk Luftambulanse",
+     "domene": "norskluftambulanse.no",
+     "match": "norsk luftambulanse",
+     "gruppe": "Luftambulanse"
+    }
+   ]
+  },
+  {
+   "id": "apotek",
+   "navn": "Apotek og legemiddeldistribusjon",
+   "kategori": "regulering",
+   "selskaper": [
+    {
+     "orgnr": "983044778",
+     "navn": "Apotek 1 Gruppen",
+     "domene": "apotek1.no",
+     "match": "apotek ?1",
+     "gruppe": "Apotekkjeder"
+    },
+    {
+     "orgnr": "965336796",
+     "navn": "Norsk Medisinaldepot (Vitusapotek)",
+     "domene": "vitusapotek.no",
+     "match": "vitusapotek|medisinaldepot",
+     "gruppe": "Apotekkjeder"
+    },
+    {
+     "orgnr": "982547822",
+     "navn": "Alliance Healthcare (Boots apotek)",
+     "domene": "boots.no",
+     "match": "boots|alliance healthcare",
+     "gruppe": "Apotekkjeder",
+     "konsern": "Alliance Healthcare"
+    },
+    {
+     "orgnr": "913379721",
+     "navn": "Farmasiet",
+     "domene": "farmasiet.no",
+     "match": "\\bfarmasiet\\b",
+     "gruppe": "Nettapotek"
+    },
+    {
+     "orgnr": "924572051",
+     "navn": "Apotera",
+     "domene": "apotera.no",
+     "match": "apotera",
+     "gruppe": "Nettapotek"
+    },
+    {
+     "orgnr": "912672719",
+     "navn": "Alliance Healthcare Norge (grossist)",
+     "domene": "alliance-healthcare.no",
+     "match": "alliance healthcare norge",
+     "gruppe": "Grossister og distribusjon",
+     "konsern": "Alliance Healthcare"
     }
    ]
   },
@@ -856,94 +2312,131 @@
    "kategori": "regulering",
    "selskaper": [
     {
+     "orgnr": "957423426",
+     "navn": "MDCO",
+     "domene": "mdco.no",
+     "match": "\\bmdco\\b",
+     "gruppe": "Bedriftshelsetjeneste"
+    },
+    {
      "orgnr": "991441654",
      "navn": "Falck Norge",
      "domene": "falck.no",
-     "match": "falck"
+     "match": "falck (?:norge|ambulanse|helse|norway)",
+     "gruppe": "Bedriftshelsetjeneste"
     },
     {
      "orgnr": "884039312",
      "navn": "Avonova Helse",
      "domene": "avonova.no",
-     "match": "avonova"
+     "match": "avonova",
+     "gruppe": "Bedriftshelsetjeneste"
     },
     {
      "orgnr": "981428781",
      "navn": "JobLearn",
      "domene": "joblearn.no",
-     "match": "joblearn"
+     "match": "joblearn",
+     "gruppe": "Arbeidsinkludering"
     },
     {
      "orgnr": "976377362",
      "navn": "IFront Karriere",
      "domene": "ifront.no",
-     "match": "ifront"
+     "match": "ifront",
+     "gruppe": "Arbeidsinkludering"
     },
     {
      "orgnr": "919763914",
      "navn": "Fretex Jobb og Oppfølging",
      "domene": "fretex.no",
-     "match": "fretex"
+     "match": "fretex",
+     "gruppe": "Arbeidsinkludering"
     },
     {
      "orgnr": "919534893",
      "navn": "Varodd Inkludering",
      "domene": "varodd.no",
-     "match": "varodd"
+     "match": "varodd",
+     "gruppe": "Arbeidsinkludering"
     },
     {
      "orgnr": "928214311",
      "navn": "Grep Arbeid",
      "domene": "grep.no",
-     "match": "grep arbeid"
+     "match": "grep arbeid",
+     "gruppe": "Arbeidsinkludering"
     },
     {
      "orgnr": "991977392",
      "navn": "A2G Kompetanse",
      "domene": "a2g.no",
-     "match": "a2g"
+     "match": "a2g",
+     "gruppe": "Arbeidsinkludering"
     },
     {
      "orgnr": "925787205",
      "navn": "Avigo Arbeid og Inkludering",
      "domene": "avigo.no",
-     "match": "avigo"
+     "match": "avigo",
+     "gruppe": "Arbeidsinkludering"
     },
     {
      "orgnr": "927485990",
      "navn": "Fønix Arbeidsinkludering",
      "domene": "fonix.no",
-     "match": "fønix"
+     "match": "fønix",
+     "gruppe": "Arbeidsinkludering"
     },
     {
      "orgnr": "929295986",
      "navn": "Aksis Arbeidsinkludering",
      "domene": "aksis.no",
-     "match": "aksis"
+     "match": "aksis arbeidsinkludering|\\baksis as\\b",
+     "gruppe": "Arbeidsinkludering"
     },
     {
      "orgnr": "955376269",
      "navn": "Jobbklar",
      "domene": "jobbklar.no",
-     "match": "jobbklar"
+     "match": "jobbklar",
+     "gruppe": "Arbeidsinkludering"
     },
     {
      "orgnr": "961449189",
      "navn": "Attende",
      "domene": "attende.no",
-     "match": "attende"
-    },
-    {
-     "orgnr": "816690242",
-     "navn": "Abel Health",
-     "domene": "abelhealth.no",
-     "match": "abel health|\\babel\\b"
+     "match": "\\battende as\\b|attende arbeid",
+     "gruppe": "Arbeidsinkludering"
     },
     {
      "orgnr": "983603912",
      "navn": "AS3",
      "domene": "as3.no",
-     "match": "\\bas3\\b"
+     "match": "\\bas3\\b",
+     "gruppe": "Karriere og omstilling"
+    },
+    {
+     "orgnr": "927103036",
+     "navn": "Dr.Dropin BHT",
+     "domene": "drdropin.no",
+     "match": "dr\\.? ?dropin bht",
+     "gruppe": "Bedriftshelsetjeneste",
+     "konsern": "Dr.Dropin"
+    },
+    {
+     "orgnr": "941455077",
+     "navn": "Medi 3",
+     "domene": "medi3.no",
+     "match": "\\bmedi ?3\\b",
+     "gruppe": "Bedriftshelsetjeneste"
+    },
+    {
+     "orgnr": "995215160",
+     "navn": "Grønn Jobb",
+     "domene": "gronnjobb.no",
+     "match": "grønn jobb",
+     "gruppe": "Bedriftshelsetjeneste"
     }
    ]
   },
@@ -953,70 +2446,225 @@
    "kategori": "regulering",
    "selskaper": [
     {
+     "orgnr": "934930339",
+     "navn": "Trolle Care",
+     "domene": "trollecare.no",
+     "match": "trolle care",
+     "gruppe": "Omsorgstjenester"
+    },
+    {
      "orgnr": "980478076",
      "navn": "Norlandia Care Norge",
      "domene": "norlandia.no",
-     "match": "norlandia"
+     "match": "norlandia",
+     "gruppe": "Omsorgstjenester",
+     "konsern": "Norlandia"
     },
     {
      "orgnr": "985194653",
      "navn": "Stendi",
      "domene": "stendi.no",
-     "match": "stendi"
+     "match": "\\bstendi\\b",
+     "gruppe": "Omsorgstjenester",
+     "konsern": "Stendi"
     },
     {
      "orgnr": "991737308",
      "navn": "Ecura",
      "domene": "ecura.no",
-     "match": "ecura"
+     "match": "ecura",
+     "gruppe": "Omsorgstjenester",
+     "konsern": "Ecura"
     },
     {
      "orgnr": "997915038",
      "navn": "Human Care",
      "domene": "humancare.no",
-     "match": "human care"
+     "match": "human care",
+     "gruppe": "Brukerstyrt personlig assistanse",
+     "konsern": "Human Care"
     },
     {
      "orgnr": "950990449",
      "navn": "Aberia Omsorg & Assistanse",
      "domene": "aberia.no",
-     "match": "aberia"
+     "match": "aberia",
+     "gruppe": "Omsorgstjenester",
+     "konsern": "Aberia"
     },
     {
      "orgnr": "975984168",
      "navn": "Unicare",
      "domene": "unicare.no",
-     "match": "unicare"
+     "match": "unicare",
+     "gruppe": "Rehabilitering",
+     "konsern": "Unicare"
     },
     {
      "orgnr": "963890095",
      "navn": "Uloba",
      "domene": "uloba.no",
-     "match": "uloba"
+     "match": "uloba",
+     "gruppe": "Brukerstyrt personlig assistanse"
     },
     {
      "orgnr": "989748319",
      "navn": "Prima Assistanse",
      "domene": "prima-assistanse.no",
-     "match": "prima assistanse"
+     "match": "prima assistanse",
+     "gruppe": "Brukerstyrt personlig assistanse"
     },
     {
      "orgnr": "924481358",
      "navn": "Medvind Assistanse",
      "domene": "medvind.no",
-     "match": "medvind"
+     "match": "medvind",
+     "gruppe": "Brukerstyrt personlig assistanse"
     },
     {
      "orgnr": "989951750",
      "navn": "2Care Hjemmetjenester",
      "domene": "2care.no",
-     "match": "2care"
+     "match": "2care",
+     "gruppe": "Omsorgstjenester",
+     "konsern": "2Care"
     },
     {
      "orgnr": "912105008",
      "navn": "Assent",
      "domene": "assent.no",
-     "match": "\\bassent\\b"
+     "match": "\\bassent\\b",
+     "gruppe": "Brukerstyrt personlig assistanse"
+    },
+    {
+     "orgnr": "913961471",
+     "navn": "Mio BPA",
+     "domene": "miobpa.no",
+     "match": "\\bmio bpa\\b",
+     "gruppe": "Brukerstyrt personlig assistanse"
+    },
+    {
+     "orgnr": "995256339",
+     "navn": "JAG Assistanse",
+     "domene": "jagassistanse.no",
+     "match": "jag assistanse",
+     "gruppe": "Brukerstyrt personlig assistanse"
+    },
+    {
+     "orgnr": "918561854",
+     "navn": "Stendi Assistanse",
+     "domene": "stendi.no",
+     "match": "stendi assistanse",
+     "gruppe": "Brukerstyrt personlig assistanse",
+     "konsern": "Stendi"
+    },
+    {
+     "orgnr": "916122128",
+     "navn": "Ecura BPA",
+     "domene": "ecura.no",
+     "match": "ecura bpa",
+     "gruppe": "Brukerstyrt personlig assistanse",
+     "konsern": "Ecura"
+    },
+    {
+     "orgnr": "986587098",
+     "navn": "2Care BPA",
+     "domene": "2care.no",
+     "match": "2care bpa",
+     "gruppe": "Brukerstyrt personlig assistanse",
+     "konsern": "2Care"
+    },
+    {
+     "orgnr": "992189924",
+     "navn": "BPA Nord",
+     "domene": "bpanord.no",
+     "match": "bpa nord",
+     "gruppe": "Brukerstyrt personlig assistanse"
+    },
+    {
+     "orgnr": "984328923",
+     "navn": "Lovisenberg Omsorg",
+     "domene": "lovisenbergomsorg.no",
+     "match": "lovisenberg omsorg",
+     "gruppe": "Omsorgstjenester",
+     "konsern": "Lovisenberg"
+    },
+    {
+     "orgnr": "920008259",
+     "navn": "Diakonhjemmet Omsorg",
+     "domene": "diakonhjemmetomsorg.no",
+     "match": "diakonhjemmet omsorg",
+     "gruppe": "Omsorgstjenester",
+     "konsern": "Diakonhjemmet"
+    },
+    {
+     "orgnr": "935111587",
+     "navn": "Ecura Hjemmetjenester",
+     "domene": "ecura.no",
+     "match": "ecura hjemme",
+     "gruppe": "Omsorgstjenester",
+     "konsern": "Ecura"
+    },
+    {
+     "orgnr": "988440914",
+     "navn": "Norlandia Hjemmeomsorg",
+     "domene": "norlandia.no",
+     "match": "norlandia hjemme",
+     "gruppe": "Omsorgstjenester",
+     "konsern": "Norlandia"
+    },
+    {
+     "orgnr": "919025875",
+     "navn": "Bohjemme",
+     "domene": "bohjemme.no",
+     "match": "\\bbohjemme\\b",
+     "gruppe": "Omsorgstjenester"
+    },
+    {
+     "orgnr": "925034657",
+     "navn": "Human Care Bo",
+     "domene": "humancare.no",
+     "match": "human care bo",
+     "gruppe": "Omsorgstjenester",
+     "konsern": "Human Care"
+    },
+    {
+     "orgnr": "990500630",
+     "navn": "Unicare Bo & Omsorg",
+     "domene": "unicare.no",
+     "match": "unicare bo",
+     "gruppe": "Omsorgstjenester",
+     "konsern": "Unicare"
+    },
+    {
+     "orgnr": "984710313",
+     "navn": "Omsorgspartner",
+     "domene": "omsorgspartner.no",
+     "match": "omsorgspartner",
+     "gruppe": "Omsorgstjenester"
+    },
+    {
+     "orgnr": "925036226",
+     "navn": "Human Care Ung",
+     "domene": "humancare.no",
+     "match": "human care ung",
+     "gruppe": "Barnevern",
+     "konsern": "Human Care"
+    },
+    {
+     "orgnr": "984331584",
+     "navn": "Aberia Ung",
+     "domene": "aberia.no",
+     "match": "aberia ung",
+     "gruppe": "Barnevern",
+     "konsern": "Aberia"
+    },
+    {
+     "orgnr": "923459405",
+     "navn": "Aurora Omsorg",
+     "domene": "auroraomsorg.no",
+     "match": "aurora omsorg",
+     "gruppe": "Barnevern"
     }
    ]
   },
@@ -1072,7 +2720,8 @@
      "navn": "Carl Zeiss",
      "domene": "zeiss.no",
      "match": "zeiss",
-     "gruppe": "Syn"
+     "gruppe": "Syn",
+     "bred": "Selger også utstyr til industri og forskning"
     },
     {
      "orgnr": "812878042",
@@ -1123,6 +2772,13 @@
      "domene": "cochlear.com",
      "match": "cochlear",
      "gruppe": "Hørsel"
+    },
+    {
+     "orgnr": "936314783",
+     "navn": "Synoptik",
+     "domene": "synoptik.no",
+     "match": "synoptik",
+     "gruppe": "Syn"
     }
    ]
   },
@@ -1135,61 +2791,280 @@
      "orgnr": "912161668",
      "navn": "Evidensia Smådyr",
      "domene": "evidensia.no",
-     "match": "evidensia"
+     "match": "evidensia",
+     "gruppe": "Dyreklinikker"
     },
     {
      "orgnr": "911627604",
      "navn": "AniCura",
      "domene": "anicura.no",
-     "match": "anicura"
+     "match": "anicura",
+     "gruppe": "Dyreklinikker"
     },
     {
      "orgnr": "987268069",
      "navn": "Agria Dyreforsikring",
      "domene": "agria.no",
-     "match": "agria"
+     "match": "agria",
+     "gruppe": "Dyreforsikring"
     },
     {
      "orgnr": "978603769",
      "navn": "MSD Animal Health",
      "domene": "msd-animal-health.no",
-     "match": "msd animal health"
+     "match": "msd animal health",
+     "gruppe": "Legemidler og vaksiner til dyr",
+     "konsern": "MSD"
     },
     {
      "orgnr": "886953402",
      "navn": "PHARMAQ",
      "domene": "pharmaq.com",
-     "match": "pharmaq"
+     "match": "pharmaq",
+     "gruppe": "Legemidler og vaksiner til dyr"
     },
     {
      "orgnr": "985525331",
      "navn": "Patogen",
      "domene": "patogen.com",
-     "match": "patogen"
+     "match": "\\bpatogen as\\b",
+     "gruppe": "Fiskehelse og avl"
     },
     {
      "orgnr": "995153637",
      "navn": "Vaxxinova",
      "domene": "vaxxinova.no",
-     "match": "vaxxinova"
+     "match": "vaxxinova",
+     "gruppe": "Legemidler og vaksiner til dyr"
     },
     {
      "orgnr": "988013617",
      "navn": "Dechra",
      "domene": "dechra.no",
-     "match": "dechra"
+     "match": "dechra",
+     "gruppe": "Legemidler og vaksiner til dyr"
     },
     {
      "orgnr": "990985596",
      "navn": "Boehringer Ingelheim Animal Health",
      "domene": "boehringer-ingelheim.com",
-     "match": "boehringer ingelheim animal"
+     "match": "boehringer ingelheim animal",
+     "gruppe": "Legemidler og vaksiner til dyr",
+     "konsern": "Boehringer Ingelheim"
     },
     {
      "orgnr": "983506925",
      "navn": "Benchmark Genetics",
      "domene": "bmkgenetics.com",
-     "match": "benchmark genetics"
+     "match": "benchmark genetics",
+     "gruppe": "Fiskehelse og avl"
+    }
+   ]
+  },
+  {
+   "id": "tannhelse",
+   "navn": "Tannhelse",
+   "kategori": "regulering",
+   "selskaper": [
+    {
+     "orgnr": "977102278",
+     "navn": "Colosseum Tannlege",
+     "domene": "colosseumklinikken.no",
+     "match": "colosseum",
+     "gruppe": "Tannklinikker"
+    },
+    {
+     "orgnr": "921349890",
+     "navn": "Oris Dental",
+     "domene": "orisdental.no",
+     "match": "oris dental",
+     "gruppe": "Tannklinikker"
+    },
+    {
+     "orgnr": "917834393",
+     "navn": "Odontia",
+     "domene": "odontia.no",
+     "match": "odontia",
+     "gruppe": "Tannklinikker"
+    },
+    {
+     "orgnr": "963561180",
+     "navn": "Straumann",
+     "domene": "straumann.com",
+     "match": "straumann",
+     "gruppe": "Leverandører"
+    },
+    {
+     "orgnr": "929180852",
+     "navn": "Dentsply Sirona",
+     "domene": "dentsplysirona.com",
+     "match": "dentsply",
+     "gruppe": "Leverandører"
+    },
+    {
+     "orgnr": "914768217",
+     "navn": "Plandent",
+     "domene": "plandent.no",
+     "match": "plandent",
+     "gruppe": "Leverandører"
+    },
+    {
+     "orgnr": "918882014",
+     "navn": "Jacobsen Dental",
+     "domene": "jacobsen-dental.no",
+     "match": "jacobsen dental",
+     "gruppe": "Leverandører"
+    },
+    {
+     "orgnr": "948782979",
+     "navn": "Dental Sør",
+     "domene": "dentalsor.no",
+     "match": "dental sør",
+     "gruppe": "Leverandører"
+    },
+    {
+     "orgnr": "933742881",
+     "navn": "Unident",
+     "domene": "unident.no",
+     "match": "\\bunident\\b",
+     "gruppe": "Leverandører"
+    },
+    {
+     "orgnr": "956226635",
+     "navn": "LIC Scadenta",
+     "domene": "licscadenta.no",
+     "match": "lic scadenta",
+     "gruppe": "Leverandører"
+    },
+    {
+     "orgnr": "913062868",
+     "navn": "Tannfeen",
+     "domene": "tannfeen.no",
+     "match": "tannf[eé]en",
+     "gruppe": "Tannklinikker"
+    }
+   ]
+  },
+  {
+   "id": "trening",
+   "navn": "Trening og forebygging",
+   "kategori": "regulering",
+   "selskaper": [
+    {
+     "orgnr": "982718112",
+     "navn": "Grethe Roede",
+     "domene": "greteroede.no",
+     "match": "grethe roede|\\broede as",
+     "gruppe": "Livsstil og forebygging"
+    },
+    {
+     "orgnr": "816690242",
+     "navn": "Abel Health",
+     "domene": "abelhealth.no",
+     "match": "abel health|\\babel\\b",
+     "gruppe": "Treningssentre"
+    },
+    {
+     "orgnr": "892625522",
+     "navn": "SATS",
+     "domene": "sats.no",
+     "match": "\\bsats\\b",
+     "gruppe": "Treningssentre"
+    },
+    {
+     "orgnr": "994588117",
+     "navn": "Mova",
+     "domene": "mova.no",
+     "match": "\\bmova\\b",
+     "gruppe": "Treningssentre"
+    },
+    {
+     "orgnr": "946921815",
+     "navn": "Sporty (Puls)",
+     "domene": "sporty.no",
+     "match": "sporty norge|\\bpuls trening",
+     "gruppe": "Treningssentre"
+    },
+    {
+     "orgnr": "979193734",
+     "navn": "3T",
+     "domene": "3t.no",
+     "match": "\\b3t\\b",
+     "gruppe": "Treningssentre"
+    },
+    {
+     "orgnr": "995415569",
+     "navn": "Fresh Fitness",
+     "domene": "freshfitness.no",
+     "match": "fresh fitness",
+     "gruppe": "Treningssentre"
+    },
+    {
+     "orgnr": "879438462",
+     "navn": "Actic",
+     "domene": "actic.no",
+     "match": "\\bactic\\b",
+     "gruppe": "Treningssentre"
+    },
+    {
+     "orgnr": "918478361",
+     "navn": "Feel24",
+     "domene": "feel24.no",
+     "match": "feel24",
+     "gruppe": "Treningssentre"
+    }
+   ]
+  },
+  {
+   "id": "forsikring",
+   "navn": "Helseforsikring",
+   "kategori": "regulering",
+   "selskaper": [
+    {
+     "orgnr": "924508264",
+     "navn": "Euro Accident",
+     "domene": "euroaccident.com",
+     "match": "euro accident",
+     "gruppe": "Helseforsikring"
+    },
+    {
+     "orgnr": "979429096",
+     "navn": "Vertikal Helse",
+     "domene": "vertikalhelse.no",
+     "match": "vertikal helse",
+     "gruppe": "Helseforsikring"
+    },
+    {
+     "orgnr": "995568217",
+     "navn": "Gjensidige",
+     "domene": "gjensidige.no",
+     "match": "gjensidige forsikring|gjensidige asa",
+     "gruppe": "Forsikringsselskaper med helseforsikring",
+     "bred": "Selger mange typer forsikring"
+    },
+    {
+     "orgnr": "981290666",
+     "navn": "If Skadeforsikring",
+     "domene": "if.no",
+     "match": "if skadeforsikring",
+     "gruppe": "Forsikringsselskaper med helseforsikring",
+     "bred": "Selger mange typer forsikring"
+    },
+    {
+     "orgnr": "989563521",
+     "navn": "Tryg Forsikring",
+     "domene": "tryg.no",
+     "match": "tryg forsikring",
+     "gruppe": "Forsikringsselskaper med helseforsikring",
+     "bred": "Selger mange typer forsikring"
+    },
+    {
+     "orgnr": "930553506",
+     "navn": "Storebrand Forsikring",
+     "domene": "storebrand.no",
+     "match": "storebrand",
+     "gruppe": "Forsikringsselskaper med helseforsikring",
+     "bred": "Selger mange typer forsikring"
     }
    ]
   },
@@ -1223,14 +3098,14 @@
      "orgnr": "970134646",
      "navn": "Virke",
      "domene": "virke.no",
-     "match": "\\bvirke\\b",
+     "match": "hovedorganisasjonen virke|\\bvirke-",
      "gruppe": "Bransjeforeninger"
     },
     {
      "orgnr": "871281602",
      "navn": "Spekter",
      "domene": "spekter.no",
-     "match": "\\bspekter\\b",
+     "match": "(?<!(?:bredt|bredere|stort|større|vidt|hele|et) )\\bspekter\\b",
      "gruppe": "Bransjeforeninger"
     },
     {
@@ -1309,118 +3184,104 @@
      "domene": "revmatiker.no",
      "match": "revmatikerforbund",
      "gruppe": "Pasientorganisasjoner"
-    }
-   ]
-  },
-  {
-   "id": "andre",
-   "navn": "Andre",
-   "kategori": "regulering",
-   "selskaper": [
-    {
-     "orgnr": "977102278",
-     "navn": "Colosseum Tannlege",
-     "domene": "colosseumklinikken.no",
-     "match": "colosseum",
-     "gruppe": "Tannhelse"
     },
     {
-     "orgnr": "921349890",
-     "navn": "Oris Dental",
-     "domene": "orisdental.no",
-     "match": "oris dental",
-     "gruppe": "Tannhelse"
+     "orgnr": "921708939",
+     "navn": "Melanor",
+     "domene": "melanor.no",
+     "match": "melanor",
+     "gruppe": "Bransjeforeninger"
     },
     {
-     "orgnr": "917834393",
-     "navn": "Odontia",
-     "domene": "odontia.no",
-     "match": "odontia",
-     "gruppe": "Tannhelse"
+     "orgnr": "917583528",
+     "navn": "Aleap",
+     "domene": "aleap.no",
+     "match": "\\baleap\\b",
+     "gruppe": "Klynger"
     },
     {
-     "orgnr": "963561180",
-     "navn": "Straumann",
-     "domene": "straumann.com",
-     "match": "straumann",
-     "gruppe": "Tannhelse"
+     "orgnr": "870167962",
+     "navn": "Den norske tannlegeforening",
+     "domene": "tannlegeforeningen.no",
+     "match": "tannlegeforening",
+     "gruppe": "Profesjonsforeninger"
     },
     {
-     "orgnr": "929180852",
-     "navn": "Dentsply Sirona",
-     "domene": "dentsplysirona.com",
-     "match": "dentsply",
-     "gruppe": "Tannhelse"
+     "orgnr": "840414892",
+     "navn": "Norsk Fysioterapeutforbund",
+     "domene": "fysio.no",
+     "match": "fysioterapeutforbund",
+     "gruppe": "Profesjonsforeninger"
     },
     {
-     "orgnr": "914768217",
-     "navn": "Plandent",
-     "domene": "plandent.no",
-     "match": "plandent",
-     "gruppe": "Tannhelse"
+     "orgnr": "970168419",
+     "navn": "Norsk psykologforening",
+     "domene": "psykologforeningen.no",
+     "match": "psykologforening",
+     "gruppe": "Profesjonsforeninger"
     },
     {
-     "orgnr": "924508264",
-     "navn": "Euro Accident",
-     "domene": "euroaccident.com",
-     "match": "euro accident",
-     "gruppe": "Helseforsikring"
+     "orgnr": "970168516",
+     "navn": "Norges Farmaceutiske Forening",
+     "domene": "farmaceutene.no",
+     "match": "farmaceutiske forening|\\bfarmaceutene\\b",
+     "gruppe": "Profesjonsforeninger"
     },
     {
-     "orgnr": "979429096",
-     "navn": "Vertikal Helse",
-     "domene": "vertikalhelse.no",
-     "match": "vertikal helse",
-     "gruppe": "Helseforsikring"
+     "orgnr": "940190738",
+     "navn": "LHL",
+     "domene": "lhl.no",
+     "match": "\\blhl\\b",
+     "gruppe": "Pasientorganisasjoner"
     },
     {
-     "orgnr": "892625522",
-     "navn": "SATS",
-     "domene": "sats.no",
-     "match": "\\bsats\\b",
-     "gruppe": "Trening"
+     "orgnr": "938429863",
+     "navn": "Nasjonalforeningen for folkehelsen",
+     "domene": "nasjonalforeningen.no",
+     "match": "nasjonalforeningen",
+     "gruppe": "Pasientorganisasjoner"
     },
     {
-     "orgnr": "994588117",
-     "navn": "Mova",
-     "domene": "mova.no",
-     "match": "\\bmova\\b",
-     "gruppe": "Trening"
+     "orgnr": "971322926",
+     "navn": "Mental Helse",
+     "domene": "mentalhelse.no",
+     "match": "mental helse norge|foreningen mental helse",
+     "gruppe": "Pasientorganisasjoner"
     },
     {
-     "orgnr": "946921815",
-     "navn": "Sporty (Puls)",
-     "domene": "sporty.no",
-     "match": "sporty norge|\\bpuls trening",
-     "gruppe": "Trening"
+     "orgnr": "971038179",
+     "navn": "Norges Blindeforbund",
+     "domene": "blindeforbundet.no",
+     "match": "blindeforbund",
+     "gruppe": "Pasientorganisasjoner"
     },
     {
-     "orgnr": "979193734",
-     "navn": "3T",
-     "domene": "3t.no",
-     "match": "\\b3t\\b",
-     "gruppe": "Trening"
+     "orgnr": "989037560",
+     "navn": "Blodkreftforeningen",
+     "domene": "blodkreftforeningen.no",
+     "match": "blodkreftforening",
+     "gruppe": "Pasientorganisasjoner"
     },
     {
-     "orgnr": "995415569",
-     "navn": "Fresh Fitness",
-     "domene": "freshfitness.no",
-     "match": "fresh fitness",
-     "gruppe": "Trening"
+     "orgnr": "971284331",
+     "navn": "Psoriasis- og eksemforbundet",
+     "domene": "hudportalen.no",
+     "match": "psoriasis- og eksem",
+     "gruppe": "Pasientorganisasjoner"
     },
     {
-     "orgnr": "879438462",
-     "navn": "Actic",
-     "domene": "actic.no",
-     "match": "\\bactic\\b",
-     "gruppe": "Trening"
+     "orgnr": "959373035",
+     "navn": "MS-forbundet",
+     "domene": "ms.no",
+     "match": "ms-forbundet|multippel sklerose forbundet",
+     "gruppe": "Pasientorganisasjoner"
     },
     {
-     "orgnr": "918478361",
-     "navn": "Feel24",
-     "domene": "feel24.no",
-     "match": "feel24",
-     "gruppe": "Trening"
+     "orgnr": "939634754",
+     "navn": "Norges Astma- og Allergiforbund",
+     "domene": "naaf.no",
+     "match": "astma- og allergiforbund|\\bnaaf\\b",
+     "gruppe": "Pasientorganisasjoner"
     }
    ]
   }

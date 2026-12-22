@@ -139,22 +139,25 @@ export interface EmaHendelse {
   orphan?: boolean; prime?: boolean; betinget?: boolean; biotilsvarende?: boolean; generisk?: boolean; atmp?: boolean;
   type: 'opinion' | 'godkjent' | 'avslag' | 'trukket'; dato: string; status: string; nm?: string[];
 }
+export interface EmaSoknad { v: string; ind?: string; start?: string; generisk?: boolean; orphan?: boolean; prime?: boolean }
 export interface Metode { tittel: string; selskap?: string; legemiddel?: string; h: { f: 'bf' | 'bsf'; d: string; s: string; b: string; u?: string }[] }
 /** KI-vurdering av en beslutning i Beslutningsforum (WA Helse), laget i radarkjøringen */
 export interface AccessKi { ingenFunn: boolean; grunn?: string; overskrift: string; konsekvenser: string; behov: string; tidspunkt: string; prioritet: 'høy' | 'middels' | 'lav'; prioritetGrunn: string; sikkerhet: string; usikkerhet: { fakta: string; mulig: string; vurdering: string }; dato: string; varsle: boolean }
 export interface AccessData {
   ki?: Record<string, AccessKi>;
   oppdatert?: string; ema?: EmaHendelse[]; emaRegister?: { n: string; v?: string; i?: string; s?: string; u?: string }[]; beslutningsforum?: ForumMote[]; bestillerforum?: ForumMote[]; moteplan?: { beslutningsforum: string[]; kilde: string; hentet: string };
+  /** Søknader om markedsføringstillatelse til vurdering i CHMP (EMAs månedlige liste). Oppgir virkestoff, ikke søker. */
+  emaSoknader?: { url: string; maned: string; liste: EmaSoknad[] };
   blaresept?: BlaResept; metoder?: Record<string, Metode>;
 }
 
 // Marked: selskaper fra Brønnøysund, studier fra ClinicalTrials.gov
-export interface Regnskap { aar: number; valuta: string; omsetning: number | null; driftsresultat: number | null; resultat: number | null }
-export interface Studie { id: string; t: string; tilstand: string[]; legemiddel: string[]; status: string; ferdig?: string; norge?: boolean; norden?: boolean }
+export interface Regnskap { aar: number; /** Regnskapsperioden (YYYY-MM-DD) */ fra?: string; til?: string; type?: string; /** Lønnskostnad, brukt til å kjenne igjen beløp ført i tusen kroner */ lonn?: number | null; valuta: string; omsetning: number | null; driftsresultat: number | null; resultat: number | null }
+export interface Studie { id: string; t: string; tilstand: string[]; legemiddel: string[]; status: string; ferdig?: string; /** Om datoen for primært endepunkt er faktisk eller bare planlagt (ClinicalTrials.gov) */ ferdigType?: 'faktisk' | 'planlagt'; /** Dato resultatene ble registrert i ClinicalTrials.gov */ resultat?: string; norge?: boolean; norden?: boolean }
 export interface Selskap {
   orgnr?: string; nokkel: string; navn: string; sektor: string; domene?: string; match?: string; sponsor?: string;
   offisieltNavn?: string; formaal?: string; ledelse?: { dagligLeder?: string; styreleder?: string }; gruppe?: string; ansatte?: number | null; form?: string; bransje?: string; kommune?: string; stiftet?: string; hjemmeside?: string;
-  regnskap?: Regnskap[]; omsetningNok?: number | null; logo?: string | null; studier?: Studie[];
+  regnskap?: Regnskap[]; /** Konsernregnskapet, der virksomheten er morselskap. Holdes atskilt fra selskapsregnskapet. */ konsernregnskap?: Regnskap[]; /** Konsernet virksomheten tilhører, når flere virksomheter i registeret er i samme konsern */ konsern?: string; /** Har betydelig virksomhet utenfor helse: hele omsetningen er ikke helseomsetning */ bred?: string; omsetningNok?: number | null; logo?: string | null; studier?: Studie[];
   /** Lagt til av teamet i dashbordet (lagres privat i Vercel Blob, ikke i repoet) */
   lagtTil?: { av: string; dato: string };
   /** WA Maritim og WA Kritisk infrastruktur: underkategori, eierskap, kort om og om selskapet også står i det andre dashbordet */

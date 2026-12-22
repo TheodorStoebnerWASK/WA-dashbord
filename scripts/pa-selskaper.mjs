@@ -11,6 +11,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { hentLogo, domeneFra, gjettDomene } from './lib/selskaper.mjs';
 import { hentSektorregistre } from './lib/sektorregistre.mjs';
+import { lagTilNok } from './lib/valuta.mjs';
 
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.split('=')[1] : process.argv.includes(`--${n}`) ? true : d; };
 const MAKS = Number(arg('maks', 3400));
@@ -19,7 +20,7 @@ const BARE_UTVALG = !!arg('bare-utvalg', false);
 const ROT = new URL('..', import.meta.url).pathname;
 const FIL = ROT + 'data/pa/marked.json';
 const BRREG = 'https://data.brreg.no';
-const KURS = { NOK: 1, EUR: 11.6, USD: 10.6, SEK: 1.0, DKK: 1.55, GBP: 13.6, CHF: 12.4 };
+const tilNok = lagTilNok();
 // Offentlig forvaltning (departementer, direktorater, tilsyn, etater, kommuner, helseforetak) er ikke en del av
 // markedsuniverset. Avgrensningen følger Brønnøysunds institusjonelle sektorkoder: 6100 statsforvaltningen og 6500
 // kommuneforvaltningen tas ut, og næring 84 (offentlig administrasjon). Unntak: universiteter, høyskoler og
@@ -272,7 +273,7 @@ await parallell(utvalg, 6, async ({ e, under: u, kilder }) => {
     under: u, hoved, registre: [...new Set([...(andre.get(o) || []), ...(kilder.has('radar') ? ['Nevnt i myndighetsdokumenter'] : [])])],
     regnskap, konsernRegnskap, regnskapHentet, regnskapUstottet, lisenser, lisenserHentet,
     sektorregistre: srPer.get(o)?.map((x) => x.tekst),
-    omsetningNok: siste?.omsetning != null ? Math.round(siste.omsetning * (KURS[siste.valuta] || 1)) : null,
+    omsetningNok: tilNok(siste?.omsetning, siste?.valuta, siste?.aar),
     logo: finnLogo(o), logoForsok: før?.logoForsok, logoV: før?.logoV, logoDomene: før?.logoDomene,
   });
 });

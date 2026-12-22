@@ -1,63 +1,67 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { Seksjon, Chips } from '../felles';
+import { Seksjon } from '../felles';
 import { Graf } from '../Graf';
 import { useNyheter } from './Nyheter';
 import { maneder, mndNavn, mndNokkel } from '@/lib/analyse';
 import type { AccessData, MarkedData, Selskap } from '@/lib/types';
 import type { GrafSpec } from '@/lib/graf';
 import { S } from '@/lib/sektor';
+import { tilNok } from '@/lib/valuta';
+import { troligTusen } from '@/lib/helse/marked';
+import { Logo } from './Logo';
 
 // Samme validerte sammenligningsfarger som ellers i dashbordet
 const FARGER = ['#2F86B8', '#E5402A', '#2E9E6E', '#DDA21A', '#8A5AB0', '#B5651D'];
 const BRREG = 'Kilde: Brønnøysundregistrene (Regnskapsregisteret). Bearbeidet av Wergeland Apenes.';
-const KURS: Record<string, number> = { NOK: 1, EUR: 11.6, USD: 10.6, SEK: 1.0, DKK: 1.55, GBP: 13.6, CHF: 12.4 };
 const rxAv = (s?: string) => { try { return s ? new RegExp(s, 'i') : null; } catch { return null; } };
 const kort = (s: Selskap) => s.navn.replace(/\s*\(.*\)/, '').replace(/\s+(Norge|Norway)$/i, '');
-const nok = (v: number | null | undefined, valuta: string) => (v == null ? 0 : Math.round((v * (KURS[valuta] || 1)) / 1e6));
+/** Millioner kroner. Manglende tall er null og tegnes ikke. */
+const nok = (v: number | null | undefined, valuta: string, aar?: number) => { const n = tilNok(v, valuta, aar); return n == null ? null : Math.round(n / 1e6); };
+type Gruppe = 'okonomi' | 'klinisk' | 'synlighet';
+const GRUPPER: { id: Gruppe; navn: string }[] = [{ id: 'okonomi', navn: 'Økonomi' }, { id: 'klinisk', navn: 'Klinisk og regulatorisk utvikling' }, { id: 'synlighet', navn: 'Synlighet' }];
 
 /** Sammenlign opptil seks selskaper: økonomi, ansatte, Nye metoder, EMA, pipeline og medieomtale. */
 export function SammenlignSelskaper({ marked, acc }: { marked: MarkedData; acc: AccessData | null }) {
   const helse = S().id === 'helse';
   const { liste: alleNyheter } = useNyheter();
   const nyheter = helse ? alleNyheter : [];
-  const [sektor, setSektor] = useState<string>(helse ? 'legemidler' : marked.sektorer[0]?.id || '');
   // Helse starter med fire kjente legemiddelselskaper, de andre dashbordene med de fire største i første kategori
   const startvalg = useMemo(() => (helse ? ['935925525', '965599614', '915213596', '918229353'].filter((id) => marked.selskaper.some((s) => s.nokkel === id))
     : marked.selskaper.filter((s) => s.sektor === marked.sektorer[0]?.id && s.omsetningNok).sort((a, b) => b.omsetningNok! - a.omsetningNok!).slice(0, 4).map((s) => s.nokkel)), [marked, helse]);
   const [valgt, setValgt] = useState<string[]>(startvalg);
-  const valgbare = marked.selskaper.filter((s) => s.sektor === sektor).sort((a, b) => a.navn.localeCompare(b.navn, 'nb'));
   const sel = valgt.map((id) => marked.selskaper.find((s) => s.nokkel === id)).filter(Boolean) as Selskap[];
   const farge = (i: number) => FARGER[i % FARGER.length];
-  const undertittel = sel.map(kort).join(' · ');
 
   const specs = useMemo(() => {
-    const ut: GrafSpec[] = [];
+    const ut: (GrafSpec & { gruppe: Gruppe })[] = [];
     if (!sel.length) return ut;
     const aar = [...new Set(sel.flatMap((s) => (s.regnskap || []).map((r) => r.aar)))].sort();
     const verdi = (s: Selskap, a: number, felt: 'omsetning' | 'resultat' | 'driftsresultat') => {
       const r = s.regnskap?.find((x) => x.aar === a);
-      return r ? nok(r[felt], r.valuta) : 0;
+      return r && !troligTusen(s.regnskap || []).has(a) ? nok(r[felt], r.valuta, r.aar) : null;
     };
     if (aar.length) {
       ut.push({
-        id: `smp-oms-${valgt.join('_')}`, tittel: 'Omsetning i Norge', undertittel: 'Driftsinntekter per år, millioner kroner', form: 'stolpe', enhet: 'mill. kr', kilde: BRREG,
+        id: `smp-oms-${valgt.join('_')}`, gruppe: 'okonomi', tittel: 'Omsetning', undertittel: 'Driftsinntekter i den registrerte virksomheten, millioner kroner', form: 'stolpe', enhet: 'mill. kr', kilde: BRREG,
         kategorier: aar.map(String), serier: sel.map((s, i) => ({ navn: kort(s), farge: farge(i), data: aar.map((a) => verdi(s, a, 'omsetning')) })),
       });
       ut.push({
-        id: `smp-res-${valgt.join('_')}`, tittel: 'Årsresultat', undertittel: 'Millioner kroner', form: 'stolpe', enhet: 'mill. kr', kilde: BRREG,
+        id: `smp-res-${valgt.join('_')}`, gruppe: 'okonomi', tittel: 'Årsresultat', undertittel: 'Millioner kroner', form: 'stolpe', enhet: 'mill. kr', kilde: BRREG,
         kategorier: aar.map(String), serier: sel.map((s, i) => ({ navn: kort(s), farge: farge(i), data: aar.map((a) => verdi(s, a, 'resultat')) })),
       });
-      const siste = aar[aar.length - 1];
-      ut.push({
-        id: `smp-margin-${valgt.join('_')}`, tittel: 'Driftsmargin', undertittel: `Driftsresultat i prosent av omsetning, ${siste}`, form: 'liggende', enhet: '%', kilde: BRREG,
-        kategorier: sel.map(kort),
-        serier: [{ navn: 'Driftsmargin', data: sel.map((s) => { const r = s.regnskap?.find((x) => x.aar === siste); return r?.omsetning && r.driftsresultat != null ? Math.round((1000 * r.driftsresultat) / r.omsetning) / 10 : 0; }), fargerPerPunkt: sel.map((_, i) => farge(i)) }],
+      // Hvert selskaps siste år, så ingen får 0 fordi regnskapet for siste år mangler
+      const sisteR = (s: Selskap) => s.regnskap?.find((x) => x.omsetning && x.driftsresultat != null && x.omsetning >= 1e6 && !troligTusen(s.regnskap || []).has(x.aar));
+      const medMargin = sel.filter(sisteR);
+      if (medMargin.length) ut.push({
+        id: `smp-margin-${valgt.join('_')}`, gruppe: 'okonomi', tittel: 'Driftsmargin', undertittel: 'Driftsresultat i prosent av omsetning, siste tilgjengelige regnskapsår', form: 'liggende', enhet: '%', kilde: BRREG,
+        kategorier: medMargin.map((s) => `${kort(s)} (${sisteR(s)!.aar})`),
+        serier: [{ navn: 'Driftsmargin', data: medMargin.map((s) => Math.round((1000 * sisteR(s)!.driftsresultat!) / sisteR(s)!.omsetning!) / 10), fargerPerPunkt: medMargin.map((s) => farge(sel.indexOf(s))) }],
       });
     }
-    ut.push({
-      id: `smp-ansatte-${valgt.join('_')}`, tittel: 'Ansatte i Norge', undertittel: 'Fra Enhetsregisteret', form: 'liggende', enhet: 'ansatte', kilde: 'Kilde: Brønnøysundregistrene (Enhetsregisteret). Bearbeidet av Wergeland Apenes.',
-      kategorier: sel.map(kort), serier: [{ navn: 'Ansatte', data: sel.map((s) => s.ansatte || 0), fargerPerPunkt: sel.map((_, i) => farge(i)) }],
+    if (sel.some((s) => s.ansatte != null)) ut.push({
+      id: `smp-ansatte-${valgt.join('_')}`, gruppe: 'okonomi', tittel: 'Registrerte ansatte', undertittel: 'Ansatte registrert på virksomheten i Enhetsregisteret', form: 'liggende', enhet: 'ansatte', kilde: 'Kilde: Brønnøysundregistrene (Enhetsregisteret). Bearbeidet av Wergeland Apenes.',
+      kategorier: sel.map(kort), serier: [{ navn: 'Ansatte', data: sel.map((s) => s.ansatte ?? null), fargerPerPunkt: sel.map((_, i) => farge(i)) }],
     });
 
     // Nye metoder: siste status per metode for hvert selskap
@@ -74,14 +78,15 @@ export function SammenlignSelskaper({ marked, acc }: { marked: MarkedData; acc: 
         }
         return t;
       });
-      ut.push({
-        id: `smp-nm-${valgt.join('_')}`, tittel: 'Metoder i Nye metoder', undertittel: 'Siste status per metode, fra protokollene 2023–2026', form: 'liggende', stablet: true, enhet: 'metoder',
+      if (telling.some((t) => t.innfort + t['ikke-innfort'] + t.bestilt)) ut.push({
+        id: `smp-nm-${valgt.join('_')}`, gruppe: 'klinisk', tittel: 'Metoder i Nye metoder', undertittel: 'Siste status per metode, fra protokollene 2023–2026', form: 'liggende', stablet: true, enhet: 'metoder',
         kilde: 'Kilde: Protokoller fra Bestillerforum og Beslutningsforum (nyemetoder.no), EMA. Bearbeidet av Wergeland Apenes.',
         kategorier: sel.map(kort), serier: typer.map(([id, navn, f]) => ({ navn, farge: f, data: telling.map((t) => t[id]) })),
       });
       const emaTyper = [['opinion', 'Positiv opinion', '#2F86B8'], ['godkjent', 'Godkjent i EU', '#2E9E6E'], ['avslag', 'Avslag', '#E5402A'], ['trukket', 'Trukket', '#DDA21A']] as const;
-      ut.push({
-        id: `smp-ema-${valgt.join('_')}`, tittel: 'Saker hos EMA', undertittel: 'Siste to år', form: 'liggende', stablet: true, enhet: 'saker',
+      const harEma = sel.some((s) => { const rx = rxAv(s.match); return (acc.ema || []).some((e) => rx && rx.test(e.innehaver || '')); });
+      if (harEma) ut.push({
+        id: `smp-ema-${valgt.join('_')}`, gruppe: 'klinisk', tittel: 'Saker hos EMA', undertittel: 'Siste to år', form: 'liggende', stablet: true, enhet: 'saker',
         kilde: 'Kilde: EMAs åpne legemiddeldata. Bearbeidet av Wergeland Apenes.',
         kategorier: sel.map(kort),
         serier: emaTyper.map(([id, navn, f]) => ({ navn, farge: f, data: sel.map((s) => { const rx = rxAv(s.match); return (acc.ema || []).filter((e) => e.type === id && rx && rx.test(e.innehaver || '')).length; }) })),
@@ -89,7 +94,7 @@ export function SammenlignSelskaper({ marked, acc }: { marked: MarkedData; acc: 
     }
     if (sel.some((s) => s.studier?.length)) {
       ut.push({
-        id: `smp-fase3-${valgt.join('_')}`, tittel: 'Pipeline: pågående fase 3-studier', undertittel: 'Med og uten norske studiesentre', form: 'liggende', stablet: true, enhet: 'studier',
+        id: `smp-fase3-${valgt.join('_')}`, gruppe: 'klinisk', tittel: 'Pågående fase 3-studier', undertittel: 'Med og uten norske studiesentre', form: 'liggende', stablet: true, enhet: 'studier',
         kilde: 'Kilde: ClinicalTrials.gov. Bearbeidet av Wergeland Apenes.',
         kategorier: sel.map(kort),
         serier: [
@@ -99,9 +104,16 @@ export function SammenlignSelskaper({ marked, acc }: { marked: MarkedData; acc: 
       });
     }
     if (nyheter.length) {
+      const antall = sel.map((s) => { const rx = rxAv(s.match); return nyheter.filter((n) => rx && rx.test(`${n.t} ${n.i || ''}`)).length; });
+      if (!antall.some(Boolean)) return ut;
+      ut.push({
+        id: `smp-omt-${valgt.join('_')}`, gruppe: 'synlighet', tittel: 'Medieomtale', undertittel: `Saker som nevner selskapet siden ${mndNavn(mndNokkel(nyheter[nyheter.length - 1].d))}`, form: 'liggende', enhet: 'saker',
+        kilde: 'Kilde: Fag- og nyhetsmedier. Bearbeidet av Wergeland Apenes.',
+        kategorier: sel.map(kort), serier: [{ navn: 'Saker', data: antall, fargerPerPunkt: sel.map((_, i) => farge(i)) }],
+      });
       const mnd = maneder(mndNokkel(nyheter[nyheter.length - 1].d));
       ut.push({
-        id: `smp-nyh-${valgt.join('_')}`, tittel: 'Omtale i mediene', undertittel: 'Saker per måned i Dagens Medisin, Medwatch m.fl. som nevner selskapet', form: 'linje', enhet: 'saker',
+        id: `smp-nyh-${valgt.join('_')}`, gruppe: 'synlighet', tittel: 'Utvikling i omtale', undertittel: 'Saker per måned som nevner selskapet', form: 'linje', enhet: 'saker',
         kilde: 'Kilde: Fag- og nyhetsmedier. Bearbeidet av Wergeland Apenes.',
         kategorier: mnd.map(mndNavn),
         serier: sel.map((s, i) => { const rx = rxAv(s.match); return { navn: kort(s), farge: farge(i), data: mnd.map((m) => nyheter.filter((n) => mndNokkel(n.d) === m && rx && rx.test(`${n.t} ${n.i || ''}`)).length) }; }),
@@ -110,35 +122,39 @@ export function SammenlignSelskaper({ marked, acc }: { marked: MarkedData; acc: 
     return ut;
   }, [sel, valgt, acc, nyheter]);
 
+  const [sok, setSok] = useState('');
+  const q = sok.trim().toLowerCase();
+  const treff = q.length > 1 ? marked.selskaper.filter((s) => !valgt.includes(s.nokkel) && `${s.navn} ${s.offisieltNavn || ''} ${s.konsern || ''}`.toLowerCase().includes(q)).slice(0, 8) : [];
+  const harStudier = sel.some((s) => s.studier?.length);
+  const brukNok = (s: Selskap, felt: 'omsetning' | 'resultat') => {
+    const r = s.regnskap?.find((x) => !troligTusen(s.regnskap || []).has(x.aar)); const n = r && nok(r[felt], r.valuta, r.aar);
+    return n == null ? <span className="mangler">Mangler data</span> : <>{n.toLocaleString('nb-NO')} mill. <span className="dempet liten-tekst">({r!.aar}{r!.valuta !== 'NOK' ? `, fra ${r!.valuta}` : ''})</span></>;
+  };
   return (
     <>
-      <p className="ingress">Sammenlign inntil seks selskaper. Eksporter grafer som PNG eller PowerPoint.</p>
-      <div className="lokale-filtre">
-        <label className="velger">
-          <span className="eyebrow">{helse ? 'Sektor' : 'Kategori'}</span>
-          <select value={sektor} onChange={(e) => setSektor(e.target.value)}>
-            {marked.sektorer.map((s) => <option key={s.id} value={s.id}>{s.navn}</option>)}
-          </select>
-        </label>
-        {valgt.length > 0 && <button className="lenkeknapp" onClick={() => setValgt([])}>Fjern alle valg</button>}
+      <div className="marked-sok">
+        <input className="sokefelt" type="search" disabled={valgt.length >= 6} placeholder={valgt.length >= 6 ? 'Seks selskaper er valgt' : 'Søk og legg til selskap'} aria-label="Søk og legg til selskap" value={sok} onChange={(e) => setSok(e.target.value)} />
+        {treff.length > 0 && valgt.length < 6 && <ul className="marked-soktreff">{treff.map((s) => <li key={s.nokkel}><button onClick={() => { setValgt([...valgt, s.nokkel]); setSok(''); }}><Logo s={s} str={26} /> <span>{s.navn}</span><span className="dempet liten-tekst">{marked.sektorer.find((x) => x.id === s.sektor)?.navn}</span></button></li>)}</ul>}
+        {q.length > 1 && !treff.length && <p className="dempet liten-tekst">Ingen treff i registeret.</p>}
       </div>
-      <Chips valg={valgbare.map((s) => ({ id: s.nokkel, navn: kort(s) }))} valgt={valgt} sett={setValgt} maks={6} farge={(id) => (valgt.includes(id) ? farge(valgt.indexOf(id)) : '#C9C6BE')} />
-      {sel.length === 0 ? <p className="tomt">Velg minst ett selskap.</p> : (
+      <div className="lokale-filtre sml-valgt">
+        {sel.map((s, i) => <button key={s.nokkel} className="chip på farget" style={{ ['--cf' as string]: farge(i) }} aria-label={`Fjern ${s.navn}`} onClick={() => setValgt(valgt.filter((x) => x !== s.nokkel))}>{kort(s)} ×</button>)}
+        {sel.length > 1 && <button className="lenkeknapp" onClick={() => setValgt([])}>Fjern alle</button>}
+      </div>
+      {sel.length === 0 ? <p className="tomt">Søk og velg minst ett selskap.</p> : (
         <>
-          <p className="dempet liten-tekst">Valgt: {undertittel}. Du kan blande {helse ? 'sektorer: bytt sektor' : 'kategorier: bytt kategori'} og velg flere.</p>
           <Seksjon tittel="Nøkkeltall">
-            <table className="tabell">
-              <thead><tr><th>Selskap</th><th>Ansatte</th><th>Omsetning</th><th>Årsresultat</th>{helse && <th>Fase 3</th>}</tr></thead>
-              <tbody>{sel.map((s, i) => { const r = s.regnskap?.[0]; return (
-                <tr key={s.nokkel}><td><i className="prikk" style={{ background: farge(i) }} /> {s.navn}</td><td>{s.ansatte?.toLocaleString('nb-NO') ?? '–'}</td>
-                  <td>{r?.omsetning != null ? `${nok(r.omsetning, r.valuta).toLocaleString('nb-NO')} mill. (${r.aar})` : '–'}</td>
-                  <td>{r?.resultat != null ? `${nok(r.resultat, r.valuta).toLocaleString('nb-NO')} mill.` : '–'}</td>
-                  {helse && <td>{s.studier?.length ?? '–'}</td>}</tr>
-              ); })}</tbody>
-            </table>
+            <div className="tabell-rull"><table className="pa-tabell">
+              <thead><tr><th>Selskap</th><th>Omsetning</th><th>Årsresultat</th><th>Registrerte ansatte</th>{harStudier && <th>Fase 3-studier</th>}</tr></thead>
+              <tbody>{sel.map((s, i) => (
+                <tr key={s.nokkel}><td><i className="prikk" style={{ background: farge(i) }} /> {s.navn}</td><td>{brukNok(s, 'omsetning')}</td><td>{brukNok(s, 'resultat')}</td>
+                  <td>{s.ansatte?.toLocaleString('nb-NO') ?? <span className="mangler">Mangler data</span>}</td>
+                  {harStudier && <td>{s.studier?.length ?? '–'}</td>}</tr>
+              ))}</tbody>
+            </table></div>
           </Seksjon>
-          <div className="rutenett-2">{specs.map((sp) => <Graf key={sp.id} spec={sp} />)}</div>
-          <p className="dempet liten-tekst">Regnskapstall gjelder det norske selskapet. Beløp i euro er regnet om til kroner med omtrentlig kurs. Selskaper uten norsk enhet har ikke regnskapstall.</p>
+          {GRUPPER.map((g) => { const l = specs.filter((x) => x.gruppe === g.id); return l.length ? <Seksjon key={g.id} tittel={g.navn}><div className="rutenett-2">{l.map((sp) => <Graf key={sp.id} spec={sp} />)}</div></Seksjon> : null; })}
+          <p className="dempet liten-tekst">Regnskapstall gjelder den registrerte virksomheten. Beløp i annen valuta er regnet om til kroner. Regnskapsår og datadekning kan variere, og manglende tall er utelatt fra grafene.</p>
         </>
       )}
     </>

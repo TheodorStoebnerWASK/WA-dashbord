@@ -3091,3 +3091,63 @@ body.pa-app .rd-prosess-felt dt { font-weight: 600; color: var(--text-primary); 
 .saksmaling-fakta dt { color: var(--text-muted); font-size: 12px; }
 .saksmaling-fakta dd { margin: 0; overflow-wrap: anywhere; }
 .saksmaling-part { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid currentColor; font-size: 11px; }
+
+/* ---------- Markedsoversikt (WA Helse) ---------- */
+.mangler { color: var(--text-muted); font-style: italic; font-weight: 400; }
+.anslag { display: block; margin-top: 2px; font-style: italic; color: var(--text-secondary); }
+.radlenke { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.radlenke:hover { text-decoration: underline; }
+.marked-sok { position: relative; max-width: 520px; margin-bottom: var(--space-5); }
+.marked-sok .sokefelt { width: 100%; }
+.marked-soktreff { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin: 0; padding: 0; list-style: none; background: var(--surface-card, #fff); border: 1px solid var(--border-hairline); box-shadow: 0 8px 24px rgba(0,0,0,.1); }
+.marked-soktreff button { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; width: 100%; padding: 8px 12px; border: 0; background: none; font: var(--type-body-sm); text-align: left; cursor: pointer; }
+.marked-soktreff button:hover, .marked-soktreff button:focus-visible { background: var(--wa-bg, #F8F7F3); }
+.sektorkort { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-4); }
+.sektorkort li { border: 1px solid var(--border-hairline); border-top: 3px solid var(--sf); background: var(--surface-card, #fff); }
+.sektorkort li > button { display: flex; flex-direction: column; gap: 10px; width: 100%; height: 100%; padding: var(--space-4); border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.sektorkort li:hover { border-color: var(--sf); }
+.sektorkort-hode { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; }
+.sektorkort-hode strong { font-weight: 600; line-height: 1.25; } .sektorkort-hode b { font-size: 26px; font-weight: 300; color: var(--sf); }
+.sektorkort-logoer { display: flex; gap: 6px; min-height: 30px; }
+.sektorkort-tall { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border-hairline); }
+.sektorkort-tall > span { display: flex; flex-direction: column; } .sektorkort-tall small { font-size: 12px; color: var(--text-muted); }
+.marked-filtre .sokefelt { min-width: min(300px, 100%); }
+.marked-flere { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: end; padding: var(--space-4); margin-bottom: var(--space-4); border: 1px solid var(--border-hairline); background: var(--surface-card, #fff); }
+.marked-flere .velger select { min-width: 150px; }
+.marked-tabell th button { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.marked-tabell th.k-sektor, .marked-tabell td.k-sektor { text-align: left; }
+.marked-tabell td span.liten-tekst { display: block; }
+.marked-tabell td.k-navn { white-space: normal; }
+.marked-navn { display: flex; gap: 12px; align-items: center; } .marked-navn .radlenke { font-weight: 600; }
+.profil-boks { border: 1px solid var(--border-hairline); background: var(--surface-card, #fff); padding: var(--space-5); min-width: 0; }
+.profil-boks h3 { margin-bottom: var(--space-3); } .profil-boks h4 { margin: var(--space-4) 0 var(--space-2); }
+.profil-tall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin: 0 0 var(--space-5); padding: var(--space-4) 0; border-top: 1px solid var(--border-hairline); border-bottom: 1px solid var(--border-hairline); }
+.profil-tall.to { grid-template-columns: 1fr 1fr; border: 0; padding: 0; margin: var(--space-3) 0; }
+.profil-tall dt { font: var(--type-body-sm); color: var(--text-secondary); } .profil-tall dd { margin: 2px 0 0; font-size: 24px; font-weight: 300; }
+.profil-tall dd.liten-tekst { font-size: 13px; font-weight: 400; } .profil-tall .mangler { font-size: 16px; }
+.profil-tall .opp, .marked-tabell .opp { color: #1F7A52; } .profil-tall .ned, .marked-tabell .ned { color: #B23A2A; }
+.forbehold { padding-left: 32px; } .fase-ind { display: block; }
+.fase-liste { list-style: none; margin: 0 0 var(--space-4); padding: 0; }
+.fase-rad { border-bottom: 1px solid var(--border-hairline); } .fase-rad > .lenkeknapp { margin: 0 var(--space-4) var(--space-3) 0; }
+.fase-hode { display: grid; grid-template-columns: minmax(170px, 1.2fr) auto minmax(180px, 1.4fr); gap: var(--space-4); align-items: center; width: 100%; padding: 10px 4px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.fase-hode:has(> .logo) { grid-template-columns: 30px minmax(170px, 1.2fr) auto minmax(180px, 1.4fr); }
+.fase-hode:hover { background: var(--surface-card, #fff); }
+.fase-navn { display: flex; flex-direction: column; min-width: 0; } .fase-navn strong { font-weight: 600; overflow-wrap: anywhere; }
+.fase-spor { display: flex; gap: 6px; }
+.fase-punkt { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border-hairline); font-size: 11px; color: var(--text-muted); } .fase-punkt i { font-style: normal; }
+.fase-punkt.funnet { background: #D8EBF4; border-color: #2F86B8; color: #1B5678; }
+.fase-punkt.apen { background: #1F7A52; border-color: #1F7A52; color: #fff; }
+.fase-punkt.planlagt { border: 1.5px dashed #8A6100; color: #8A6100; }
+.fase-tegn { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; } .fase-tegn .fase-punkt { width: 14px; height: 14px; } .fase-tegn .fase-punkt:not(:first-child) { margin-left: 10px; }
+.fase-funn { list-style: none; margin: 0 0 var(--space-3); padding: 0 4px; font: var(--type-body-sm); }
+.fase-funn li { display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 6px 0; align-items: start; } .fase-funn .stikkord { justify-self: start; }
+.fase-liste.smal .fase-hode { grid-template-columns: 1fr auto; } .fase-liste.smal .fase-status { grid-column: 1 / -1; }
+.fase-liste.smal .fase-punkt { width: 18px; height: 18px; font-size: 10px; } .fase-liste.smal .fase-spor { gap: 3px; }
+@media (max-width: 720px) {
+  .marked-tabell .k-sektor, .marked-tabell .k-resultat { display: none; }
+  .marked-navn .logo { display: none; }
+  .profil-tall { grid-template-columns: 1fr 1fr; }
+  .fase-hode, .fase-hode:has(> .logo) { grid-template-columns: 1fr; gap: 6px; } .fase-hode > .logo { display: none; }
+  .fase-funn li { grid-template-columns: 1fr; gap: 2px; }
+  .marked-flere .velger, .marked-filtre .velger { width: 100%; }
+}

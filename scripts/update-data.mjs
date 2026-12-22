@@ -15,8 +15,9 @@ import { hentDebatter } from './lib/debatter.mjs';
 import { hentKomiteHistorikk, komiteVerv } from './lib/komitehistorikk.mjs';
 import { hentStortinget } from './lib/stortinget.mjs';
 import { hentNyheter, KILDER as NYHETSKILDER, KILDER_PER_SEKTOR } from './lib/nyheter.mjs';
-import { hentEma, hentNyeMetoder, byggMetoder, hentMoteplan, hentBlaresept } from './lib/access.mjs';
+import { hentEma, hentEmaSoknader, hentNyeMetoder, byggMetoder, hentMoteplan, hentBlaresept } from './lib/access.mjs';
 import { hentSelskaper, hentLogo, domeneFra } from './lib/selskaper.mjs';
+import { hentKurser } from './lib/valuta.mjs';
 import { hentLedelseBilder } from './lib/ledelseBilder.mjs';
 import { hentEtater } from './lib/etater.mjs';
 import { hentStatsforvaltning } from './lib/statsforvaltning.mjs';
@@ -550,6 +551,10 @@ try {
   logg(`Access: EMA ${access.ema.length} hendelser siden ${fra}`);
 } catch (e) { logg(`ADVARSEL: EMA feilet (${e.message})`); }
 try {
+  access.emaSoknader = await hentEmaSoknader();
+  logg(`Access: ${access.emaSoknader.liste.length} søknader under vurdering i CHMP (${access.emaSoknader.maned})`);
+} catch (e) { logg(`ADVARSEL: EMAs søknadsliste feilet (${e.message})`); }
+try {
   const plan = await hentMoteplan();
   if (plan.beslutningsforum.length) access.moteplan = plan;
   logg(`Access: møteplan med ${plan.beslutningsforum.length} datoer for Beslutningsforum`);
@@ -565,6 +570,7 @@ await writeFile(accessFil, JSON.stringify(access));
 
 // ---------- Marked: selskaper (Brønnøysund), logoer og fase 3-studier (ClinicalTrials.gov) ----------
 const markedFil = DATA + 'marked.json';
+try { await writeFile(ROT + 'data/valutakurser.json', JSON.stringify(await hentKurser())); } catch (e) { logg(`ADVARSEL: valutakurser feilet (${e.message}), bruker de forrige`); }
 const markedGammel = await lesJson(markedFil, { selskaper: [] });
 try {
   const cfgSelskaper = await lesJson(ROT + 'config/selskaper.json', { sektorer: [] });

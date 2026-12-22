@@ -2,10 +2,9 @@
 // logo fra selskapets nettsted og fase 3-studier fra ClinicalTrials.gov.
 import { existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { hentTekst, parallell } from './nett.mjs';
+import { lagTilNok } from './valuta.mjs';
 
 const BRREG = 'https://data.brreg.no';
-// Omtrentlige kurser for å kunne sortere selskaper som rapporterer i utenlandsk valuta (vises med opprinnelig valuta)
-const KURS = { NOK: 1, EUR: 11.6, USD: 10.6, SEK: 1.0, DKK: 1.55, GBP: 13.6, CHF: 12.4 };
 
 async function json(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout(30000), headers: { Accept: 'application/json' } });
@@ -18,7 +17,8 @@ function lesRegnskap(r) {
   const res = r.resultatregnskapResultat || {};
   const drift = res.driftsresultat || {};
   return {
-    aar: Number(r.regnskapsperiode?.tilDato?.slice(0, 4)), valuta: r.valuta || 'NOK',
+    aar: Number(r.regnskapsperiode?.tilDato?.slice(0, 4)), fra: r.regnskapsperiode?.fraDato, til: r.regnskapsperiode?.tilDato,
+    type: r.regnskapstype, valuta: r.valuta || 'NOK',
     omsetning: drift.driftsinntekter?.sumDriftsinntekter ?? null,
     driftsresultat: drift.driftsresultat ?? null,
     resultat: res.aarsresultat ?? null,
@@ -135,7 +135,7 @@ async function hentStudier(sponsor) {
   const q = new URLSearchParams({
     'query.spons': sponsor, 'filter.overallStatus': 'RECRUITING,ACTIVE_NOT_RECRUITING,NOT_YET_RECRUITING,ENROLLING_BY_INVITATION',
     'query.term': 'AREA[Phase]PHASE3', pageSize: '200', countTotal: 'true',
-    fields: 'NCTId,BriefTitle,Condition,InterventionName,OverallStatus,PrimaryCompletionDate,LeadSponsorName,LocationCountry',
+    fields: 'NCTId,BriefTitle,Condition,InterventionName,OverallStatus,PrimaryCompletionDateStruct,ResultsFirstPostDateStruct,LeadSponsorName,LocationCountry',
   });
   const d = await json(`https://clinicaltrials.gov/api/v2/studies?${q}`);
   const studier = (d?.studies || []).map((x) => {
@@ -146,6 +146,9 @@ async function hentStudier(sponsor) {
       tilstand: (p.conditionsModule?.conditions || []).slice(0, 3),
       legemiddel: (p.armsInterventionsModule?.interventions || []).map((i) => i.name).filter((n) => !/placebo|standard of care|best supportive/i.test(n)).slice(0, 3),
       status: p.statusModule.overallStatus, ferdig: p.statusModule.primaryCompletionDateStruct?.date,
+      // ACTUAL: datainnsamlingen er avsluttet. ESTIMATED: bare en planlagt dato, også når den er passert.
+      ferdigType: p.statusModule.primaryCompletionDateStruct?.type === 'ACTUAL' ? 'faktisk' : p.statusModule.primaryCompletionDateStruct ? 'planlagt' : undefined,
+      resultat: p.statusModule.resultsFirstPostDateStruct?.date,
       sponsor: p.sponsorCollaboratorsModule?.leadSponsor?.name,
       norge: land.has('Norway') || undefined, norden: ['Sweden', 'Denmark', 'Finland'].some((l) => land.has(l)) || undefined,
     };
@@ -169,7 +172,14 @@ export async function hentLedelse(orgnr) {
  * Henter selskapsdata. Enhet og regnskap hentes hver gang (raskt), logoer bare én gang,
  * studier fra ClinicalTrials.gov oppdateres hver kjøring for selskaper med sponsornavn.
  */
+/** Regnskapsregisteret gir både selskaps- og konsernregnskap for samme år. De holdes fra hverandre. */
+export function delRegnskap(r) {
+  const rader = r.map(lesRegnskap).filter((y) => y.aar).sort((a, b) => b.aar - a.aar);
+  return { selskap: rader.filter((y) => y.type !== 'KONSERN'), konsern: rader.filter((y) => y.type === 'KONSERN') };
+}
+
 export async function hentSelskaper(cfg, cache, { rot, logg = console.log, logoer = true, lmiLogoer = logoer, nokkel = (s) => s.orgnr || s.id }) {
+  const tilNok = lagTilNok();
   const logoDir = `${rot}public/logo`;
   mkdirSync(logoDir, { recursive: true });
   const ut = [];
@@ -190,10 +200,12 @@ export async function hentSelskaper(cfg, cache, { rot, logg = console.log, logoe
       });
       x.ledelse = await hentLedelse(s.orgnr).catch(() => gammel.ledelse);
       const r = await json(`${BRREG}/regnskapsregisteret/regnskap/${s.orgnr}`);
-      const regnskap = (r || []).map(lesRegnskap).filter((y) => y.aar).sort((a, b) => b.aar - a.aar);
-      // Behold også eldre år fra cache, så vi kan vise utvikling over tid
-      const perAar = new Map([...(gammel.regnskap || []), ...regnskap].map((y) => [y.aar, y]));
-      x.regnskap = [...perAar.values()].sort((a, b) => b.aar - a.aar).slice(0, 5);
+      const { selskap, konsern } = delRegnskap(r || []);
+      // Behold også eldre år fra cache, så vi kan vise utvikling over tid. Eldre år uten regnskapstype droppes når
+      // virksomheten også leverer konsernregnskap, for da vet vi ikke hvilket av dem tallene kom fra.
+      const slaSammen = (g, n) => [...new Map([...g, ...n].map((y) => [y.aar, y])).values()].sort((a, b) => b.aar - a.aar).slice(0, 5);
+      x.regnskap = slaSammen((gammel.regnskap || []).filter((y) => y.type || !konsern.length), selskap);
+      if (konsern.length) x.konsernregnskap = slaSammen(gammel.konsernregnskap || [], konsern);
     } catch (err) { feil++; Object.assign(x, { ...gammel, ...s }); logg(`Selskap ${s.navn}: ${err.message.slice(0, 80)}`); }
     if (logoer) {
     // LMI-logo først, deretter tidligere lagret logo, til slutt ikon fra selskapets nettsted
@@ -207,7 +219,7 @@ export async function hentSelskaper(cfg, cache, { rot, logg = console.log, logoe
       catch { x.fase3 = gammel.fase3; x.studier = gammel.studier; }
     }
     const siste = x.regnskap?.[0];
-    x.omsetningNok = siste?.omsetning != null ? Math.round(siste.omsetning * (KURS[siste.valuta] || 1)) : null;
+    x.omsetningNok = tilNok(siste?.omsetning, siste?.valuta, siste?.aar);
     ut.push(x);
   });
   for (const x of ut) cache[x.nokkel] = x;

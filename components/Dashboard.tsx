@@ -37,6 +37,7 @@ const Debatter = dynamic(() => import('./visninger/Debatter').then((m) => m.Deba
 const Overvaking = dynamic(() => import('./visninger/Overvaking').then((m) => m.Overvaking), { loading: Laster });
 const Kalender = dynamic(() => import('./visninger/Kalender').then((m) => m.Kalender), { loading: Laster });
 const Nyheter = dynamic(() => import('./visninger/Nyheter').then((m) => m.Nyheter), { loading: Laster });
+import type { MarkedVisning } from './visninger/Marked';
 const Marked = dynamic(() => import('./visninger/Marked').then((m) => m.Marked), { loading: Laster });
 const Selskapsradar = dynamic(() => import('./visninger/Selskapsradar').then((m) => m.Selskapsradar), { loading: Laster });
 const Kundekort = dynamic(() => import('./visninger/Kundekort').then((m) => m.Kundekort), { loading: Laster });
@@ -161,8 +162,8 @@ const FANER = [
     { id: 'mitt', navn: 'Min oversikt', skjult: true },
   ] },
   { id: 'marked', navn: 'Marked', under: [
-    { id: 'selskaper', navn: 'Markedsoversikt', deler: [{ id: 'selskaper', navn: 'Største selskaper' }, { id: 'sammenlign', navn: 'Sammenlign' }] },
-    { id: 'kommer', navn: 'Legemidler på vei til Norge', deler: [{ id: 'kommer', navn: 'Anbefalt eller godkjent i EU' }, { id: 'pipeline', navn: 'Kliniske studier (fase 3)' }, { id: 'ema', navn: 'Alle EMA-vedtak' }] },
+    { id: 'markedsoversikt', navn: 'Markedsoversikt', deler: [{ id: 'markedsoversikt', navn: 'Oversikt' }, { id: 'selskaper', navn: 'Selskaper' }, { id: 'sammenlign', navn: 'Sammenlign' }] },
+    { id: 'faser', navn: 'Legemidler på vei til Norge', deler: [{ id: 'faser', navn: 'Status per legemiddel' }, { id: 'kommer', navn: 'Anbefalt eller godkjent i EU' }, { id: 'pipeline', navn: 'Kliniske studier (fase 3)' }, { id: 'ema', navn: 'Alle EMA-vedtak' }] },
     { id: 'beslutning', navn: 'Legemiddeltilgang', deler: [
       { id: 'beslutning', navn: 'Nye metoder', delNavn: 'Beslutningsforum' }, { id: 'bestilling', navn: 'Bestillerforum', i: 'beslutning' }, { id: 'metode', navn: 'Finn metode', i: 'beslutning' },
       { id: 'blaresept', navn: 'Blå resept' },
@@ -331,7 +332,6 @@ const MED_FILTER = new Set<string>(['oversikt', 'politikk', 'kunder', 'stortinge
 // Metodeforklaring per visning (eldre kart for WA Helse; vises ikke i løpende tekst)
 const INTRO: Record<string, string> = {
   ema: 'EMA-saker de siste to årene.',
-  selskaper: 'Ansatte, omsetning og resultat per sektor.',
   kundeoversikt: 'Filtrene gjelder bare fanen du står i.',
   kontakter: 'Kontaktinfo kan lastes ned som CSV.',
   pitch: 'Endringer lagres og deles med teamet.',
@@ -419,7 +419,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
   const [data, setData] = useState<Data | null>(null);
   const [feil, setFeil] = useState('');
   const [hoved, setHoved] = useState<Hoved>('oversikt');
-  const [under, setUnder] = useState<Record<string, string>>({ oversikt: 'sammendrag', politikk: sektor !== 'pa' ? 'polsammendrag' : 'sporsmal', marked: 'selskaper', kunder: 'pitch', stortinget: sektor === 'pa' ? 'ssammendrag' : 'komiteer', regjering: sektor === 'pa' ? 'rsammendrag' : 'regjeringen', lokal: 'kommuner', ...(sektor === 'pa' ? { kunder: 'ovsammendrag' } : {}) });
+  const [under, setUnder] = useState<Record<string, string>>({ oversikt: 'sammendrag', politikk: sektor !== 'pa' ? 'polsammendrag' : 'sporsmal', marked: sektor === 'helse' ? 'markedsoversikt' : 'selskaper', kunder: 'pitch', stortinget: sektor === 'pa' ? 'ssammendrag' : 'komiteer', regjering: sektor === 'pa' ? 'rsammendrag' : 'regjeringen', lokal: 'kommuner', ...(sektor === 'pa' ? { kunder: 'ovsammendrag' } : {}) });
   const [filtre, setF] = useState<Filtre>(FILTRE_START);
   const [person, setPerson] = useState<string | null>(null);
   const [visFiltre, setVisFiltre] = useState(false);
@@ -748,7 +748,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
           {hoved === 'anbud' && <Anbud />}
           {vis('signaler') && sektor === 'maritim' && <><MaritimRadar2027 /><TidligeSignaler /></>}
           {(hoved === 'marked' && ['beslutning', 'bestilling', 'metode', 'ema', 'blaresept'].includes(aktivUnder)) && <Access visning={aktivUnder as AccessVisning} gaTil={byttFane} />}
-          {sektor === 'helse' && hoved === 'marked' && ['selskaper', 'sammenlign', 'kommer', 'pipeline'].includes(aktivUnder) && <Marked visning={aktivUnder as 'selskaper' | 'sammenlign' | 'kommer' | 'pipeline'} />}
+          {sektor === 'helse' && hoved === 'marked' && ['markedsoversikt', 'selskaper', 'sammenlign', 'faser', 'kommer', 'pipeline'].includes(aktivUnder) && <Marked visning={aktivUnder as MarkedVisning} />}
           {vis('nyheter') && (sektor === 'pa' ? <PaNyheter /> : <Nyheter />)}
           {vis('pmarked') && <PaMarkedsoversikt />}
           {vis('pselskaper') && <PaSelskaper />}

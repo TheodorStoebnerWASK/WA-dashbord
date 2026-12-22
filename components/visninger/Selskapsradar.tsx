@@ -74,8 +74,8 @@ export function Selskapsradar({ fast }: { fast?: string } = {}) {
       id: `kunde-okonomi-${s.nokkel}`, tittel: 'Økonomi i Norge', undertittel: 'Millioner kroner', form: 'stolpe', enhet: 'mill. kr',
       kilde: 'Kilde: Brønnøysundregistrene (Regnskapsregisteret). Bearbeidet av Wergeland Apenes.',
       kategorier: rs.map((x) => String(x.aar)), serier: [
-        { navn: 'Omsetning', farge: '#2F86B8', data: rs.map((x) => mill(x.omsetning, x.valuta) ?? 0) },
-        { navn: 'Årsresultat', farge: '#DDA21A', data: rs.map((x) => mill(x.resultat, x.valuta) ?? 0) },
+        { navn: 'Omsetning', farge: '#2F86B8', data: rs.map((x) => mill(x.omsetning, x.valuta, x.aar)) },
+        { navn: 'Årsresultat', farge: '#DDA21A', data: rs.map((x) => mill(x.resultat, x.valuta, x.aar)) },
       ],
     });
     return ut;
@@ -115,8 +115,8 @@ export function Selskapsradar({ fast }: { fast?: string } = {}) {
               <p className="dempet">
                 {s.orgnr ? (
                   <>
-                    {s.ansatte != null && <>{s.ansatte.toLocaleString('nb-NO')} ansatte i Norge · </>}
-                    {na?.omsetning != null && <>omsetning {mill(na.omsetning, na.valuta)!.toLocaleString('nb-NO')} mill. kr i {na.aar}</>}
+                    {s.ansatte != null && <>{s.ansatte.toLocaleString('nb-NO')} registrerte ansatte · </>}
+                    {na?.omsetning != null && <>omsetning {mill(na.omsetning, na.valuta, na.aar)!.toLocaleString('nb-NO')} mill. kr i {na.aar}</>}
                     {vekst != null && <span className={vekst >= 0 ? 'opp' : 'ned'}> ({vekst >= 0 ? '+' : ''}{vekst} % fra {forrige.aar})</span>}
                     {s.kommune && <> · {s.kommune[0] + s.kommune.slice(1).toLowerCase()}</>}
                   </>

@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Oppslag i Brønnøysundregistrene for selskaper teamet legger til selv (kjøres på serveren).
 import type { Selskap } from './types';
+import { tilNok } from './valuta';
 
 const BRREG = 'https://data.brreg.no';
-const KURS: Record<string, number> = { NOK: 1, EUR: 11.6, USD: 10.6, SEK: 1.0, DKK: 1.55, GBP: 13.6, CHF: 12.4 };
 
 async function json(url: string) {
   const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15000), cache: 'no-store' });
@@ -39,10 +39,13 @@ export async function hentSelskap(orgnr: string, sektor: string, av: string, nav
   ]);
   const aktive = ((roller?.rollegrupper || []) as any[]).flatMap((g) => g.roller || []).filter((x: any) => !x.fratraadt && !x.avregistrert);
   const finn = (kode: string) => { const x = aktive.find((y: any) => y.type?.kode === kode); return personNavn(x?.person?.navn) || x?.enhet?.navn?.join?.(' ') || undefined; };
-  const rs = ((regnskap || []) as any[]).map((r) => {
+  const alleRegnskap = ((regnskap || []) as any[]).map((r) => {
     const res = r.resultatregnskapResultat || {}; const drift = res.driftsresultat || {};
-    return { aar: Number(r.regnskapsperiode?.tilDato?.slice(0, 4)), valuta: r.valuta || 'NOK', omsetning: drift.driftsinntekter?.sumDriftsinntekter ?? null, driftsresultat: drift.driftsresultat ?? null, resultat: res.aarsresultat ?? null, lonn: drift.driftskostnad?.loennskostnad ?? null };
-  }).filter((y) => y.aar).sort((a, b) => b.aar - a.aar).slice(0, 5);
+    return { aar: Number(r.regnskapsperiode?.tilDato?.slice(0, 4)), fra: r.regnskapsperiode?.fraDato, til: r.regnskapsperiode?.tilDato, type: r.regnskapstype as string | undefined, valuta: r.valuta || 'NOK', omsetning: drift.driftsinntekter?.sumDriftsinntekter ?? null, driftsresultat: drift.driftsresultat ?? null, resultat: res.aarsresultat ?? null, lonn: drift.driftskostnad?.loennskostnad ?? null };
+  }).filter((y) => y.aar).sort((a, b) => b.aar - a.aar);
+  // Selskaps- og konsernregnskap for samme år holdes fra hverandre
+  const rs = alleRegnskap.filter((y) => y.type !== 'KONSERN').slice(0, 5);
+  const konsern = alleRegnskap.filter((y) => y.type === 'KONSERN').slice(0, 5);
   const pent = (t: string) => t.toLowerCase().replace(/(^|[\s-])\p{L}/gu, (m) => m.toUpperCase()).replace(/\b(As|Asa|Nuf|Sa)\b/g, (m) => m.toUpperCase());
   const hjemmeside = e.hjemmeside as string | undefined;
   const s: Selskap = {
@@ -53,10 +56,10 @@ export async function hentSelskap(orgnr: string, sektor: string, av: string, nav
     kommune: e.forretningsadresse?.kommune || e.beliggenhetsadresse?.kommune, stiftet: e.stiftelsesdato, hjemmeside,
     formaal: ((e.vedtektsfestetFormaal || e.aktivitet || []) as string[]).join(' ').replace(/\s+/g, ' ').trim() || undefined,
     ledelse: finn('DAGL') || finn('LEDE') ? { dagligLeder: finn('DAGL'), styreleder: finn('LEDE') } : undefined,
-    regnskap: rs, lagtTil: { av, dato: new Date().toISOString() },
+    regnskap: rs, konsernregnskap: konsern.length ? konsern : undefined, lagtTil: { av, dato: new Date().toISOString() },
   };
   const siste = rs[0];
-  s.omsetningNok = siste?.omsetning != null ? Math.round(siste.omsetning * (KURS[siste.valuta] || 1)) : null;
+  s.omsetningNok = siste ? tilNok(siste.omsetning, siste.valuta, siste.aar) : null;
   s.match = s.navn.toLowerCase().replace(/\b(as|asa|norge|norway|nordic)\b/g, '').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return s;
 }

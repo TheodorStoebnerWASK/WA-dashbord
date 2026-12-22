@@ -10,13 +10,18 @@ const MND = ['jan.', 'feb.', 'mars', 'apr.', 'mai', 'juni', 'juli', 'aug.', 'sep
 const mnd = (d: string) => `${MND[Number(d.slice(5, 7)) - 1] || ''} ${d.slice(0, 4)}`.trim();
 
 /**
- * «ferdig» er datoen for når hovedresultatene (primærendepunktet) ventes – ikke når legemidlet kommer på markedet.
- * Ligger datoen bak oss, er datainnsamlingen avsluttet, men studien følger fortsatt pasientene eller resultatene er ikke publisert.
+ * Dato for primært endepunkt. «ferdig» er tidspunktet datainnsamlingen for hovedresultatet er eller ventes avsluttet, ikke
+ * når resultatet foreligger. En planlagt dato som er passert, sier ikke at studien er ferdig eller at resultat er kjent.
  */
-export function resultatTekst(ferdig?: string) {
-  if (!ferdig) return 'Dato for resultater ikke oppgitt';
-  const passert = ferdig.slice(0, 7) < new Date().toISOString().slice(0, 7);
-  return passert ? `Hovedresultat samlet inn ${mnd(ferdig)}, oppfølging pågår` : `Hovedresultater ventes ${mnd(ferdig)}`;
+export type Studiestatus = 'resultat' | 'avsluttet' | 'planlagt' | 'passert' | 'ukjent';
+export function studiedato(x: { ferdig?: string; ferdigType?: 'faktisk' | 'planlagt'; resultat?: string }): { status: Studiestatus; tekst: string; dato?: string } {
+  if (x.resultat) return { status: 'resultat', dato: x.resultat, tekst: `Resultater registrert ${mnd(x.resultat)}` };
+  if (!x.ferdig) return { status: 'ukjent', tekst: 'Ingen dato oppgitt' };
+  const passert = x.ferdig.slice(0, 7) < new Date().toISOString().slice(0, 7);
+  if (x.ferdigType === 'faktisk') return { status: 'avsluttet', dato: x.ferdig, tekst: `Datainnsamling for primært endepunkt avsluttet ${mnd(x.ferdig)}. Resultat er ikke registrert.` };
+  return passert
+    ? { status: 'passert', dato: x.ferdig, tekst: `Planlagt ferdigstillelse ${mnd(x.ferdig)} er passert. Resultat er ikke bekreftet.` }
+    : { status: 'planlagt', dato: x.ferdig, tekst: `Primært endepunkt planlagt ferdigstilt ${mnd(x.ferdig)}` };
 }
 
 /** Studielegemidlets navn som søkenøkkel: første intervensjon, uten dose og administrasjonsform. «ianalumab s.c. q4w» → «ianalumab». */
@@ -26,22 +31,19 @@ export function legemiddelNokkel(legemiddel: string[]) {
 }
 
 /**
- * Grovt anslag for når legemidlet kan nå Norge: søknad til EMA 6–12 måneder etter hovedresultatet,
- * EMA-behandling om lag ett år. Deretter kommer Nye metoder eller blåreseptsøknad.
+ * Status for studien og et grovt anslag for EU-godkjenning: søknad til EMA 6–12 måneder etter hovedresultatet, og om lag
+ * ett års behandling. Anslaget står i et eget felt og skal alltid vises merket som anslag.
  */
-export function veienTilNorge(ferdig?: string): { tekst: string; aar?: number; passert: boolean } {
-  if (!ferdig) return { tekst: 'Ingen dato oppgitt', passert: false };
-  const aar = Number(ferdig.slice(0, 4));
-  const passert = ferdig.slice(0, 7) < new Date().toISOString().slice(0, 7);
-  return passert
-    ? { tekst: `Resultat forelå ${mnd(ferdig)}`, aar, passert }
-    : { tekst: `Resultat ventes ${mnd(ferdig)}, mulig EU-godkjenning ca. ${aar + 1}–${aar + 2}`, aar, passert };
+export function veienTilNorge(x: Parameters<typeof studiedato>[0]): { tekst: string; anslag?: string; aar?: number; passert: boolean; status: Studiestatus } {
+  const s = studiedato(x);
+  const aar = x.ferdig ? Number(x.ferdig.slice(0, 4)) : undefined;
+  return { tekst: s.tekst, status: s.status, aar, passert: s.status !== 'planlagt' && s.status !== 'ukjent', anslag: s.status === 'planlagt' ? `Anslag: mulig EU-godkjenning ${aar! + 1}–${aar! + 2}` : undefined };
 }
 
 // Grove terapiområder fra sykdomsnavn (engelsk fra ClinicalTrials.gov, norsk fra Nye metoder)
 const OMRADER: [string, RegExp][] = [
   ['Kreft', /cancer|carcinom|tumou?r|lymphom|lymfom|leuka?emi|myelom|neoplasm|melanom|sarcom|sarkom|glioblastom|nsclc|kreft|onkolog|hodgkin|metasta/i],
-  ['Nevrologi', /sclerosis|sklerose|alzheimer|parkinson|migr|epilep|muscular|muskel|neuro|nevro|myasthen|huntington|amyotroph|\bals\b|demens|optikus/i],
+  ['Nevrologi', /(?<!athero)sclerosis|(?<!atero)sklerose|alzheimer|parkinson|migr|epilep|muscular|muskel|neuro|nevro|myasthen|huntington|amyotroph|\bals\b|demens|optikus/i],
   ['Øye', /macula|makula|retin|\beye|ocular|okul|uveit|glaukom|glaucom|øye|syn\b/i],
   ['Immunologi og betennelse', /arthrit|artritt|psoria|lupus|colitis|kolitt|crohn|dermatit|eksem|eczem|asthma|astma|urticari|urtikari|nephropath|nefropati|vaskulitt|vasculit|hidradenit|still'?s/i],
   ['Hjerte, kar og metabolsk', /cardi|kardi|heart|hjerte|hypertens|diabet|obes|fedme|lipid|cholesterol|kolesterol|kidney|renal|nyre|atrial/i],

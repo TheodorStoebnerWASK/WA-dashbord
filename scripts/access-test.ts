@@ -7,6 +7,8 @@ const acc = JSON.parse(readFileSync('data/access.json', 'utf8'));
 const marked = JSON.parse(readFileSync('data/marked.json', 'utf8'));
 const MAAL = process.argv.slice(2).length ? process.argv.slice(2) : ['921386540', '865684452', '828882082', '932264064'];
 let feil = 0;
+// Hele dager, som i lib/access.ts
+const alder = (iso: string) => Math.round((Date.parse(new Date().toISOString().slice(0, 10)) - Date.parse(iso.slice(0, 10))) / 864e5);
 const sjekk = (ok: boolean, melding: string) => { if (!ok) { feil++; console.log('  FEIL:', melding); } };
 for (const nr of MAAL) {
   const s = marked.selskaper.find((x: { nokkel: string }) => x.nokkel === nr);
@@ -22,8 +24,8 @@ for (const nr of MAAL) {
     sjekk(!/ventes .*siden|kan trenge hjelp|bør kontakte selskapet|skal planlegges nå|må svare på spørsmål nå/i.test(a.tekst + v.hvorforNa), 'forbudt formulering');
     sjekk(!(/klokkestopp/i.test(a.tekst) && v.kategori === 'kontakt'), 'klokkestopp gitt Kontakt nå');
     sjekk(!(/CHMP/.test(a.type) && /markedsføringstillatelse er gitt|godkjent i EU/i.test(v.hvorforNa)), 'CHMP behandlet som MT');
-    sjekk(!(/Ikke innført/.test(a.type) && v.kategori === 'kontakt' && Date.now() - Date.parse(a.dato) > 120 * 864e5), 'gammelt avslag vist som nytt');
-    sjekk(!(/CHMP/.test(a.type) && v.kategori === 'kontakt' && Date.now() - Date.parse(a.dato) > 90 * 864e5), 'gammel CHMP gitt Kontakt nå');
+    sjekk(!(/Ikke innført/.test(a.type) && v.kategori === 'kontakt' && alder(a.dato) > 120), 'gammelt avslag vist som nytt');
+    sjekk(!(/CHMP/.test(a.type) && v.kategori === 'kontakt' && alder(a.dato) > 90), 'gammel CHMP gitt Kontakt nå');
   }
 }
 console.log(feil ? `\n${feil} feil` : '\nAlle kontroller bestått');
