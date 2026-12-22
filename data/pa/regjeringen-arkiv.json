@@ -76568,6 +76568,15 @@
   "type": "Nyhet",
   "feed": "Nyhet"
  },
+ "3198417": {
+  "dep": 504,
+  "tittel": "Godkjenner plan for gondol i Vefsn kommune",
+  "beskrivelse": "Kommunal- og distriktsdepartementet godkjenner detaljregulering for Nord Gondol med endringer for å ta hensyn til reindriften på Øyfjellet.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/godkjenner-plan-for-gondol-i-vefsn-kommune/id3198417/",
+  "dato": "2026-12-22T11:00:00.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
  "3198421": {
   "dep": 504,
   "tittel": "Departementet svarer ut anbefalingene fra valgobservasjon av stortingsvalget i 2025",
@@ -76594,5 +76603,14 @@
   "dato": "2026-12-22T10:42:52.000Z",
   "type": "Nyhet",
   "feed": "Nyhet"
+ },
+ "3198470": {
+  "dep": 875,
+  "tittel": "Gratulasjon til statsministeren i Israel",
+  "beskrivelse": "Statsminister Jonas Gahr Støres gratulasjonsbrev til Israels statsminister Gadi Eisenkot.",
+  "lenke": "https://www.regjeringen.no/no/dokumenter/gratulasjon-til-statsministeren-i-israel/id3198470/",
+  "dato": "2026-12-21T20:00:00.000Z",
+  "type": "Dokument",
+  "feed": "Dokument"
  }
 }
