@@ -105,10 +105,12 @@ export function PersonLenke({ id, bilde = true }: { id: string; bilde?: boolean 
 export function Stat({ tall, etikett, hint, onClick, stil }: { tall: ReactNode; etikett: string; hint?: ReactNode; onClick?: () => void; stil?: Stil }) {
   const Tag = onClick ? 'button' : 'div';
   const s = stil || etikettStil(etikett);
+  const n = typeof tall === 'string' ? tall.length : 0;
+  const str = n > 12 ? ' tekst' : n > 7 ? ' lang' : '';
   return (
     <Tag className={`stat${onClick ? ' klikkbar' : ''}`} style={{ borderTopColor: s.farge }} onClick={onClick}>
       <IkonFlis {...s} str={36} />
-      <div className="stat-tall">{tall}</div>
+      <div className={`stat-tall${str}`}>{tall}</div>
       <div className="stat-etikett">{etikett}</div>
       {hint && <div className="stat-hint">{hint}</div>}
     </Tag>

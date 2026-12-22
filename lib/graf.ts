@@ -81,6 +81,10 @@ export function lagEchartsOpsjon(spec: GrafSpec, bredde?: number): EChartsOption
   const visVerdier = !spec.stablet && !linje && spec.kategorier.length * spec.serier.length <= 24;
   // Med verdier på stolpene er verdiaksen overflødig: renere graf, særlig i presentasjoner
   const skjulVerdiakse = visVerdier && liggende;
+  // Smal skjerm: plassen per kategori styrer logostørrelsen, og bare siste serie får tall når tallene ellers dekker hverandre
+  const plass = bredde && !liggende ? (bredde - 76) / Math.max(1, spec.kategorier.length) : Infinity;
+  const trangt = visVerdier && plass / spec.serier.length < 26;
+  const logoHoyde = (forhold: number) => (liggende ? 18 : Math.min(26, Math.floor((plass - 4) / Math.min(forhold, 2))));
   const enhet = spec.enhet ? ' ' + spec.enhet : '';
   const langeEtiketter = Math.max(0, ...spec.kategorier.map((k) => k.length)) > 7;
   const verdiAkse = {
@@ -111,7 +115,7 @@ export function lagEchartsOpsjon(spec: GrafSpec, bredde?: number): EChartsOption
         },
         rich: {
           d: { fontStyle: 'italic' as const, color: WA.muted, fontFamily: FONT, fontSize: 12 },
-          ...Object.fromEntries((spec.kategoriBilder || []).map((b, i) => [`b${i}`, b ? { height: liggende ? 18 : 26, width: Math.round((liggende ? 18 : 26) * Math.min(b.forhold, 2)), backgroundColor: { image: b.src.replace(/-ikon\.png$/, '-ikon-s.png') } } : {}])),
+          ...Object.fromEntries((spec.kategoriBilder || []).map((b, i) => [`b${i}`, b ? { height: logoHoyde(b.forhold), width: Math.round(logoHoyde(b.forhold) * Math.min(b.forhold, 2)), backgroundColor: { image: b.src.replace(/-ikon\.png$/, '-ikon-s.png') } } : {}])),
         },
       } : {}),
     },
@@ -207,7 +211,7 @@ export function lagEchartsOpsjon(spec: GrafSpec, bredde?: number): EChartsOption
         data: s.data.map((v, i) => ({ value: v, itemStyle: { color: s.fargerPerPunkt?.[i] || s.farge, borderRadius: radius } })),
         // 2 px hvit luft mellom stablede segmenter
         itemStyle: spec.stablet ? { borderColor: '#fff', borderWidth: 1 } : undefined,
-        label: visVerdier ? { show: true, position: liggende ? 'right' : 'top', distance: 6, color: WA.ink, fontFamily: FONT, fontSize: 12, fontWeight: 500, formatter: (p: { value: number | null }) => (p.value == null ? '' : spec.desimaler ? p.value.toLocaleString('nb-NO', { minimumFractionDigits: spec.desimaler, maximumFractionDigits: spec.desimaler }) : tall(p.value)) } : undefined,
+        label: visVerdier && (!trangt || sisteStabel) ? { show: true, position: liggende ? 'right' : 'top', distance: 6, color: WA.ink, fontFamily: FONT, fontSize: trangt ? 11 : 12, fontWeight: 500, formatter: (p: { value: number | null }) => (p.value == null ? '' : spec.desimaler ? p.value.toLocaleString('nb-NO', { minimumFractionDigits: spec.desimaler, maximumFractionDigits: spec.desimaler }) : tall(p.value)) } : undefined,
         emphasis: { focus: flere ? 'series' : 'none', itemStyle: { opacity: 0.85 } },
         ...ekstra,
       };

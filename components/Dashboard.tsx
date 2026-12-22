@@ -393,6 +393,24 @@ const METODE_SEKTOR: Record<string, string> = {
   moter: 'Møtene knyttes automatisk til selskapet og ansvarlig rådgiver.',
 };
 
+/**
+ * Henter datagrunnlaget med to nye forsøk, så et kort brudd i mobilnettet ikke stopper siden. Nye forsøk går utenom
+ * nettleserens mellomlager, som kan avbryte svaret når flere faner henter det samtidig. null betyr ikke innlogget.
+ */
+async function hentGrunnlag(url: string): Promise<Data | null> {
+  for (let i = 0; ; i++) {
+    try {
+      const r = await fetch(url, i ? { cache: 'no-store' } : undefined);
+      if (r.status === 401) return null;
+      if (!r.ok) throw new Error(String(r.status));
+      return await r.json() as Data;
+    } catch (e) {
+      if (i >= 2) throw e;
+      await new Promise((ok) => setTimeout(ok, 800 * (i + 1)));
+    }
+  }
+}
+
 export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
   settSektor(sektor);
   const { faner: FANER_AKTIV, FORELDER, GRUPPE, SIDER } = KART[sektor];
@@ -409,9 +427,9 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
 
   useEffect(() => {
     const base = sektor === 'helse' ? '/api/data' : `/api/${sektor}/data`;
-    fetch(base)
-      .then((r) => { if (r.status === 401) { location.href = sektor === 'helse' ? '/login' : `/login?til=${sektor}`; throw new Error('401'); } return r.json(); })
-      .then((d: Data) => {
+    hentGrunnlag(base)
+      .then((d) => {
+        if (!d) { location.href = sektor === 'helse' ? '/login' : `/login?til=${sektor}`; return; }
         setData(d);
         // Voteringene hentes i et eget svar etter at siden er vist og legges til i datagrunnlaget
         if (d.meta.voteringer) {
@@ -429,7 +447,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
           if (w.requestIdleCallback) w.requestIdleCallback(hent, { timeout: 3000 }); else setTimeout(hent, 1500);
         }
       })
-      .catch((e) => e.message !== '401' && setFeil('Kunne ikke laste data.'));
+      .catch(() => setFeil('Kunne ikke laste data.'));
     const lesHash = () => {
       // Gamle adresser til Velgerne (før den tematiske inndelingen) peker til de nye underfanene
       // Gamle adresser til Statistikk i Public Affairs peker til Politisk analyse
@@ -522,17 +540,19 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
   }, [data, filtreAktive, filtrert, byttFane, sektor]);
   const vis = (id: string) => (aktivFane.under.length ? aktivUnder === id : hoved === id);
   const pa = sektor === 'pa' && hoved === 'stortinget';
-  // Mobiltilpasning for WA Public Affairs (CSS under «.pa-app» i globals.css); de andre dashbordene berøres ikke
-  useEffect(() => { document.body.classList.toggle('pa-app', sektor === 'pa'); return () => document.body.classList.remove('pa-app'); }, [sektor]);
+  // Mobiltilpasning (CSS under «.wa-app» i globals.css) gjelder alle dashbordene; «.pa-app» bare WA Public Affairs
+  useEffect(() => { document.body.classList.add('wa-app'); document.body.classList.toggle('pa-app', sektor === 'pa'); return () => document.body.classList.remove('wa-app', 'pa-app'); }, [sektor]);
   // Saker, salgsmuligheter og sammendrag hentes i bakgrunnen med en gang WA Public Affairs åpnes, slik at de er klare
   // når rådgiveren går til Kunder og salg (første utregning på serveren tar noen sekunder)
   useEffect(() => { if (sektor !== 'pa') return; const t = setTimeout(forhandslastRadar, 300); return () => clearTimeout(t); }, [sektor]);
   // Hold aktiv fane synlig i de horisontalt rullbare menyene på mobil
   useEffect(() => {
-    if (sektor !== 'pa') return;
-    for (const el of document.querySelectorAll<HTMLElement>('.faner-indre button.på, .underfaner-indre button.på')) el.scrollIntoView({ block: 'nearest', inline: 'center' });
-  }, [sektor, hoved, aktivUnder]);
-  if (feil) return <div className="laster">{feil}</div>;
+    for (const el of document.querySelectorAll<HTMLElement>('.faner-indre button.på, .underfaner-indre button.på')) {
+      const rad = el.parentElement!;
+      rad.scrollLeft += el.getBoundingClientRect().left - rad.getBoundingClientRect().left - (rad.clientWidth - el.offsetWidth) / 2;
+    }
+  }, [hoved, aktivUnder, data === null]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (feil) return <div className="laster lastefeil">{feil}<button className="knapp knapp-lys" onClick={() => location.reload()}>Prøv igjen</button></div>;
   if (!data || !ctx) return <div className="laster"><span className="spinner" /> Laster {S().navn} …</div>;
 
   return (
