@@ -1,6 +1,7 @@
 'use client';
 // Velgerne: velgerstrømmer, partibytte, nettovandringer, viktigste saker og lokalvalget 2023.
 // Tallene er hentet fra valgforskningen (Institutt for samfunnsforskning og SSB), se config/pa/velgerdata.json.
+import { BOK_MERKNAD } from '@/lib/boklisens';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as echarts from 'echarts/core';
 import { SankeyChart } from 'echarts/charts';
@@ -68,7 +69,7 @@ function Strommer() {
 function Matrisetabell({ m, rader, kolonner, radTekst, kolTekst }: { m: Matrise; rader: string[]; kolonner: string[]; radTekst: string; kolTekst: string }) {
   return (
     <div className="tabell-rull">
-      <table className="tall-tabell matrise">
+      <table data-bok="" className="tall-tabell matrise"><caption className="bok-merknad">{BOK_MERKNAD}</caption>
         <thead><tr><th>{radTekst} ↓ / {kolTekst} →</th>{kolonner.map((k) => <th key={k} className="tall"><i className="prikk" style={{ background: fargeFor(k) }} />{navn(k)}</th>)}</tr></thead>
         <tbody>
           {rader.map((r) => (
@@ -170,7 +171,7 @@ export function PaVelgere({ del, deler }: { del?: '2025' | '2023' | 'tid'; deler
 
       {vis.has('strommer') && <Seksjon tittel="Velgerstrømmer fra 2021 til 2025">
         <p className="dempet">Hvor velgerne fra stortingsvalget 2021 stemte i 2025. Venstre side viser partiet i 2021, høyre side partiet i 2025. Hold musen over en strøm for å se andelen. Tallene er fra valgundersøkelsens panel, der de samme velgerne er spurt etter begge valg, så de bygger ikke på hukommelse.</p>
-        <Strommer />
+        <div data-bok=""><Strommer /><p className="bok-merknad">{BOK_MERKNAD}</p></div>
         <p className="dempet liten-tekst">Kilde: {KILDE25}, tabell 6.1. Bredden på strømmene er beregnet ved å vekte andelene med partienes resultat og valgdeltakelsen i 2021. Strømmer under 0,15 prosent av velgerne er utelatt. «Stemte ikke» til «Stemte ikke» er ikke med.</p>
         <button className="knapp--stille knapp" onClick={() => setVisTabell(!visTabell)}>{visTabell ? 'Skjul tabellen' : 'Vis hele overgangstabellen'}</button>
         {visTabell && <Matrisetabell m={m} rader={D.overganger2025.rader2021} kolonner={D.overganger2025.kolonner2025} radTekst="2021" kolTekst="2025" />}
@@ -208,7 +209,7 @@ export function PaVelgere({ del, deler }: { del?: '2025' | '2023' | 'tid'; deler
         <Graf spec={sakerSpec} />
         <h3 className="underoverskrift">Viktigste saker etter parti, 2025</h3>
         <div className="tabell-rull">
-          <table className="tall-tabell matrise">
+          <table data-bok="" className="tall-tabell matrise"><caption className="bok-merknad">{BOK_MERKNAD}</caption>
             <thead><tr><th>Sak</th>{Object.keys(etterParti).map((p) => <th key={p} className="tall"><i className="prikk" style={{ background: fargeFor(p) }} />{navn(p)}</th>)}</tr></thead>
             <tbody>
               {partiSaker.map((s) => (

@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { S } from '@/lib/sektor';
 import { lagPowerPoint, type GrafSpec } from '@/lib/graf';
+import { erFraBok, krevForstatt } from '@/lib/boklisens';
 
 interface Ctx {
   specs: GrafSpec[];
@@ -81,7 +82,7 @@ export function SamlingKnapp({ kompakt }: { kompakt?: boolean } = {}) {
                 <button
                   className="knapp"
                   disabled={jobber}
-                  onClick={async () => { setJobber(true); try { await lagPowerPoint(specs, navn, true); } finally { setJobber(false); } }}
+                  onClick={() => { const last = async () => { setJobber(true); try { await lagPowerPoint(specs, navn, true); } finally { setJobber(false); } }; if (specs.some(erFraBok)) krevForstatt(last); else void last(); }}
                 >
                   {jobber ? 'Lager …' : 'Last ned PowerPoint'}
                 </button>

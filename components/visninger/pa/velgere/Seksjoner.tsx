@@ -1,5 +1,6 @@
 'use client';
 // Fanen Velgerne, tematisk inndelt. Alt innhold fra de gamle underfanene (2025, 2023, over tid) er med, plassert der det hører hjemme.
+import { BOK_MERKNAD } from '@/lib/boklisens';
 import { useMemo, useState } from 'react';
 import { Metode } from '../../../Metode';
 import { Seksjon, Segment, Stat } from '../../../felles';
@@ -125,7 +126,7 @@ function Sammendrag({ t }: P) {
         {eierskap.length > 0 && <div className="velger-eierskap">
           <h3 className="underoverskrift">Hvilket parti har best politikk på saken?</h3>
           <div className="tabell-rull">
-            <table className="pa-tabell velger-eier-tabell">
+            <table data-bok="" className="pa-tabell velger-eier-tabell"><caption className="bok-merknad">{BOK_MERKNAD}</caption>
               <thead><tr><th>Sak</th><th className="tall">Viktig {saker.aar}</th><th>Best politikk</th><th>Nest flest</th></tr></thead>
               <tbody>{eierskap.map((x) => (
                 <tr key={x.sak}>
@@ -305,7 +306,7 @@ function Saker({ t, s }: P) {
       <FilterLinje vis={['omrade']} />
       {sammenstilling.length > 0 && <Seksjon tittel="Viktighet og sakseierskap, 2025">
         <div className="tabell-rull">
-          <table className="pa-tabell velger-eier-tabell">
+          <table data-bok="" className="pa-tabell velger-eier-tabell"><caption className="bok-merknad">{BOK_MERKNAD}</caption>
             <thead><tr><th>Sak</th><th className="tall">Viktig sak</th><th>Best politikk</th><th>Nest størst andel</th></tr></thead>
             <tbody>{[...sammenstilling].sort((a, b) => (Number(b.viktig25) || 0) - (Number(a.viktig25) || 0)).map((x) => (
               <tr key={x.sak}>
@@ -352,7 +353,7 @@ function Eierskapstabell({ t, endring, saker }: { t: RapportTabell; endring?: Ra
   return (
     <>
       <div className="tabell-rull">
-        <table className="tall-tabell matrise">
+        <table data-bok="" className="tall-tabell matrise"><caption className="bok-merknad">{BOK_MERKNAD}</caption>
           <thead><tr><th>Sak</th>{partier.map((p) => <th key={p} className="tall"><i className="prikk" style={{ background: partiFargeV(p) }} />{partiNavn(p)}</th>)}</tr></thead>
           <tbody>{(saker.length ? saker : t.kolonner).map((sak) => {
             const maks = Math.max(...partier.map((p) => verdi(t, p, sak) ?? 0));
@@ -373,7 +374,7 @@ function RangTabell({ t, omrade, nokkel }: { t?: RapportTabell; omrade: string; 
     <figure className="graf">
       <figcaption className="graf-hode"><div><span className="datatype datatype-medieanalyse">Medieanalyse og valgundersøkelse</span><h3>{t.tittel}</h3><p className="dempet">Rangering, 1 = mest omtalt eller viktigst</p></div></figcaption>
       <div className="tabell-rull">
-        <table className="tall-tabell">
+        <table data-bok="" className="tall-tabell"><caption className="bok-merknad">{BOK_MERKNAD}</caption>
           <thead><tr><th>Tema</th>{t.kolonner.map((k) => <th key={k} className="tall">{k}</th>)}</tr></thead>
           <tbody>{t.rader.map((r, i) => <tr key={r} className={omrade && iOmrade(r, omrade, nokkel) ? 'rad-uthevet' : ''}><td>{r}</td>{t.data[i].map((v, j) => <td key={j} className="tall">{v ?? '–'}</td>)}</tr>)}</tbody>
         </table>
@@ -404,7 +405,7 @@ function Holdningssporsmal({ t }: P) {
       </div>
       <p className="dempet liten-tekst">{rader.length} av {tab.rader.length} påstander</p>
       {rader.length > 0 && <div className="tabell-rull">
-        <table className="pa-tabell">
+        <table data-bok="" className="pa-tabell"><caption className="bok-merknad">{BOK_MERKNAD}</caption>
           <thead><tr><th>Påstand</th><th className="tall">Enig</th><th className="tall">Både og</th><th className="tall">Uenig</th><th className="tall">Balanse 2025</th><th className="tall">Balanse 2021</th></tr></thead>
           <tbody>{rader.slice(0, antall).map((r) => { const b = tall(r, 'Opinionsbalanse 2025'); const b21 = tall(r, 'Opinionsbalanse 2021'); return (
             <tr key={r}><td style={{ whiteSpace: 'normal', minWidth: 220 }}>{r}</td><td className="tall">{p(sum(tall(r, 'Helt enig'), tall(r, 'Nokså enig')))}</td><td className="tall">{p(tall(r, 'Både og'))}</td><td className="tall">{p(sum(tall(r, 'Helt uenig'), tall(r, 'Nokså uenig')))}</td>
@@ -560,7 +561,7 @@ function KilderBoks({ t, s }: P) {
         <li><strong>Statistisk sentralbyrå</strong>, statistikkbanken ({Object.keys(s?.kuber || {}).length || 'flere'} tabeller om valg). <span className="dempet">{SSB_LISENS}.{s?.hentet ? ` Hentet ${new Date(s.hentet).toLocaleDateString('nb-NO')}.` : ''}</span></li>
         <li><strong>Valgforskningsprogrammet</strong>, faktaark om nettovandringer 1989-2021.</li>
       </ul>
-      <p className="dempet liten-tekst">Bøkene fra valgforskningen (Konflikt og mobilisering, Lokalvalgene 2023) er lisensiert CC BY-NC-ND 4.0: verket kan deles med kildeangivelse, men ikke kommersielt og ikke i bearbeidet form. Det er ikke avklart om intern bruk i WA er dekket av lisensen. Grafer og tabeller fra bøkene bør ikke brukes i kundeleveranser før det er avklart med forlaget eller forfatterne. SSB-tallene (CC BY 4.0) kan brukes fritt med kildeangivelse.</p>
+      <p className="dempet liten-tekst">Bøkene fra valgforskningen (Konflikt og mobilisering, Lokalvalgene 2023) er lisensiert CC BY-NC-ND 4.0: verket kan deles med kildeangivelse, men ikke kommersielt og ikke i bearbeidet form. Kopiering og eksport krever at du bekrefter vilkårene. Tallene skal ikke brukes i kundeleveranser uten tillatelse fra forlaget eller forfatterne. SSB-tallene (CC BY 4.0) kan brukes fritt med kildeangivelse.</p>
       <p className="dempet liten-tekst">Tall som bare finnes i figurer uten oppgitte verdier i rapportene er ikke tatt med.</p>
       <p className="dempet liten-tekst">Valgundersøkelsene er tverrsnitt gjennomført etter hvert valg; de viser velgernes svar ved det valget, ikke løpende holdninger. Siste stortingsvalgundersøkelse er fra 2025, siste lokalvalgundersøkelse fra 2023. Tidsserier vises bare der spørsmål og kategorier er de samme over tid; der de er endret, står det i merknaden til grafen.</p>
       <h3 className="underoverskrift">Målinger om enkeltsaker</h3>

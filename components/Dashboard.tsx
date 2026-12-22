@@ -7,6 +7,7 @@ import { sok, sesjonKort, datoTid, sesjonerI, settMndStart } from '@/lib/analyse
 import { Ikon, FANE_IKON } from './Ikon';
 import { DataCtx, Chips, Segment, type Filtre } from './felles';
 import { SamlingProvider, SamlingKnapp } from './Samling';
+import { Bokvilkar } from './Bokvilkar';
 import { PersonPanel } from './PersonPanel';
 import { Oversikt } from './visninger/Oversikt';
 import { Access, type AccessVisning } from './visninger/Access';
@@ -559,6 +560,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
   return (
     <DataCtx.Provider value={ctx}>
       <SamlingProvider>
+        {sektor === 'pa' && <Bokvilkar />}
         <header className="topp">
           <div className="topp-indre">
             <a className="topp-logo" href={S().sti} aria-label={`${S().navn}, til forsiden`}>

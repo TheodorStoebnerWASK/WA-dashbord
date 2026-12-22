@@ -3151,3 +3151,12 @@ body.pa-app .rd-prosess-felt dt { font-weight: 600; color: var(--text-primary); 
   .fase-funn li { grid-template-columns: 1fr; gap: 2px; }
   .marked-flere .velger, .marked-filtre .velger { width: 100%; }
 }
+
+/* Vilkår for tall fra forskningsbøkene (WA Public Affairs) */
+.bok-merknad { margin: 6px 0 0; font-size: 12px; font-weight: 400; color: #8A6100; text-align: left; }
+table > caption.bok-merknad { caption-side: bottom; padding-top: 6px; }
+.bokvilkar { width: min(480px, calc(100vw - 32px)); margin: auto; padding: var(--space-5); border: 1px solid var(--border-hairline); background: var(--surface-card, #fff); color: var(--text-primary); font: var(--type-body-sm); }
+.bokvilkar::backdrop { background: rgba(20, 20, 20, .45); }
+.bokvilkar ul { margin: var(--space-3) 0; padding-left: 1.2em; } .bokvilkar li { margin: 4px 0; }
+.bokvilkar .rad { display: flex; gap: var(--space-4); align-items: center; margin-top: var(--space-4); }
+.bokvilkar .knapp:disabled { opacity: .4; cursor: not-allowed; }

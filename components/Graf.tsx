@@ -6,6 +6,7 @@ import { GridComponent, TooltipComponent, LegendComponent, MarkLineComponent, Ma
 import { CanvasRenderer } from 'echarts/renderers';
 import { lagEchartsOpsjon, kopierBilde, lastNed, lagPowerPoint, lagPresentasjonsPng, filnavn, DATATYPE_NAVN, type GrafSpec } from '@/lib/graf';
 import { useSamling } from './Samling';
+import { BOK_MERKNAD, erFraBok, krevForstatt } from '@/lib/boklisens';
 import { S } from '@/lib/sektor';
 import { partiId } from '@/lib/paParti';
 import { partiLogo } from '@/lib/parti';
@@ -66,10 +67,13 @@ export function Graf({ spec: original, hoyde, kontroller, onPunkt }: { spec: Gra
   const vis = (m: string) => { setMelding(m); setTimeout(() => setMelding(''), 2200); };
   // PNG med tittel, kilde og WA-logo, klar til å limes inn i en presentasjon
   const png = () => lagPresentasjonsPng(spec, inst.current!.getDataURL({ type: 'png', pixelRatio: 3, backgroundColor: '#FFFFFF' }), inst.current!.getWidth(), inst.current!.getHeight(), 3);
+  // Tall fra forskningsbøkene kan bare kopieres og eksporteres når vilkårene er bekreftet
+  const bok = erFraBok(original);
+  const eksporter = (h: () => void) => (bok ? krevForstatt(h) : h());
   const tom = spec.serier.every((s) => s.data.every((v) => !v));
 
   return (
-    <figure className="graf">
+    <figure className="graf" data-bok={bok ? '' : undefined}>
       <figcaption className="graf-hode">
         <div>
           {spec.datatype && <span className={`datatype datatype-${spec.datatype}`}>{DATATYPE_NAVN[spec.datatype]}</span>}
@@ -78,16 +82,16 @@ export function Graf({ spec: original, hoyde, kontroller, onPunkt }: { spec: Gra
         </div>
         {(() => { const verktoy = (
         <div className="graf-verktoy" role="toolbar" aria-label="Eksporter graf">
-          <button title="Kopier som bilde og lim rett inn i PowerPoint" onClick={async () => {
+          <button title="Kopier som bilde og lim rett inn i PowerPoint" onClick={() => eksporter(async () => {
             const bilde = png();
             try { await kopierBilde(bilde); vis('Kopiert. Lim inn i PowerPoint'); } catch { lastNed(await bilde, `${filnavn(spec.tittel)}.png`); vis('Lastet ned som PNG'); }
-          }}>Kopier</button>
-          <button title="Last ned PNG i høy oppløsning" onClick={async () => lastNed(await png(), `${filnavn(spec.tittel)}.png`)}>PNG</button>
-          <button title="Last ned som redigerbar PowerPoint-graf" onClick={async () => { vis('Lager PowerPoint …'); await lagPowerPoint([spec], spec.tittel); vis('PowerPoint lastet ned'); }}>PPT</button>
+          })}>Kopier</button>
+          <button title="Last ned PNG i høy oppløsning" onClick={() => eksporter(async () => lastNed(await png(), `${filnavn(spec.tittel)}.png`))}>PNG</button>
+          <button title="Last ned som redigerbar PowerPoint-graf" onClick={() => eksporter(async () => { vis('Lager PowerPoint …'); await lagPowerPoint([spec], spec.tittel); vis('PowerPoint lastet ned'); })}>PPT</button>
           <button
             title="Legg til i samlet presentasjon"
             className={samling.har(spec.id) ? 'aktiv' : ''}
-            onClick={() => { if (samling.har(spec.id)) { samling.fjern(spec.id); vis('Fjernet fra presentasjonen'); } else { samling.leggTil(spec); vis('Lagt til i presentasjonen'); } }}
+            onClick={() => { if (samling.har(spec.id)) { samling.fjern(spec.id); vis('Fjernet fra presentasjonen'); } else eksporter(() => { samling.leggTil(spec); vis('Lagt til i presentasjonen'); }); }}
           >{samling.har(spec.id) ? '✓ Presentasjon' : '+ Presentasjon'}</button>
           <button title="Vis tallene som tabell" className={tabell ? 'aktiv' : ''} onClick={() => setTabell(!tabell)}>Tabell</button>
         </div>);
@@ -131,6 +135,7 @@ export function Graf({ spec: original, hoyde, kontroller, onPunkt }: { spec: Gra
         // WA Public Affairs: kort kilde under grafen, metode og forbehold under «Om tallene»
         ? <figcaption className="graf-fot">{spec.kilde && <span>Kilde: {spec.kilde.replace(/^Kilde:\s*/, '').split(/\.\s+(?=[A-ZÆØÅ])/)[0].replace(/\.$/, '')}.</span>}{(spec.merknad || /\.\s+[A-ZÆØÅ]/.test(spec.kilde || '')) && <details className="om-tallene"><summary>Om tallene</summary>{spec.kilde && /\.\s+[A-ZÆØÅ]/.test(spec.kilde) && <span>{spec.kilde.replace(/^Kilde:\s*/, '')} </span>}{spec.merknad}</details>}</figcaption>
         : <figcaption className="graf-fot">{spec.kilde && <span>Kilde: {spec.kilde.replace(/^Kilde:\s*/, '')}</span>}{spec.merknad && <span> {spec.merknad}</span>}</figcaption>)}
+      {bok && <p className="bok-merknad">{BOK_MERKNAD}</p>}
       {melding && <div className="toast" role="status">{melding}</div>}
     </figure>
   );

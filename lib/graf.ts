@@ -1,4 +1,5 @@
 // Én grafdefinisjon → ECharts (skjerm), PNG (utklippstavle/fil) og innebygd PowerPoint-graf (redigerbar i PPT).
+import { BOK_MERKNAD, erFraBok } from './boklisens';
 import type { EChartsOption } from 'echarts';
 import { S } from '@/lib/sektor';
 
@@ -49,6 +50,7 @@ export const DATATYPE_NAVN: Record<Datatype, string> = {
 /** Kildelinjen slik den står på eksporterte grafer: kilde, datatype og måleenhet. */
 export function kildeLinje(spec: GrafSpec) {
   const deler = [spec.kilde || STANDARD_KILDE];
+  if (erFraBok(spec)) deler.push(BOK_MERKNAD);
   if (spec.datatype) deler.push(`Datatype: ${DATATYPE_NAVN[spec.datatype]}.`);
   if (spec.enhet && !/prosent|%|mandater|poeng|skala|antall|indeks/i.test(`${spec.undertittel || ''} ${spec.tittel}`)) deler.push(`Enhet: ${spec.enhet}.`);
   if (spec.merknad) deler.push(spec.merknad);
