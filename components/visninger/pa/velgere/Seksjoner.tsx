@@ -563,6 +563,8 @@ function KilderBoks({ t, s }: P) {
       <p className="dempet liten-tekst">Bøkene fra valgforskningen (Konflikt og mobilisering, Lokalvalgene 2023) er lisensiert CC BY-NC-ND 4.0: verket kan deles med kildeangivelse, men ikke kommersielt og ikke i bearbeidet form. Det er ikke avklart om intern bruk i WA er dekket av lisensen. Grafer og tabeller fra bøkene bør ikke brukes i kundeleveranser før det er avklart med forlaget eller forfatterne. SSB-tallene (CC BY 4.0) kan brukes fritt med kildeangivelse.</p>
       <p className="dempet liten-tekst">Tall som bare finnes i figurer uten oppgitte verdier i rapportene er ikke tatt med.</p>
       <p className="dempet liten-tekst">Valgundersøkelsene er tverrsnitt gjennomført etter hvert valg; de viser velgernes svar ved det valget, ikke løpende holdninger. Siste stortingsvalgundersøkelse er fra 2025, siste lokalvalgundersøkelse fra 2023. Tidsserier vises bare der spørsmål og kategorier er de samme over tid; der de er endret, står det i merknaden til grafen.</p>
+      <h3 className="underoverskrift">Målinger om enkeltsaker</h3>
+      <p className="dempet liten-tekst">Enkelttall fra åpne pressemeldinger, rapporter og nyhetssaker, med lenke til kilden. Oversikten er manuelt samlet og ikke uttømmende: <a href="#opinion/vsakmaling">se målingene</a>.</p>
       <h3 className="underoverskrift">Meningsmålinger</h3>
       <p className="dempet liten-tekst">Poll of polls samler nasjonale målinger fra 2008 og lokale målinger fra september 2019. Kilden oppgir publiseringsdato, institutt og oppdragsgiver, men ikke feltperiode eller antall spurte. Endringer fra forrige måling vises bare når instituttet og oppdragsgiveren er de samme.</p>
     </Seksjon>

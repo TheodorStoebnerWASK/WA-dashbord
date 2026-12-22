@@ -3069,3 +3069,25 @@ body.pa-app .rd-prosess-felt dt { font-weight: 600; color: var(--text-primary); 
 .blokk-resultat small { color: var(--text-muted, #6B6860); font-size: 12px; }
 .pop-lenker li { padding: 4px 0; }
 .fulgte-steder { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 var(--space-3); }
+
+/* Målinger om enkeltsaker (Opinion) */
+.saksmalinger { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: var(--space-4); align-items: start; }
+.saksmaling { border: 1px solid var(--border-hairline); background: var(--surface-card); padding: var(--space-4); min-width: 0; }
+.saksmaling h3 { margin: 0 0 4px; }
+.saksmaling p { margin: 0 0 var(--space-3); }
+.saksmaling-sporsmal { font: var(--type-body-sm); color: var(--text-muted); }
+.saksmaling-stolpe { display: flex; gap: 2px; height: 14px; background: var(--border-hairline); margin-bottom: var(--space-2); }
+.saksmaling .tone-for { background: var(--wa-blue); }
+.saksmaling .tone-mot { background: #c8553d; }
+.saksmaling .tone-noytral { background: #a9a496; }
+.saksmaling .tone-vetikke { background: #d6d3ca; }
+.saksmaling-svar { list-style: none; display: flex; flex-wrap: wrap; gap: 4px var(--space-4); margin: 0 0 var(--space-3); padding: 0; font: var(--type-body-sm); }
+.saksmaling-svar li { display: inline-flex; align-items: center; gap: 6px; }
+.saksmaling-serie p { margin-bottom: 4px; }
+.saksmaling-serie ol { list-style: none; display: flex; gap: 4px; align-items: flex-end; margin: 0 0 var(--space-3); padding: 0; }
+.saksmaling-serie li { flex: 0 1 56px; min-width: 0; display: flex; flex-direction: column; align-items: center; font-size: 11px; text-align: center; }
+.saksmaling-serie li i { width: 100%; background: var(--wa-blue); opacity: 0.75; }
+.saksmaling-fakta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px var(--space-4); margin: 0; padding-top: var(--space-3); border-top: 1px solid var(--border-hairline); font: var(--type-body-sm); }
+.saksmaling-fakta dt { color: var(--text-muted); font-size: 12px; }
+.saksmaling-fakta dd { margin: 0; overflow-wrap: anywhere; }
+.saksmaling-part { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid currentColor; font-size: 11px; }

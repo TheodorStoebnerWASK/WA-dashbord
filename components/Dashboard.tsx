@@ -83,6 +83,7 @@ const Lokale = dynamic(() => import('./visninger/pa/malinger/Lokale').then((m) =
 const Arkiv = dynamic(() => import('./visninger/pa/malinger/Arkiv').then((m) => m.Arkiv), { loading: Laster });
 const Lokalpolitikk = dynamic(() => import('./visninger/pa/Lokalpolitikk').then((m) => m.Lokalpolitikk), { loading: Laster });
 const PaStatistikk = dynamic(() => import('./visninger/pa/Statistikk').then((m) => m.PaStatistikk), { loading: Laster });
+const Saksmalinger = dynamic(() => import('./visninger/pa/velgere/Saksmalinger').then((m) => m.Saksmalinger), { loading: Laster });
 const Velgerne = dynamic(() => import('./visninger/pa/velgere/Seksjoner').then((m) => m.Velgerne), { loading: Laster });
 const Departementer = dynamic(() => import('./visninger/pa/Departementer').then((m) => m.Departementer), { loading: Laster });
 const KsSammendrag = dynamic(() => import('./visninger/pa/kunder/KunderSalg').then((m) => m.KsSammendrag), { loading: Laster });
@@ -279,7 +280,7 @@ const FANER_PA = [
     { id: 'msammendrag', navn: 'Sammendrag' },
     { id: 'mparti', navn: 'Målinger', deler: [{ id: 'mparti', navn: 'Nasjonalt' }, { id: 'mlokal', navn: 'Kommune' }, { id: 'mfylke', navn: 'Fylke' }, { id: 'markiv', navn: 'Målingsarkiv' }] },
     { id: 'mmandat', navn: 'Mandater og flertall' },
-    { id: 'vsaker', navn: 'Saker og sakseierskap' },
+    { id: 'vsaker', navn: 'Saker og sakseierskap', deler: [{ id: 'vsaker', navn: 'Viktighet og sakseierskap' }, { id: 'vsakmaling', navn: 'Målinger om enkeltsaker' }] },
     { id: 'vvandring', navn: 'Velgeratferd', deler: [{ id: 'vvandring', navn: 'Velgervandringer' }, { id: 'vprofil', navn: 'Velgerprofiler' }, { id: 'vholdning', navn: 'Politiske holdninger' }] },
     { id: 'vhistorikk', navn: 'Historikk', deler: [{ id: 'vhistorikk', navn: 'Valgresultater' }, { id: 'mhistorisk', navn: 'Målinger og valgkamper' }, { id: 'vkilder', navn: 'Kilder og metode' }] },
   ] },
@@ -739,6 +740,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
           {vis('vvandring') && <Velgerne fane="vandring" />}
           {vis('vprofil') && <Velgerne fane="profil" />}
           {vis('vsaker') && <Velgerne fane="saker" />}
+          {vis('vsakmaling') && <Saksmalinger />}
           {vis('vholdning') && <Velgerne fane="holdning" />}
           {vis('vhistorikk') && <Velgerne fane="historikk" />}
           {vis('vkilder') && <Velgerne fane="kilder" />}

@@ -1,0 +1,1516 @@
+{
+ "oppdatert": "2026-12-22",
+ "malinger": [
+  {
+   "id": "kjernekraft-opinion-26",
+   "tema": "energi",
+   "tittel": "Støtte til kjernekraft",
+   "sporsmal": "Hvilke energikilder Norge bør satse på: kjernekraft",
+   "ordrett": false,
+   "institutt": "Opinion",
+   "oppdragsgiver": "Opinion (egen undersøkelse)",
+   "felt": null,
+   "publisert": "2026-09-01",
+   "antall": 1006,
+   "svar": [
+    {
+     "navn": "Støtter",
+     "pst": 54,
+     "tone": "for"
+    },
+    {
+     "navn": "Bør ikke satse",
+     "pst": 17,
+     "tone": "mot"
+    }
+   ],
+   "sitat": "På fire år har støtten økt fra 36 prosent i 2022 til 54 prosent i 2026. Samtidig har andelen som mener at Norge ikke bør satse på kjernekraft, falt fra 30 til 17 prosent.",
+   "kilde": {
+    "navn": "Opinion, pressemelding hos NTB",
+    "url": "https://kommunikasjon.ntb.no/pressemelding/19047191/okt-stotte-til-kjernekraft?lang=no"
+   },
+   "serie": {
+    "svar": "Støtter",
+    "punkter": [
+     {
+      "naar": "2022",
+      "pst": 36
+     },
+     {
+      "naar": "2026",
+      "pst": 54
+     }
+    ]
+   },
+   "sorter": "2026-09-01"
+  },
+  {
+   "id": "kjernekraft-kantar-26",
+   "tema": "energi",
+   "tittel": "Syn på kjernekraft som energikilde",
+   "sporsmal": "Hvor positiv eller negativ er du til kjernekraft som energikilde?",
+   "ordrett": false,
+   "institutt": "Kantar",
+   "oppdragsgiver": "Kantar (Energibarometeret)",
+   "felt": "4.–13. mai 2026",
+   "publisert": "2026-08-07",
+   "antall": 1072,
+   "svar": [
+    {
+     "navn": "Ganske eller svært positiv",
+     "pst": 59,
+     "tone": "for"
+    },
+    {
+     "navn": "Verken eller",
+     "pst": 21,
+     "tone": "noytral"
+    },
+    {
+     "navn": "Negativ",
+     "pst": 15,
+     "tone": "mot"
+    }
+   ],
+   "sitat": "Nesten seks av ti forbrukere (59%) er ganske eller svært positive til kjernekraft som energikilde. Bare 15% er negative, mens 21% verken er positive eller negative.",
+   "kilde": {
+    "navn": "Kantar, Energibarometeret 2. tertial 2026",
+    "url": "https://www.kantar.com/no/artikler/energibarometeret/energibarometer-2026-q2"
+   },
+   "sorter": "2026-08-07"
+  },
+  {
+   "id": "kjernekraft-tid-26",
+   "tema": "energi",
+   "tittel": "Kjernekraft: er tidshorisonten for lang?",
+   "sporsmal": "Tidshorisonten er for lang til at kjernekraft bør prioriteres politisk i dag",
+   "ordrett": false,
+   "institutt": "Kantar",
+   "oppdragsgiver": "Kantar (Energibarometeret)",
+   "felt": "4.–13. mai 2026",
+   "publisert": "2026-08-07",
+   "antall": 1072,
+   "svar": [
+    {
+     "navn": "Uenig",
+     "pst": 54,
+     "tone": "for"
+    }
+   ],
+   "sitat": "Et flertall på 54% er uenige i at tidshorisonten er for lang til at kjernekraft bør prioriteres politisk i dag.",
+   "kilde": {
+    "navn": "Kantar, Energibarometeret 2. tertial 2026",
+    "url": "https://www.kantar.com/no/artikler/energibarometeret/energibarometer-2026-q2"
+   },
+   "sorter": "2026-08-07"
+  },
+  {
+   "id": "smr-26",
+   "tema": "energi",
+   "tittel": "Små modulære reaktorer",
+   "sporsmal": "Norge bør vurdere små modulære reaktorer (SMR) fordi de kan bygges trinnvis og tilpasses behov",
+   "ordrett": false,
+   "institutt": "Kantar",
+   "oppdragsgiver": "Kantar (Energibarometeret)",
+   "felt": "4.–13. mai 2026",
+   "publisert": "2026-08-07",
+   "antall": 1072,
+   "svar": [
+    {
+     "navn": "Helt eller delvis enig",
+     "pst": 69,
+     "tone": "for"
+    }
+   ],
+   "sitat": "Nær sju av ti (69%) er helt eller delvis enige i at Norge bør vurdere små modulære reaktorer (SMR)",
+   "kilde": {
+    "navn": "Kantar, Energibarometeret 2. tertial 2026",
+    "url": "https://www.kantar.com/no/artikler/energibarometeret/energibarometer-2026-q2"
+   },
+   "sorter": "2026-08-07"
+  },
+  {
+   "id": "kjernekraft-kommune-26",
+   "tema": "energi",
+   "tittel": "Kjernekraftverk i egen kommune",
+   "sporsmal": "Holdning til kjernekraftverk i egen kommune",
+   "ordrett": false,
+   "institutt": "Kantar",
+   "oppdragsgiver": "Akershus fylkeskommune, Enova, Forbrukerrådet, Huseierne og Lofotrådet (samarbeidspartnere)",
+   "felt": null,
+   "publisert": "2026-11-12",
+   "antall": null,
+   "svar": [
+    {
+     "navn": "Positiv",
+     "pst": 47,
+     "tone": "for"
+    }
+   ],
+   "sitat": "54% har nå et positivt inntrykk av kjernekraft, og 47% er positive til kjernekraftverk i egen kommune.",
+   "kilde": {
+    "navn": "Kantar, Klimabarometeret 2026",
+    "url": "https://www.kantar.com/no/artikler/klimabarometeret/klimabarometeret-2026"
+   },
+   "sorter": "2026-11-12"
+  },
+  {
+   "id": "olje-26",
+   "tema": "energi",
+   "tittel": "Leting etter olje og gass",
+   "sporsmal": "Norge bør fortsette å lete etter olje og gass i samme grad som i dag",
+   "ordrett": false,
+   "institutt": "Kantar",
+   "oppdragsgiver": "Akershus fylkeskommune, Enova, Forbrukerrådet, Huseierne og Lofotrådet (samarbeidspartnere)",
+   "felt": null,
+   "publisert": "2026-11-12",
+   "antall": null,
+   "svar": [
+    {
+     "navn": "Enig",
+     "pst": 65,
+     "tone": "for"
+    }
+   ],
+   "sitat": "65% mener Norge bør fortsette å lete etter olje og gass i samme grad som i dag.",
+   "kilde": {
+    "navn": "Kantar, Klimabarometeret 2026",
+    "url": "https://www.kantar.com/no/artikler/klimabarometeret/klimabarometeret-2026"
+   },
+   "sorter": "2026-11-12"
+  },
+  {
+   "id": "vind-opinion-26",
+   "tema": "energi",
+   "tittel": "Mer vindkraft på land",
+   "sporsmal": "Hvilke energikilder Norge bør satse på: vindkraft på land",
+   "ordrett": false,
+   "institutt": "Opinion",
+   "oppdragsgiver": "Opinion (egen undersøkelse)",
+   "felt": null,
+   "publisert": "2026-09-01",
+   "antall": 1006,
+   "svar": [
+    {
+     "navn": "Støtter mer vindkraft på land",
+     "pst": null,
+     "tone": "for",
+     "tekst": "én av tre"
+    }
+   ],
+   "sitat": "Kun én av tre støtter mer vindkraft på land, ned fra 44 prosent i toppåret 2023.",
+   "kilde": {
+    "navn": "Opinion, pressemelding hos NTB",
+    "url": "https://kommunikasjon.ntb.no/pressemelding/19047191/okt-stotte-til-kjernekraft?lang=no"
+   },
+   "merknad": "Kilden oppgir ikke eksakt prosent for 2026. I 2023 var andelen 44 prosent.",
+   "sorter": "2026-09-01"
+  },
+  {
+   "id": "vind-kommune-26",
+   "tema": "energi",
+   "tittel": "Kommunenes makt over vindkraft",
+   "sporsmal": "Kommunene bør kunne avgjøre vindkraft på land",
+   "ordrett": false,
+   "institutt": "Kantar",
+   "oppdragsgiver": "Kantar (Energibarometeret)",
+   "felt": "22. oktober–2. november 2026",
+   "publisert": "2026-12-11",
+   "antall": 1026,
+   "svar": [
+    {
+     "navn": "Enig",
+     "pst": 62,
+     "tone": "for"
+    }
+   ],
+   "sitat": "62 prosent mener kommunene bør kunne avgjøre vindkraft på land",
+   "kilde": {
+    "navn": "Kantar, Energibarometeret 3. tertial 2026",
+    "url": "https://www.kantar.com/no/artikler/energibarometeret/sikker-strom-2026"
+   },
+   "sorter": "2026-12-11"
+  },
+  {
+   "id": "konsesjon-26",
+   "tema": "energi",
+   "tittel": "Raskere konsesjonsbehandling",
+   "sporsmal": "Raskere konsesjonsbehandling, selv om det gir mindre tid til lokale innspill",
+   "ordrett": false,
+   "institutt": "Kantar",
+   "oppdragsgiver": "Kantar (Energibarometeret)",
+   "felt": "22. oktober–2. november 2026",
+   "publisert": "2026-12-11",
+   "antall": 1026,
+   "svar": [
+    {
+     "navn": "Ønsker det",
+     "pst": 59,
+     "tone": "for"
+    }
+   ],
+   "sitat": "59 prosent vil ha raskere konsesjonsbehandling, selv om det gir mindre tid til lokale innspill.",
+   "kilde": {
+    "navn": "Kantar, Energibarometeret 3. tertial 2026",
+    "url": "https://www.kantar.com/no/artikler/energibarometeret/sikker-strom-2026"
+   },
+   "sorter": "2026-12-11"
+  },
+  {
+   "id": "datasentre-26",
+   "tema": "energi",
+   "tittel": "Datasentre og knapp nettkapasitet",
+   "sporsmal": "Nye kraftkrevende virksomheter som datasentre bør prioriteres lavere enn eksisterende virksomheter når nettkapasiteten er knapp",
+   "ordrett": false,
+   "institutt": "Kantar",
+   "oppdragsgiver": "Kantar (Energibarometeret)",
+   "felt": "22. oktober–2. november 2026",
+   "publisert": "2026-12-11",
+   "antall": 1026,
+   "svar": [
+    {
+     "navn": "Enig",
+     "pst": 84,
+     "tone": "for"
+    }
+   ],
+   "sitat": "84 prosent er enige i at nye kraftkrevende virksomheter som datasentre bør prioriteres lavere enn eksisterende virksomheter når nettkapasiteten er knapp.",
+   "kilde": {
+    "navn": "Kantar, Energibarometeret 3. tertial 2026",
+    "url": "https://www.kantar.com/no/artikler/energibarometeret/sikker-strom-2026"
+   },
+   "sorter": "2026-12-11"
+  },
+  {
+   "id": "nett-26",
+   "tema": "energi",
+   "tittel": "Mer strømnett mellom landsdelene",
+   "sporsmal": "Mer strømnett mellom landsdelene",
+   "ordrett": false,
+   "institutt": "Kantar",
+   "oppdragsgiver": "Kantar (Energibarometeret)",
+   "felt": "22. oktober–2. november 2026",
+   "publisert": "2026-12-11",
+   "antall": 1026,
+   "svar": [
+    {
+     "navn": "Ønsker det",
+     "pst": 81,
+     "tone": "for"
+    }
+   ],
+   "sitat": "81 prosent ønsker mer strømnett mellom landsdelene",
+   "kilde": {
+    "navn": "Kantar, Energibarometeret 3. tertial 2026",
+    "url": "https://www.kantar.com/no/artikler/energibarometeret/sikker-strom-2026"
+   },
+   "sorter": "2026-12-11"
+  },
+  {
+   "id": "vind-mbp-24",
+   "tema": "energi",
+   "tittel": "Vindkraft på land",
+   "sporsmal": "I hvilken grad er du for vindkraft på land som måte å produsere elektrisitet på i Norge?",
+   "ordrett": false,
+   "institutt": "Norsk medborgerpanel",
+   "oppdragsgiver": "Universitetet i Bergen",
+   "felt": "2024",
+   "publisert": "2024-09-17",
+   "antall": null,
+   "svar": [
+    {
+     "navn": "For",
+     "pst": 45,
+     "tone": "for"
+    },
+    {
+     "navn": "Mot",
+     "pst": 49,
+     "tone": "mot"
+    },
+    {
+     "navn": "Vet ikke",
+     "pst": 6,
+     "tone": "vetikke"
+    }
+   ],
+   "sitat": "49 prosent er mot vindkraft på land, 45 prosent for, og 6 prosent vet ikke.",
+   "kilde": {
+    "navn": "Universitetet i Bergen",
+    "url": "https://www4.uib.no/forskning/aktuelt/motstanden-mot-vindkraft-pa-land-oker"
+   },
+   "serie": {
+    "svar": "For",
+    "punkter": [
+     {
+      "naar": "2014",
+      "pst": 72
+     },
+     {
+      "naar": "2024",
+      "pst": 45
+     }
+    ]
+   },
+   "sorter": "2024-09-17"
+  },
+  {
+   "id": "havvind-mbp-24",
+   "tema": "energi",
+   "tittel": "Vindkraft til havs",
+   "sporsmal": "I hvilken grad er du for vindkraft til havs som måte å produsere elektrisitet på i Norge?",
+   "ordrett": false,
+   "institutt": "Norsk medborgerpanel",
+   "oppdragsgiver": "Universitetet i Bergen",
+   "felt": "2024",
+   "publisert": "2024-09-17",
+   "antall": null,
+   "svar": [
+    {
+     "navn": "Positiv",
+     "pst": 62,
+     "tone": "for",
+     "tekst": "rundt 62 prosent"
+    }
+   ],
+   "sitat": "Likevel er fortsatt rundt 62 prosent positive til vindkraft til havs.",
+   "kilde": {
+    "navn": "Universitetet i Bergen",
+    "url": "https://www4.uib.no/forskning/aktuelt/motstanden-mot-vindkraft-pa-land-oker"
+   },
+   "serie": {
+    "svar": "For",
+    "punkter": [
+     {
+      "naar": "2014",
+      "pst": 80
+     },
+     {
+      "naar": "2024",
+      "pst": 62
+     }
+    ]
+   },
+   "sorter": "2024-09-17"
+  },
+  {
+   "id": "formuesskatt-26",
+   "tema": "skatt",
+   "tittel": "Hva bør skje med formuesskatten?",
+   "sporsmal": "Hva bør skje med formuesskatten?",
+   "ordrett": false,
+   "institutt": "Norfakta",
+   "oppdragsgiver": "Klassekampen",
+   "felt": null,
+   "publisert": "2026-08-12",
+   "antall": null,
+   "svar": [
+    {
+     "navn": "Fjernes",
+     "pst": 24,
+     "tone": "mot"
+    },
+    {
+     "navn": "Kuttes",
+     "pst": 25,
+     "tone": "mot"
+    },
+    {
+     "navn": "Uendret",
+     "pst": 31,
+     "tone": "noytral"
+    },
+    {
+     "navn": "Økes",
+     "pst": 11,
+     "tone": "for"
+    },
+    {
+     "navn": "Vet ikke",
+     "pst": null,
+     "tone": "vetikke",
+     "tekst": "hver tiende"
+    }
+   ],
+   "sitat": "31 prosent mener formuesskatten bør være uendret, 11 prosent mener den bør økes mens hver tiende av de spurte ikke vet hva som bør skje med den.",
+   "kilde": {
+    "navn": "Skattebetalerforeningen, om målingen i Klassekampen",
+    "url": "https://www.skatt.no/2026/08/13/halve-norge-onsker-a-kutte-i-formuesskatten/"
+   },
+   "merknad": "Blant velgerne til Ap vil 54 prosent ha skatten som i dag og 15 prosent øke den. Tallene er hentet fra Skattebetalerforeningens åpne omtale av målingen. Foreningen arbeider for lavere skatt.",
+   "sorter": "2026-08-12"
+  },
+  {
+   "id": "helse-privat-23",
+   "tema": "helse",
+   "tittel": "Kan det offentlige klare seg uten private?",
+   "sporsmal": "Hvor enig eller uenig er du i at det offentlige helsevesenet vil være i stand til å dekke samfunnets fremtidige behov for helse- og omsorgstjenester uten hjelp fra private og ideelle helseaktører?",
+   "ordrett": true,
+   "institutt": "Kantar",
+   "oppdragsgiver": "Kantar (Helsepolitisk barometer, med samarbeidspartnere, blant andre NHO Geneo og Aleris Helse)",
+   "felt": null,
+   "publisert": "2023-03-29",
+   "antall": 2051,
+   "svar": [
+    {
+     "navn": "Helt eller delvis uenig",
+     "pst": 58,
+     "tone": "for"
+    }
+   ],
+   "sitat": "58 prosent sa seg helt eller delvis uenig i dette",
+   "kilde": {
+    "navn": "Altinget",
+    "url": "https://www.altinget.no/helse/artikkel/stadig-flere-tviler-paa-at-det-offentlige-helsevesenet-vil-klare-seg-uten-hjelp-fra-private"
+   },
+   "serie": {
+    "svar": "Helt eller delvis uenig",
+    "punkter": [
+     {
+      "naar": "2020",
+      "pst": 46
+     },
+     {
+      "naar": "2023",
+      "pst": 58
+     }
+    ]
+   },
+   "merknad": "Spørsmålet slår sammen private og ideelle aktører. Kantar omtaler samme hovedbilde i 2026, men uten åpne prosenttall for dette spørsmålet.",
+   "sorter": "2023-03-29"
+  },
+  {
+   "id": "helse-kommersielt-23",
+   "tema": "helse",
+   "tittel": "Andelen private kommersielle helsetilbud",
+   "sporsmal": "Ønsket andel private kommersielle helsetilbud",
+   "ordrett": false,
+   "institutt": "Respons Analyse",
+   "oppdragsgiver": "Tankesmien Agenda",
+   "felt": "9.–16. juni 2023",
+   "publisert": "2023-06-29",
+   "antall": 1024,
+   "svar": [
+    {
+     "navn": "Større andel",
+     "pst": 27,
+     "tone": "for"
+    },
+    {
+     "navn": "Mindre eller som i dag",
+     "pst": 66,
+     "tone": "mot"
+    }
+   ],
+   "sitat": "27 prosent ønsker en større andel private kommersielle helsetilbud, 66 prosent ønsker mindre eller som i dag",
+   "kilde": {
+    "navn": "Tankesmien Agenda, pressemelding hos NTB",
+    "url": "https://kommunikasjon.ntb.no/pressemelding/17979863/stort-flertall-mot-privatisering-av-velferdstjenester?publisherId=17848233"
+   },
+   "merknad": "Agenda eies av Trond Mohn og LO. Kilden slår sammen «mindre» og «som i dag».",
+   "sorter": "2023-06-29",
+   "part": true
+  },
+  {
+   "id": "nye-medisiner-26",
+   "tema": "helse",
+   "tittel": "Innføring av nye medisiner",
+   "sporsmal": "Uro for at presset sykehusøkonomi gir strengere prioritering og senere innføring av nye medisiner og behandlinger",
+   "ordrett": false,
+   "institutt": "Kantar",
+   "oppdragsgiver": "Kantar (Helsepolitisk barometer)",
+   "felt": null,
+   "publisert": "2026-03-19",
+   "antall": null,
+   "svar": [
+    {
+     "navn": "Urolig",
+     "pst": 62,
+     "tone": "mot"
+    }
+   ],
+   "sitat": "Totalt sier 62% at de er urolige for dette.",
+   "kilde": {
+    "navn": "Kantar, Helsepolitisk barometer 2026",
+    "url": "https://www.kantar.com/no/artikler/helsepolitisk-barometer/helsepolitisk-barometer-2026"
+   },
+   "sorter": "2026-03-19"
+  },
+  {
+   "id": "militaert-26",
+   "tema": "forsvar",
+   "tittel": "Et militært forsvar",
+   "sporsmal": "Mener du Norge bør ha et militært forsvar i den nåværende situasjon?",
+   "ordrett": true,
+   "institutt": "Opinion",
+   "oppdragsgiver": "Folk og Forsvar",
+   "felt": "22.–29. juni 2026",
+   "publisert": null,
+   "antall": 1004,
+   "svar": [
+    {
+     "navn": "Ja",
+     "pst": 92,
+     "tone": "for"
+    },
+    {
+     "navn": "Nei",
+     "pst": 2,
+     "tone": "mot"
+    },
+    {
+     "navn": "Usikker",
+     "pst": 4,
+     "tone": "noytral"
+    },
+    {
+     "navn": "Vet ikke",
+     "pst": 1,
+     "tone": "vetikke"
+    }
+   ],
+   "sitat": "92 prosent mener Norge bør ha et militært forsvar",
+   "kilde": {
+    "navn": "Folk og Forsvar, Meningsmålinger om Forsvaret og internasjonalt samarbeid 2026, s. 6",
+    "url": "https://folkogforsvar.no/wp-content/uploads/2026/09/Meningsmalinger-om-Forsvaret-og-internasjonalt-samarbeid-juli-2026.pdf#page=6"
+   },
+   "serie": {
+    "svar": "Ja",
+    "punkter": [
+     {
+      "naar": "2015",
+      "pst": 83
+     },
+     {
+      "naar": "2016",
+      "pst": 87
+     },
+     {
+      "naar": "2017",
+      "pst": 89
+     },
+     {
+      "naar": "2018",
+      "pst": 87
+     },
+     {
+      "naar": "2019",
+      "pst": 87
+     },
+     {
+      "naar": "2020",
+      "pst": 85
+     },
+     {
+      "naar": "2021",
+      "pst": 88
+     },
+     {
+      "naar": "2022",
+      "pst": 90
+     },
+     {
+      "naar": "2023",
+      "pst": 90
+     },
+     {
+      "naar": "2024",
+      "pst": 91
+     },
+     {
+      "naar": "2025",
+      "pst": 93
+     },
+     {
+      "naar": "2026",
+      "pst": 92
+     }
+    ]
+   },
+   "sorter": "2026-06"
+  },
+  {
+   "id": "budsjett-26",
+   "tema": "forsvar",
+   "tittel": "Størrelsen på forsvarsbudsjettet",
+   "sporsmal": "Synes du dagens forsvarsbudsjett i Norge er for lite, passe eller for høyt i forhold til de oppgaver som skal utføres?",
+   "ordrett": true,
+   "institutt": "Opinion",
+   "oppdragsgiver": "Folk og Forsvar",
+   "felt": "22.–29. juni 2026",
+   "publisert": null,
+   "antall": 1004,
+   "svar": [
+    {
+     "navn": "For lite",
+     "pst": 40,
+     "tone": "for"
+    },
+    {
+     "navn": "Passe stort",
+     "pst": 27,
+     "tone": "noytral"
+    },
+    {
+     "navn": "For høyt",
+     "pst": 5,
+     "tone": "mot"
+    },
+    {
+     "navn": "Vet ikke",
+     "pst": 28,
+     "tone": "vetikke"
+    }
+   ],
+   "sitat": "4 av 10 synes dagens forsvarsbudsjett er for lite",
+   "kilde": {
+    "navn": "Folk og Forsvar, Meningsmålinger om Forsvaret og internasjonalt samarbeid 2026, s. 17",
+    "url": "https://folkogforsvar.no/wp-content/uploads/2026/09/Meningsmalinger-om-Forsvaret-og-internasjonalt-samarbeid-juli-2026.pdf#page=17"
+   },
+   "serie": {
+    "svar": "For lite",
+    "punkter": [
+     {
+      "naar": "2017",
+      "pst": 49
+     },
+     {
+      "naar": "2018",
+      "pst": 43
+     },
+     {
+      "naar": "2019",
+      "pst": 42
+     },
+     {
+      "naar": "2020",
+      "pst": 42
+     },
+     {
+      "naar": "2021",
+      "pst": 36
+     },
+     {
+      "naar": "2022",
+      "pst": 44
+     },
+     {
+      "naar": "2023",
+      "pst": 45
+     },
+     {
+      "naar": "2024",
+      "pst": 48
+     },
+     {
+      "naar": "2025",
+      "pst": 51
+     },
+     {
+      "naar": "2026",
+      "pst": 40
+     }
+    ]
+   },
+   "sorter": "2026-06"
+  },
+  {
+   "id": "nato-26",
+   "tema": "forsvar",
+   "tittel": "NATO-medlemskapet",
+   "sporsmal": "Mener du at Norges medlemskap i forsvarsalliansen NATO bidrar til å trygge landet mot en fremmed makt, at vårt medlemskap i NATO øker faren for angrep, eller mener du at NATO medlemskap ikke spiller noen rolle i så måte?",
+   "ordrett": true,
+   "institutt": "Opinion",
+   "oppdragsgiver": "Folk og Forsvar",
+   "felt": "22.–29. juni 2026",
+   "publisert": null,
+   "antall": 1004,
+   "svar": [
+    {
+     "navn": "Trygger landet",
+     "pst": 81,
+     "tone": "for"
+    },
+    {
+     "navn": "Spiller ingen rolle",
+     "pst": 5,
+     "tone": "noytral"
+    },
+    {
+     "navn": "Øker faren for angrep",
+     "pst": 6,
+     "tone": "mot"
+    },
+    {
+     "navn": "Vet ikke",
+     "pst": 8,
+     "tone": "vetikke"
+    }
+   ],
+   "sitat": "4 av 5 mener medlemskap i NATO bidrar til å trygge landet",
+   "kilde": {
+    "navn": "Folk og Forsvar, Meningsmålinger om Forsvaret og internasjonalt samarbeid 2026, s. 33",
+    "url": "https://folkogforsvar.no/wp-content/uploads/2026/09/Meningsmalinger-om-Forsvaret-og-internasjonalt-samarbeid-juli-2026.pdf#page=33"
+   },
+   "serie": {
+    "svar": "Trygger landet",
+    "punkter": [
+     {
+      "naar": "2016",
+      "pst": 76
+     },
+     {
+      "naar": "2017",
+      "pst": 73
+     },
+     {
+      "naar": "2018",
+      "pst": 76
+     },
+     {
+      "naar": "2019",
+      "pst": 80
+     },
+     {
+      "naar": "2020",
+      "pst": 80
+     },
+     {
+      "naar": "2021",
+      "pst": 79
+     },
+     {
+      "naar": "2022",
+      "pst": 84
+     },
+     {
+      "naar": "2023",
+      "pst": 83
+     },
+     {
+      "naar": "2024",
+      "pst": 80
+     },
+     {
+      "naar": "2025",
+      "pst": 81
+     },
+     {
+      "naar": "2026",
+      "pst": 81
+     }
+    ]
+   },
+   "sorter": "2026-06"
+  },
+  {
+   "id": "verneplikt-26",
+   "tema": "forsvar",
+   "tittel": "Verneplikten",
+   "sporsmal": "Mener du at vi bør beholde verneplikten i Norge?",
+   "ordrett": true,
+   "institutt": "Opinion",
+   "oppdragsgiver": "Folk og Forsvar",
+   "felt": "22.–29. juni 2026",
+   "publisert": null,
+   "antall": 1004,
+   "svar": [
+    {
+     "navn": "Ja",
+     "pst": 85,
+     "tone": "for"
+    },
+    {
+     "navn": "Nei",
+     "pst": 6,
+     "tone": "mot"
+    },
+    {
+     "navn": "Vet ikke",
+     "pst": 9,
+     "tone": "vetikke"
+    }
+   ],
+   "sitat": "85 prosent mener vi bør beholde verneplikten",
+   "kilde": {
+    "navn": "Folk og Forsvar, Meningsmålinger om Forsvaret og internasjonalt samarbeid 2026, s. 13",
+    "url": "https://folkogforsvar.no/wp-content/uploads/2026/09/Meningsmalinger-om-Forsvaret-og-internasjonalt-samarbeid-juli-2026.pdf#page=13"
+   },
+   "serie": {
+    "svar": "Ja",
+    "punkter": [
+     {
+      "naar": "2015",
+      "pst": 75
+     },
+     {
+      "naar": "2016",
+      "pst": 77
+     },
+     {
+      "naar": "2017",
+      "pst": 80
+     },
+     {
+      "naar": "2018",
+      "pst": 79
+     },
+     {
+      "naar": "2019",
+      "pst": 80
+     },
+     {
+      "naar": "2020",
+      "pst": 79
+     },
+     {
+      "naar": "2021",
+      "pst": 81
+     },
+     {
+      "naar": "2022",
+      "pst": 83
+     },
+     {
+      "naar": "2023",
+      "pst": 86
+     },
+     {
+      "naar": "2024",
+      "pst": 86
+     },
+     {
+      "naar": "2025",
+      "pst": 87
+     },
+     {
+      "naar": "2026",
+      "pst": 85
+     }
+    ]
+   },
+   "sorter": "2026-06"
+  },
+  {
+   "id": "industri-26",
+   "tema": "forsvar",
+   "tittel": "Nasjonal forsvarsindustri",
+   "sporsmal": "Hvor viktig synes du det er at vi har en nasjonal forsvarsindustri i Norge?",
+   "ordrett": true,
+   "institutt": "Opinion",
+   "oppdragsgiver": "Folk og Forsvar",
+   "felt": "22.–29. juni 2026",
+   "publisert": null,
+   "antall": 1004,
+   "svar": [
+    {
+     "navn": "Svært viktig",
+     "pst": 49,
+     "tone": "for"
+    },
+    {
+     "navn": "Ganske viktig",
+     "pst": 29,
+     "tone": "for"
+    },
+    {
+     "navn": "Verken eller",
+     "pst": 7,
+     "tone": "noytral"
+    },
+    {
+     "navn": "Ganske uviktig",
+     "pst": 3,
+     "tone": "mot"
+    },
+    {
+     "navn": "Svært uviktig",
+     "pst": 3,
+     "tone": "mot"
+    },
+    {
+     "navn": "Vet ikke",
+     "pst": 10,
+     "tone": "vetikke"
+    }
+   ],
+   "sitat": "78 prosent synes det er viktig at vi har en",
+   "kilde": {
+    "navn": "Folk og Forsvar, Meningsmålinger om Forsvaret og internasjonalt samarbeid 2026, s. 39",
+    "url": "https://folkogforsvar.no/wp-content/uploads/2026/09/Meningsmalinger-om-Forsvaret-og-internasjonalt-samarbeid-juli-2026.pdf#page=39"
+   },
+   "sorter": "2026-06"
+  },
+  {
+   "id": "eksport-26",
+   "tema": "forsvar",
+   "tittel": "Eksport av forsvarsmateriell",
+   "sporsmal": "Eksport av forsvarsmateriell fra Norge er uproblematisk så lenge eksporten foregår i henhold til regelverket og under Utenriksdepartementets kontroll",
+   "ordrett": true,
+   "institutt": "Opinion",
+   "oppdragsgiver": "Folk og Forsvar",
+   "felt": "22.–29. juni 2026",
+   "publisert": null,
+   "antall": 1004,
+   "svar": [
+    {
+     "navn": "Helt enig",
+     "pst": 32,
+     "tone": "for"
+    },
+    {
+     "navn": "Delvis enig",
+     "pst": 26,
+     "tone": "for"
+    },
+    {
+     "navn": "Verken eller",
+     "pst": 11,
+     "tone": "noytral"
+    },
+    {
+     "navn": "Delvis uenig",
+     "pst": 8,
+     "tone": "mot"
+    },
+    {
+     "navn": "Helt uenig",
+     "pst": 4,
+     "tone": "mot"
+    },
+    {
+     "navn": "Vet ikke",
+     "pst": 19,
+     "tone": "vetikke"
+    }
+   ],
+   "sitat": "uproblematisk så lenge eksporten foregår i",
+   "kilde": {
+    "navn": "Folk og Forsvar, Meningsmålinger om Forsvaret og internasjonalt samarbeid 2026, s. 41",
+    "url": "https://folkogforsvar.no/wp-content/uploads/2026/09/Meningsmalinger-om-Forsvaret-og-internasjonalt-samarbeid-juli-2026.pdf#page=41"
+   },
+   "sorter": "2026-06"
+  },
+  {
+   "id": "vekst-25",
+   "tema": "havbruk",
+   "tittel": "Vekst i sjømatnæringen",
+   "sporsmal": "I hvilken grad bør det legges til rette for vekst i sjømatnæringen?",
+   "ordrett": false,
+   "institutt": "Respons Analyse",
+   "oppdragsgiver": "Sjømat Norge",
+   "felt": null,
+   "publisert": "2025-05-08",
+   "antall": 1008,
+   "svar": [
+    {
+     "navn": "Ganske eller svært stor grad",
+     "pst": 58,
+     "tone": "for"
+    },
+    {
+     "navn": "Verken stor eller liten grad",
+     "pst": 20,
+     "tone": "noytral"
+    },
+    {
+     "navn": "Liten grad",
+     "pst": 9,
+     "tone": "mot"
+    }
+   ],
+   "sitat": "58 prosent mener det bør legges til rette for vekst i næringen i ganske eller svært stor grad. Ni prosent mener det motsatte – mens 20 prosent svarte",
+   "kilde": {
+    "navn": "iLaks",
+    "url": "https://ilaks.no/dette-viser-at-hovedgrepet-i-havbruksmeldingen-okt-vekst-og-verdiskaping-har-full-stotte-i-folket/"
+   },
+   "merknad": "Spørsmålet gjelder hele sjømatnæringen, ikke bare havbruk. Sjømat Norge er næringens egen organisasjon.",
+   "sorter": "2025-05-08",
+   "part": true
+  },
+  {
+   "id": "nedfasing-25",
+   "tema": "havbruk",
+   "tittel": "Nedfasing eller vekst i fiskeoppdrett",
+   "sporsmal": "Oppdrettsnæringen bør fase ned fiskeoppdretten istedenfor å fremme økt vekst",
+   "ordrett": false,
+   "institutt": "Respons Analyse",
+   "oppdragsgiver": "NOAH",
+   "felt": "2024/2025",
+   "publisert": "2025-03-13",
+   "antall": null,
+   "svar": [
+    {
+     "navn": "Enig",
+     "pst": 42,
+     "tone": "mot"
+    },
+    {
+     "navn": "Verken eller",
+     "pst": 21,
+     "tone": "noytral"
+    },
+    {
+     "navn": "Uenig",
+     "pst": 29,
+     "tone": "for"
+    }
+   ],
+   "sitat": "42% av nordmenn er enige i at oppdrettsnæringen bør fase ned fiskeoppdretten istedenfor å fremme økt vekst, mens 29% er uenige. 21% forholder seg nøytrale",
+   "kilde": {
+    "navn": "NOAH",
+    "url": "https://www.dyrsrettigheter.no/noah/ny-undersokelse-kartlegger-nordmenns-holdninger-til-dyrevelferd/"
+   },
+   "merknad": "NOAH er en dyrevernorganisasjon og arbeider mot fiskeoppdrett i dagens form.",
+   "sorter": "2025-03-13",
+   "part": true
+  },
+  {
+   "id": "fiskevelferd-26",
+   "tema": "havbruk",
+   "tittel": "Velferden til oppdrettsfisk",
+   "sporsmal": "Mener du velferden til oppdrettsfisk bør beskyttes bedre enn i dag?",
+   "ordrett": false,
+   "institutt": "Respons Analyse",
+   "oppdragsgiver": "Dyrevernalliansen",
+   "felt": "juni 2026",
+   "publisert": null,
+   "antall": null,
+   "svar": [
+    {
+     "navn": "Ja",
+     "pst": 88,
+     "tone": "for"
+    }
+   ],
+   "sitat": "88% av nordmenn svarer at de mener at velferden til oppdrettsfisk bør beskyttes bedre enn i dag.",
+   "kilde": {
+    "navn": "Dyrevernalliansen",
+    "url": "https://dyrevern.no/dyrevern/opinionsundersokelser-om-dyrevern-2/"
+   },
+   "merknad": "I 2025 svarte 87 prosent ja på et tilsvarende spørsmål om oppdrettslaks.",
+   "sorter": "2026-06",
+   "part": true
+  },
+  {
+   "id": "tillit-26",
+   "tema": "havbruk",
+   "tittel": "Tillit til oppdrettsnæringen",
+   "sporsmal": "Tillit til oppdrettsnæringen",
+   "ordrett": false,
+   "institutt": "Kime",
+   "oppdragsgiver": "Kimes omdømmeundersøkelse",
+   "felt": null,
+   "publisert": "2026-04-17",
+   "antall": null,
+   "svar": [
+    {
+     "navn": "Stoler på næringen",
+     "pst": null,
+     "tone": "for",
+     "tekst": "én av fire"
+    }
+   ],
+   "sitat": "Kun én av fire nordmenn stoler på oppdrettsnæringen. Over halvparten mener den ikke bryr seg om folk flest.",
+   "kilde": {
+    "navn": "iLaks, innlegg av rådgiver i Geelmuyden Kiese",
+    "url": "https://ilaks.no/oppdrettsnaeringens-storste-risiko-er-ikke-i-merdene/"
+   },
+   "merknad": "Tallene er gjengitt i et debattinnlegg, uten eksakt prosent eller antall spurte.",
+   "sorter": "2026-04-17"
+  },
+  {
+   "id": "kvalitet-pris-26",
+   "tema": "pengebruk",
+   "tittel": "Offentlige tjenester gitt skattene",
+   "sporsmal": "Er kvaliteten på det offentlige tjenestetilbudet god, gitt prisen du betaler gjennom skatter og avgifter?",
+   "ordrett": false,
+   "institutt": null,
+   "oppdragsgiver": "DFØ (Innbyggerundersøkelsen 2026)",
+   "felt": null,
+   "publisert": null,
+   "antall": null,
+   "svar": [
+    {
+     "navn": "God",
+     "pst": 54,
+     "tone": "for"
+    },
+    {
+     "navn": "Nøytral",
+     "pst": 13,
+     "tone": "noytral"
+    },
+    {
+     "navn": "Dårlig",
+     "pst": 30,
+     "tone": "mot"
+    }
+   ],
+   "sitat": "54 prosent av innbyggerne oppgir at de mener kvaliteten på det offentlige tjenestetilbudet er god, gitt prisen de betaler. Det er en svak økning fra 2023",
+   "kilde": {
+    "navn": "DFØ, Innbyggerundersøkelsen",
+    "url": "https://www.dfo.no/undersokelser/innbyggerundersokelsen/tilfredshet-med-offentlige-tjenester"
+   },
+   "serie": {
+    "svar": "God",
+    "punkter": [
+     {
+      "naar": "2023",
+      "pst": 52
+     },
+     {
+      "naar": "2026",
+      "pst": 54
+     }
+    ]
+   },
+   "sorter": "2026-01"
+  },
+  {
+   "id": "bistand-for-26",
+   "tema": "pengebruk",
+   "tittel": "Bistand til utviklingsland",
+   "sporsmal": "Er du for eller mot at Norge gir bistand til utviklingsland i Asia, Afrika og Latin-Amerika?",
+   "ordrett": false,
+   "institutt": "Norstat",
+   "oppdragsgiver": "Panorama",
+   "felt": null,
+   "publisert": "2026-03-17",
+   "antall": null,
+   "svar": [
+    {
+     "navn": "For",
+     "pst": 78,
+     "tone": "for"
+    }
+   ],
+   "sitat": "78 prosent av et representativt utvalg i befolkningen støtter norsk hjelp til utviklingsland.",
+   "kilde": {
+    "navn": "Panorama",
+    "url": "https://www.panoramanyheter.no/epstein-jeffrey-epstein-meningsmaling/nordmenn-er-blitt-mer-skeptiske-til-bistand/417232"
+   },
+   "sorter": "2026-03-17"
+  },
+  {
+   "id": "bistand-belop-26",
+   "tema": "pengebruk",
+   "tittel": "Beløpet Norge gir til bistand",
+   "sporsmal": "Bør beløpet Norge gir til bistand være større, mindre eller som i dag?",
+   "ordrett": false,
+   "institutt": "Norstat",
+   "oppdragsgiver": "Panorama",
+   "felt": null,
+   "publisert": "2026-03-17",
+   "antall": null,
+   "svar": [
+    {
+     "navn": "Mindre",
+     "pst": 42,
+     "tone": "mot"
+    },
+    {
+     "navn": "Bistanden bør sløyfes helt",
+     "pst": 6,
+     "tone": "mot"
+    }
+   ],
+   "sitat": "42 prosent mener at beløpet Norge gir til bistand bør være mindre. 6 prosent mener norsk bistand bør sløyfes helt.",
+   "kilde": {
+    "navn": "Panorama",
+    "url": "https://www.panoramanyheter.no/epstein-jeffrey-epstein-meningsmaling/nordmenn-er-blitt-mer-skeptiske-til-bistand/417232"
+   },
+   "merknad": "Kilden oppgir ikke de andre svarene.",
+   "sorter": "2026-03-17"
+  },
+  {
+   "id": "bistand-prosent-26",
+   "tema": "pengebruk",
+   "tittel": "Énprosentmålet for bistand",
+   "sporsmal": "Bør Norge bruke én prosent av bruttonasjonalinntekten på bistand, mer eller mindre?",
+   "ordrett": false,
+   "institutt": "Respons Analyse",
+   "oppdragsgiver": "Kirkens Nødhjelp",
+   "felt": null,
+   "publisert": "2026-12-18",
+   "antall": null,
+   "svar": [
+    {
+     "navn": "Mer",
+     "pst": 14,
+     "tone": "for"
+    },
+    {
+     "navn": "Én prosent",
+     "pst": 36,
+     "tone": "for"
+    },
+    {
+     "navn": "Mindre",
+     "pst": 19,
+     "tone": "mot"
+    },
+    {
+     "navn": "Ikke noe prosentmål",
+     "pst": 15,
+     "tone": "mot"
+    }
+   ],
+   "sitat": "36 prosent svarte at de vil videreføre målet om én prosent. 14 prosent mener at Norge bør gi mer. 19 prosent mener at andelen bør være lavere og 15 prosent mener at det ikke bør være et prosentmål i det hele tatt.",
+   "kilde": {
+    "navn": "Panorama",
+    "url": "https://www.panoramanyheter.no/fattigdomsbekjempelse-kirkens-nodhjelp-statsbudsjett2027/velgerne-vil-at-fattigdomsbekjempelse-skal-vaere-hovedmalet/438250"
+   },
+   "merknad": "Rundt 1000 personer deltok. Kirkens Nødhjelp er en bistandsorganisasjon.",
+   "sorter": "2026-12-18",
+   "part": true
+  },
+  {
+   "id": "eu-sentio-nov26",
+   "tema": "eu",
+   "tittel": "Folkeavstemning om EU-medlemskap",
+   "sporsmal": "Hva ville du stemt i en folkeavstemning om EU i dag?",
+   "ordrett": false,
+   "institutt": "Sentio",
+   "oppdragsgiver": "Klassekampen og Nationen",
+   "felt": null,
+   "publisert": "2026-11-23",
+   "antall": null,
+   "svar": [
+    {
+     "navn": "Ja",
+     "pst": 31,
+     "tone": "for"
+    },
+    {
+     "navn": "Nei",
+     "pst": 48,
+     "tone": "mot"
+    },
+    {
+     "navn": "Ikke bestemt",
+     "pst": 21,
+     "tone": "vetikke"
+    }
+   ],
+   "sitat": "31 prosent svarer at de ville stemt ja, mens 21 prosent ikke har bestemt seg, viser målingen Sentio har gjort for Klassekampen og Nationen",
+   "kilde": {
+    "navn": "SOL/NTB",
+    "url": "https://sol.no/nyheter/naer-halvparten-sier-nei-til-eu/85458333"
+   },
+   "sorter": "2026-11-23"
+  },
+  {
+   "id": "eos-sentio-nov26",
+   "tema": "eu",
+   "tittel": "Folkeavstemning om EØS-avtalen",
+   "sporsmal": "Hva ville du stemt i en folkeavstemning om EØS-avtalen i dag?",
+   "ordrett": false,
+   "institutt": "Sentio",
+   "oppdragsgiver": "Klassekampen og Nationen",
+   "felt": null,
+   "publisert": "2026-11-23",
+   "antall": null,
+   "svar": [
+    {
+     "navn": "Ja",
+     "pst": 47.3,
+     "tone": "for"
+    },
+    {
+     "navn": "Nei",
+     "pst": 26,
+     "tone": "mot"
+    },
+    {
+     "navn": "Vet ikke",
+     "pst": 26.8,
+     "tone": "vetikke"
+    }
+   ],
+   "sitat": "47,3 prosent (+0,7) at de ville stemt ja dersom det var folkeavstemning nå. 26 prosent svarer nei (-2,1), mens 26,8 prosent (+1,5) ikke vet",
+   "kilde": {
+    "navn": "SOL/NTB",
+    "url": "https://sol.no/nyheter/naer-halvparten-sier-nei-til-eu/85458333"
+   },
+   "sorter": "2026-11-23"
+  },
+  {
+   "id": "eu-opinion-aug26",
+   "tema": "eu",
+   "tittel": "Folkeavstemning om EU-medlemskap",
+   "sporsmal": "Hva ville du stemt i en folkeavstemning om norsk EU-medlemskap?",
+   "ordrett": false,
+   "institutt": "Opinion",
+   "oppdragsgiver": "Altinget og ABC Nyheter",
+   "felt": null,
+   "publisert": "2026-08-10",
+   "antall": 1000,
+   "svar": [
+    {
+     "navn": "Ja",
+     "pst": 37,
+     "tone": "for"
+    },
+    {
+     "navn": "Nei",
+     "pst": 49,
+     "tone": "mot"
+    }
+   ],
+   "sitat": "Nei-siden får en oppslutning på 49 prosent, ett prosentpoeng opp fra målingen i februar. Mens ja-siden går ett prosentpoeng tilbake fra 38 til 37 poengs oppslutning.",
+   "kilde": {
+    "navn": "Altinget",
+    "url": "https://www.altinget.no/artikkel/ny-eu-maaling-nei-leder-tror-skremselspropaganda-stopper-ja-siden"
+   },
+   "serie": {
+    "svar": "Ja",
+    "punkter": [
+     {
+      "naar": "mai 2025",
+      "pst": 34
+     },
+     {
+      "naar": "aug. 2025",
+      "pst": 33
+     },
+     {
+      "naar": "feb. 2026",
+      "pst": 38
+     },
+     {
+      "naar": "aug. 2026",
+      "pst": 37
+     }
+    ]
+   },
+   "merknad": "Tallene for 2025 er fra Altingets egen omtale av tidligere målinger i samme serie.",
+   "sorter": "2026-08-10"
+  },
+  {
+   "id": "eos-sentio-apr26",
+   "tema": "eu",
+   "tittel": "Folkeavstemning om EØS-avtalen",
+   "sporsmal": "Hva ville du stemt i en folkeavstemning om EØS-avtalen i dag?",
+   "ordrett": false,
+   "institutt": "Sentio",
+   "oppdragsgiver": "Klassekampen og Nationen",
+   "felt": "16.–23. april 2026",
+   "publisert": "2026-04-28",
+   "antall": 1000,
+   "svar": [
+    {
+     "navn": "Ja",
+     "pst": 49,
+     "tone": "for"
+    },
+    {
+     "navn": "Nei",
+     "pst": 26,
+     "tone": "mot"
+    },
+    {
+     "navn": "Vet ikke",
+     "pst": 25,
+     "tone": "vetikke"
+    }
+   ],
+   "sitat": "Nå svarer 25 prosent at de ikke vet hva de ville ha stemt, mens 26 prosent svarer at de ville ha stemt nei.",
+   "kilde": {
+    "navn": "Aftenposten/NTB",
+    "url": "https://www.aftenposten.no/norge/politikk/i/bOkjMg/maaling-viser-oekt-oppslutning-om-eu-og-eoes"
+   },
+   "sorter": "2026-04-28"
+  },
+  {
+   "id": "eu-sentio-apr26",
+   "tema": "eu",
+   "tittel": "Folkeavstemning om EU-medlemskap",
+   "sporsmal": "Hva ville du stemt i en folkeavstemning om EU i dag?",
+   "ordrett": false,
+   "institutt": "Sentio",
+   "oppdragsgiver": "Klassekampen og Nationen",
+   "felt": "16.–23. april 2026",
+   "publisert": "2026-04-28",
+   "antall": 1000,
+   "svar": [
+    {
+     "navn": "Ja",
+     "pst": 31,
+     "tone": "for"
+    },
+    {
+     "navn": "Nei",
+     "pst": 46.9,
+     "tone": "mot"
+    },
+    {
+     "navn": "Vet ikke",
+     "pst": 23,
+     "tone": "vetikke"
+    }
+   ],
+   "sitat": "Nei-siden holder seg stabil på 46,9 prosent.",
+   "kilde": {
+    "navn": "Aftenposten/NTB",
+    "url": "https://www.aftenposten.no/norge/politikk/i/bOkjMg/maaling-viser-oekt-oppslutning-om-eu-og-eoes"
+   },
+   "sorter": "2026-04-28"
+  },
+  {
+   "id": "eu-ipsos-26",
+   "tema": "eu",
+   "tittel": "Syn på EU-medlemskap",
+   "sporsmal": "Er du for eller mot norsk EU-medlemskap?",
+   "ordrett": false,
+   "institutt": "Ipsos",
+   "oppdragsgiver": "Ipsos (Norsk Monitor)",
+   "felt": null,
+   "publisert": "2026-04-10",
+   "antall": null,
+   "svar": [
+    {
+     "navn": "For",
+     "pst": 28,
+     "tone": "for"
+    },
+    {
+     "navn": "Mot",
+     "pst": 44,
+     "tone": "mot"
+    }
+   ],
+   "sitat": "Ved inngangen til 2026 er det fremdeles flere som er mot EU (44 %), enn som er for (28 %).",
+   "kilde": {
+    "navn": "Ipsos",
+    "url": "https://www.ipsos.com/nb-no/node/1073381"
+   },
+   "sorter": "2026-04-10"
+  },
+  {
+   "id": "eu-uten-eos-26",
+   "tema": "eu",
+   "tittel": "EU-medlemskap hvis EØS-avtalen faller bort",
+   "sporsmal": "Ville du ønsket norsk EU-medlemskap hvis EØS-avtalen falt bort?",
+   "ordrett": false,
+   "institutt": "Ipsos",
+   "oppdragsgiver": "Ipsos (Norsk Monitor)",
+   "felt": null,
+   "publisert": "2026-04-10",
+   "antall": null,
+   "svar": [
+    {
+     "navn": "Helt eller delvis enig",
+     "pst": 53,
+     "tone": "for"
+    }
+   ],
+   "sitat": "Ved inngangen til 2026 er det et flertall (53 %) som er helt eller delvis enige i at de ville ønsket et EU-medlemskap, hvis EØS hadde bortfalt.",
+   "kilde": {
+    "navn": "Ipsos",
+    "url": "https://www.ipsos.com/nb-no/node/1073381"
+   },
+   "sorter": "2026-04-10"
+  }
+ ]
+}
