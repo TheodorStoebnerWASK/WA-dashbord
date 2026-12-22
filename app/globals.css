@@ -3054,6 +3054,6 @@ body.pa-app .rd-prosess-felt dt { font-weight: 600; color: var(--text-primary); 
   body.wa-app .periodevelger, body.wa-app .flere-filtre .velger { align-items: stretch; }
   body.wa-app .periodevelger select, body.wa-app .flere-filtre .velger select { flex: none; }
   body.wa-app .bryter { flex: none; justify-content: flex-start; }
-  body.wa-app .bryter input { flex: none !important; width: 16px !important; min-height: 0; }
+  body.wa-app .bryter input { flex: none !important; width: 16px !important; min-width: 0 !important; min-height: 0; }
 }
 .lastefeil { flex-direction: column; gap: var(--space-4); }
