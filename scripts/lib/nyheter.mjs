@@ -46,6 +46,14 @@ export const KILDER = [
     id: 'ema', navn: 'EMA', type: 'etat',
     finn: async () => rssItems(await hentTekst('https://www.ema.europa.eu/en/news.xml')),
   },
+  // Helsemyndigheter og regionale helseforetak. «filtrer»: bare saker som treffer helsetemaene tas med.
+  // Helsedirektoratet er ikke med: nyhetssiden lastes med JavaScript og sitemapet er ikke oppdatert.
+  { id: 'fhi', navn: 'FHI', type: 'etat', filtrer: true, finn: async () => rssItems(await hentTekst('https://www.fhi.no/rss/nyheter/')) },
+  { id: 'helfo', navn: 'Helfo', type: 'etat', filtrer: true, datoITekst: true, utenIngress: true, finn: () => lenkerFraSider('https://www.helfo.no', ['/nyheter'], /href="(https:\/\/www\.helfo\.no\/nyheter\/[^"#?]{8,})"/g) },
+  { id: 'helsesorost', navn: 'Helse Sør-Øst', type: 'etat', filtrer: true, finn: () => fraSitemap('https://www.helse-sorost.no/sitemap.xml', /^https:\/\/www\.helse-sorost\.no\/nyheter\/[a-z0-9-]{8,}\/$/) },
+  { id: 'helsevest', navn: 'Helse Vest', type: 'etat', filtrer: true, finn: () => fraSitemap('https://www.helse-vest.no/sitemap.xml', /^https:\/\/www\.helse-vest\.no\/nyheiter\/nyheiter-20\d\d\/[a-z0-9-]{8,}\/$/) },
+  { id: 'helsemidt', navn: 'Helse Midt-Norge', type: 'etat', filtrer: true, finn: () => fraSitemap('https://www.helse-midt.no/sitemap.xml', /^https:\/\/www\.helse-midt\.no\/nyheter\/20\d\d\/[A-Za-z0-9-]{8,}\/$/) },
+  { id: 'helsenord', navn: 'Helse Nord', type: 'etat', filtrer: true, finn: () => fraSitemap('https://www.helse-nord.no/sitemap.xml', /^https:\/\/www\.helse-nord\.no\/nyheter\/20\d\d\/[a-z0-9-]{8,}\/$/) },
 ];
 
 const rss = (u) => async () => rssItems(await hentTekst(u));
@@ -171,13 +179,16 @@ export async function hentNyheter(cache, { logg = console.log, dager = 180, maks
     let lagt = 0;
     await parallell(nye, 4, async (f) => {
       try {
-        const m = f.meta?.tittel ? f.meta : lesMeta(await hentTekst(f.url, { forsøk: 1 }));
+        let html = '';
+        const m = f.meta?.tittel ? f.meta : lesMeta(html = await hentTekst(f.url, { forsøk: 1 }));
+        // Noen etater oppgir publiseringsdato bare i teksten («Publisert: 18.12.2026»)
+        if (!m.dato && k.datoITekst && html) { const d = /publisert:?\s*(?:<[^>]+>\s*)*(\d{1,2})\.(\d{1,2})\.(20\d\d)/i.exec(html); if (d) m.dato = `${d[3]}-${d[2].padStart(2, '0')}-${d[1].padStart(2, '0')}`; }
         let tittel = (m.tittel || '').replace(/\s*[|–-]\s*(Dagens Medisin|MedWatch|HealthTalk|DMP|Fiskeribladet|IntraFish|iLaks|Kyst\.no|Europower|TU\.no|Teknisk Ukeblad|Digi\.no|Byggeindustrien|Kommunal Rapport|TradeWinds|Skipsrevyen|Energiteknikk)$/i, '').trim();
         const pluss = /^\(\+\)\s*|\s*\(\+\)$/.test(tittel);
         tittel = tittel.replace(/^\(\+\)\s*|\s*\(\+\)$/g, '');
         const dato = isoDato(m.dato) || isoDato(f.endret);
         if (!tittel || !dato) return;
-        cache[f.url] = { k: k.id, t: tittel, i: (m.ingress || '').slice(0, 400), d: dato, s: m.seksjon || undefined, p: pluss || undefined };
+        cache[f.url] = { k: k.id, t: tittel, i: k.utenIngress ? '' : (m.ingress || '').slice(0, 400), d: dato, s: m.seksjon || undefined, p: pluss || undefined };
         lagt++;
       } catch { /* hopp over enkeltartikler som feiler */ }
     });
