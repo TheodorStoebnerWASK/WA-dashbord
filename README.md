@@ -70,14 +70,25 @@ fra tidligere perioder hentes etterpå fra `…/data/voteringer` og `…/data/el
 - **Sikkerhetshoder** (`next.config.mjs`): siden kan ikke bygges inn i andre nettsider, og nettleseren gjetter ikke
   filtyper. Vercel legger på HSTS.
 - **Hemmeligheter** står bare i Vercel-miljøvariabler og GitHub-secrets, aldri i koden. Repoet er offentlig.
-- E-postinnlogging per bruker er under arbeid. Når den er på plass, skal de felles passordene byttes.
+- **Personlig innlogging** med Microsoft (`lib/sso.ts`) virker når variablene er satt. Når alle bruker den, stenges passordene med `PASSORD_AV=1`.
 
 ### Identitet og tilgang på plattformen
 
 `lib/tilgang/modell.ts` skiller mellom bruker, rolle, fagområder og tilgang til kunder og prosjekter. `lib/tilgangServer.ts` lager profilen
-på serveren, og alle rutene under `/api/intern` og `/api/sok` bruker den. I dag kommer fagområdene fra passordene. Identiteten kommer fra
-den personlige koden i WA Public Affairs når den finnes, ellers brukes navnet i «Du er». Innlogging med e-post kobles på i `IDENTITETER`,
-med en funksjon som leser økten og gir rådgiverens id. Da forsvinner «Du er», og navnet på endringer settes av serveren.
+på serveren, og alle rutene under `/api/intern` og `/api/sok` bruker den. Med Microsoft-innlogging
+kommer både identiteten og fagområdene fra kontoen, «Du er» forsvinner, og navnet på endringer settes av serveren. Med passord kommer
+fagområdene fra passordene, og navnet fra «Du er» eller den personlige koden i WA Public Affairs.
+
+### Innlogging med Microsoft (`lib/sso.ts`)
+
+1. Registrer en app i Microsoft Entra: «Accounts in this organizational directory only», plattform Web, og svaradresse
+   `https://<adressen>/api/sso/svar`. Lag en «client secret».
+2. Sett `SSO_TENANT_ID`, `SSO_KLIENT_ID` og `SSO_KLIENT_HEMMELIGHET` i Vercel og publiser på nytt.
+3. Når alle kommer inn, settes `PASSORD_AV=1`. Da virker bare Microsoft-innloggingen.
+
+Bare kontoer på wask.no slipper inn. Adressen kobles til rådgiveren på navn, og fagområdene følger teamene i `lib/team.ts`.
+Avvik settes i `SSO_BRUKERE`, for eksempel `geiro=geiro:helse,pa;karen.g=karen:alle`. Personen etter likhetstegnet må finnes i `lib/team.ts`. Tom liste etter kolon sperrer kontoen
+når endringen er publisert. Økten varer i ett døgn.
 
 ### Kunder og salg
 
@@ -94,6 +105,8 @@ Settes i Vercel (Settings → Environment Variables). Skriptene i Actions bruker
 | `DASHBOARD_PASSWORD_INTERN` | Valgfritt eget passord for fellessidene. Uten den har alle som er logget inn på minst ett dashbord tilgang, men de ser bare kunder og prosjekter fra dashbordene de er logget inn på |
 | `DASHBOARD_PASSWORD`, `…_MARITIM`, `…_KRITISK`, `…_PA` | Passord per dashbord |
 | `AUTH_SECRET` | Salt for innloggingen. Byttes den, logges alle ut |
+| `SSO_TENANT_ID`, `SSO_KLIENT_ID`, `SSO_KLIENT_HEMMELIGHET` | Innlogging med Microsoft |
+| `SSO_BRUKERE`, `SSO_DOMENE`, `SSO_ADRESSE`, `PASSORD_AV` | Valgfritt: avvik i tilgang, domene (wask.no), fast adresse, og sperre for passord |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob (egne data) |
 | `ANTHROPIC_API_KEY` | KI-agenten |
 | `KI_MAANED_USD`, `KI_KJORING_USD` | Overstyrer KI-grensene (valgfritt) |

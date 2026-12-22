@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
 import { STI, TILGANGER, cookieFor, lagToken, passord, type Tilgang } from '@/lib/auth';
+import { passordAv } from '@/lib/sso';
 import { klientAdresse, likeTekster, nullstill, registrerFeil, sperretI } from '@/lib/innloggingsvern';
 
 // Passordet avgjør hvilke dashbord man logges inn på. Har flere dashbord samme passord, logges man inn på alle,
 // og sendes til det man kom fra («til»). Tidligere innlogginger beholdes, så man kan bytte mellom dashbordene.
 export async function POST(req: Request) {
   if (!TILGANGER.some((s) => passord(s))) return NextResponse.json({ ok: false, mangler: true }, { status: 503 });
+  if (passordAv()) return NextResponse.json({ ok: false }, { status: 403 });
   const ip = klientAdresse(req);
   const vent = await sperretI(ip);
   if (vent) return NextResponse.json({ ok: false, sperret: true, vent }, { status: 429, headers: { 'Retry-After': String(vent) } });

@@ -60,7 +60,8 @@ export function Oversikt() {
               <a key={s.id} className="wi-omrade" style={{ borderTopColor: s.farge }} href={har ? s.sti : `/login?til=${s.id}`}>
                 <IkonFlis ikon={s.ikon} farge={s.farge} str={40} />
                 <span><b>{s.navn}</b><span className="dempet">{s.om}</span></span>
-                <span className="wi-omrade-tall">{har ? `${n} ${n === 1 ? 'kunde' : 'kunder'} · ${p} i salgsprosess` : 'Logg inn'}</span>
+                <span className="wi-omrade-tall">{har ? `${n} ${n === 1 ? 'kunde' : 'kunder'} · ${p} i salgsprosess` : 'Krever innlogging'}</span>
+                <span className="wi-apne" style={{ background: har ? s.farge : undefined }}>{har ? `Åpne ${s.navn}` : 'Logg inn'}<span aria-hidden="true">→</span></span>
               </a>);
           })}
         </div>

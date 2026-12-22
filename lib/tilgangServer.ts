@@ -1,7 +1,8 @@
 // Identitet og tilgang på serveren. Alle API-ene på plattformen henter tilgangen herfra, aldri fra det nettleseren sender.
-// Personlig innlogging med e-post kobles på i IDENTITETER: en funksjon som leser økten og gir rådgiverens id.
+// Første treff i IDENTITETER gjelder, så Microsoft-kontoen går foran den personlige koden.
 import { cookies } from 'next/headers';
 import { tilganger } from './auth';
+import { COOKIE_OKT, lesOkt } from './sso';
 import { brukerFraCookie, COOKIE_BRUKER } from './overvaking/lager';
 import { finnTeam } from './team';
 import { INTERN_SEKTORER } from './intern/typer';
@@ -9,6 +10,8 @@ import { passordprofil, type Bruker, type Tilgangsprofil } from './tilgang/model
 
 type LesCookie = (navn: string) => string | undefined;
 const IDENTITETER: { kilde: Bruker['kilde']; les: (c: LesCookie) => Promise<string | null> | string | null }[] = [
+  // Microsoft-kontoen på wask.no
+  { kilde: 'epost', les: async (c) => (await lesOkt(c(COOKIE_OKT)))?.id ?? null },
   // Den personlige koden rådgiverne har laget i overvåkingen (signert informasjonskapsel)
   { kilde: 'kode', les: (c) => brukerFraCookie(c(COOKIE_BRUKER)) },
 ];

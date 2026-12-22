@@ -3236,6 +3236,8 @@ table > caption.bok-merknad { caption-side: bottom; padding-top: 6px; }
 .m-kjoper { background: #2E9E6E !important; } .m-aktuell { background: #EFE3F7 !important; border: 2px solid #7A4FB0 !important; } .m-tom { background: var(--surface-card); }
 @media (max-width: 960px) { .wi-forslag > li { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); } }
 @media (max-width: 720px) { .wi-soketreff { grid-template-columns: minmax(0, 1fr); } .wi-notat textarea { font-size: 16px; } .wi-matrise td:first-child { min-width: 130px; } }
+.wi-apne { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; padding: 8px 12px; background: var(--wa-black); color: #fff; font: var(--type-body-sm); font-weight: 500; text-decoration: none; border: 0; } .wi-omrade:hover .wi-apne, a.wi-apne:hover { filter: brightness(0.86); color: #fff; } .wi-fagomrade > a.wi-apne { margin-top: var(--space-4); }
+.login-microsoft { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; } .login-eller { margin: var(--space-6) 0 var(--space-4); color: oklch(100% 0 0 / 0.62); font: var(--type-body-sm); }
 @media (max-width: 960px) { .wi-omrader { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) {
   body.intern-app .topp-hoyre { justify-content: space-between; } .wi-meg select, .wi select, .wi-panel :is(input, select, textarea) { font-size: 16px !important; }

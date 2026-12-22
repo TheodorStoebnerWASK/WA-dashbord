@@ -27,6 +27,9 @@ const STANDARD: Record<string, string> = { kunder: 'register', prosjekter: 'oppd
 
 function MegValg({ d }: { d: InternSvar }) {
   const meg = useValgtNavn();
+  const innlogget = d.bruker?.navn;
+  // Fagområdene bruker det valgte navnet til «mine selskaper», så det følger den innloggede
+  useEffect(() => { if (innlogget && innlogget !== meg) settMittNavn(innlogget); }, [innlogget, meg]);
   // Er rådgiveren logget inn personlig, erstatter identiteten valget
   if (d.bruker) return <span className="wi-meg innlogget">{d.radgivere.find((r) => r.id === d.bruker!.id)?.bilde && <img className="avatar" src={`/team/${d.bruker.id}.jpg`} alt="" width={26} height={26} />}{d.bruker.fullt}</span>;
   return (

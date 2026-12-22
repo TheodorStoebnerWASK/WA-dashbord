@@ -34,7 +34,7 @@ export function Fagomrader() {
         {INTERN_SEKTORER.map((s) => { const har = d.sektorer.includes(s.id); return (
           <section key={s.id} className="wi-fagomrade" style={{ borderTopColor: s.farge }}>
             <a className="wi-navn" href={har ? omradeSti(s.id) : `/login?til=${s.id}`}><IkonFlis ikon={s.ikon} farge={s.farge} str={40} /><span><b>{s.navn}</b><span className="dempet">{s.om}</span></span></a>
-            {har ? <><ul>{INNHOLD[s.id].map((x) => <li key={x.hash}><a href={`${s.sti}#${x.hash}`}>{x.navn}</a></li>)}</ul><p className="wi-fagomrade-salg"><a href={til('kunder', 'register', s.id)}>Kunder og salg i området</a></p></> : <p className="dempet">Krever innlogging. <a href={`/login?til=${s.id}`}>Logg inn</a></p>}
+            {har ? <><a className="wi-apne" style={{ background: s.farge }} href={omradeSti(s.id)}>Åpne {s.navn}<span aria-hidden="true">→</span></a><ul>{INNHOLD[s.id].map((x) => <li key={x.hash}><a href={`${s.sti}#${x.hash}`}>{x.navn}</a></li>)}</ul><p className="wi-fagomrade-salg"><a href={til('kunder', 'register', s.id)}>Kunder og salg i området</a></p></> : <p className="dempet">Krever innlogging. <a href={`/login?til=${s.id}`}>Logg inn</a></p>}
           </section>); })}
       </div>
     </>
