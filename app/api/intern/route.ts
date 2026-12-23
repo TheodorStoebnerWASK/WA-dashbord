@@ -12,7 +12,7 @@ import { ALLE_PERSONER, TEAMS } from '@/lib/team';
 import type { KundeInfo, KundeMote } from '@/lib/types';
 import { FASE_NAVN } from '@/lib/salgsfaser';
 import { endreRadar } from '@/lib/radar/visning';
-import { samletFor } from '@/lib/intern/data';
+import { samletFor, radgivere, seKunde, synligBank, tjenester } from '@/lib/intern/data';
 import { endreIntern, fasteSelskaper, katalog } from '@/lib/intern/lager';
 import { idagNorge, kapasitet, plussDager, ukerFra } from '@/lib/intern/kapasitet';
 import { kjernenavn, kontroller, notaterFra, omradeSett, type Kandidat } from '@/lib/intern/kontroll';
@@ -36,19 +36,6 @@ export const maxDuration = 60;
 const JSONH = { 'Cache-Control': 'private, no-store' };
 const svar = (d: unknown, status = 200) => Response.json(d, { status, headers: JSONH });
 class Feil extends Error { constructor(m: string, public kode = 400) { super(m); } }
-
-/** Rådgiverne med registrerte opplysninger. Kundeerfaring og opplastede CV-er følger bare med når «alt» er satt. */
-function radgivere(l: InternLager, alt = false): Radgiver[] {
-  const faste = ALLE_PERSONER.map((p) => ({ ...l.radgivere[p.id], tittel: l.radgivere[p.id]?.tittel || p.tittel, // Titlene i lib/team.ts er avklart, så merknaden fra CV-en gjelder bare når en annen tittel er registrert
-    bekreft: (l.radgivere[p.id]?.tittel || p.tittel) === p.tittel ? p.bekreft : l.radgivere[p.id]?.bekreft, id: p.id, navn: p.navn, fullt: p.fullt, bilde: p.bilde, team: (Object.keys(TEAMS) as (keyof typeof TEAMS)[]).filter((s) => TEAMS[s].some((x) => x.id === p.id)) }));
-  const egne = Object.entries(l.radgivere).filter(([id]) => id.startsWith('r-')).map(([id, r]) => ({ ...r, id, navn: (r.navn || '').split(' ')[0], fullt: r.navn || '', team: [], egen: true }));
-  return [...faste, ...egne].filter((r) => !r.skjult).map((r) => (alt || (!r.kundeerfaring && !erFil(r.cv)) ? r : { ...r, cv: erFil(r.cv) ? undefined : r.cv, kundeerfaring: undefined, kundeerfaringSkjult: true })).sort((a, b) => a.fullt.localeCompare(b.fullt, 'nb'));
-}
-function tjenester(l: InternLager, skjult = false): Tjeneste[] {
-  const grunn = grunntjenester.tjenester.map((t) => ({ ...t, ...l.tjenester[t.id] }));
-  const egne = Object.entries(l.tjenester).filter(([id]) => id.startsWith('t-')).map(([id, t]) => ({ ikon: 'koffert', farge: '#5E5B55', ...t, id }));
-  return [...grunn, ...egne].filter((t) => !!t.skjult === skjult && t.navn).map((t) => ({ ...t, navn: t.navn!, beskrivelse: t.beskrivelse || '', referanser: t.referanser || [], lenker: t.lenker || [] }));
-}
 
 /** Logoen til en virksomhet i dreieboken, fra selskapsregistrene. Navnet må være likt, eller være første ord i navnet til bare ett selskap. */
 function logoOppslag(register: { navn: string; logo?: string }[]) {
@@ -91,15 +78,14 @@ function tidTilSalg(d: InternLager, id: string, p: Tilgangsprofil, av: string) {
 async function hent(p: Tilgangsprofil): Promise<InternSvar> {
   const har = p.omrader, idag = idagNorge(), uker = ukerFra(idag, 12);
   const { lager: l, virksomheter, mangler, prosjekter, muligheter, katalog: register } = await samletFor(p);
-  const synlige = new Set(virksomheter.map((v) => v.id));
   const rg = radgivere(l, INTERN_SEKTORER.every((s) => kanSeOmrade(p, s.id))).map((r) => (r.jobbet ? { ...r, jobbet: r.jobbet.filter((j) => kanSeOmrade(p, j.sektor)) } : r)), fra = plussDager(idag, -370); // møtestatistikken går tolv måneder tilbake
   return {
     aktivert: true, bruker: p.bruker && { id: p.bruker.id, navn: p.bruker.navn, fullt: p.bruker.fullt }, administrator: kanAdministrere(p), sektorer: har, idag, uker, radgivere: rg, mangler, prosjekter, muligheter,
     // Notater, eldre møter og kontaktpersonene hentes når profilen åpnes. Listen får bare navn og rolle på den første.
     virksomheter: virksomheter.map((v) => ({ ...v, kontakter: [], kontakt: v.kontakter[0] && { navn: v.kontakter[0].navn, rolle: v.kontakter[0].rolle, antall: v.kontakter.length }, moter: v.moter.filter((m) => m.dato >= fra) })),
-    tjenester: tjenester(l).map((t) => ({ ...t, referanser: t.referanser.filter((r) => synlige.has(r)), lenker: t.lenker.filter((x) => !x.kunde || synlige.has(x.kunde)) })), tjenesterBekreftet: l.tjenesterBekreftet,
+    ...synligBank(l, p, virksomheter), tjenesterBekreftet: l.tjenesterBekreftet,
     skjulteTjenester: tjenester(l, true).map(({ id, navn, beskrivelse }) => ({ id, navn, beskrivelse })),
-    ressurser: l.ressurser.filter((r) => !r.sektor || har.includes(r.sektor)), caser: (l.caser || []).filter((c) => !c.sektor || har.includes(c.sektor)), arendalsuka: l.arendalsuka && dreiebokFor(l.arendalsuka, l.muligheter, new Set(muligheter.map((m) => m.id)), register.rader),
+    arendalsuka: l.arendalsuka && dreiebokFor(l.arendalsuka, l.muligheter, new Set(muligheter.map((m) => m.id)), register.rader),
     kapasitet: kapasitet(rg, uker, l.prosjekter, (x) => (kanSeProsjekt(p, x) ? x.navn : `Oppdrag i ${sektorInfo(x.sektor)?.navn}`)),
   };
 }
@@ -510,20 +496,20 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
         return {};
       });
     }
-    case 'tjeneste': return endreIntern((d) => {
+    case 'tjeneste': { const ser = seKunde(p, (await samletFor(p)).virksomheter), alle = INTERN_SEKTORER.every((s) => har.includes(s.id)); return endreIntern((d) => {
       const t = b.tjeneste || {};
       const fast = grunntjenester.tjenester.some((x) => x.id === t.id);
       const id = fast || (typeof t.id === 'string' && t.id.startsWith('t-') && d.tjenester[t.id]) ? (t.id as string) : nyId('t-');
       const navn = tekst(t.navn, 80);
       if (!navn) throw new Feil('Tjenesten mangler navn');
       // Referansekunder fra dashbord man ikke er logget inn på, beholdes selv om de ikke vises
-      const skjulte = (d.tjenester[id]?.referanser || []).filter((x) => !(Array.isArray(b.synlige) && b.synlige.includes(x)));
+      const skjulte = (d.tjenester[id]?.referanser || []).filter((x) => !alle && !ser(x));
       // Det samme gjelder casebeskrivelsene til disse kundene
       const far = new Map((d.tjenester[id]?.lenker || []).map((x) => [x.id, x.kunde]));
-      const nye = lenker(t.lenker).map((x) => (!x.kunde && far.get(x.id) && !(Array.isArray(b.synlige) && b.synlige.includes(far.get(x.id))) ? { ...x, kunde: far.get(x.id) } : x));
-      d.tjenester[id] = { navn, beskrivelse: tekst(t.beskrivelse, 500) || '', referanser: [...new Set([...skjulte, ...liste(t.referanser, 100)])], lenker: [...(d.tjenester[id]?.lenker || []).filter((x) => x.kunde && !(Array.isArray(b.synlige) && b.synlige.includes(x.kunde)) && !nye.some((y) => y.id === x.id)), ...nye], skjult: t.skjult ? true : undefined, ...stempel };
+      const nye = lenker(t.lenker).map((x) => (!x.kunde && far.get(x.id) && !ser(far.get(x.id)!) ? { ...x, kunde: far.get(x.id) } : x));
+      d.tjenester[id] = { navn, beskrivelse: tekst(t.beskrivelse, 500) || '', referanser: [...new Set([...skjulte, ...liste(t.referanser, 100)])], lenker: [...(d.tjenester[id]?.lenker || []).filter((x) => x.kunde && !ser(x.kunde) && !nye.some((y) => y.id === x.id)), ...nye], skjult: t.skjult ? true : undefined, ...stempel };
       return { id };
-    });
+    }); }
     case 'bekreftTjenester': return endreIntern((d) => { d.tjenesterBekreftet = { av, dato: stempel.endret }; return {}; });
     case 'ressurs': return endreIntern((d) => {
       const r = b.ressurs || {};
@@ -538,6 +524,8 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
     case 'caser': { // casebanken fra PowerPoint, eller én rettet case. Samme tittel erstatter, resten beholdes.
       const inn = (Array.isArray(b.caser) ? b.caser : []).slice(0, 200);
       if (!inn.length) throw new Feil('Fant ingen caser');
+      if (inn.length > 1 && !kanAdministrere(p)) throw new Feil('Dette kan bare en administrator gjøre', 403);
+      const ser = seKunde(p, (await samletFor(p)).virksomheter);
       if (inn.length > 1) await taKopi('før innhenting av casebank');
       return { id: await endreIntern((d) => {
         const gyldig = new Set(tjenester(d).map((t) => t.id)), alle = [...(d.caser || [])]; let sist = '';
@@ -546,15 +534,17 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
           const tittel = tekst(x?.tittel, 200), i = alle.findIndex((c) => (x?.id ? c.id === x.id : c.tittel.toLowerCase() === tittel?.toLowerCase()));
           if (!tittel) throw new Feil('Casen mangler tittel');
           if (x.sektor && !har.includes(x.sektor)) throw new Feil('Velg fagområde');
-          if (i >= 0 && alle[i].sektor && !har.includes(alle[i].sektor!)) throw new Feil('Casen finnes i et fagområde du ikke har tilgang til');
+          if (i >= 0 && ((alle[i].sektor && !har.includes(alle[i].sektor!)) || (alle[i].kunde && !ser(alle[i].kunde!)))) throw new Feil('Casen finnes i et fagområde du ikke har tilgang til');
           const ny: Case = { id: i >= 0 ? alle[i].id : nyId('c-'), tittel, sektor: x.sektor || undefined, kunde: tekst(x.kunde, 80), kundeNavn: tekst(x.kundeNavn), ingress: tekst(x.ingress, 2000), utfordring: tekst(x.utfordring, 3000), tiltak: par(x.tiltak, 'navn', 'tekst'), nokler: liste(x.nokler, 20, 300), resultater: par(x.resultater, 'tall', 'tekst'), mangler: x.mangler ? true : undefined, tjenester: liste(x.tjenester).filter((t) => gyldig.has(t)), av, dato: stempel.endret };
+          Object.assign(ny, { arkivert: i >= 0 ? alle[i].arkivert : undefined, historikk: [...(i >= 0 ? alle[i].historikk || [] : []), { dato: stempel.endret, av, hva: i >= 0 ? 'Endret' : 'Opprettet', innlogget: p.bruker ? true as const : undefined }].slice(-100) });
           sist = ny.id; if (i >= 0) alle[i] = ny; else alle.push(ny);
         }
         if (alle.length > 1000) throw new Feil('Casebanken er full');
         d.caser = alle; return sist;
       }) };
     }
-    case 'slettCase': return endreIntern((d) => { const c = d.caser?.find((x) => x.id === b.id); if (!c || (c.sektor && !har.includes(c.sektor))) throw new Feil('Fant ikke casen', 404); d.caser = d.caser.filter((x) => x.id !== b.id); return {}; });
+    // En case arkiveres og kan hentes tilbake. «slettCase» fra en eldre, åpen side arkiverer også.
+    case 'arkiverCase': case 'slettCase': { const ser = seKunde(p, (await samletFor(p)).virksomheter), arkiver = b.type === 'slettCase' || b.arkivert !== false; return endreIntern((d) => { const c = d.caser?.find((x) => x.id === b.id); if (!c || (c.sektor && !har.includes(c.sektor)) || (c.kunde && !ser(c.kunde))) throw new Feil('Fant ikke casen', 404); if (!!c.arkivert !== arkiver) Object.assign(c, { arkivert: arkiver || undefined, historikk: [...(c.historikk || []), { dato: stempel.endret, av, hva: arkiver ? 'Arkivert' : 'Hentet tilbake fra arkivet', innlogget: p.bruker ? true as const : undefined }].slice(-100) }); return { id: c.id }; }); }
     case 'slettRessurs': return endreIntern((d) => { d.ressurser = d.ressurser.filter((x) => x.id !== b.id || (x.sektor && !har.includes(x.sektor))); return {}; });
     case 'dreiebok': { // hele dreieboken fra Excel. Finnes den fra før, tas det kopi først.
       const ny = vaskDreiebok(b.dreiebok);

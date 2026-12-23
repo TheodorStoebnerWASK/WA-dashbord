@@ -7,7 +7,7 @@ import { VLogo } from './Kunder';
 
 interface Treff { tittel: string; under?: string; href: string; ekstern?: boolean; logo?: string }
 interface Gruppe { id: string; navn: string; antall: number; treff: Treff[] }
-const IKON: Record<string, { ikon: string; farge: string }> = { virksomheter: { ikon: 'koffert', farge: '#1F7A52' }, muligheter: { ikon: 'mal', farge: '#7A4FB0' }, prosjekter: { ikon: 'liste', farge: '#2F6F99' }, radgivere: { ikon: 'folk', farge: '#22709E' }, saker: { ikon: 'storting', farge: '#5B4B8A' }, artikler: { ikon: 'avis', farge: '#A35714' } };
+const IKON: Record<string, { ikon: string; farge: string }> = { virksomheter: { ikon: 'koffert', farge: '#1F7A52' }, muligheter: { ikon: 'mal', farge: '#7A4FB0' }, prosjekter: { ikon: 'liste', farge: '#2F6F99' }, radgivere: { ikon: 'folk', farge: '#22709E' }, saker: { ikon: 'storting', farge: '#5B4B8A' }, artikler: { ikon: 'avis', farge: '#A35714' }, caser: { ikon: 'stjerne', farge: '#1F7A52' }, tjenester: { ikon: 'lag', farge: '#7A4FB0' }, dokumenter: { ikon: 'dokument', farge: '#8A6100' } };
 
 function useSok(q: string) {
   const [g, setG] = useState<Gruppe[] | null>(null), [feil, setFeil] = useState(false);
@@ -32,7 +32,7 @@ export function FellesSok() {
   }, []);
   return (
     <form className="globalsok" role="search" ref={boks} onKeyDown={(e) => { if (e.key === 'Escape') setApen(false); }} onSubmit={(e) => { e.preventDefault(); if (q.trim().length > 1) { setApen(false); location.hash = til('sok', q.trim()).slice(1); } }}>
-      <input type="search" value={q} placeholder="Søk etter virksomhet, sak, artikkel eller rådgiver" aria-label="Søk i hele plattformen" onFocus={() => setApen(true)} onChange={(e) => { setQ(e.target.value); setApen(true); }} />
+      <input type="search" value={q} placeholder="Søk etter virksomhet, sak, case eller rådgiver" aria-label="Søk i hele plattformen" onFocus={() => setApen(true)} onChange={(e) => { setQ(e.target.value); setApen(true); }} />
       {apen && q.trim().length > 1 && <div className="globalsok-treff">
         {feil ? <p className="dempet liten-tekst">Søket feilet. Prøv igjen.</p> : !g ? <p className="dempet liten-tekst">Søker …</p> : !g.length ? <p className="dempet liten-tekst">Ingen treff.</p> : <>
           {g.map((x) => <div key={x.id}><p className="eyebrow">{x.navn}</p>{x.treff.slice(0, 3).map((t, i) => <a key={i} href={t.href} {...(t.ekstern ? { target: '_blank', rel: 'noreferrer' } : {})} onClick={() => setApen(false)}><span>{t.tittel}</span>{t.under && <span className="dempet liten-tekst">{t.under}</span>}</a>)}</div>)}

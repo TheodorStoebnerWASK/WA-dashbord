@@ -123,7 +123,7 @@ export const hoererTil = (v: Pick<Virksomhet, 'id' | 'tidligere'>, id?: string) 
 /** Finner virksomheten fra profiladressen: id-en, eller «fagområde:nøkkel» fra et fagdashbord. */
 export const finnVirksomhet = (liste: Virksomhet[], id: string) => liste.find((v) => hoererTil(v, id)) || liste.find((v) => v.deler.some((x) => `${x.sektor}:${x.nokkel}` === id));
 
-export interface UkeTall { uke: string; planlagt: number; tilgjengelig: number; andel: number | null; oppdrag: { navn: string; timer: number }[] }
+export interface UkeTall { uke: string; planlagt: number; tilgjengelig: number; andel: number | null; oppdrag: { navn: string; timer: number }[]; /** Oppdrag i uken der rådgiveren står på teamet uten planlagte timer */ mangler?: number }
 export interface KapasitetRad { r: string; registrert: boolean; uker: UkeTall[] }
 export interface InternSvar {
   aktivert: boolean; feil?: string; sektorer: InternSektor[]; idag: string;

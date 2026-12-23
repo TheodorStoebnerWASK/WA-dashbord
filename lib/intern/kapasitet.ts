@@ -40,15 +40,16 @@ export function ukeFor(r: Pick<Radgiver, 'id' | 'timerUke' | 'fravaer'>, uke: st
   const dager = arbeidsdager(uke);
   const borte = (x: string) => (r.fravaer || []).some((f) => f.fra <= x && x <= f.til);
   const tilgjengelig = ((r.timerUke ?? STANDARD_TIMER) / 5) * dager.filter((x) => !borte(x)).length;
-  const oppdrag: { navn: string; timer: number }[] = [];
+  const oppdrag: { navn: string; timer: number }[] = []; let mangler = 0;
   for (const p of prosjekter) {
     if (!AKTIV.has(p.status)) continue;
-    const t = p.team.filter((x) => x.r === r.id).reduce((a, x) => a + x.timer, 0);
+    const mine = p.team.filter((x) => x.r === r.id), t = mine.reduce((a, x) => a + (x.timer || 0), 0);
     const n = dager.filter((x) => (!p.start || p.start <= x) && (!p.slutt || x <= p.slutt)).length;
+    if (mine.length && !t && n > 0) mangler++;
     if (t > 0 && n > 0) oppdrag.push({ navn: navn(p), timer: rund((t / 5) * n) });
   }
   const planlagt = oppdrag.reduce((a, x) => a + x.timer, 0);
-  return { uke, planlagt: rund(planlagt), tilgjengelig: rund(tilgjengelig), andel: tilgjengelig > 0 ? planlagt / tilgjengelig : null, oppdrag };
+  return { uke, planlagt: rund(planlagt), tilgjengelig: rund(tilgjengelig), andel: tilgjengelig > 0 ? planlagt / tilgjengelig : null, oppdrag, ...(mangler ? { mangler } : {}) };
 }
 /** En rådgiver uten planlagte timer i perioden er «ikke registrert». Manglende registrering er ikke ledig kapasitet, heller ikke når arbeidstiden er kjent. */
 export function kapasitet(radgivere: Radgiver[], uker: string[], prosjekter: Prosjekt[], navn?: (p: Prosjekt) => string): KapasitetRad[] {
@@ -57,9 +58,11 @@ export function kapasitet(radgivere: Radgiver[], uker: string[], prosjekter: Pro
     return { r: r.id, registrert: rader.some((x) => x.planlagt > 0), uker: rader };
   });
 }
-/** Samlet andel for én uke, bare for rådgivere som er registrert. */
+/** Grunnlaget er tilstrekkelig når timer er planlagt på alle oppdragene rådgiveren står på i perioden. Ellers er belastningen bare delvis kjent. */
+export const tilstrekkelig = (r: KapasitetRad) => r.registrert && !r.uker.some((u) => u.mangler);
+/** Samlet andel for én uke: summen av planlagte timer delt på summen av tilgjengelig arbeidstid, bare for rådgivere med tilstrekkelig grunnlag. */
 export function samlet(rader: KapasitetRad[], i: number): number | null {
-  const med = rader.filter((r) => r.registrert);
+  const med = rader.filter(tilstrekkelig);
   const t = med.reduce((a, r) => a + r.uker[i].tilgjengelig, 0);
   return t > 0 ? med.reduce((a, r) => a + r.uker[i].planlagt, 0) / t : null;
 }

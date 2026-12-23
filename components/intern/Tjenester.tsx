@@ -1,6 +1,6 @@
 'use client';
 // Tjenestekatalogen: hva WA tilbyr, med referansekunder, casebeskrivelser, salgsmateriell og hvem som har kompetansen.
-import { Relevante } from './Casebank';
+import { Casekort } from './Casebank';
 import { useState } from 'react';
 import { Dokumentvalg } from './Dokumentvalg';
 import { Seksjon } from '../felles';
@@ -14,7 +14,7 @@ const cases = (t: Tjeneste) => t.lenker.filter((x) => x.type === 'case'), materi
 
 export function Tjenester({ valgt }: { valgt: string }) {
   const { d, lagre } = useIntern();
-  const [ny, setNy] = useState(false);
+  const [ny, setNy] = useState(false), banken = (id: string) => d.caser.filter((c) => !c.arkivert && c.tjenester?.includes(id));
   const t = d.tjenester.find((x) => x.id === valgt);
   if (t) return <Profil t={t} />;
   return (
@@ -27,7 +27,7 @@ export function Tjenester({ valgt }: { valgt: string }) {
           <span>{x.beskrivelse}</span>
           <span className="wi-tjenestefakta">
             <span><small>Referansekunder</small>{ref.length ? <span className="wi-merker">{ref.slice(0, 4).map((v) => <span key={v.id} className="wi-navn"><VLogo v={v} str={20} />{v.navn}</span>)}{ref.length > 4 && `+${ref.length - 4}`}</span> : <span className="dempet">Ingen valgt</span>}</span>
-            <span><small>Casebeskrivelser</small>{cases(x).length || <span className="dempet">Ingen</span>}</span>
+            <span><small>Casebeskrivelser</small>{cases(x).length + banken(x.id).length || <span className="dempet">Ingen</span>}</span>
             <span><small>Salgsmateriell</small>{materiell(x).length || <span className="dempet">Ingen</span>}</span>
           </span>
           <span className="wi-kort-bunn"><span className="wi-merker">{r.length ? r.slice(0, 6).map((y) => <Person key={y.id} t={y.id} navn={false} />) : <span className="dempet liten-tekst">Ingen rådgivere koblet</span>}</span></span>
@@ -41,7 +41,7 @@ export function Tjenester({ valgt }: { valgt: string }) {
 function Profil({ t }: { t: Tjeneste }) {
   const { d } = useIntern();
   const [rediger, setRediger] = useState(false);
-  const r = d.radgivere.filter((y) => y.kompetanse?.includes(t.id));
+  const r = d.radgivere.filter((y) => y.kompetanse?.includes(t.id)), fraBanken = d.caser.filter((c) => !c.arkivert && c.tjenester?.includes(t.id));
   const referanser = d.virksomheter.filter((v) => t.referanser.includes(v.id)), oppdrag = d.prosjekter.filter((p) => p.tjenester?.includes(t.id));
   const rediger1 = <button className="lenkeknapp" onClick={() => setRediger(true)}>Legg til</button>;
   const liste = (l: typeof referanser, tom: string) => (l.length ? <p className="wi-merker">{l.map((v) => <a key={v.id} className="wi-brikke" href={til('kunder', 'profil', v.id)}>{v.navn}</a>)}</p> : <Tomt>{tom}</Tomt>);
@@ -51,12 +51,12 @@ function Profil({ t }: { t: Tjeneste }) {
       <div className="wi-hode"><div className="wi-profilhode"><IkonFlis ikon={t.ikon} farge={t.farge} str={52} /><div><h1>{t.navn}</h1><p>{t.beskrivelse}</p></div></div><button className="knapp" onClick={() => setRediger(true)}>Rediger</button></div>
       <Seksjon tittel="Referansekunder" stil={{ ikon: 'stjerne', farge: '#8A6100' }} hoyre={rediger1}>{liste(referanser, 'Ingen referansekunder er valgt.')}</Seksjon>
       <Seksjon tittel="Casebeskrivelser" stil={{ ikon: 'dokument', farge: '#1F7A52' }} hoyre={<span className="seksjon-handlinger"><a href={til('casebank')}>Casebank</a>{rediger1}</span>}>
-        {cases(t).length ? <div className="wi-caser">{cases(t).map((x) => { const v = d.virksomheter.find((y) => y.id === x.kunde); return <article key={x.id}><h3>{x.tittel}</h3>{v && <a className="wi-navn" href={til('kunder', 'profil', v.id)}><VLogo v={v} str={20} />{v.navn}</a>}{x.tekst && <p className="wi-fritekst">{x.tekst}</p>}{x.url && <a href={x.url} target="_blank" rel="noreferrer">Åpne dokumentet</a>}</article>; })}</div> : <Tomt>Ingen casebeskrivelser.</Tomt>}
+        {fraBanken.length > 0 && <div className="wi-kortnett wi-casenett">{fraBanken.map((c) => <Casekort key={c.id} c={c} />)}</div>}
+        {cases(t).length ? <div className="wi-caser">{cases(t).map((x) => { const v = d.virksomheter.find((y) => y.id === x.kunde); return <article key={x.id}><h3>{x.tittel}</h3>{v && <a className="wi-navn" href={til('kunder', 'profil', v.id)}><VLogo v={v} str={20} />{v.navn}</a>}{x.tekst && <p className="wi-fritekst">{x.tekst}</p>}{x.url && <a href={x.url} target="_blank" rel="noreferrer">Åpne dokumentet</a>}</article>; })}</div> : !fraBanken.length && <Tomt>Ingen casebeskrivelser.</Tomt>}
       </Seksjon>
       <Seksjon tittel="Salgsmateriell" stil={{ ikon: 'graf', farge: '#7A4FB0' }} hoyre={<span className="seksjon-handlinger"><a href={til('ressurser', 'tilbud')}>Tilbud og salgspresentasjoner</a>{rediger1}</span>}>
         {materiell(t).length ? <ul className="wi-liste">{materiell(t).map((x) => <li key={x.id}><a href={x.url} target="_blank" rel="noreferrer">{x.tittel}</a> <span className="dempet">{MATERIELL.find((y) => y.id === x.type)?.navn || MATERIELL[0].navn}</span></li>)}</ul> : <Tomt>Ingen lenker.</Tomt>}
       </Seksjon>
-      <Relevante tjenester={[t.id]} maks={6} />
       <div className="rutenett-2">
         <Seksjon tittel="Rådgivere" stil={{ ikon: 'folk', farge: '#22709E' }}>{r.length ? <p className="wi-merker">{r.map((x) => <Person key={x.id} t={x.id} str={32} lenke />)}</p> : <Tomt>Ingen rådgivere er koblet til. Kompetanse registreres i <a href={til('kapasitet', 'radgivere')}>rådgiverprofilen</a>.</Tomt>}</Seksjon>
         <Seksjon tittel="Oppdrag" stil={{ ikon: 'liste', farge: '#2F6F99' }}>{oppdrag.length ? <ul className="wi-liste">{oppdrag.map((p) => <li key={p.id}><a href={til('prosjekter', 'oppdrag', p.id)}>{p.navn}</a>{p.kundeNavn && <span className="dempet liten-tekst">{p.kundeNavn}</span>}</li>)}</ul> : <Tomt>Ingen oppdrag er registrert med tjenesten.</Tomt>}</Seksjon>

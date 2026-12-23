@@ -2,13 +2,13 @@
 import { kanAdministrere, kanGjenopprette, passordprofil } from '../lib/tilgang/modell';
 import { INTERN_SEKTORER, TOMT_LAGER } from '../lib/intern/typer';
 import { kanApne } from '../lib/intern/fillager';
-import { relevanteCaser, tilUtklipp, tolkCase } from '../lib/intern/casebank';
+import { alleCaser, relevanteCaser, tilUtklipp, tolkCase } from '../lib/intern/casebank';
 import { finnAnsatt, lesCsv, samleTimer } from '../lib/intern/timeliste';
-import { arbeidsdager, helligdager, kapasitet, mandag, niva, samlet, ukeFor, ukenr, ukerFra } from '../lib/intern/kapasitet';
+import { arbeidsdager, helligdager, kapasitet, mandag, niva, samlet, tilstrekkelig, ukeFor, ukenr, ukerFra } from '../lib/intern/kapasitet';
 import { kjernenavn, kontroller } from '../lib/intern/kontroll';
 import { samle } from '../lib/intern/samle';
 import { kanSeOmrade, kanSeProsjekt, passordprofil } from '../lib/tilgang/modell';
-import { behovsliste, erfaringer, finnKandidater, foreslaTeam, kompetanser, utsnitt } from '../lib/intern/team';
+import { behovsliste, erArbeid, perArt, erfaringer, finnKandidater, foreslaTeam, kompetanser, utsnitt } from '../lib/intern/team';
 import type { InternSektor, Prosjekt, Radgiver, Virksomhet } from '../lib/intern/typer';
 import { kundeansvarlige } from '../lib/intern/typer';
 import { fellesNyheter, type FellesNyhet } from '../lib/nyheter/felles';
@@ -204,7 +204,19 @@ dreiebokTest().then(cvTest).then(nyhetTest).then(() => {
   const e = erfaringer(d, (t) => rg.find((x) => x.id === t || x.navn === t || x.fullt === t));
   const delt = v({ status: 'kunde', ansvarlige: ['Anne', 'Bo'], deler: [del('helse', 'Anne', 'kunde'), del('pa', 'Bo', 'prospekt')] });
   lik('kundeansvarlig følger statusen i eget fagområde', [erfaringer({ ...d, virksomheter: [delt], prosjekter: [] }, (t) => rg.find((x) => x.navn === t)).filter((x) => x.v === 'v1' && x.type !== 'cv').map((x) => `${x.r}:${x.hva}`), kundeansvarlige(delt), kundeansvarlige({ ...delt, status: 'prospekt' })], [['a:Kundeansvarlig', 'b:Ansvarlig i salgsarbeidet'], ['Anne'], ['Anne', 'Bo']]);
-  lik('erfaring fra oppdrag, register, salg og møter', e.map((x) => `${x.r}:${x.type}:${x.navn}`).sort(), ['a:erfaring:Annenfisk AS', 'b:mote:Testfisk AS', 'b:oppdrag:Annenfisk AS', 'b:salg:Testfisk AS', 'c:cv:Testfisk AS', 'c:mote:Testfisk AS']);
+  lik('erfaring: ubekreftet møte teller ikke', e.map((x) => `${x.r}:${x.type}:${x.navn}`).sort(), ['a:erfaring:Annenfisk AS', 'b:oppdrag:Annenfisk AS', 'b:salg:Testfisk AS', 'c:cv:Testfisk AS']);
+  const finnR = (t?: string) => rg.find((x) => x.id === t || x.navn === t || x.fullt === t);
+  const holdt = erfaringer({ ...d, virksomheter: [{ ...kunder[0], moter: [{ ...kunder[0].moter[0], gjennomfort: true }, { ...kunder[0].moter[0], id: 'm3', tid: '13:00', tema: 'Annet', gjennomfort: true }] }, kunder[1]] }, finnR);
+  lik('erfaring: bekreftede møter telles hver for seg', holdt.filter((x) => x.type === 'mote').map((x) => `${x.r}:${x.hva}`), ['b:2 møter siste 12 md.', 'c:2 møter siste 12 md.']);
+  const plan = erfaringer({ ...d, prosjekter: [{ ...pr[0], status: 'planlagt' }] }, finnR);
+  lik('erfaring: planlagt oppdrag er ikke gjennomført arbeid', [plan.find((x) => x.prosjekt)!.type, erArbeid(plan.find((x) => x.prosjekt)!)], ['planlagt', false]);
+  lik('erfaring: kundeoppdrag skilles fra møter og salg', perArt(holdt.filter((x) => x.r === 'b')).map((x) => x.id), ['oppdrag', 'salg']);
+  const baresalg = finnKandidater({ ...d, radgivere: [r({ id: 'b', navn: 'Bo', fullt: 'Bo B' })] }, holdt.filter((x) => x.type === 'mote' || x.type === 'salg'), { kunde: kunder[0], tjenester: [], fag: [], sektor: '', ord: [], fra: 8, uker: 4 });
+  lik('møter og salg vises, men gir ikke teamforslag', [baresalg.length, foreslaTeam(baresalg, [], 3)], [1, []]);
+  const delvis = kapasitet(rg, uker, [...pr, { ...pr[0], id: 'p9', navn: 'Uten timer', team: [{ r: 'b', timer: 0 }, { r: 'a', timer: 10 }] }]);
+  lik('kapasitet: manglende timer gir ikke tilstrekkelig grunnlag', [tilstrekkelig(delvis[0]), tilstrekkelig(delvis[1]), samlet(delvis, 3)], [true, false, 10 / 37.5]);
+  const med = finnKandidater({ ...d, kapasitet: kapasitet(rg, uker, [{ ...pr[0], team: [{ r: 'b', timer: 10 }] }, { ...pr[0], id: 'p9', team: [{ r: 'b', timer: 0 }] }]) }, e, { kunde: undefined, tjenester: ['pr'], fag: [], sektor: '', ord: [], timer: 10, fra: 3, uker: 4 });
+  lik('ledig tid er usikker når timer mangler', (({ ledig, nokTid, usikker }) => [ledig, nokTid, usikker])(med.find((x) => x.r.id === 'b')!), [27.5, null, true]);
   lik('tjenester fra fag', [tjenesterFraFag(['Myndighetskontakt', 'Pressearbeid']), tjenesterFraFag(['Strategisk analyse', 'Prosjektledelse']), tjenesterFraFag(['Krisehåndtering', 'Helse og markedstilgang'])], [['public-affairs', 'pr'], [], ['access', 'krise']]);
   lik('periode', e.find((x) => x.r === 'a')!.periode, '2023–2025');
   const behov = { kunde: kunder[0], tjenester: ['pr', 'pa', 'krise'], fag: [], sektor: '' as const, ord: ['havbruk'], timer: 10, fra: 3, uker: 4 };
@@ -242,6 +254,7 @@ dreiebokTest().then(cvTest).then(nyhetTest).then(() => {
   lik('skilleark er ikke en case', tolkCase('WA Helse - Casebank', [['Bedre helse']]), null);
   lik('uferdige tall kopieres ikke', tilUtklipp(c).includes('XX'), false);
   const caser = [{ ...c, id: '1', kunde: 'v1', tjenester: ['krise'] }, { ...c, id: '2', tittel: 'B', sektor: 'pa' as const, kunde: 'v2', tjenester: ['pr'] }, { ...c, id: '3', tittel: 'C', sektor: undefined }];
+  lik('arkiverte caser foreslås ikke, og casene på tjenestene er med', alleCaser([{ ...caser[0], arkivert: true }, caser[1]], [{ id: 'pr', navn: 'PR', lenker: [{ id: 'l1', tittel: 'Skrevet case', url: '', type: 'case', tekst: 'T', kunde: 'v1' }, { id: 'l2', tittel: 'b', url: '', type: 'case' }, { id: 'l3', tittel: 'Plansje', url: 'x', type: 'presentasjon' }] }], () => 'Kunde').map((x) => [x.id, x.kundeNavn]), [['2', undefined], ['pr:l1', 'Kunde']]);
   lik('relevante caser', relevanteCaser(caser, { kunde: { id: 'v2', navn: 'x', bransje: 'Havbruk' }, bransjeFor: (id) => (id === 'v1' ? 'Havbruk' : 'Annet'), tjenester: ['krise'], navnFor: (x) => x }).map((x) => [x.c.id, x.grunner]), [['2', ['Samme kunde']], ['1', ['Samme bransje: Havbruk', 'krise']]]);
 }
 console.log(feil ? `${feil} feil` : 'Alle kontroller bestått'); process.exit(feil ? 1 : 0);

@@ -1,7 +1,7 @@
 // Åpner et opplastet dokument for den som er innlogget og har tilgang til stedet det er lagt inn.
 import { endelse, filadresse, FILTYPER, ID } from '@/lib/intern/fil';
 import { kanApne, lesFil, lesInfo } from '@/lib/intern/fillager';
-import { samletFor } from '@/lib/intern/data';
+import { samletFor, seKunde } from '@/lib/intern/data';
 import { lesIntern } from '@/lib/intern/lager';
 import { kanSeProsjekt } from '@/lib/tilgang/modell';
 import { tilgangsprofil } from '@/lib/tilgangServer';
@@ -14,8 +14,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   if (!ID.test(id)) return mangler;
   const p = await tilgangsprofil();
   const lager = await lesIntern(), url = `/api/intern/fil/${id}/${navn}`;
-  const kunder = Object.values(lager.tjenester).some((t) => t.lenker?.some((x) => x.url === url && x.kunde)) ? new Set((await samletFor(p)).virksomheter.map((v) => v.id)) : undefined;
-  if (!kanApne(lager, url, p.omrader, (x) => kanSeProsjekt(p, x), (k) => !!kunder?.has(k))) return mangler;
+  const kunder = Object.values(lager.tjenester).some((t) => t.lenker?.some((x) => x.url === url && x.kunde)) ? seKunde(p, (await samletFor(p)).virksomheter) : undefined;
+  if (!kanApne(lager, url, p.omrader, (x) => kanSeProsjekt(p, x), (k) => !!kunder?.(k))) return mangler;
   const info = await lesInfo(id);
   if (!info || !filadresse(id, info.navn).endsWith(`/${navn}`)) return mangler;
   const type = endelse(info.navn), vis = ['pdf', 'png', 'jpg', 'jpeg'].includes(type);

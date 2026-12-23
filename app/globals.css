@@ -3485,3 +3485,8 @@ a.kunde-flis { color: inherit; text-decoration: none; }
 .wi-forslag label > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .wi-forslag li:first-child { border-top: 0; }
 .wi-forslag label > input[type=checkbox] { flex: none; width: auto; min-height: 0; margin: 5px 0 0; padding: 0; }
+.wi-art + .wi-art { margin-top: var(--space-2); }
+.wi-art > small { display: block; opacity: .7; }
+.wi-uavklart { color: #7A5200; }
+.wi-liste + .wi-flere, * + .wi-flere--luft { margin-top: var(--space-4); }
+.wi-tilbake { margin-bottom: 0; }

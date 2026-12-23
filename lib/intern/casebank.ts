@@ -1,14 +1,21 @@
 // Leser casebanken (PowerPoint, ett lysbilde per case) og deler teksten i utfordring, tiltak, suksessfaktorer og resultater.
 // Teksten brukes ordrett. Tall som ikke er fylt ut («XX»), tas ikke med. Innholdet ligger bare i det private lageret.
-import type { InternSektor } from './typer';
+import type { InternSektor, Tjeneste } from './typer';
 
 export interface Case {
   id: string; tittel: string; sektor?: InternSektor; /** Virksomhetens id når den står i registeret */ kunde?: string; kundeNavn?: string;
   ingress?: string; utfordring?: string; tiltak: { navn: string; tekst: string }[]; nokler: string[]; resultater: { tall: string; tekst: string }[];
   /** Resultatene var ikke fylt ut i presentasjonen */
   mangler?: boolean; tjenester?: string[]; av?: string; dato?: string;
+  /** Utdatert. Vises bare i arkivet, og foreslås ikke. */
+  arkivert?: true; historikk?: { dato: string; av: string; hva: string; innlogget?: true }[];
+  /** Casebeskrivelse som er skrevet på en tjeneste. Vises samlet med casebanken, men endres på tjenesten. */
+  fraTjeneste?: { id: string; navn: string; url?: string };
 }
-export type NyCase = Omit<Case, 'id' | 'av' | 'dato'>;
+export type NyCase = Omit<Case, 'id' | 'av' | 'dato' | 'arkivert' | 'historikk' | 'fraTjeneste'>;
+/** Casebanken og casebeskrivelsene på tjenestene i én liste, uten de arkiverte */
+export const alleCaser = (caser: Case[], tjenester: Pick<Tjeneste, 'id' | 'navn' | 'lenker'>[], navn: (kunde: string) => string | undefined): Case[] => [...caser.filter((c) => !c.arkivert),
+  ...tjenester.flatMap((t) => t.lenker.filter((x) => x.type === 'case' && !caser.some((c) => c.tittel.toLowerCase() === x.tittel.toLowerCase())).map((x): Case => ({ id: `${t.id}:${x.id}`, tittel: x.tittel, kunde: x.kunde, kundeNavn: x.kunde && navn(x.kunde), ingress: x.tekst, tiltak: [], nokler: [], resultater: [], tjenester: [t.id], fraTjeneste: { id: t.id, navn: t.navn, url: x.url } })))];
 interface Zip { file(n: string): { async(t: 'string'): Promise<string> } | null }
 
 const tegn = (t: string) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#x([\da-f]+);/gi, (_, x) => String.fromCodePoint(parseInt(x, 16))).replace(/&#(\d+);/g, (_, x) => String.fromCodePoint(+x)).replace(/&amp;/g, '&');
