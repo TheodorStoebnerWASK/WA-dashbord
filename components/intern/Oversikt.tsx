@@ -4,7 +4,7 @@ import { useState, type CSSProperties } from 'react';
 import { Seksjon, Segment } from '../felles';
 import { Metode } from '../Metode';
 import { INTERN_SEKTORER, type InternSektor } from '@/lib/intern/typer';
-import { motestatistikk, PERIODER, periodeFra, type Periode } from '@/lib/intern/moter';
+import { finnNavn, motestatistikk, PERIODER, periodeFra, type Periode } from '@/lib/intern/moter';
 import { plussDager } from '@/lib/intern/kapasitet';
 import { BekreftMote, VLogo } from './Kunder';
 import { datoKort, finnR, moterI, Person, til, Tomt, useIntern } from './felles';
@@ -36,15 +36,14 @@ function Fagdashbord() {
 const entall = (n: number, en: string, flere: string) => `${n} ${n === 1 ? en : flere}`;
 export function Oversikt() {
   const { d } = useIntern();
-  const [periode, setPeriode] = useState<Periode>('maned');
+  const [periode, setPeriode] = useState<Periode>('ar12');
   const [naar, setNaar] = useState<'kommende' | 'avholdt'>('kommende');
   const dato = new Date(d.idag + 'T12:00').toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  const s = motestatistikk(d.virksomheter, (n) => finnR(d.radgivere, n)?.id, periodeFra(periode, d.idag), d.idag);
-  const rader = d.radgivere.map((r) => ({ r, ...(s.per[r.id] || { booket: 0, avholdt: 0 }) })).sort((a, b) => b.booket - a.booket || b.avholdt - a.avholdt || a.r.fullt.localeCompare(b.r.fullt, 'nb'));
+  const s = motestatistikk(d.virksomheter, (n) => finnNavn((x) => finnR(d.radgivere, x), n)?.id, periodeFra(periode, d.idag), d.idag);
+  const rader = d.radgivere.map((r) => ({ r, ...(s.per[r.id] || { booket: 0, avholdt: 0, deltatt: 0 }) })).sort((a, b) => b.booket - a.booket || b.avholdt - a.avholdt || b.deltatt - a.deltatt || a.r.fullt.localeCompare(b.r.fullt, 'nb'));
   const halv = Math.ceil(rader.length / 2);
   const kunder = d.virksomheter.filter((v) => v.status === 'kunde').length;
   const moter = (naar === 'kommende' ? moterI(d, d.idag, '9999-12-31') : moterI(d, plussDager(d.idag, -370), plussDager(d.idag, -1)).filter((x) => x.m.id && x.m.gjennomfort !== false).reverse()).slice(0, 5);
-  const mangler = [s.utenDato && `${entall(s.utenDato, 'møte', 'møter')} uten bookingdato`, s.utenBooker && `${entall(s.utenBooker, 'møte', 'møter')} uten registrert booker`].filter(Boolean).join(', ');
   return (
     <div className="wi-forside">
       <div className="wi-identitet"><div><h1>WA Intern</h1><p>{dato[0].toUpperCase() + dato.slice(1)}</p></div></div>
@@ -52,15 +51,15 @@ export function Oversikt() {
       <section className="wi-byra" aria-label="Byråoversikt">
         <a href={til('kunder', 'register', 'kunde')}><b>{kunder}</b><span>{kunder === 1 ? 'aktiv kunde' : 'aktive kunder'}</span></a>
         <a href={til('kunder', 'moter')}><b>{s.booket}</b><span>{s.booket === 1 ? 'booket møte' : 'bookede møter'}</span></a>
-        <a href={til('kunder', 'moter', 'avholdt')}><b>{s.avholdt}</b><span>{s.avholdt === 1 ? 'avholdt møte' : 'avholdte møter'}{s.ubekreftet > 0 && <small>{s.ubekreftet} venter på bekreftelse</small>}</span></a>
+        <a href={til('kunder', 'moter', 'avholdt')}><b>{s.avholdt}</b><span>{s.avholdt === 1 ? 'avholdt møte' : 'avholdte møter'}{s.ubekreftet > 0 && <small>{s.ubekreftet} ikke bekreftet</small>}</span></a>
         <Segment etikett="Periode for møtestatistikken" verdi={periode} sett={setPeriode} valg={PERIODER} />
       </section>
       <div className="rutenett-2">
         <Seksjon tittel="Møtestatistikk" hoyre={<span className="dempet">{PERIODER.find((p) => p.id === periode)!.navn}</span>}>
           <div className="wi-motetall">{[rader.slice(0, halv), rader.slice(halv)].map((l, i) => l.length > 0 && (
-            <table key={i}><thead><tr><th scope="col">Rådgiver</th><th scope="col">Booket</th><th scope="col">Avholdt</th></tr></thead>
-              <tbody>{l.map(({ r, booket, avholdt }) => <tr key={r.id}><th scope="row"><a href={til('kapasitet', 'radgivere', r.id)}><Person t={r.id} str={28} /></a></th><td>{booket}</td><td>{avholdt}</td></tr>)}</tbody></table>))}</div>
-          {mangler && <p className="dempet liten-tekst wi-mangler">Ikke fordelt: {mangler}.</p>}
+            <table key={i}><thead><tr><th scope="col">Rådgiver</th><th scope="col">Booket</th><th scope="col">Avholdt</th><th scope="col">Deltatt</th></tr></thead>
+              <tbody>{l.map(({ r, booket, avholdt, deltatt }) => <tr key={r.id}><th scope="row"><a href={til('kapasitet', 'radgivere', r.id)}><Person t={r.id} str={28} /></a></th><td>{booket}</td><td>{avholdt}</td><td>{deltatt}</td></tr>)}</tbody></table>))}</div>
+          {s.utenBooker > 0 && <p className="dempet liten-tekst wi-mangler">{entall(s.utenBooker, 'møte', 'møter')} uten registrert booker er ikke fordelt.</p>}
         </Seksjon>
         <Seksjon tittel="Møter" hoyre={<span className="seksjon-handlinger"><Segment etikett="Tidspunkt" verdi={naar} sett={setNaar} valg={[{ id: 'kommende', navn: 'Kommende' }, { id: 'avholdt', navn: 'Avholdte' }]} /><a href={til('kunder', 'moter', ...(naar === 'avholdt' ? ['avholdt'] : []))}>Alle møter</a></span>}>
           {moter.length ? <ul className="wi-moteliste">{moter.map(({ v, m }) => (
@@ -74,8 +73,8 @@ export function Oversikt() {
       </div>
       <Metode tittel="Om tallene">
         <p>Tallene hentes fra kunderegistrene i fagområdene du er logget inn på. En virksomhet telles én gang, også når den står i flere fagområder. Det samme gjelder møter med samme virksomhet på samme dag, når klokkeslettene ikke er ulike.</p>
-        <p>Bookede møter følger datoen møtet ble booket. Er den ikke ført, brukes datoen møtet ble registrert, hvis det skjedde før eller på møtedagen. Avholdte møter følger møtedatoen, og telles når de er bekreftet gjennomført eller registrert i etterkant.</p>
-        <p>Begge tallene regnes på den som er registrert som møtebooker. Kundeansvarlig brukes ikke som erstatning. Møter registrert før 8. desember 2026, og møter fra slutten av desember der bookeren ikke er bekreftet, står som uten registrert booker. Rediger møtet for å fylle ut opplysningene.</p>
+        <p>Bookede møter følger datoen møtet ble booket. Er den ikke ført, brukes datoen møtet ble registrert. For møter registrert i etterkant brukes møtedatoen. Avholdte møter er møter der datoen er passert, bortsett fra dem som er merket som ikke gjennomført.</p>
+        <p>Booket og avholdt telles på den som booket møtet. For eldre møter er det den som står som ansvarlig for møtet, slik fagdashbordene også teller. Deltatt er avholdte møter personen var med på, også når andre booket. Står det ingen deltakere på møtet, regnes den som booket, som deltaker. Rediger møtet for å rette opplysningene.</p>
       </Metode>
     </div>
   );

@@ -121,7 +121,8 @@ fagområder artiklene gjelder. `/api/intern/nyheter` og søket leser bare delene
 
 Bildene på fagkortene ligger i `public/omrade/<id>.jpg` (960 × 600). Bruk bare bilder vi har rett til å bruke.
 Møtestatistikken beregnes i `lib/intern/moter.ts`. Hvert møte har egne felt for hvem som booket (`booketAv`), når (`booketDato`) og om det er gjennomført (`gjennomfort`).
-Møtet telles én gang, på den som booket. Kundeansvarlig brukes aldri som erstatning, og en passert dato er ikke nok til å telle som avholdt.
+Møtet telles én gang, på den som booket. For møter uten `booketAv` brukes feltet «ansvarlig» på møtet, som i fagdashbordene. Kundeansvarlig brukes aldri.
+Et møte er avholdt når datoen er passert, med mindre det er merket som ikke gjennomført. «Deltatt» teller avholdte møter per deltaker.
 «Neste steg» i Mine oppgaver lagres på salgsmuligheten, eller på virksomheten når oppgaven ikke gjelder et salg. Oppgavene ligger på
 rådgiverprofilen. Oppdateringer om kundene ligger under Kunder og hentes med `/api/intern/forslag?del=kunder`. De er regelbaserte.
 

@@ -1,6 +1,7 @@
 'use client';
 // Kunder og salg på tvers av fagområdene. Endringer lagres i kunderegisteret til fagområdet virksomheten hører til.
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { finnNavn, navn } from '@/lib/intern/moter';
 import { Seksjon, Segment } from '../felles';
 import { Metode } from '../Metode';
 import { mittNavn } from '../plattform/meg';
@@ -96,8 +97,8 @@ const Omrader = ({ v }: { v: Virksomhet }) => <span className="wi-merker">{[...n
 
 /** Deltakerne er fritekst med komma eller «og» mellom navnene. Uten registrerte deltakere brukes den som booket, ellers kundeansvarlig. */
 const deltar = (d: InternSvar, { v, m }: { v: Virksomhet; m: { deltakere?: string; ansvarlig?: string } }, id: string) => {
-  const navn = (m.deltakere || '').split(/,|\bog\b|&|\//).map((x) => x.trim()).filter(Boolean);
-  return (navn.length ? navn : m.ansvarlig ? [m.ansvarlig] : v.ansvarlige).some((x) => finnR(d.radgivere, x)?.id === id);
+  const med = navn(m.deltakere);
+  return (med.length ? med : m.ansvarlig ? [m.ansvarlig] : v.ansvarlige).some((x) => finnNavn((y) => finnR(d.radgivere, y), x)?.id === id);
 };
 function Moter({ start }: { start: string }) {
   const { d } = useIntern();
@@ -106,7 +107,7 @@ function Moter({ start }: { start: string }) {
   const [mine, setMine] = useState(start === 'mine');
   const [naar, setNaar] = useState<'kommende' | 'avholdt'>(start === 'avholdt' ? 'avholdt' : 'kommende');
   const [rediger, setRediger] = useState<{ v: Virksomhet; m: InternMote } | null>(null);
-  const alle = (naar === 'kommende' ? moterI(d, d.idag, '9999-12-31') : moterI(d, plussDager(d.idag, -120), plussDager(d.idag, -1)).reverse()).filter((x) => f.passerOmrade(x.v));
+  const alle = (naar === 'kommende' ? moterI(d, d.idag, '9999-12-31') : moterI(d, plussDager(d.idag, -365), plussDager(d.idag, -1)).reverse()).filter((x) => f.passerOmrade(x.v));
   const liste = alle.filter((x) => (!mine || (meg && deltar(d, x, meg.id))) && (!f.ansvarlig || deltar(d, x, f.ansvarlig)));
   return (
     <>
@@ -116,7 +117,7 @@ function Moter({ start }: { start: string }) {
         {f.omradeUi}{!mine && <label className="wi-filter"><span>Deltaker</span><PersonValg verdi={f.ansvarlig} sett={f.settAnsvarlig} tom="Alle" /></label>}
       </div>
       {mine && !meg ? <Tomt>Velg navnet ditt i brukermenyen øverst til høyre for å se møtene dine.</Tomt> : liste.length ? <>
-        <p className="dempet liten-tekst" role="status">{liste.length} {liste.length === 1 ? 'møte' : 'møter'}{naar === 'avholdt' && ' de siste 120 dagene'}</p>
+        <p className="dempet liten-tekst" role="status">{liste.length} {liste.length === 1 ? 'møte' : 'møter'}{naar === 'avholdt' && ' de siste tolv månedene'}</p>
         <div className="tabell-rull"><table className="pa-tabell klikkbar wi-tabell">
           <thead><tr><th>Dato</th><th>Virksomhet</th><th className="k-bred">Fagområde</th><th>Tema</th><th className="k-bred">Fra WA</th><th className="k-bred">Fra virksomheten</th><th className="k-bred">Sted</th><th></th></tr></thead>
           <tbody>{liste.map(({ v, m }, i) => (
@@ -127,9 +128,9 @@ function Moter({ start }: { start: string }) {
               <td className="bryt">{m.id || naar === 'kommende' ? m.tema : 'Avtalt møte som ikke er registrert som avholdt'}{naar === 'avholdt' && m.id && m.gjennomfort !== true && <span className="wi-linje">{m.gjennomfort === false ? <span className="dempet liten-tekst">Ble ikke gjennomført</span> : <BekreftMote v={v} m={m} />}</span>}</td>
               <td className="k-bred bryt">{m.deltakere || (m.ansvarlig ? <Person t={m.ansvarlig} /> : '')}</td><td className="k-bred bryt">{m.eksterne}</td><td className="k-bred">{m.sted}</td>
               <td>{m.id && m.sektor && <button className="lenkeknapp" aria-label={`Rediger møtet med ${v.navn}`} onClick={(e) => { e.stopPropagation(); setRediger({ v, m: m as InternMote }); }}>Rediger</button>}</td>
-            </tr>))}</tbody></table></div></> : <Tomt>{naar === 'kommende' ? 'Ingen kommende møter' : 'Ingen avholdte møter de siste 120 dagene'}{mine ? ' med deg som deltaker.' : '.'}</Tomt>}
+            </tr>))}</tbody></table></div></> : <Tomt>{naar === 'kommende' ? 'Ingen kommende møter' : 'Ingen avholdte møter de siste tolv månedene'}{mine ? ' med deg som deltaker.' : '.'}</Tomt>}
       {rediger && <MotePanel v={rediger.v} mote={rediger.m} lukk={() => setRediger(null)} />}
-      <Metode><p>Mine møter er møter du står som deltaker på. Står det ingen deltakere på møtet, brukes den som booket, ellers den som er ansvarlig for virksomheten. Møter teller som avholdt i møtestatistikken når de er bekreftet gjennomført. Eldre møter ligger i virksomhetens historikk.</p></Metode>
+      <Metode><p>Mine møter er møter du står som deltaker på. Står det ingen deltakere på møtet, brukes den som booket, ellers den som er ansvarlig for virksomheten. Møter teller som avholdt når datoen er passert, bortsett fra dem som er merket som ikke gjennomført. Eldre møter ligger i virksomhetens historikk.</p></Metode>
     </>
   );
 }
@@ -382,11 +383,11 @@ function MotePanel({ v, mote, lukk }: { v: Virksomhet; mote?: InternMote | null;
   const [booketDato, setBooketDato] = useState(mote ? mote.booketDato || '' : d.idag);
   const [holdt, setHoldt] = useState(mote ? (mote.gjennomfort === undefined ? '' : mote.gjennomfort ? 'ja' : 'nei') : 'ja');
   // Navn som ikke finnes i teamet, beholdes slik de er skrevet
-  const [med, setMed] = useState<string[]>(() => (mote ? (mote.deltakere || '').split(/,|\bog\b|&|\//).map((x) => x.trim()).filter(Boolean).map((x) => finnR(d.radgivere, x)?.navn || x) : meg ? [meg.navn] : []));
+  const [med, setMed] = useState<string[]>(() => (mote ? navn(mote.deltakere).map((x) => finnNavn((y) => finnR(d.radgivere, y), x)?.navn || x) : meg ? [meg.navn] : []));
   const passert = m.dato <= d.idag, booket = booketDato && booketDato <= m.dato ? booketDato : '';
   return (
     <Panel tittel={`Møte med ${v.navn}`} lukk={lukk}>
-      <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'kunde', id: v.id, fra: s, nokkel: mote?.nokkel, mote: { ...m, id: mote?.id, tema: m.tema || 'Møte', ansvarlig: booketAv || mote?.ansvarlig, booketAv, booketDato: booket, gjennomfort: passert ? JA_NEI[holdt] : null, deltakere: [...new Set(med)].join(', ') } })).ok) lukk(); }}>
+      <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'kunde', id: v.id, fra: s, nokkel: mote?.nokkel, mote: { ...m, id: mote?.id, tema: m.tema || 'Møte', ansvarlig: booketAv || (mote?.booketAv ? undefined : mote?.ansvarlig), booketAv, booketDato: booket, gjennomfort: passert ? JA_NEI[holdt] : null, deltakere: [...new Set(med)].join(', ') } })).ok) lukk(); }}>
         <div className="wi-skjema">
           <Felt etikett="Dato"><input type="date" required value={m.dato} onChange={(e) => setM({ ...m, dato: e.target.value })} /></Felt>
           <Felt etikett="Klokkeslett"><input type="time" value={m.tid} onChange={(e) => setM({ ...m, tid: e.target.value })} /></Felt>
