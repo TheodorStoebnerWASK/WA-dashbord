@@ -15,7 +15,7 @@ import { Relevante } from './Casebank';
 import { Salgsoversikt } from './Salgsoversikt';
 import { plussDager } from '@/lib/intern/kapasitet';
 import { ALLE_OMRADER, finnVirksomhet, hoererTil, kundeansvarlige, PROSJEKT_FARGE, PROSJEKT_STATUS, sektorInfo, type InternMote, type InternSektor, type InternSvar, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';
-import { datoKort, Dekning, FlereFiltre, Kontakt, Felt, finnR, ga, Handling, kr, Merke, moterI, muligheterFor, nesteFor, oppgaveFor, type Salgslinje, Panel, Person, PersonValg, PIPELINE, SektorMerke, STATUS_FARGE, STATUS_NAVN, til, Tomt, useIntern, useMeg, lenkeI, hvem } from './felles';
+import { datoKort, Dekning, FlereFiltre, Kontakt, Felt, finnR, ga, Handling, kr, Merke, moterI, muligheterFor, nesteFor, oppgaveFor, type Salgslinje, Panel, Person, PersonValg, PIPELINE, SektorMerke, STATUS_FARGE, STATUS_NAVN, til, Tomt, useIntern, useMeg, lenkeI, hvem, dobleTilbud } from './felles';
 
 export const VLogo = ({ v, str = 28 }: { v: { navn: string; logo?: string }; str?: number }) => <Logo s={v as unknown as Selskap} str={str} />;
 export const FASER: PitchFase[] = [...PIPELINE, 'vent', 'ikke-na'];
@@ -238,6 +238,9 @@ function Profil({ id }: { id: string }) {
   if (!v) return /^\d{9}$/.test(id) ? <MarkedProfil orgnr={id} /> : <Tomt>Fant ikke virksomheten i fagområdene du er logget inn på. <a href={til('kunder')}>Til kundene</a></Tomt>;
   const prosjekter = d.prosjekter.filter((p) => hoererTil(v, p.kunde));
   const o = oppgaveFor(v, d.idag), neste = nesteFor(d, v), muligheter = muligheterFor(d, v);
+  const doble = dobleTilbud(d).find((y) => y.v === v);
+  // Opprinnelsen vises når fagområdene har registrert forskjellige opplysninger
+  const ulike = ([['kundestatus', (y: Virksomhet['deler'][number]) => y.status && STATUS_NAVN[y.status]], ['ansvarlig', (y) => y.ansvarlig]] as [string, (y: Virksomhet['deler'][number]) => string | undefined][]).flatMap(([n, les]) => { const l = v.deler.filter(les); return new Set(l.map(les)).size > 1 ? [[n, l.map((y) => `${les(y)} i ${sektorInfo(y.sektor)!.navn}`).join(', ')]] : []; });
   const arendal = (d.arendalsuka?.tider || []).filter((t) => !['Ledig', 'Ikke til salgs'].includes(t.status) && hoererTil(v, t.virksomhet));
   const fakta = (navn: string, verdi: ReactNode, tom: string, endre?: () => void, handling = 'Endre') => <div><span className="eyebrow">{navn}</span>{verdi || <span className="dempet">{tom}</span>}{endre && <button className="lenkeknapp" aria-label={`${handling} ${navn.toLowerCase()}`} onClick={endre}>{handling}</button>}</div>;
   const moter = slaSammen(x?.moter || v.moter);
@@ -251,6 +254,8 @@ function Profil({ id }: { id: string }) {
       <div className="wi-hode"><div className="wi-profilhode"><VLogo v={v} str={56} /><div><h1>{v.navn}</h1><p className="wi-merker"><Kundestatus s={v.status} />{v.deler.map((y) => <SektorMerke key={y.sektor + y.nokkel} s={y.sektor} />)}{(v.bransje || v.orgnr) && <span className="dempet liten-tekst">{[v.bransje, v.orgnr && `Org.nr. ${v.orgnr}`].filter(Boolean).join(' · ')}</span>}</p></div></div>
         <div className="seksjon-handlinger"><button className="knapp" onClick={() => setRediger('salg')}>Oppdater salg</button><button className="knapp knapp--sekundar" onClick={() => setRediger('mote')}>Nytt møte</button></div></div>
       {o && <p className="merknad">{o.tekst}</p>}
+      {doble && <p className="merknad">Tilbudet står både på virksomheten og på {doble.m.map((y) => `«${y.navn}»`).join(' og ')}. Salgsmuligheten er styrende. <button className="lenkeknapp" onClick={() => setRediger('tilbud')}>Avklar tilbudet</button></p>}
+      {ulike.length > 0 && <p className="dempet liten-tekst">Fagområdene har ulik {ulike.map(([n]) => n).join(' og ')}: {ulike.map(([, l]) => l).join('. ')}.</p>}
       <div className="stats kompakt wi-fakta">
         {fakta('Kundeansvarlig', kundeansvarlige(v).length > 0 && <span className="wi-merker">{kundeansvarlige(v).map((a) => <Person key={a} t={a} lenke />)}</span>, 'Ingen', () => setRediger('salg'))}
         {fakta('Kontaktperson', v.kontakt && <Kontakt v={v} />, 'Ingen registrert', () => setRediger('kontakt'), 'Legg til')}
@@ -343,8 +348,9 @@ function MarkedProfil({ orgnr }: { orgnr: string }) {
 }
 
 function SalgPanel({ v, lukk }: { v: Virksomhet; lukk: () => void }) {
-  const { lagre } = useIntern();
-  const [gjelder, setGjelder] = useState<string>(v.deler.length === 1 ? v.deler[0].sektor : 'alle');
+  const { d, lagre } = useIntern();
+  const meg = finnR(d.radgivere, useMeg())?.id;
+  const [gjelder, setGjelder] = useState<string>((v.deler.find((x) => meg && finnR(d.radgivere, x.ansvarlig)?.id === meg) || v.deler[0]).sektor);
   const fra = (g: string): SF => { const l = v.deler.filter((x) => g === 'alle' || x.sektor === g); const lik = (n: 'status' | 'fase' | 'ansvarlig' | 'nesteSteg' | 'nesteDato') => (l.every((x) => x[n] === l[0][n]) ? l[0][n] || '' : ''); return { status: lik('status'), fase: lik('fase'), ansvarlig: lik('ansvarlig'), nesteSteg: lik('nesteSteg'), nesteDato: lik('nesteDato') }; };
   const [start, setStart] = useState(() => fra(gjelder));
   const [felt, setFelt] = useState(start);
@@ -353,8 +359,8 @@ function SalgPanel({ v, lukk }: { v: Virksomhet; lukk: () => void }) {
   const ulikt = gjelder === 'alle' && v.deler.some((x) => x.status !== v.deler[0].status || x.fase !== v.deler[0].fase || x.ansvarlig !== v.deler[0].ansvarlig);
   return (
     <Panel tittel={`Oppdater ${v.navn}`} lukk={lukk}>
-      <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'kunde', id: v.id, sektorer: gjelder === 'alle' ? undefined : [gjelder], felt: endret })).ok) lukk(); }}>
-        {v.deler.length > 1 && <div><Segment etikett="Gjelder" verdi={gjelder} sett={bytt} valg={[{ id: 'alle', navn: 'Alle områdene' }, ...v.deler.map((x) => ({ id: x.sektor as string, navn: sektorInfo(x.sektor)!.kort }))]} />{ulikt && <p className="dempet liten-tekst">Fagområdene har ulike verdier. Bare feltene du endrer, lagres.</p>}</div>}
+      <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'kunde', id: v.id, sektorer: gjelder === 'alle' ? v.deler.map((x) => x.sektor) : [gjelder], felt: endret })).ok) lukk(); }}>
+        {v.deler.length > 1 && <div><Segment etikett="Gjelder" verdi={gjelder} sett={bytt} valg={[...[...new Set(v.deler.map((x) => x.sektor))].map((x) => ({ id: x as string, navn: sektorInfo(x)!.kort })), { id: 'alle', navn: 'Alle områdene' }]} />{gjelder === 'alle' && <p className="merknad">Feltene du endrer, erstatter det som står i {v.deler.map((x) => sektorInfo(x.sektor)!.navn).join(' og ')}.{ulikt && ' Tomme felt har ulike verdier i fagområdene.'}</p>}</div>}
         <SalgFelt felt={felt} sett={(x) => setFelt({ ...felt, ...x })} />
         <Handling sperret={!Object.keys(endret).length} />
       </form>
@@ -481,14 +487,20 @@ function KontaktPanel({ v, kontakt, lukk }: { v: Virksomhet; kontakt?: (KundeKon
     </Panel>
   );
 }
+/** Tilbudet føres på salgsmuligheten når det finnes en, ellers på virksomheten. */
 export function TilbudPanel({ v, lukk }: { v: Virksomhet; lukk: () => void }) {
-  const { lagre } = useIntern();
-  const [verdi, setVerdi] = useState(v.tilbudsverdi != null ? String(v.tilbudsverdi) : '');
-  const [frist, setFrist] = useState(v.tilbudsfrist || '');
+  const { d, lagre } = useIntern();
+  const apne = muligheterFor(d, v).filter((m) => m.status === 'apen'), paa = v.tilbudsverdi != null || !!v.tilbudsfrist;
+  const [hvor, setHvor] = useState((apne.find((m) => m.fase === 'tilbud' || m.verdi != null) || (paa ? undefined : apne[0]))?.id || '');
+  const m = apne.find((x) => x.id === hvor), fra = (x?: Salgsmulighet) => ({ verdi: String((x ? x.verdi : v.tilbudsverdi) ?? ''), frist: (x ? x.frist : v.tilbudsfrist) || '' });
+  const [f, setF] = useState(() => fra(m)), [flytt, setFlytt] = useState(false);
+  const tilbud = [v.tilbudsverdi != null ? kr(v.tilbudsverdi) : 'uten verdi', v.tilbudsfrist && `frist ${datoKort(v.tilbudsfrist)}`].filter(Boolean).join(', ');
   return (
     <Panel tittel={`Tilbud til ${v.navn}`} lukk={lukk}>
-      <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'tillegg', id: v.id, tilbudsverdi: verdi.replace(/\s/g, ''), tilbudsfrist: frist })).ok) lukk(); }}>
-        <div className="wi-skjema"><Felt etikett="Verdi i kroner, uten mva."><input inputMode="numeric" pattern="[0-9 \u00a0]*" value={verdi} onChange={(e) => setVerdi(e.target.value)} /></Felt><Felt etikett="Tilbudsfrist"><input type="date" value={frist} onChange={(e) => setFrist(e.target.value)} /></Felt></div>
+      <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); const verdi = f.verdi.replace(/\s/g, ''); if ((await lagre(m ? { type: 'mulighet', flyttTilbud: flytt, mulighet: { id: m.id, virksomhet: v.id, verdi, frist: f.frist } } : { type: 'tillegg', id: v.id, tilbudsverdi: verdi, tilbudsfrist: f.frist })).ok) lukk(); }}>
+        {apne.length > 0 && <Felt etikett="Gjelder" bred><select value={hvor} onChange={(e) => { setHvor(e.target.value); setF(fra(apne.find((x) => x.id === e.target.value))); }}>{apne.map((x) => <option key={x.id} value={x.id}>{x.navn}</option>)}<option value="">Virksomheten, uten salgsmulighet</option></select></Felt>}
+        <div className="wi-skjema"><Felt etikett="Verdi i kroner, uten mva."><input inputMode="numeric" pattern="[0-9 \u00a0]*" value={f.verdi} onChange={(e) => setF({ ...f, verdi: e.target.value })} /></Felt><Felt etikett="Tilbudsfrist"><input type="date" value={f.frist} onChange={(e) => setF({ ...f, frist: e.target.value })} /></Felt></div>
+        {m && paa && <label className="bryter"><input type="checkbox" checked={flytt} onChange={(e) => setFlytt(e.target.checked)} /> Det er samme tilbud som står på virksomheten ({tilbud}). Fjern det der.</label>}
         <Handling />
       </form>
     </Panel>

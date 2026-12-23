@@ -9,6 +9,7 @@ import { niva, NIVA_NAVN, plussDager } from '@/lib/intern/kapasitet';
 import { hoererTil, INTERN_SEKTORER, sektorInfo, type InternMote, type InternSektor, type Salgsmulighet, type InternSvar, type Radgiver, type Virksomhet } from '@/lib/intern/typer';
 import { motestatus, slaSammen } from '@/lib/intern/moter';
 import { oppgave } from '../visninger/ks/felles';
+import type { Forslagsrad } from '@/lib/intern/arendalsuka';
 import { mittNavn, useValgtNavn } from '../plattform/meg';
 
 export { mittNavn, settMittNavn, useValgtNavn } from '../plattform/meg';
@@ -18,7 +19,7 @@ export function useMeg() {
   const valgt = useValgtNavn();
   return bruker?.navn || valgt;
 }
-export type Lagre = (b: Record<string, unknown>) => Promise<{ ok: boolean; id?: string; fantes?: boolean; mulighet?: string }>;
+export type Lagre = (b: Record<string, unknown>) => Promise<{ ok: boolean; id?: string; fantes?: boolean; mulighet?: string; forslag?: { endringer: Forslagsrad[]; beholdes: number } | null }>;
 interface Ctx { d: InternSvar; lagre: Lagre; feil: string; settFeil: (t: string) => void; lagrer: boolean }
 const InternCtx = createContext<Ctx | null>(null);
 export const useIntern = () => useContext(InternCtx)!;
@@ -49,7 +50,7 @@ export function InternProvider({ topp, children }: { topp: (d: InternSvar | null
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { settFeil(j.feil || `Kunne ikke lagre (feil ${r.status}).`); return { ok: false }; }
       settFeil(''); setD(j.data);
-      return { ok: true, id: j.id, fantes: j.fantes, mulighet: j.mulighet };
+      return { ok: true, id: j.id, fantes: j.fantes, mulighet: j.mulighet, forslag: j.forslag };
     } catch { settFeil('Fikk ikke kontakt med serveren. Sjekk nettet og prøv igjen.'); return { ok: false }; }
     finally { setLagrer(false); }
   }, []);
@@ -174,15 +175,20 @@ export function Soyle({ andel, etikett }: { andel: number | null; etikett?: stri
 export interface Salgslinje { id: string; v: Virksomhet; m?: Salgsmulighet; tittel: string; fase?: PitchFase; ansvarlig?: string; verdi?: number; frist?: string; nesteSteg?: string; nesteDato?: string; omrader: InternSektor[] }
 export const muligheterFor = (d: InternSvar, v: Virksomhet) => d.muligheter.filter((m) => hoererTil(v, m.virksomhet));
 /** Salgsprosess, tilbud og frister bygger på de samme linjene, så et tilbud aldri telles to ganger. */
+const harTilbud = (m: Salgsmulighet) => m.fase === 'tilbud' || m.verdi != null || !!m.frist;
 export function salgslinjer(d: InternSvar): Salgslinje[] {
   return d.virksomheter.flatMap((v) => {
     const apne = muligheterFor(d, v).filter((m) => m.status === 'apen');
     const linjer: Salgslinje[] = apne.map((m) => ({ id: m.id, v, m, tittel: m.navn, fase: m.fase, ansvarlig: m.ansvarlig, verdi: m.verdi, frist: m.frist, nesteSteg: m.nesteSteg, nesteDato: m.nesteDato, omrader: [m.sektor] }));
-    if (!apne.length || v.tilbudsverdi != null || v.tilbudsfrist) linjer.push({ id: v.id, v, tittel: v.navn, fase: v.fase, ansvarlig: v.ansvarlige[0], verdi: v.tilbudsverdi, frist: v.tilbudsfrist, nesteSteg: v.nesteSteg, nesteDato: v.nesteDato, omrader: [...new Set(v.deler.map((x) => x.sektor))] });
+    // Salgsmuligheten er styrende: står tilbudet begge steder, telles det bare der
+    if (!apne.length || ((v.tilbudsverdi != null || v.tilbudsfrist) && !apne.some(harTilbud))) linjer.push({ id: v.id, v, tittel: v.navn, fase: v.fase, ansvarlig: v.ansvarlige[0], verdi: v.tilbudsverdi, frist: v.tilbudsfrist, nesteSteg: v.nesteSteg, nesteDato: v.nesteDato, omrader: [...new Set(v.deler.map((x) => x.sektor))] });
     return linjer;
   });
 }
 export const apneTilbud = (d: InternSvar) => salgslinjer(d).filter((l) => l.fase === 'tilbud' || (l.frist && l.frist >= d.idag));
+
+/** Tilbud som står både på virksomheten og på en åpen salgsmulighet */
+export const dobleTilbud = (d: InternSvar) => d.virksomheter.flatMap((v) => { const m = v.tilbudsverdi != null || v.tilbudsfrist ? muligheterFor(d, v).filter((x) => x.status === 'apen' && harTilbud(x)) : []; return m.length ? [{ v, m }] : []; });
 
 /** Neste steg for virksomheten: det som skal skje først, enten det står på virksomheten eller på en åpen salgsmulighet. */
 export function nesteFor(d: InternSvar, v: Virksomhet): { steg?: string; dato?: string; m?: Salgsmulighet } | undefined {

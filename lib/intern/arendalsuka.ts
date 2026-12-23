@@ -70,6 +70,66 @@ export function beholdKoblinger(ny: Dreiebok, gammel?: Dreiebok) {
   return ny;
 }
 
+// ---------- Ny innhenting: foreslåtte endringer ----------
+/** «ny» er en rad som ikke finnes fra før, «fyll» et tomt felt, «endre» et felt som er registrert med en annen verdi. */
+export interface Forslagsrad { id: string; liste: DListe | 'om'; type: 'ny' | 'fyll' | 'endre'; navn: string; rad?: string; felt?: string; fra?: string; til: string; verdi: unknown; merknad?: string }
+const FELTNAVN: Record<string, string> = { slutt: 'Slutt', hvem: 'Hvem', ansvarlig: 'Ansvarlig', pakke: 'Pakke', status: 'Status', pris: 'Pris', lenke: 'Lenke', notat: 'Notat', tema: 'Tema', nesteSteg: 'Neste steg', type: 'Type', beskrivelse: 'Beskrivelse', dato: 'Fakturadato', belop: 'Beløp', antall: 'Antall', dager: 'Dager', netter: 'Netter', tittel: 'Tittel', avreise: 'Avreise', rom: 'Rom' };
+const SALGSFELT = ['ansvarlig', 'status', 'nesteSteg'];
+const likt = (t?: string) => (t || '').toLowerCase().replace(/\b(as|asa)\b/g, '').replace(/[^\p{L}\d]/gu, '');
+const tekstAv = (felt: string, v: unknown): string => (Array.isArray(v) ? v.map((x, i) => (felt === 'dager' ? x && `${DAGER[i]}: ${x}` : x)).filter(Boolean).join(', ') : typeof v === 'number' ? v.toLocaleString('nb-NO') : typeof v === 'string' ? v : '');
+/** Hva radene heter i listen over endringer */
+const radnavn = (l: DListe, r: any): string => (l === 'tider' ? `Kl. ${r.start.replace(':', '.')}${r.hvem ? `, ${r.hvem}` : ''}` : r.hvem && (l === 'muligheter' || l === 'overnatting') ? r.hvem : [r.hva, r.hvem].filter(Boolean).join(', '));
+/** Sammenligner filen med dreieboken. Rader og felt som mangler i filen, står urørt og telles bare opp. */
+export function foreslaEndringer(gammel: Dreiebok, ny: Dreiebok, laast: (r: Kobling) => boolean = () => false): { endringer: Forslagsrad[]; beholdes: number } {
+  const endringer: Forslagsrad[] = [];
+  let beholdes = 0;
+  const felter = (liste: DListe | 'om', g: any, n: any, navn: string, hopp: string[]) => {
+    for (const felt of Object.keys(n)) {
+      if (!FELTNAVN[felt] || hopp.includes(felt)) continue;
+      const vis = (v: unknown) => (liste === 'tider' && felt === 'status' ? TID_VALG.find(([x]) => x === v)?.[1] || tekstAv(felt, v) : liste === 'tider' && felt === 'slutt' ? tekstAv(felt, v).replace(':', '.') : tekstAv(felt, v)), til = vis(n[felt]), fra = vis(g[felt]);
+      if (!til || til === fra) continue;
+      endringer.push({ id: [liste, g.id || '', felt, fra, til].join('|').slice(0, 1200), liste, type: fra ? 'endre' : 'fyll', navn, rad: g.id, felt: FELTNAVN[felt], fra: fra || undefined, til, verdi: { [felt]: n[felt] },
+        merknad: liste === 'tider' && g.mulighet && felt === 'hvem' && likt(g.hvem) !== likt(n.hvem) ? 'Koblingen til salgsmuligheten fjernes fra tidspunktet. Salgsmuligheten beholdes.' : liste === 'tider' && g.mulighet && (felt === 'status' || felt === 'pris') ? 'Salgsmuligheten oppdateres også.' : undefined });
+    }
+  };
+  felter('om', gammel, { tittel: ny.tittel, avreise: ny.avreise, rom: ny.rom }, 'Generelt', []);
+  for (const l of LISTER) {
+    const g = gammel[l] as any[], brukt = new Set<string>();
+    const finn = (n: any) => {
+      const fri = g.filter((x) => !brukt.has(x.id)), samme = (f: string) => (x: any) => likt(x[f]) !== '' && likt(x[f]) === likt(n[f]);
+      if (l === 'tider') return fri.find((x) => x.start === n.start);
+      if (l === 'muligheter' || l === 'overnatting') return fri.find(samme('hvem'));
+      // Samme post kan stå flere ganger med ulik leverandør
+      return fri.find((x) => samme('hva')(x) && likt(x.hvem) === likt(n.hvem) && likt(x.type) === likt(n.type)) || fri.find((x) => samme('hva')(x) && (!x.hvem || !n.hvem || likt(x.hvem) === likt(n.hvem)));
+    };
+    const par = (ny[l] as any[]).map((n) => { const x = finn(n); if (x) brukt.add(x.id); return { n, x }; });
+    beholdes += g.length - brukt.size;
+    par.forEach(({ n, x }, i) => {
+      if (!x) { const { id: _i, virksomhet: _v, mulighet: _m, annetOmrade: _o, ...verdi } = n, navn = radnavn(l, n); endringer.push({ id: ['ny', l, i, navn].join('|').slice(0, 1200), liste: l, type: 'ny', navn, til: Object.keys(verdi).filter((f) => FELTNAVN[f] && !['hva', 'hvem'].includes(f) && tekstAv(f, verdi[f])).map((f) => `${FELTNAVN[f]}: ${tekstAv(f, verdi[f])}`).join('. '), verdi }); }
+      // Status, ansvarlig og neste steg leses fra salgsmuligheten når virksomheten er koblet
+      else if (!laast(x)) felter(l, x, n, radnavn(l, x), l === 'muligheter' ? (x.mulighet ? [...SALGSFELT, 'hvem'] : ['hvem']) : l === 'overnatting' ? ['hvem'] : []);
+    });
+  }
+  return { endringer, beholdes };
+}
+/** Legger de valgte endringene inn i dreieboken. Gir id-ene til salgsmulighetene som må oppdateres etter en bookingendring. */
+export function brukEndringer(a: Dreiebok, valg: Forslagsrad[], nyId: () => string): string[] {
+  const salg = new Set<string>();
+  for (const x of valg) {
+    if (x.liste === 'om') { Object.assign(a, x.verdi); continue; }
+    const rader = a[x.liste] as any[];
+    if (x.type === 'ny') { if (rader.length < 300) rader.push({ ...(x.verdi as object), id: nyId() }); continue; }
+    const r = rader.find((y) => y.id === x.rad);
+    if (!r) continue;
+    const v = x.verdi as any;
+    if (x.liste === 'tider' && 'hvem' in v && likt(v.hvem) !== likt(r.hvem)) { delete r.virksomhet; delete r.mulighet; }
+    if (x.liste === 'tider' && r.mulighet && ('status' in v || 'pris' in v)) salg.add(r.id);
+    Object.assign(r, v);
+  }
+  a.tider.sort((x, y) => x.start.localeCompare(y.start));
+  return [...new Set(a.tider.filter((t) => salg.has(t.id) && t.mulighet).map((t) => t.mulighet!))];
+}
+
 // ---------- Summer ----------
 /** Tider med pris er lagt ut for salg. En tid uten pris og uten booking, eller som er tatt ut av salg, er ikke til salgs. */
 export type Tidstype = 'ledig' | 'ikke' | 'tilbud' | 'booket';

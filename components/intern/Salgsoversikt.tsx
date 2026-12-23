@@ -1,14 +1,13 @@
 // Kunder og salg › Salgsoversikt: salgsarbeidet i de fire fagdashbordene samlet. Tallene telles med de samme reglene som i
 // fagdashbordene (lib/salgsregler.ts), og åpner den filtrerte listen der. Selve salgsarbeidet gjøres i fagdashbordet.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Segment, Seksjon } from '../felles';
+import { Seksjon } from '../felles';
 import { Metode } from '../Metode';
 import { OPPGAVE_FARGE, OPPGAVE_NAVN } from '../visninger/ks/felles';
 import { FASE_FARGE, FASE_NAVN } from '@/lib/salgsfaser';
 import type { Oppgave, Utvalg } from '@/lib/salgsregler';
 import { ALLE_OMRADER, INTERN_SEKTORER, MULIGHET_STATUS, sektorInfo, type Del, type InternSektor, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';
-import { apneTilbud, datoKort, Dekning, finnR, ga, kr, lenkeI, lenkeUtvalg, Merke, moterI, muligheterFor, PIPELINE, Person, SektorMerke, til, Tomt, useIntern, type Salgslinje } from './felles';
-import { Salgstavle } from './Salgstavle';
+import { apneTilbud, datoKort, dobleTilbud, Dekning, finnR, kr, lenkeI, lenkeUtvalg, Merke, moterI, muligheterFor, PIPELINE, Person, SektorMerke, til, Tomt, useIntern, type Salgslinje } from './felles';
 import { MulighetPanel, STATUSFARGE } from './Salg';
 import { TilbudPanel, useFilter, VLogo } from './Kunder';
 
@@ -41,22 +40,22 @@ export function Salgsoversikt({ start }: { start: string }) {
 
   const tilbud = apneTilbud(d).filter(f.passerLinje).sort((a, b) => (a.frist || '9').localeCompare(b.frist || '9') || a.v.navn.localeCompare(b.v.navn, 'nb'));
   const sum = tilbud.reduce((a, x) => a + (x.verdi || 0), 0), uten = tilbud.filter((x) => x.verdi == null).length;
+  const doble = dobleTilbud(d).filter(({ v }) => f.passer(v));
   // Salgsmøte: virksomheten er ikke kunde i fagområdet, eller den er i en salgsfase der
   const iSalg = (x: Del) => x.status !== 'kunde' || (!!x.fase && PIPELINE.includes(x.fase));
   const moter = moterI(d, d.idag, '9999-12-31').filter(({ v, m }) => f.passer(v) && v.deler.some((x) => (!m.sektor || x.sektor === m.sektor) && omrader.some((s) => s.id === x.sektor) && iSalg(x)));
   const apne = d.virksomheter.flatMap((v) => muligheterFor(d, v).map((m) => ({ v, m }))).filter(({ m }) => (!f.sektor || m.sektor === f.sektor) && min(m.ansvarlig));
   const oppfolging: { id: string; v: Virksomhet; s: InternSektor; o: Oppgave; ansvarlig?: string; href?: string; m?: Salgsmulighet }[] = [
-    ...valgte.filter(({ x }) => x.utvalg.includes('oppfolging') && x.oppgave).map(({ v, x }) => ({ id: v.id + x.sektor + x.nokkel, v, s: x.sektor, o: x.oppgave!, ansvarlig: x.ansvarlig, href: lenkeI(x.sektor, x.nokkel, v.orgnr) })),
+    // Samme neste steg ført på både virksomheten og salgsmuligheten vises én gang
+    ...valgte.filter(({ v, x }) => x.utvalg.includes('oppfolging') && x.oppgave && !(x.oppgave.type === 'frist' && x.nesteSteg && apne.some(({ v: y, m }) => y.id === v.id && m.status === 'apen' && m.sektor === x.sektor && m.nesteSteg === x.nesteSteg && m.nesteDato === x.nesteDato))).map(({ v, x }) => ({ id: v.id + x.sektor + x.nokkel, v, s: x.sektor, o: x.oppgave!, ansvarlig: x.ansvarlig, href: lenkeI(x.sektor, x.nokkel, v.orgnr) })),
     ...apne.filter(({ m }) => m.status === 'apen' && m.nesteDato && m.nesteDato <= d.idag).map(({ v, m }) => ({ id: m.id, v, s: m.sektor, m, ansvarlig: m.ansvarlig, o: { prio: 2, type: 'frist' as const, tekst: `${m.navn}: ${m.nesteSteg || 'følges opp'} (${datoKort(m.nesteDato)})` } })),
   ].sort((a, b) => a.o.prio - b.o.prio || a.v.navn.localeCompare(b.v.navn, 'nb'));
   const mul = apne.filter(({ m }) => avsluttede || m.status === 'apen'), antAvsluttet = apne.filter(({ m }) => m.status !== 'apen').length;
   const rediger = (v: Virksomhet, m: Salgsmulighet) => setApen({ id: m.id, v, m, tittel: m.navn, omrader: [m.sektor] });
 
-  const visning = <Segment<string> etikett="Visning" verdi={del === 'tavle' ? 'tavle' : 'oversikt'} sett={(x) => ga('kunder', 'salg', ...(x === 'tavle' ? [`${f.sektor}~tavle`] : f.sektor ? [f.sektor] : []))} valg={[{ id: 'oversikt', navn: 'Oversikt' }, { id: 'tavle', navn: 'Tavle' }]} />;
-  if (del === 'tavle') return <><div className="wi-filtre">{visning}{f.ui}</div><Salgstavle rader={valgte} /></>;
   return (
     <>
-      <div className="wi-filtre">{visning}{f.ui}</div>
+      <div className="wi-filtre">{f.ui}</div>
       <Dekning hva="Tallene" bareDelvis />
       <div className="rutenett-2">
         <Seksjon tittel="Virksomheter per salgsfase">
@@ -84,6 +83,7 @@ export function Salgsoversikt({ start }: { start: string }) {
         <div id="salg-tilbud"><Seksjon tittel={`Åpne tilbud (${tilbud.length})`} hoyre={sum > 0 && <span className="dempet">{kr(sum)}{uten ? `, ${uten} uten verdi` : ''}</span>}>
           {tilbud.length ? <Mer alle={tilbud} vis={(l) => <div className="tabell-rull"><table className="pa-tabell wi-tabell"><thead><tr><th>Virksomhet</th><th className="k-bred">Fagområde</th><th>Verdi</th><th>Frist</th><th></th></tr></thead>
             <tbody>{l.map((x) => <tr key={x.id}><td className="bryt"><Navn v={x.v} under={x.m ? x.tittel : undefined} /></td><td className="k-bred"><span className="wi-merker">{x.omrader.map((s) => <SektorMerke key={s} s={s} />)}</span></td><td className="tall">{kr(x.verdi)}</td><td>{datoKort(x.frist)}</td><td><button className="lenkeknapp" aria-label={`Rediger ${x.m ? x.tittel : `tilbudet til ${x.v.navn}`}`} onClick={() => setApen(x)}>Rediger</button></td></tr>)}</tbody></table></div>} /> : <Tomt>Ingen åpne tilbud.</Tomt>}
+          {doble.length > 0 && <p className="merknad">Tilbud står både på virksomheten og på en salgsmulighet for {doble.map(({ v }, i) => <span key={v.id}>{i > 0 && ', '}<a href={til('kunder', 'profil', v.id)}>{v.navn}</a></span>)}. Salgsmuligheten er brukt, og beløpet på virksomheten er ikke regnet med.</p>}
         </Seksjon></div>
         <div id="salg-moter"><Seksjon tittel={`Kommende salgsmøter (${moter.length})`} hoyre={<a href={til('kunder', 'moter')}>Alle møter</a>}>
           {moter.length ? <Mer alle={moter} vis={(l) => <div className="tabell-rull"><table className="pa-tabell wi-tabell"><thead><tr><th>Dato</th><th>Virksomhet</th><th className="k-bred">Fra WA</th></tr></thead>
@@ -100,6 +100,7 @@ export function Salgsoversikt({ start }: { start: string }) {
       <Metode tittel="Om tallene">
         <p>Tallene bygger på status, salgsfase og møter i de fire kunderegistrene. En virksomhet som følges opp i flere fagområder, telles i hvert av dem. Tidligere kunder og avslag er ikke med i salgsfasene.</p>
         <p>Kundestatus og salgsfase er uavhengige av hverandre. En kunde kan ha en salgsfase når det pågår nytt salg. Er møtet gjennomført, regnes «Møte avtalt» som «Møte avholdt». Et passert møte må være bekreftet, eller registrert etter møtedatoen.</p>
+        <p>En salgsmulighet er styrende for fase, tilbud og neste steg i sitt eget salg. Fagområdets salgsfase gjelder virksomheten samlet og endres ikke av salgsmuligheten.</p>
         <p>Åpne tilbud er virksomheter og salgsmuligheter i fasen «Tilbud sendt» eller med kommende tilbudsfrist. Salgsmøter er møter med virksomheter som ikke er kunde i fagområdet, og med kunder i en salgsfase.</p>
         <p>Møter som ikke er bekreftet eller mangler neste steg, passerte oppfølgingsdatoer, tilbud uten kontakt på 14 dager, virksomheter som skal kontaktes, kunder uten kontakt på 90 dager og virksomheter uten ansvarlig krever handling.</p>
       </Metode>

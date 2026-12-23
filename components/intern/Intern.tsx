@@ -39,7 +39,7 @@ function nyAdresse([a, b, c]: string[]): string[] | undefined {
   // Pitchlisten, salgsmulighetene og salgsoppfølgingen er samlet i Salgsoversikten
   if (b === 'pitch') return ['kunder', 'salg'];
   if (b === 'muligheter') return ['kunder', 'salg', '~muligheter'];
-  if (b === 'salg' && c?.includes('~')) { const [o, s] = c.split('~'); const ny = s === 'tilbudsliste' ? 'tilbud' : ['tilbud', 'moter', 'oppfolging', 'muligheter', 'tavle'].includes(s) ? s : ''; return ny === s ? undefined : ['kunder', 'salg', ny ? `${o}~${ny}` : o]; }
+  if (b === 'salg' && c?.includes('~')) { const [o, s] = c.split('~'); const ny = s === 'tilbudsliste' ? 'tilbud' : ['tilbud', 'moter', 'oppfolging', 'muligheter'].includes(s) ? s : ''; return ny === s ? undefined : ['kunder', 'salg', ny ? `${o}~${ny}` : o]; }
   if (b === 'oppfolging') return ['kunder', 'salg', `${c || ''}~oppfolging`];
   if (b === 'register' && c === 'marked') return ['kunder', 'marked'];
   if (b === 'register' && (c === 'pitch' || (FASER as string[]).includes(c))) return ['kunder', 'salg'];

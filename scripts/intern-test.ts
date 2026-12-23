@@ -17,7 +17,7 @@ import type { KundeInfo } from '../lib/types';
 import { gjeldendeFase, iUtvalg, kundestatus, lesUtvalg, oppgave, sisteKontakt, uavklartMote } from '../lib/salgsregler';
 import { bookerAv, bookingdato, deltakereFra, erGjennomfort, finnNavn, motestatistikk, motestatus, muligDobbelt, periodeFra, slaSammen } from '../lib/intern/moter';
 import { lesCvbank, tjenesterFraFag, tolkCv, utenKontakt } from '../lib/intern/cvbank';
-import { beholdKoblinger, lesDreiebok, riggSum, summer, tidstype, vaskRad } from '../lib/intern/arendalsuka';
+import { vaskDreiebok, foreslaEndringer, brukEndringer, beholdKoblinger, lesDreiebok, riggSum, summer, tidstype, vaskRad } from '../lib/intern/arendalsuka';
 
 let feil = 0;
 const lik = (navn: string, fikk: unknown, ventet: unknown) => { const ok = JSON.stringify(fikk) === JSON.stringify(ventet); if (!ok) feil++; console.log(ok ? 'ok  ' : 'FEIL', navn, ok ? '' : `fikk ${JSON.stringify(fikk)}, ventet ${JSON.stringify(ventet)}`); };
@@ -137,6 +137,19 @@ async function cvTest() {
   const filer: Record<string, string> = { 'ppt/slides/slide1.xml': sp('Title 1', 'CV-bank'), 'ppt/slides/slide2.xml': sp('Title 2', 'Ola Fiktiv') + sp('Content Placeholder 3', 'Ola |er| rådgiver.', 'KJERNEKOMPETANSE', 'A &amp; B · C') + sp('Subtitle 4', 'RÅDGIVER'), 'ppt/slides/_rels/slide2.xml.rels': '<Relationship Target="https://eksempel.no/ansatte/ola-fiktiv/" />' };
   const l = await lesCvbank({ file: (n) => (filer[n] ? { async: async () => filer[n] } : null) });
   lik('cv: lysbildet leses', l.map((x) => [x.navn, x.tittel, x.omtale, x.fag, x.cv, x.bekreft]), [['Ola Fiktiv', 'Rådgiver', 'Ola er rådgiver.', ['A & B', 'C'], 'https://eksempel.no/ansatte/ola-fiktiv/', []]]);
+}
+{ // Ny innhenting av dreieboken: bare foreslåtte endringer, og ingenting forsvinner
+  const bok = (x: object) => vaskDreiebok({ tider: [{ start: '09:00', slutt: '09:45', status: 'Ledig', pris: 70000 }], muligheter: [], utgifter: [], inntekter: [], rigg: [], overnatting: [], huset: [], rom: [], ...x })!;
+  const g = bok({ tider: [{ start: '09:00', slutt: '09:45', status: 'Bekreftet', hvem: 'Alfa AS', pris: 60000 }, { start: '10:00', slutt: '10:45', status: 'Ledig' }], muligheter: [{ hvem: 'Alfa', status: 'Kontaktet', nesteSteg: 'Ring' }, { hvem: 'Beta', tema: 'Eget tema' }], utgifter: [{ hva: 'Mat', hvem: 'A', belop: 100 }, { hva: 'Mat', hvem: 'B', belop: 200 }] });
+  g.tider[0].mulighet = 's1'; g.tider[0].virksomhet = 'v1'; g.muligheter[0].mulighet = 's1';
+  const ny = bok({ tider: [{ start: '09:00', slutt: '09:45', status: 'Ledig', pris: 70000 }], muligheter: [{ hvem: 'ALFA AS', status: 'Nei', tema: 'Tema' }, { hvem: 'Gamma' }], utgifter: [{ hva: 'Mat', hvem: 'B', belop: 250 }] });
+  const f = foreslaEndringer(g, ny), kort = f.endringer.map((x) => [x.type, x.navn, x.felt || '', x.fra || '', x.til].join('|'));
+  lik('import: foreslåtte endringer', [kort, f.beholdes], [['endre|Kl. 09.00, Alfa AS|Status|Booket|Til salgs', `endre|Kl. 09.00, Alfa AS|Pris|${(60000).toLocaleString('nb-NO')}|${(70000).toLocaleString('nb-NO')}`, 'fyll|Alfa|Tema||Tema', 'ny|Gamma|||', 'endre|Mat, B|Beløp|200|250'], 3]);
+  const a = structuredClone(g), salg = brukEndringer(a, f.endringer.filter((x) => x.type !== 'endre'), () => 'ny1');
+  lik('import: registrerte verdier består når de ikke velges', [salg, a.tider, a.muligheter.map((x) => [x.hvem, x.status, x.tema, x.nesteSteg, x.mulighet]), a.utgifter], [[], g.tider, [['Alfa', 'Kontaktet', 'Tema', 'Ring', 's1'], ['Beta', undefined, 'Eget tema', undefined, undefined], ['Gamma', undefined, undefined, undefined, undefined]], g.utgifter]);
+  const c = structuredClone(g); lik('import: valgt bookingendring følges opp i salget', [brukEndringer(c, f.endringer.filter((x) => x.felt === 'Pris'), () => 'x'), c.tider[0].pris, c.tider[0].status], [['s1'], 70000, 'Bekreftet']);
+  lik('import: samme fil gir ingen endringer', foreslaEndringer(g, structuredClone(g)), { endringer: [], beholdes: 0 });
+  lik('import: låste rader foreslås ikke', foreslaEndringer(g, ny, (r) => r.mulighet === 's1').endringer.map((x) => x.navn), ['Gamma', 'Mat, B']);
 }
 { // Roller og filtilgang
   const alle = INTERN_SEKTORER.map((s) => s.id), bruker = (id: string, kilde: 'kode' | 'epost') => ({ id, navn: id, fullt: id, kilde });

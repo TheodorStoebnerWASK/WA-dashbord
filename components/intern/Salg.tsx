@@ -53,6 +53,7 @@ export function MulighetPanel({ v, m, lukk }: { v: Virksomhet; m?: Salgsmulighet
   const [tj, setTj] = useState(m?.tjenester || []);
   const sett = (x: Partial<typeof f>) => setF({ ...f, ...x });
   const prosjekter = d.prosjekter.filter((p) => p.kunde === v.id || v.tidligere?.includes(p.kunde || ''));
+  const apne = m ? [] : muligheterFor(d, v).filter((x) => x.status === 'apen' && x.sektor === f.sektor);
   const send = async (opprett = false) => {
     const r = await lagre({ type: 'mulighet', mulighet: { id: m?.id, virksomhet: v.id, ...f, verdi: f.verdi.replace(/\s/g, ''), tjenester: tj } });
     if (!r.ok) return;
@@ -63,6 +64,7 @@ export function MulighetPanel({ v, m, lukk }: { v: Virksomhet; m?: Salgsmulighet
     <Panel tittel={m ? m.navn : `Ny salgsmulighet for ${v.navn}`} lukk={lukk}>
       <form className="reg-skjema" onSubmit={(e) => { e.preventDefault(); send(); }}>
         {m && <p><a href={til('kunder', 'profil', v.id)} onClick={lukk}>{v.navn}</a></p>}
+        {apne.length > 0 && <p className="dempet liten-tekst">Åpne salgsmuligheter i {sektorInfo(f.sektor)!.navn}: {apne.map((x) => x.navn).join(', ')}.</p>}
         <div className="wi-skjema">
           <Felt etikett="Tjeneste eller oppdrag" bred><input required autoFocus={!m} value={f.navn} onChange={(e) => sett({ navn: e.target.value })} /></Felt>
           <Felt etikett="Fagområde"><select value={f.sektor} onChange={(e) => sett({ sektor: e.target.value as InternSektor })}>{d.sektorer.map((s) => <option key={s} value={s}>{sektorInfo(s)!.navn}</option>)}</select></Felt>

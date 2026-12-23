@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Seksjon } from '../felles';
 import { Metode } from '../Metode';
-import { DAGER, KVELD, lesDreiebok, MULIGHET_STATUSER, NETTER, PAKKER, riggSum, START, SLUTT, summer, TID_VALG, tidstype, UTGIFT_STATUS, type AMulighet, type DListe, type Dreiebok, type Tid, type Tidstype } from '@/lib/intern/arendalsuka';
+import { type Forslagsrad, DAGER, KVELD, lesDreiebok, MULIGHET_STATUSER, NETTER, PAKKER, riggSum, START, SLUTT, summer, TID_VALG, tidstype, UTGIFT_STATUS, type AMulighet, type DListe, type Dreiebok, type Tid, type Tidstype } from '@/lib/intern/arendalsuka';
 import { FASE_FARGE, FASE_NAVN } from '@/lib/salgsfaser';
 import { hoererTil, MULIGHET_STATUS, sektorInfo, type Ressurs, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';
 import { Ikon } from '../Ikon';
@@ -57,21 +57,47 @@ function RadPanel({ r, lukk, koble, salg }: { r: Rediger; lukk: () => void; kobl
   );
 }
 
+const DEL: Record<Forslagsrad['liste'], string> = { om: 'Generelt', tider: 'Program', muligheter: 'Virksomheter', utgifter: 'Utgifter', inntekter: 'Inntekter', rigg: 'Teknisk rigg', overnatting: 'Overnatting', huset: 'Huset' };
+/** Leser dreieboken. Finnes den fra før, vises forskjellene, og bare valgte endringer lagres. */
 function HentInn({ finnes }: { finnes?: Dreiebok }) {
   const { lagre, settFeil, lagrer } = useIntern();
   const fil = useRef<HTMLInputElement>(null);
+  const [svar, setSvar] = useState<{ bok: Dreiebok; endringer: Forslagsrad[]; beholdes: number } | null>(null), [valgt, setValgt] = useState<string[]>([]), [melding, setMelding] = useState('');
   const les = async (f?: File) => {
     if (!f) return;
+    setMelding('');
     try {
       const { default: JSZip } = await import('jszip');
       const zip = await JSZip.loadAsync(f).catch(() => { throw new Error('Kunne ikke lese filen. Velg dreieboken som Excel-fil (.xlsx).'); });
       const dreiebok = await lesDreiebok(zip);
-      if (finnes && !confirm('Erstatte dreieboken på siden med innholdet i filen? Endringer som er gjort i dreieboken her, blir borte. Koblinger til salgsprosessen beholdes for virksomheter som også står i filen.')) return;
-      await lagre({ type: 'dreiebok', dreiebok });
+      if (!finnes) { await lagre({ type: 'dreiebok', dreiebok }); return; }
+      const r = await lagre({ type: 'dreiebok', dreiebok, sjekk: true });
+      if (!r.ok || !r.forslag) return;
+      if (!r.forslag.endringer.length) { setMelding('Filen har ingen nye opplysninger.'); return; }
+      setSvar({ bok: dreiebok, ...r.forslag });
+      setValgt(r.forslag.endringer.filter((x) => x.type !== 'endre').map((x) => x.id)); // registrerte verdier erstattes bare når de velges
     } catch (e) { settFeil((e as Error).message); }
     finally { if (fil.current) fil.current.value = ''; }
   };
-  return <><input ref={fil} type="file" accept=".xlsx" hidden aria-label="Dreiebok som Excel-fil" onChange={(e) => les(e.target.files?.[0])} /><button className={finnes ? 'knapp knapp-lys' : 'knapp'} disabled={lagrer} onClick={() => fil.current?.click()}>{lagrer ? 'Lagrer …' : finnes ? 'Hent inn på nytt' : 'Hent inn dreiebok'}</button></>;
+  const bytt = (ids: string[], pa: boolean) => setValgt(pa ? [...new Set([...valgt, ...ids])] : valgt.filter((x) => !ids.includes(x)));
+  const Gruppe = ({ tittel, l }: { tittel: string; l: Forslagsrad[] }) => {
+    const ids = l.map((x) => x.id), alle = ids.every((x) => valgt.includes(x));
+    return l.length ? <section className="wi-forslag"><h3>{tittel} ({l.length}) <button type="button" className="lenkeknapp" aria-label={`${alle ? 'Velg ingen' : 'Velg alle'}: ${tittel}`} onClick={() => bytt(ids, !alle)}>{alle ? 'Velg ingen' : 'Velg alle'}</button></h3>
+      <ul>{l.map((x) => <li key={x.id}><label><input type="checkbox" checked={valgt.includes(x.id)} onChange={(e) => bytt([x.id], e.target.checked)} /><span><span className="dempet liten-tekst">{DEL[x.liste]}</span><b>{x.navn}</b>{x.felt ? <span>{x.felt}: {x.fra && <><s>{x.fra}</s> <span aria-hidden>→</span> </>}{x.til}</span> : x.til && <span className="dempet">{x.til}</span>}{x.merknad && <span className="dempet liten-tekst">{x.merknad}</span>}</span></label></li>)}</ul></section> : null;
+  };
+  return <>
+    <input ref={fil} type="file" accept=".xlsx" hidden aria-label="Dreiebok som Excel-fil" onChange={(e) => les(e.target.files?.[0])} /><span><button className={finnes ? 'knapp knapp-lys' : 'knapp'} disabled={lagrer} onClick={() => fil.current?.click()}>{lagrer ? 'Leser …' : finnes ? 'Hent inn på nytt' : 'Hent inn dreiebok'}</button>{melding && <span className="dempet liten-tekst wi-linje" role="status">{melding}</span>}</span>
+    {svar && <Panel tittel="Endringer fra filen" lukk={() => setSvar(null)}>
+      <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'dreiebok', dreiebok: svar.bok, valgt })).ok) setSvar(null); }}>
+        {Gruppe({ tittel: 'Erstatter registrerte opplysninger', l: svar.endringer.filter((x) => x.type === 'endre') })}
+        {Gruppe({ tittel: 'Fyller ut tomme felt', l: svar.endringer.filter((x) => x.type === 'fyll') })}
+        {Gruppe({ tittel: 'Nye rader', l: svar.endringer.filter((x) => x.type === 'ny') })}
+        {svar.beholdes > 0 && <p className="dempet liten-tekst">{svar.beholdes === 1 ? 'Én registrert rad står ikke i filen og beholdes.' : `${svar.beholdes} registrerte rader står ikke i filen og beholdes.`}</p>}
+        <Handling tekst={valgt.length === 1 ? 'Lagre én endring' : `Lagre ${valgt.length} endringer`} sperret={!valgt.length} />
+        <Metode tittel="Om innhentingen"><p>Tidspunkter sammenlignes på starttid, virksomheter på navn og andre rader på hva de gjelder. Tomme felt i filen endrer ingenting. Er en virksomhet koblet til en salgsmulighet, hentes ikke status, ansvarlig og neste steg fra filen. Det tas en sikkerhetskopi før endringene lagres.</p></Metode>
+      </form>
+    </Panel>}
+  </>;
 }
 
 const TALLORD = ['', 'Én', 'To', 'Tre', 'Fire', 'Fem', 'Seks', 'Syv', 'Åtte', 'Ni', 'Ti'];

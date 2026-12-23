@@ -158,7 +158,7 @@ export function Segment<T extends string>({ valg, verdi, sett, etikett }: { valg
   return (
     <div className="segment" role="radiogroup" aria-label={etikett}>
       {valg.map((v) => (
-        <button key={v.id} role="radio" aria-checked={verdi === v.id} className={verdi === v.id ? 'på' : ''} onClick={() => sett(v.id)}>
+        <button type="button" key={v.id} role="radio" aria-checked={verdi === v.id} className={verdi === v.id ? 'på' : ''} onClick={() => sett(v.id)}>
           {v.navn}
         </button>
       ))}

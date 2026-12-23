@@ -19,7 +19,7 @@ import { kjernenavn, kontroller, notaterFra, omradeSett, type Kandidat } from '@
 import { avvisteForslag, forslagFra, politiskeSaker } from '@/lib/intern/politikk';
 import { kanAdministrere, kanGjenopprette, kanSeOmrade, kanSeProsjekt, type Tilgangsprofil } from '@/lib/tilgang/modell';
 import { tilgangsprofil, utforer } from '@/lib/tilgangServer';
-import { beholdKoblinger, erSolgt, LISTER, vaskDreiebok, vaskRad, type AMulighet, type DListe, type Dreiebok, type Tid } from '@/lib/intern/arendalsuka';
+import { brukEndringer, foreslaEndringer, beholdKoblinger, erSolgt, LISTER, vaskDreiebok, vaskRad, type AMulighet, type DListe, type Dreiebok, type Kobling, type Tid } from '@/lib/intern/arendalsuka';
 import { erFil } from '@/lib/intern/fil';
 import { type Jobbet, INTERN_SEKTORER, hoererTil, MULIGHET_STATUS, PROSJEKT_STATUS, RESSURS_KATEGORIER, sektorInfo, type Salgsmulighet, type InternLager, type InternSektor, type InternSvar, type Lenke, type Prosjekt, type Radgiver, type Tjeneste, type RadgiverInfo, type Virksomhet } from '@/lib/intern/typer';
 import { erKommende } from '@/lib/salgsregler';
@@ -239,6 +239,7 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       const v = await finn(b.id);
       const deler = v.deler.filter((d) => (!Array.isArray(b.sektorer) || b.sektorer.includes(d.sektor)) && (!b.nokkel || d.nokkel === b.nokkel));
       if (!deler.length) throw new Feil('Velg fagområde');
+      if (b.felt && !b.fra && !Array.isArray(b.sektorer) && new Set(v.deler.map((d) => d.sektor)).size > 1) throw new Feil('Velg hvilke fagområder endringen gjelder');
       const endring: Record<string, any> = {};
       for (const n of ['felt', 'mote', 'kontaktperson'] as const) if (b[n] && typeof b[n] === 'object') endring[n] = b[n];
       if (tekst(b.notat, 4000)) endring.notat = b.notat;
@@ -349,7 +350,12 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       return { id: await endreIntern((d) => {
         const gammel = id ? d.muligheter.find((x) => x.id === id) : undefined;
         if (id && (!gammel || !kanSeOmrade(p, gammel.sektor) || !hoererTil(v, gammel.virksomhet))) throw new Feil('Fant ikke salgsmuligheten', 404);
-        const ny = lagMulighet({ ...gammel, ...m }, p, gammel, v, av);
+        const ny = lagMulighet({ ...gammel, ...m }, p, gammel, v, av), lik = (t: string) => t.toLowerCase().replace(/[^\p{L}\d]/gu, '');
+        if (!gammel && d.muligheter.some((x) => x.status === 'apen' && x.sektor === ny.sektor && hoererTil(v, x.virksomhet) && lik(x.navn) === lik(ny.navn))) throw new Feil(`«${ny.navn}» er alt registrert som åpen salgsmulighet for ${v.navn}`, 409);
+        if (gammel && b.flyttTilbud === true && (v.tilbudsverdi != null || v.tilbudsfrist)) {
+          ny.historikk = [...ny.historikk, { dato: ny.endret, av, hva: `Tilbudet på virksomheten er flyttet hit: ${[v.tilbudsverdi != null ? `${v.tilbudsverdi.toLocaleString('nb-NO')} kr` : 'uten verdi', v.tilbudsfrist && `frist ${v.tilbudsfrist}`].filter(Boolean).join(', ')}`, innlogget: p.bruker ? true as const : undefined }];
+          d.virksomheter[v.id] = { tjenester: v.tjenester, aktuelle: v.aktuelle, ...d.virksomheter[v.id], tilbudsverdi: undefined, tilbudsfrist: undefined, ...stempel };
+        }
         d.muligheter = gammel ? d.muligheter.map((x) => (x.id === ny.id ? ny : x)) : [...d.muligheter, ny];
         return ny.id;
       }) };
@@ -553,8 +559,20 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
     case 'dreiebok': { // hele dreieboken fra Excel. Finnes den fra før, tas det kopi først.
       const ny = vaskDreiebok(b.dreiebok);
       if (!ny) throw new Feil('Fant ikke tidspunktene i filen');
+      const s = await samletFor(p), synlige = new Set(s.muligheter.map((m) => m.id)), finnes = new Set(s.lager.muligheter.map((m) => m.id));
+      const laast = (r: Kobling) => !!r.mulighet && finnes.has(r.mulighet) && !synlige.has(r.mulighet); // følges opp i et fagområde brukeren ikke ser
+      if (b.sjekk) return { forslag: s.lager.arendalsuka ? foreslaEndringer(s.lager.arendalsuka, ny, laast) : null };
+      if (!s.lager.arendalsuka) return endreIntern((d) => { if (d.arendalsuka) throw new Feil('Dreieboken er hentet inn av en annen. Last siden på nytt.', 409); d.arendalsuka = { ...beholdKoblinger(ny), ...stempel }; return {}; });
+      const valgt: string[] = Array.isArray(b.valgt) ? b.valgt.filter((x: unknown) => typeof x === 'string').slice(0, 3000) : [];
+      if (!valgt.length) throw new Feil('Velg minst én endring');
       await taKopi('før ny dreiebok');
-      return endreIntern((d) => { d.arendalsuka = { ...beholdKoblinger(ny, d.arendalsuka), ...stempel }; return {}; });
+      return endreIntern((d) => {
+        const a = d.arendalsuka!, valg = foreslaEndringer(a, ny, laast).endringer.filter((x) => valgt.includes(x.id));
+        if (valg.length < new Set(valgt).size) throw new Feil('Dreieboken er endret av en annen. Hent inn filen på nytt.', 409);
+        for (const m of brukEndringer(a, valg, () => nyId())) if (d.muligheter.some((x) => x.id === m)) tidTilSalg(d, m, p, av);
+        Object.assign(a, stempel);
+        return {};
+      });
     }
     case 'dreiebokRad': { // én rad i dreieboken: ny, endret eller slettet
       const synlige = new Set((await samletFor(p)).muligheter.map((m) => m.id));
