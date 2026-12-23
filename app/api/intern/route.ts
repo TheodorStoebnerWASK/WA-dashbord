@@ -13,15 +13,15 @@ import type { KundeInfo } from '@/lib/types';
 import { FASE_NAVN } from '@/lib/salgsfaser';
 import { endreRadar } from '@/lib/radar/visning';
 import { samletFor } from '@/lib/intern/data';
-import { endreIntern, katalog } from '@/lib/intern/lager';
+import { endreIntern, fasteSelskaper, katalog } from '@/lib/intern/lager';
 import { idagNorge, kapasitet, plussDager, ukerFra } from '@/lib/intern/kapasitet';
-import { kjernenavn, kontroller, notaterFra, type Kandidat } from '@/lib/intern/kontroll';
+import { kjernenavn, kontroller, notaterFra, omradeSett, type Kandidat } from '@/lib/intern/kontroll';
 import { avvisteForslag, forslagFra, politiskeSaker } from '@/lib/intern/politikk';
 import { kanSeOmrade, kanSeProsjekt, type Tilgangsprofil } from '@/lib/tilgang/modell';
 import { endretAv, tilgangsprofil } from '@/lib/tilgangServer';
 import { beholdKoblinger, erSolgt, LISTER, vaskDreiebok, vaskRad, type AMulighet, type DListe, type Dreiebok, type Tid } from '@/lib/intern/arendalsuka';
 import { erFil } from '@/lib/intern/fil';
-import { type Jobbet, INTERN_SEKTORER, hoererTil, MULIGHET_STATUS, PROSJEKT_STATUS, RESSURS_KATEGORIER, sektorInfo, type Salgsmulighet, type InternLager, type InternSektor, type InternSvar, type Lenke, type Prosjekt, type Radgiver, type Tjeneste, type RadgiverInfo } from '@/lib/intern/typer';
+import { type Jobbet, INTERN_SEKTORER, hoererTil, MULIGHET_STATUS, PROSJEKT_STATUS, RESSURS_KATEGORIER, sektorInfo, type Salgsmulighet, type InternLager, type InternSektor, type InternSvar, type Lenke, type Prosjekt, type Radgiver, type Tjeneste, type RadgiverInfo, type Virksomhet } from '@/lib/intern/typer';
 import { utenKontakt } from '@/lib/intern/cvbank';
 import type { Case } from '@/lib/intern/casebank';
 import { sikkerhet } from '@/lib/sikkerhet';
@@ -68,6 +68,7 @@ function dreiebokFor(a: Dreiebok, alle: Salgsmulighet[], synlige: Set<string>, r
     const m = alle.find((x) => x.id === r.mulighet), { virksomhet: _v, mulighet: _m, ansvarlig, ...rest } = r;
     if (!m) return { ...rest, ansvarlig } as T;
     if ('nesteSteg' in rest) delete rest.nesteSteg;
+    if ('nesteDato' in rest) delete rest.nesteDato;
     if (!('start' in rest)) delete (rest as AMulighet).status;
     return { ...rest, annetOmrade: sektorInfo(m.sektor)?.navn } as T;
   };
@@ -108,7 +109,9 @@ async function kontrollFor(p: Tilgangsprofil) {
   const perKjerne = new Map<string, Kandidat[]>();
   for (const r of s.katalog.rader) if (r.orgnr) { const kj = kjernenavn(r.navn); if (kj) perKjerne.set(kj, [...(perKjerne.get(kj) || []), { orgnr: r.orgnr, navn: r.navn }]); }
   const synlige = Object.fromEntries(Object.entries(s.lager.koblinger).filter(([rad]) => kanSeOmrade(p, rad.split(':')[0])));
-  return { s, k: kontroller(s.virksomheter, perKjerne, { ...s.lager, koblinger: synlige }, { status: (x) => STATUSNAVN[x] || x, fase: (x) => FASE_NAVN[x as keyof typeof FASE_NAVN] || x }) };
+  const fast = fasteSelskaper(), perNr = new Map(fast.map((r) => [r.orgnr, r])), perNavn = new Map(fast.map((r) => [sammeNavn(r.navn), r]));
+  const marked = (v: Virksomhet) => Object.keys((v.orgnr ? perNr.get(v.orgnr) : perNavn.get(sammeNavn(v.navn)))?.nokler || {}) as InternSektor[];
+  return { s, k: kontroller(s.virksomheter, perKjerne, marked, { ...s.lager, koblinger: synlige }, { status: (x) => STATUSNAVN[x] || x, fase: (x) => FASE_NAVN[x as keyof typeof FASE_NAVN] || x }) };
 }
 
 export async function GET(req: Request) {
@@ -356,6 +359,10 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       return { id: b.orgnr };
     }
     case 'ikkeSamme': return endreIntern((d) => { const n = `${tekst(b.id, 80)}~${tekst(b.orgnr, 9)}`; if (!d.ikkeSamme.includes(n)) d.ikkeSamme.push(n); return {}; });
+    case 'omradeStemmer': { // fagområdene er kontrollert. Endres de senere, vises virksomheten i kontrollen igjen.
+      const v = await finn(tekst(b.id, 80));
+      return endreIntern((d) => { d.omradeOk = { ...d.omradeOk, [v.id]: omradeSett(v) }; return {}; });
+    }
     case 'angreSammenslaing': {
       const rad = String(b.rad || '');
       if (!kanSeOmrade(p, rad.split(':')[0])) throw new Feil('Fant ikke koblingen', 404);
@@ -561,7 +568,7 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
         return endreIntern((d) => { // det som er registrert på salgsmuligheten, blir med tilbake
           const r = finnRad(d.arendalsuka); if (!r) throw new Feil('Raden finnes ikke lenger. Last siden på nytt.', 404);
           delete r.virksomhet; delete r.mulighet; r.ansvarlig = m.ansvarlig;
-          if (l === 'muligheter') { r.nesteSteg = m.nesteSteg; r.status = m.status === 'vunnet' ? 'Bekreftet' : m.status !== 'apen' ? 'Nei' : m.fase === 'tilbud' ? 'Tilbud sendt' : m.fase === 'aktuell' ? 'Ikke kontaktet' : 'Kontaktet'; }
+          if (l === 'muligheter') { r.nesteSteg = m.nesteSteg; r.nesteDato = m.nesteDato; r.status = m.status === 'vunnet' ? 'Bekreftet' : m.status !== 'apen' ? 'Nei' : m.fase === 'tilbud' ? 'Tilbud sendt' : m.fase === 'aktuell' ? 'Ikke kontaktet' : 'Kontaktet'; }
           return {};
         });
       }
@@ -574,7 +581,7 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       const v = await finn(vid);
       let mid = tekst(b.mulighet, 20);
       if (mid && !s.muligheter.some((m) => m.id === mid && hoererTil(v, m.virksomhet))) throw new Feil('Fant ikke salgsmuligheten', 404);
-      if (!mid) mid = (await utfor({ type: 'mulighet', mulighet: { virksomhet: v.id, navn: rad.tema ? `Arendalsuka 2027: ${rad.tema}` : 'Arendalsuka 2027', sektor, status: vunnet ? 'vunnet' : rad.status === 'Nei' ? 'tapt' : 'apen', fase, ansvarlig: rad.ansvarlig, nesteSteg: rad.nesteSteg, verdi: rad.pris } }, p, av)).id as string;
+      if (!mid) mid = (await utfor({ type: 'mulighet', mulighet: { virksomhet: v.id, navn: rad.tema ? `Arendalsuka 2027: ${rad.tema}` : 'Arendalsuka 2027', sektor, status: vunnet ? 'vunnet' : rad.status === 'Nei' ? 'tapt' : 'apen', fase, ansvarlig: rad.ansvarlig, nesteSteg: rad.nesteSteg, nesteDato: rad.nesteDato, verdi: rad.pris } }, p, av)).id as string;
       await endreIntern((d) => {
         const r = finnRad(d.arendalsuka);
         if (!r) throw new Feil('Raden finnes ikke lenger. Last siden på nytt.', 404);

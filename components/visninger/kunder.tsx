@@ -140,7 +140,7 @@ export function MoteRad({ m, selskap, slett }: { m: KundeMote; selskap?: React.R
       <div>
         {selskap && <div className="mote-selskap">{selskap}</div>}
         <b>{m.tema}</b>
-        <div className="dempet liten-tekst">{[m.deltakere && `Fra WA: ${m.deltakere}`, m.sted].filter(Boolean).join(' · ')}{slett && <> <button className="lenkeknapp liten" onClick={() => confirm(`Er du sikker på at du vil slette møtet «${m.tema}» ${datoKort(m.dato)}?\n\nMøtet forsvinner for hele teamet og kan ikke hentes tilbake.`) && slett()}>Slett</button></>}</div>
+        <div className="dempet liten-tekst">{[m.gjennomfort === false && 'Avlyst', m.deltakere && `Fra WA: ${m.deltakere}`, m.sted].filter(Boolean).join(' · ')}{slett && <> <button className="lenkeknapp liten" onClick={() => confirm(`Er du sikker på at du vil slette møtet «${m.tema}» ${datoKort(m.dato)}?\n\nMøtet forsvinner for hele teamet og kan ikke hentes tilbake.`) && slett()}>Slett</button></>}</div>
       </div>
     </li>
   );
@@ -233,14 +233,14 @@ export interface Behov { prio: number; type: 'mote' | 'tilbud' | 'kontakt' | 'ny
  */
 export function oppfolgingsbehov(k: KundeInfo | undefined, idag = iso(new Date())): Behov | null {
   if (!k || !iAktivProsess(k)) return null;
-  const sisteMote = [...(k.moter || [])].reverse().find((m) => m.dato < idag)?.dato;
+  const sisteMote = [...(k.moter || [])].reverse().find((m) => m.dato < idag && m.gjennomfort !== false)?.dato;
   const sist = [k.sistKontakt, sisteMote].filter(Boolean).sort().pop();
   const siden = sist ? dagerMellom(sist, idag) : null;
   if (k.avtaltMote && k.avtaltMote < idag && (!sist || sist < k.avtaltMote) && k.fase !== 'vunnet')
     return { prio: 1, type: 'mote', tekst: `Møtet ${datoKort(k.avtaltMote)} er passert. Oppdater fase og siste kontakt.` };
   if (k.fase === 'tilbud' && (siden == null || siden > 14))
     return { prio: 2, type: 'tilbud', tekst: siden == null ? 'Tilbud sendt, ingen kontakt registrert etterpå.' : `Tilbud sendt, ingen kontakt på ${siden} dager.` };
-  const kommende = (k.moter || []).some((m) => m.dato >= idag) || (k.avtaltMote && k.avtaltMote >= idag);
+  const kommende = (k.moter || []).some((m) => m.dato >= idag && m.gjennomfort !== false) || (k.avtaltMote && k.avtaltMote >= idag);
   if (kommende) return null;
   if (k.fase === 'aktuell') return { prio: 3, type: 'ny', tekst: 'Skal kontaktes.' };
   if (k.status === 'kunde' && siden != null && siden > 90) return { prio: 4, type: 'kunde', tekst: `Kunde uten kontakt på ${siden} dager.` };

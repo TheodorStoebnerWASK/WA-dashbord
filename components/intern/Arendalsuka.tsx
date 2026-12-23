@@ -23,7 +23,7 @@ const kortNavn = (n: string) => n.toLowerCase().replace(/\b(as|asa|norge|norway)
 type Skjemafelt = { n: string; navn: string; type?: 'tall' | 'person' | 'dato' | 'url' | 'lang'; valg?: string[]; navnPa?: Record<string, string>; krav?: boolean; bred?: boolean };
 const FELT: Record<Exclude<DListe, 'overnatting' | 'huset'>, Skjemafelt[]> = {
   tider: [{ n: 'hvem', navn: 'Hvem', bred: true }, { n: 'status', navn: 'Status', valg: TID_VALG.map(([v]) => v), navnPa: Object.fromEntries(TID_VALG), krav: true }, { n: 'pakke', navn: 'Pakke', valg: PAKKER }, { n: 'ansvarlig', navn: 'Ansvarlig', type: 'person' }, { n: 'pris', navn: 'Pris i kroner', type: 'tall' }, { n: 'lenke', navn: 'Lenke eller fil', type: 'url', bred: true }, { n: 'notat', navn: 'Notat', type: 'lang', bred: true }],
-  muligheter: [{ n: 'hvem', navn: 'Hvem', krav: true, bred: true }, { n: 'tema', navn: 'Forslag til tema', bred: true }, { n: 'status', navn: 'Status', valg: MULIGHET_STATUSER }, { n: 'ansvarlig', navn: 'Ansvarlig', type: 'person' }, { n: 'pakke', navn: 'Pakke', valg: PAKKER, bred: true }, { n: 'nesteSteg', navn: 'Neste steg', bred: true }],
+  muligheter: [{ n: 'hvem', navn: 'Hvem', krav: true, bred: true }, { n: 'tema', navn: 'Forslag til tema', bred: true }, { n: 'status', navn: 'Status', valg: MULIGHET_STATUSER }, { n: 'ansvarlig', navn: 'Ansvarlig', type: 'person' }, { n: 'pakke', navn: 'Pakke', valg: PAKKER, bred: true }, { n: 'nesteSteg', navn: 'Neste steg', bred: true }, { n: 'nesteDato', navn: 'Oppfølgingsdato', type: 'dato' }],
   utgifter: [{ n: 'hva', navn: 'Hva', krav: true, bred: true }, { n: 'type', navn: 'Type' }, { n: 'belop', navn: 'Beløp i kroner', type: 'tall' }, { n: 'status', navn: 'Status', valg: UTGIFT_STATUS }, { n: 'dato', navn: 'Fakturadato', type: 'dato' }, { n: 'hvem', navn: 'Hvem' }, { n: 'ansvarlig', navn: 'Ansvarlig', type: 'person' }, { n: 'beskrivelse', navn: 'Beskrivelse', type: 'lang', bred: true }],
   inntekter: [{ n: 'hva', navn: 'Hva', krav: true, bred: true }, { n: 'hvem', navn: 'Hvem' }, { n: 'belop', navn: 'Beløp i kroner', type: 'tall' }, { n: 'status', navn: 'Status', valg: ['Tilbud sendt', 'Bekreftet', 'Kontrakt signert'] }, { n: 'dato', navn: 'Fakturadato', type: 'dato' }, { n: 'ansvarlig', navn: 'Ansvarlig', type: 'person' }, { n: 'beskrivelse', navn: 'Beskrivelse', type: 'lang', bred: true }],
   rigg: [{ n: 'hva', navn: 'Hva', krav: true, bred: true }, { n: 'pris', navn: 'Pris per enhet', type: 'tall' }, { n: 'antall', navn: 'Antall', type: 'tall' }, { n: 'dager', navn: 'Dager eller timer', type: 'tall' }],
@@ -34,7 +34,7 @@ function RadPanel({ r, lukk, koble, salg }: { r: Rediger; lukk: () => void; kobl
   const { d, lagre } = useIntern();
   const koblet = !!r.rad.mulighet || !!r.rad.annetOmrade, tid = r.liste === 'tider', pitch = tid && !koblet ? d.arendalsuka?.muligheter.filter((x) => !x.annetOmrade) || [] : [];
   // Er raden i salgsprosessen, registreres virksomhet, ansvarlig, status og neste steg på salgsmuligheten
-  const felter = FELT[r.liste].filter((x) => !koblet || !(tid ? ['hvem', 'ansvarlig'] : ['hvem', 'ansvarlig', 'status', 'nesteSteg']).includes(x.n));
+  const felter = FELT[r.liste].filter((x) => !koblet || !(tid ? ['hvem', 'ansvarlig'] : ['hvem', 'ansvarlig', 'status', 'nesteSteg', 'nesteDato']).includes(x.n));
   const [fraPitch, setFraPitch] = useState('');
   const [f, setF] = useState<Record<string, string>>(() => ({ ...Object.fromEntries(felter.map((x) => [x.n, r.rad[x.n] == null ? '' : String(r.rad[x.n])])), ...(tid && r.rad.status === 'Ledig' && r.rad.pris == null ? { status: 'Ikke til salgs' } : {}) }));
   const id = r.rad.id as string | undefined, { m, v } = useKobling()(r.rad), fjernes = tid && (f.status === 'Ledig' || f.status === 'Ikke til salgs');
@@ -42,7 +42,7 @@ function RadPanel({ r, lukk, koble, salg }: { r: Rediger; lukk: () => void; kobl
   return (
     <Panel tittel={r.tittel} lukk={lukk}>
       <form className="reg-skjema" onSubmit={send}>
-        {koblet && <p className="dempet liten-tekst">{r.rad.annetOmrade ? `Følges opp i ${r.rad.annetOmrade}.` : tid ? 'Status og pris oppdaterer salgsmuligheten.' : 'Ansvarlig, status og neste steg registreres på salgsmuligheten.'}</p>}
+        {koblet && <p className="dempet liten-tekst">{r.rad.annetOmrade ? `Følges opp i ${r.rad.annetOmrade}.` : tid ? 'Status og pris oppdaterer salgsmuligheten.' : 'Ansvarlig, status, neste steg og oppfølgingsdato registreres på salgsmuligheten.'}</p>}
         <div className="wi-skjema">{pitch.length > 0 && <Felt etikett="Fra pitchlisten" bred><select value={fraPitch} onChange={(e) => { const x = pitch.find((y) => y.id === e.target.value); setFraPitch(e.target.value); if (x) setF({ ...f, hvem: x.hvem, pakke: f.pakke || x.pakke || '', ansvarlig: f.ansvarlig || x.ansvarlig || '', status: fjernes ? 'Tilbud sendt' : f.status }); }}><option value="">Ikke valgt</option>{pitch.map((x) => <option key={x.id} value={x.id}>{x.hvem}</option>)}</select></Felt>}{felter.map((x) => { const p = { required: x.krav || (tid && x.n === 'pris' && f.status === 'Ledig') || (tid && x.n === 'hvem' && !fjernes), value: f[x.n], onChange: (e: { target: { value: string } }) => { if (x.n === 'hvem') setFraPitch(''); setF({ ...f, [x.n]: e.target.value }); } }; return (
           x.type === 'url' ? <Dokumentvalg key={x.n} etikett={x.navn} navn="Lenke" verdi={f[x.n]} sett={(v) => setF((y) => ({ ...y, [x.n]: v }))} /> : <Felt key={x.n} etikett={x.navn} bred={x.bred}>
             {x.type === 'person' ? <PersonValg som="navn" verdi={f[x.n]} sett={(v) => setF({ ...f, [x.n]: v })} />
@@ -105,12 +105,14 @@ function useKobling() {
 /** Salgsmålet for onsdagen: én del per arrangementstid, og beløpene ved siden av. */
 function Salgsstatus({ a }: { a: Dreiebok }) {
   const s = summer(a), igjen = s.mal - s.malSolgt - s.malReservert;
+  const kobling = useKobling(), uavklart = a.tider.filter((t) => tidstype(t) === 'booket' && t.pris == null);
+  const hvem = [...new Set(uavklart.map((t) => (t.annetOmrade ? t.annetOmrade : kobling(t).m?.ansvarlig || t.ansvarlig || 'mangler ansvarlig')))], avklarer = `Avklares av: ${hvem.join(', ')}`;
   const deler = [...Array(s.malSolgt).fill('booket'), ...Array(s.malReservert).fill('tilbud'), ...Array(igjen).fill('ledig')];
   return (
     <section className="wi-salgsstatus" aria-label="Salgsstatus">
       <div className="maal"><p><b>{s.malSolgt} av {s.mal}</b> tider solgt{s.malReservert > 0 && `, ${s.malReservert} reservert`}</p>
         <div className="bar" role="progressbar" aria-label="Solgte arrangementstider" aria-valuemin={0} aria-valuemax={s.mal} aria-valuenow={s.malSolgt}>{deler.map((x, i) => <i key={i} className={`t-${x}`} />)}</div></div>
-      <dl><div><dt>Verdi av tider til salgs</dt><dd>{kr(s.ledigVerdi)}</dd></div><div><dt>Bekreftet omsetning</dt><dd>{kr(s.bekreftet)}</dd></div><div><dt>Booket uten avklart pris</dt><dd>{s.tiderUtenPris}</dd></div></dl>
+      <dl><div><dt>Verdi av tider til salgs</dt><dd>{kr(s.ledigVerdi)}</dd></div><div><dt>Bekreftet omsetning</dt><dd>{kr(s.bekreftet)}</dd></div><div><dt>Booket uten avklart pris</dt><dd>{s.tiderUtenPris}{s.tiderUtenPris > 0 && <small>{avklarer}</small>}</dd></div></dl>
     </section>
   );
 }
@@ -119,35 +121,37 @@ const RedigerKnapp = ({ navn, onClick }: { navn: string; onClick: () => void }) 
 type Kobles = { liste: 'tider' | 'muligheter'; rad: Tid | AMulighet };
 
 function Program({ a, rediger, koble, salg }: { a: Dreiebok; rediger: (r: Rediger) => void; koble: (k: Kobles) => void; salg: (s: { v: Virksomhet; m: Salgsmulighet }) => void }) {
-  const kobling = useKobling();
+  const { d } = useIntern(), kobling = useKobling();
   return (
     <>
       <Salgsstatus a={a} />
       <div className="wi-salgsdag">
         <Seksjon tittel="Dagsprogram">
-          <table className="pa-tabell wi-tabell wi-dagsplan"><thead><tr><th>Klokkeslett</th><th>Virksomhet/status</th><th className="tall">Pris</th><th><span className="skjult-tekst">Rediger</span></th></tr></thead>
+          <table className="pa-tabell wi-tabell wi-dagsplan"><thead><tr><th>Klokkeslett</th><th>Virksomhet/status</th><th>Ansvarlig</th><th className="tall">Pris</th><th><span className="skjult-tekst">Rediger</span></th></tr></thead>
             <tbody>{a.tider.map((t) => { const x = tidstype(t), { m, v } = kobling(t), kl = `${klokke(t.start)}–${klokke(t.slutt)}`, hvem = x === 'ledig' ? undefined : t.hvem, ansvarlig = m?.ansvarlig || t.ansvarlig, apne = () => rediger({ liste: 'tider', tittel: `Kl. ${kl}`, rad: t as unknown as Record<string, unknown> }); return (
               <tr key={t.id} className={`t-${x}`} onClick={(e) => { if (!(e.target as HTMLElement).closest('a, button')) apne(); }}>
                 <td className="kl">{kl}</td>
-                <td className="bryt">{hvem ? <span className="wi-navn"><VLogo v={v || { navn: hvem, logo: t.logo }} str={26} /><span><b>{v ? <a href={til('kunder', 'profil', v.id)}>{hvem}</a> : hvem}</b><span className="wi-linje liten-tekst">{TYPE[x].navn}{ansvarlig && !t.annetOmrade ? `, ${ansvarlig}` : ''}</span></span></span> : <span className="status">{TYPE[x].navn}</span>}</td>
+                <td className="bryt">{hvem ? <span className="wi-navn"><VLogo v={v || { navn: hvem, logo: t.logo }} str={26} /><span><b>{v ? <a href={til('kunder', 'profil', v.id)}>{hvem}</a> : hvem}</b><span className="wi-linje liten-tekst">{TYPE[x].navn}{(x === 'booket' || x === 'tilbud') && !t.annetOmrade && <span className="kun-smal">{ansvarlig ? `, ${ansvarlig}` : ', mangler ansvarlig'}</span>}</span></span></span> : <span className="status">{TYPE[x].navn}</span>}</td>
+                <td className="ansv">{(x === 'booket' || x === 'tilbud') && !t.annetOmrade && (ansvarlig ? <Person t={ansvarlig} /> : <span className="uavklart">Mangler</span>)}</td>
                 <td className="tall">{t.pris != null && x !== 'ikke' ? kr(t.pris) : x === 'booket' || x === 'tilbud' ? <span className="uavklart">Ikke avklart</span> : ''}</td>
                 <td><RedigerKnapp navn={`Rediger kl. ${kl}`} onClick={apne} /></td>
               </tr>); })}</tbody></table>
         </Seksjon>
         <Seksjon tittel="Pitchliste" hoyre={<button className="lenkeknapp" onClick={() => rediger({ liste: 'muligheter', tittel: 'Ny på pitchlisten', rad: {} })}>Legg til</button>}>
-          {a.muligheter.length ? <table className="pa-tabell wi-tabell wi-pitch"><thead><tr><th>Virksomhet og tema</th><th>Ansvarlig</th><th>Salgsfase</th><th>Neste steg</th><th><span className="skjult-tekst">Rediger</span></th></tr></thead>
-            <tbody>{a.muligheter.map((r) => { const { m, v } = kobling(r), steg = m ? m.nesteSteg : r.nesteSteg, ansvarlig = m ? m.ansvarlig : r.ansvarlig;
+          {a.muligheter.length ? <table className="pa-tabell wi-tabell wi-pitch"><thead><tr><th>Virksomhet og tema</th><th>Ansvarlig</th><th>Salgsfase</th><th>Neste steg</th><th>Oppfølging</th><th><span className="skjult-tekst">Rediger</span></th></tr></thead>
+            <tbody>{a.muligheter.map((r) => { const { m, v } = kobling(r), steg = m ? m.nesteSteg : r.nesteSteg, folges = m ? m.nesteDato : r.nesteDato, ansvarlig = m ? m.ansvarlig : r.ansvarlig;
               const fase = !m ? <Status s={r.status} /> : m.status === 'apen' ? <Merke tekst={FASE_NAVN[m.fase]} farge={FASE_FARGE[m.fase]} /> : <Merke tekst={MULIGHET_STATUS[m.status]} farge={STATUSFARGE[m.status]} />; return <tr key={r.id}>
               <td className="bryt virk"><span className="wi-navn"><VLogo v={v || { navn: r.hvem, logo: r.logo }} str={30} /><span><b>{v ? <a href={til('kunder', 'profil', v.id)}>{r.hvem}</a> : r.hvem}</b>{r.tema && <span className="wi-linje liten-tekst">{r.tema}</span>}</span></span></td>
               <td className="ansv">{!r.annetOmrade && ansvarlig && <Person t={ansvarlig} />}</td>
               <td className="fase">{r.annetOmrade ? <span className="dempet">Følges opp i {r.annetOmrade}</span> : <button type="button" className="wi-fase" aria-label={m && v ? `Oppdater salget til ${r.hvem}` : `Legg ${r.hvem} i salgsprosessen`} title={m && v ? 'Oppdater salget' : 'Legg i salgsprosessen'} onClick={() => (m && v ? salg({ v, m }) : koble({ liste: 'muligheter', rad: r }))}>{fase}</button>}</td>
-              <td className="bryt steg">{steg}{m?.nesteDato && <span className="dempet liten-tekst wi-linje">{datoKort(m.nesteDato)}</span>}</td>
+              <td className="bryt steg">{steg}</td>
+              <td className={`dato${folges && folges < d.idag ? ' wi-rod' : ''}`}>{folges && datoKort(folges)}</td>
               <td className="red"><RedigerKnapp navn={`Rediger ${r.hvem}`} onClick={() => rediger({ liste: 'muligheter', tittel: r.hvem, rad: r as unknown as Record<string, unknown> })} /></td></tr>; })}</tbody></table> : <Tomt>Ingen virksomheter på pitchlisten.</Tomt>}
         </Seksjon>
       </div>
       <Metode tittel="Om tallene"><p>Arrangementstidene er tidene før kl. {klokke(KVELD)} som er lagt ut med pris, reservert eller booket. Reservert betyr at tilbud er sendt. En tid uten pris og booking vises som «Ikke til salgs».</p>
         <p>Verdien av tider til salgs er listeprisene for tider som verken er reservert eller booket. Bekreftet omsetning er bookede tider og andre bekreftede oppdrag med avklart pris. Bookinger uten avklart pris er ikke med i omsetningen.</p>
-        <p>Når en virksomhet er lagt i salgsprosessen, hentes ansvarlig, salgsfase og neste steg fra Kunder og salg. Status og pris på bookede tider oppdaterer salgsmuligheten.</p></Metode>
+        <p>Når en virksomhet er lagt i salgsprosessen, hentes ansvarlig, salgsfase, neste steg og oppfølgingsdato fra Kunder og salg. Status og pris på bookede tider oppdaterer salgsmuligheten.</p></Metode>
     </>
   );
 }
@@ -192,7 +196,7 @@ function KoblePanel({ liste, rad, a, lukk }: { liste: 'tider' | 'muligheter'; ra
             <Felt etikett="Fagområde"><select required value={sektor} onChange={(e) => setSektor(e.target.value)}><option value="">Velg</option>{d.sektorer.map((x) => <option key={x} value={x}>{sektorInfo(x)!.navn}</option>)}</select></Felt>
             {apne.length > 0 && <Felt etikett="Salgsmulighet"><select value={mulighet} onChange={(e) => setMulighet(e.target.value)}><option value="">Opprett ny</option>{apne.map((m) => <option key={m.id} value={m.id}>{m.navn}</option>)}</select></Felt>}
           </div>
-          <p className="dempet liten-tekst">{valgt.v ? '' : 'Virksomheten legges til i Kunder og salg. '}{mulighet ? 'Raden kobles til salgsmuligheten.' : 'Ansvarlig, status og neste steg følger med til den nye salgsmuligheten.'}</p>
+          <p className="dempet liten-tekst">{valgt.v ? '' : 'Virksomheten legges til i Kunder og salg. '}{mulighet ? 'Raden kobles til salgsmuligheten.' : 'Ansvarlig, status, neste steg og oppfølgingsdato følger med til den nye salgsmuligheten.'}</p>
           <Handling tekst="Legg i salgsprosessen" />
         </form>)}
     </Panel>

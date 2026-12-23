@@ -17,11 +17,11 @@ export function Casebank({ id }: { id: string }) {
   const s = q.trim().toLowerCase(), l = d.caser.filter((x) => (!s || casetekst(x).toLowerCase().includes(s)) && (!tj || x.tjenester?.includes(tj)) && (!sektor || x.sektor === sektor)).sort((a, b) => a.tittel.localeCompare(b.tittel, 'nb'));
   return (
     <>
-      <div className="wi-hode"><h1>Casebank</h1><span className="seksjon-handlinger"><HentCaser /><button className="knapp" onClick={() => setNy(true)}>Ny case</button></span></div>
+      <div className="wi-hode"><h1>Casebank</h1><button className="knapp" onClick={() => setNy(true)}>Ny case</button></div>
       {d.caser.length > 0 && <div className="wi-filtre"><input className="sokefelt" type="search" placeholder="Søk i casene" aria-label="Søk i casene" value={q} onChange={(e) => setQ(e.target.value)} />
         <label className="wi-filter"><span>Tjeneste</span><select value={tj} onChange={(e) => setTj(e.target.value)}><option value="">Alle</option>{d.tjenester.map((t) => <option key={t.id} value={t.id}>{t.navn}</option>)}</select></label>
         <label className="wi-filter"><span>Fagområde</span><select value={sektor} onChange={(e) => setSektor(e.target.value)}><option value="">Alle</option>{d.sektorer.map((x) => <option key={x} value={x}>{sektorInfo(x)!.navn}</option>)}</select></label></div>}
-      {l.length ? <div className="wi-kortnett wi-casenett">{l.map((x) => <Casekort key={x.id} c={x} />)}</div> : <Tomt>{d.caser.length ? 'Ingen caser passer med filtrene.' : 'Casebanken er ikke hentet inn.'}</Tomt>}
+      {l.length ? <div className="wi-kortnett wi-casenett">{l.map((x) => <Casekort key={x.id} c={x} />)}</div> : <Tomt>{d.caser.length ? 'Ingen caser passer med filtrene.' : <>Casebanken er ikke hentet inn. Filen hentes inn under <a href={til('administrasjon')}>Administrasjon</a>.</>}</Tomt>}
       {ny && <CasePanel c={TOM} lukk={() => setNy(false)} />}
     </>
   );
@@ -104,7 +104,7 @@ function Tjenestevalg({ valgt, sett }: { valgt: string[]; sett: (l: string[]) =>
   return <fieldset className="wi-valg"><legend>Tjenester</legend>{d.tjenester.map((t) => <label key={t.id} className="bryter"><input type="checkbox" checked={valgt.includes(t.id)} onChange={(e) => sett(e.target.checked ? [...valgt, t.id] : valgt.filter((x) => x !== t.id))} /> {t.navn}</label>)}</fieldset>;
 }
 
-function HentCaser() {
+export function HentCaser() {
   const { d, lagre, settFeil } = useIntern();
   const fil = useRef<HTMLInputElement>(null);
   const [l, setL] = useState<(NyCase & { med: boolean; finnes: boolean })[] | null>(null);

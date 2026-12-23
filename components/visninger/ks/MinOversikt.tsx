@@ -58,7 +58,7 @@ export function MinOversikt() {
   );
 
   const deltar = (m: { deltakere?: string; ansvarlig?: string }) => [m.deltakere, m.ansvarlig].some((t) => (t || '').toLowerCase().includes(p.navn.toLowerCase()));
-  const moter = alle.flatMap((s) => (kunder.kunder[s.nokkel]?.moter || []).filter((m) => m.dato >= idag && (deltar(m) || finnTeam(kunder.kunder[s.nokkel]?.ansvarlig)?.id === p.id)).map((m) => ({ m, s })))
+  const moter = alle.flatMap((s) => (kunder.kunder[s.nokkel]?.moter || []).filter((m) => m.dato >= idag && m.gjennomfort !== false && (deltar(m) || finnTeam(kunder.kunder[s.nokkel]?.ansvarlig)?.id === p.id)).map((m) => ({ m, s })))
     .sort((a, b) => (a.m.dato + (a.m.tid || '')).localeCompare(b.m.dato + (b.m.tid || '')));
   const kundeListe = mine.filter(({ k }) => k.status === 'kunde');
   const prospekter = mine.filter(({ k }) => k.status === 'prospekt' || (!k.status && k.fase && k.fase !== 'ikke-na'));

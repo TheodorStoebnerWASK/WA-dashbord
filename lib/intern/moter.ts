@@ -29,6 +29,12 @@ export function finnNavn<R extends { navn: string; fullt: string }>(finn: (t: st
   return r && rent(r.navn) === fornavn && rest.every((x) => rent(r.fullt).split(/\s+/).slice(1).some((y) => y.startsWith(x.replace(/\.$/, '')))) ? r : undefined;
 }
 
+/** Et møte er avlyst når det er merket med det, også frem i tid. Er datoen passert uten bekreftelse, er utfallet ukjent. */
+export type Motestatus = 'kommende' | 'gjennomfort' | 'ubekreftet' | 'avlyst';
+export const MOTESTATUS: Record<Motestatus, string> = { kommende: 'Kommende', gjennomfort: 'Gjennomført', ubekreftet: 'Ikke bekreftet', avlyst: 'Avlyst' };
+export const motestatus = (m: { dato: string; gjennomfort?: boolean }, idag: string): Motestatus =>
+  (m.gjennomfort === false ? 'avlyst' : m.gjennomfort && m.dato <= idag ? 'gjennomfort' : m.dato >= idag ? 'kommende' : 'ubekreftet');
+
 export type SamletMote = InternMote & { sektorer: InternSektor[] };
 const rent = (t?: string) => (t || '').trim().toLowerCase();
 /** Samme virksomhet og dag i to fagområder er samme møte, så lenge klokkeslettene ikke er ulike. I ett fagområde må også temaet være likt. */
@@ -57,23 +63,22 @@ export function periodeFra(p: Periode, idag: string) {
   return `${a}-${to(p === 'maned' ? m : m - ((m - 1) % 3))}-01`;
 }
 
-/** Bookede møter følger bookingdatoen, eller møtedatoen når møtet er ført i etterkant. Avholdte møter følger møtedatoen, og møter som ikke ble holdt, er ikke med.
-    Booket og avholdt telles på den som booket. Deltatt telles på alle fra WA som var med på avholdte møter. Står det ingen deltakere, regnes bookeren som deltaker. */
+export interface Motetall { /** Alle kommende møter, uavhengig av perioden */ fremover: number; booket: number; gjennomfort: number; ubekreftet: number; avlyst: number; deltatt: number }
+/** Bookede møter følger bookingdatoen. Er den ukjent, brukes møtedatoen, eller dagens dato når møtet ligger frem i tid. De andre tallene følger møtedatoen.
+    Alt telles på den som booket møtet, unntatt deltatt, som telles på alle fra WA som var med på gjennomførte møter. Står det ingen deltakere, regnes bookeren som deltaker. */
 export function motestatistikk(virksomheter: Pick<Virksomhet, 'moter'>[], finn: (navn: string) => string | undefined, fra: string, idag: string) {
-  const per: Record<string, { booket: number; avholdt: number; deltatt: number }> = {};
-  const ut = { booket: 0, avholdt: 0, ubekreftet: 0, utenBooker: 0, per };
-  const rad = (id: string) => (per[id] ||= { booket: 0, avholdt: 0, deltatt: 0 });
+  const tom = (): Motetall => ({ fremover: 0, booket: 0, gjennomfort: 0, ubekreftet: 0, avlyst: 0, deltatt: 0 });
+  const per: Record<string, Motetall> = {}, ut = { ...tom(), utenBooker: 0, per };
   for (const m of virksomheter.flatMap((v) => slaSammen(v.moter))) {
-    const dato = m.booketDato || m.dato, booket = dato >= fra && dato <= idag;
-    const avholdt = m.dato >= fra && (m.dato < idag ? m.gjennomfort !== false : m.dato === idag && m.gjennomfort === true);
-    if (!booket && !avholdt) continue;
+    const status = motestatus(m, idag), dato = m.booketDato || (m.dato > idag ? idag : m.dato);
+    const felt: (keyof Motetall)[] = dato >= fra && dato <= idag ? ['booket'] : [];
+    if (status === 'kommende') felt.push('fremover'); else if (m.dato >= fra) felt.push(status);
     const booker = navn(m.booketAv).map(finn).find(Boolean);
-    if (booket) ut.booket++;
-    if (avholdt) { ut.avholdt++; if (m.gjennomfort === undefined) ut.ubekreftet++; }
-    if (!booker) ut.utenBooker++;
-    else { if (booket) rad(booker).booket++; if (avholdt) rad(booker).avholdt++; }
+    for (const f of felt) { ut[f]++; if (booker) (per[booker] ||= tom())[f]++; }
+    if (felt.length && !booker) ut.utenBooker++;
+    if (!felt.includes('gjennomfort')) continue;
     const med = navn(m.deltakere);
-    if (avholdt) for (const id of new Set(med.length ? med.map(finn) : [booker])) if (id) rad(id).deltatt++;
+    for (const id of new Set(med.length ? med.map(finn) : [booker])) if (id) (per[id] ||= tom()).deltatt++;
   }
   return ut;
 }

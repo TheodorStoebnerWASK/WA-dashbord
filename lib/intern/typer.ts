@@ -111,6 +111,8 @@ export interface InternLager {
   muligheter: Salgsmulighet[];
   /** «virksomhet~org.nr.» som en rådgiver har sagt at ikke er samme virksomhet */
   ikkeSamme: string[];
+  /** Virksomhet → fagområdene en rådgiver har bekreftet at er riktige */
+  omradeOk?: Record<string, string>;
   arendalsuka?: Dreiebok; caser: Case[];
 }
 export const TOMT_LAGER: InternLager = { virksomheter: {}, koblinger: {}, prosjekter: [], radgivere: {}, tjenester: {}, ressurser: [], muligheter: [], ikkeSamme: [], caser: [] };

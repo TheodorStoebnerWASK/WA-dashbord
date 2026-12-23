@@ -284,7 +284,7 @@ function KundeStripe({ nokkel }: { nokkel: string }) {
   const { data } = useKunder();
   if (!data?.aktivert) return null;
   const k = data.kunder[nokkel];
-  const neste = (k?.moter || []).find((m) => m.dato >= iso(new Date()));
+  const neste = (k?.moter || []).find((m) => m.dato >= iso(new Date()) && m.gjennomfort !== false);
   return (
     <div className="kunde-stripe">
       <span>{k?.ansvarlig ? <>Ansvarlig hos WA: <b>{k.ansvarlig}</b></> : <span className="dempet">Ingen ansvarlig hos WA</span>}</span>

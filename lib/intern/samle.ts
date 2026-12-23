@@ -42,7 +42,7 @@ export function samle(kilder: Kilde[], slaaOpp: (sektor: InternSektor, nokkel: s
       return {
         sektor, nokkel, status: kundestatus(k), fase, ansvarlig: k.ansvarlig,
         sistKontakt: seneste([k.sistKontakt, ...moter.filter((m) => erHoldt(m, idag)).map((m) => m.dato)]),
-        nesteMote: tidligste([...moter.filter((m) => m.dato >= idag).map((m) => m.dato), k.avtaltMote && k.avtaltMote >= idag ? k.avtaltMote : undefined]),
+        nesteMote: tidligste([...moter.filter((m) => m.dato >= idag && m.gjennomfort !== false).map((m) => m.dato), k.avtaltMote && k.avtaltMote >= idag ? k.avtaltMote : undefined]),
         nesteSteg: k.nesteSteg, nesteDato: k.nesteDato, notater: k.notater?.length || 0,
         utvalg: UTVALG.filter((u) => iUtvalg(k, u, idag)), oppgave: oppgave(k, idag) || undefined,
         motestatus: k.fase && (fase !== k.fase || uavklart?.dato) ? { lagret: k.fase, dato: uavklart?.dato || moter.filter((m) => erHoldt(m, idag)).map((m) => m.dato).sort().pop(), avholdt: fase !== k.fase } : undefined,

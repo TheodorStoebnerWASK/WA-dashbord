@@ -54,23 +54,23 @@ export function Salgsforside() {
   const k = (n: string) => kunder.kunder[n];
 
   const [ukeFra, ukeTil] = periodeGrenser('uke');
-  const kommende = moter.filter((m) => m.dato >= idag);
-  const avholdte = moter.filter((m) => m.dato < idag).reverse();
+  const kommende = moter.filter((m) => m.dato >= idag && m.gjennomfort !== false);
+  const avholdte = moter.filter((m) => m.dato < idag && m.gjennomfort !== false).reverse();
   const denneUken = moter.filter((m) => m.dato >= ukeFra && m.dato <= ukeTil);
   const fra30 = iso(new Date(Date.now() - 30 * 86400000));
   const aktiveKunder = alle.filter((s) => k(s.nokkel)?.status === 'kunde')
     .sort((a, b) => (k(b.nokkel)?.sistKontakt || '').localeCompare(k(a.nokkel)?.sistKontakt || '') || a.navn.localeCompare(b.navn, 'nb'));
   const prospekter = alle.filter((s) => k(s.nokkel)?.status === 'prospekt' && iAktivProsess(k(s.nokkel)));
   const behov = alle.filter((s) => oppfolgingsbehov(k(s.nokkel), idag));
-  const nesteMote = (n: string) => k(n)?.moter?.filter((m) => m.dato >= idag).sort((a, b) => a.dato.localeCompare(b.dato))[0];
+  const nesteMote = (n: string) => k(n)?.moter?.filter((m) => m.dato >= idag && m.gjennomfort !== false).sort((a, b) => a.dato.localeCompare(b.dato))[0];
 
   // Rangering
   const start = periodeStart(periode);
   const iPerioden = moter.filter((m) => m.dato >= start);
   const rangering = t.map((p) => {
     const booket = iPerioden.filter((m) => booketAv(m)?.id === p.id);
-    const deltatt = iPerioden.filter((m) => m.dato < idag && deltok(m, p)).length;
-    return { p, totalt: booket.length, kommende: booket.filter((m) => m.dato >= idag).length, avholdt: booket.filter((m) => m.dato < idag).length, deltatt };
+    const deltatt = iPerioden.filter((m) => m.dato < idag && m.gjennomfort !== false && deltok(m, p)).length;
+    return { p, totalt: booket.length, kommende: booket.filter((m) => m.dato >= idag && m.gjennomfort !== false).length, avholdt: booket.filter((m) => m.dato < idag && m.gjennomfort !== false).length, deltatt };
   }).sort((a, b) => b.totalt - a.totalt || b.kommende - a.kommende || b.deltatt - a.deltatt || a.p.navn.localeCompare(b.p.navn, 'nb'));
   const topp = Math.max(1, ...rangering.map((r) => r.totalt));
 
@@ -95,7 +95,7 @@ export function Salgsforside() {
   return (
     <>
       <div className="stats salg-stats">
-        <Stat tall={denneUken.length} etikett="møter denne uken" hint={`uke ${ukenummer(new Date())}, ${denneUken.filter((m) => m.dato >= idag).length} gjenstår`} onClick={() => { location.hash = 'kunder/moter'; }} />
+        <Stat tall={denneUken.length} etikett="møter denne uken" hint={`uke ${ukenummer(new Date())}, ${denneUken.filter((m) => m.dato >= idag && m.gjennomfort !== false).length} gjenstår`} onClick={() => { location.hash = 'kunder/moter'; }} />
         <Stat tall={kommende.length} etikett="møter booket fremover" onClick={() => { location.hash = 'kunder/moter'; }} />
         <Stat tall={avholdte.filter((m) => m.dato >= fra30).length} etikett="avholdte møter siste 30 dager" onClick={() => { location.hash = 'kunder/moter'; }} />
         <Stat tall={aktiveKunder.length} etikett="aktive kunder" onClick={() => { location.hash = 'kunder/kontakter'; }} />

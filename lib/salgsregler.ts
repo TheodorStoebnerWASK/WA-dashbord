@@ -10,7 +10,7 @@ export const erHoldt = (m: { dato: string; gjennomfort?: boolean }, idag: string
 export const iOppfolging = (k?: KundeInfo) => !!k && (k.status === 'kunde' || k.status === 'prospekt' || !!k.fase);
 /** Neste møte i kalenderen, ellers avtalt møte som ikke er passert. */
 export function nesteMote(k?: KundeInfo, idag = iso(new Date())) {
-  return (k?.moter || []).filter((m) => m.dato >= idag).sort((a, b) => (a.dato + (a.tid || '')).localeCompare(b.dato + (b.tid || '')))[0]?.dato
+  return (k?.moter || []).filter((m) => m.dato >= idag && m.gjennomfort !== false).sort((a, b) => (a.dato + (a.tid || '')).localeCompare(b.dato + (b.tid || '')))[0]?.dato
     || (k?.avtaltMote && k.avtaltMote >= idag ? k.avtaltMote : undefined);
 }
 /** Siste kontakt: registrert dato eller siste avholdte møte, det som er nyest. */

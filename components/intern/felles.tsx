@@ -6,7 +6,7 @@ import { FASE_FARGE, FASE_NAVN } from '@/lib/salgsfaser';
 import type { KundeInfo, KundeStatus, PitchFase } from '@/lib/types';
 import type { Utvalg } from '@/lib/salgsregler';
 import { niva, NIVA_NAVN, plussDager } from '@/lib/intern/kapasitet';
-import { hoererTil, sektorInfo, type InternSektor, type Salgsmulighet, type InternSvar, type Radgiver, type Virksomhet } from '@/lib/intern/typer';
+import { hoererTil, INTERN_SEKTORER, sektorInfo, type InternSektor, type Salgsmulighet, type InternSvar, type Radgiver, type Virksomhet } from '@/lib/intern/typer';
 import { slaSammen } from '@/lib/intern/moter';
 import { oppgave } from '../visninger/ks/felles';
 import { mittNavn, useValgtNavn } from '../plattform/meg';
@@ -205,13 +205,27 @@ export function frister(d: InternSvar, dager = 21): Frist[] {
       if (m.nesteDato) ut.push({ dato: m.nesteDato, type: 'Oppfølging', hvem: m.ansvarlig || v.ansvarlige[0], hva: m.navn, kunde: [v.navn, m.nesteSteg].filter(Boolean).join(' · '), href, v, m });
     }
     if (v.tilbudsfrist && v.tilbudsfrist >= d.idag) ut.push({ dato: v.tilbudsfrist, type: 'Tilbudsfrist', hvem: v.ansvarlige[0], hva: v.navn, href, v });
-    const moter = v.moter.filter((x) => x.dato >= d.idag);
+    const moter = v.moter.filter((x) => x.dato >= d.idag && x.gjennomfort !== false);
     for (const x of moter) ut.push({ dato: x.dato, type: 'Kundemøte', hvem: x.ansvarlig || x.deltakere?.split(',')[0] || v.ansvarlige[0], hva: v.navn, kunde: x.tema !== 'Møte' ? x.tema : undefined, href, v });
     if (v.nesteMote && !moter.some((x) => x.dato === v.nesteMote)) ut.push({ dato: v.nesteMote, type: 'Kundemøte', hvem: v.ansvarlige[0], hva: v.navn, href, v });
     if (v.nesteDato && v.status !== 'tidligere' && v.fase !== 'ikke-na') ut.push({ dato: v.nesteDato, type: 'Oppfølging', hvem: v.ansvarlige[0], hva: v.navn, kunde: v.nesteSteg, href, v });
   }
+  // Virksomheter i salgsprosessen følges opp på salgsmuligheten
+  for (const x of d.arendalsuka?.muligheter || []) if (x.nesteDato && !x.mulighet && !x.annetOmrade && x.status !== 'Nei') ut.push({ dato: x.nesteDato, type: 'Oppfølging', hvem: x.ansvarlig, hva: x.hvem, kunde: ['Arendalsuka', x.nesteSteg].filter(Boolean).join(' · '), href: til('arendalsuka', 'program') });
   for (const p of d.prosjekter) if (p.status !== 'ferdig' && p.status !== 'pause') for (const l of p.leveranser) if (!l.ferdig && l.dato) ut.push({ dato: l.dato, type: 'Leveranse', hvem: l.ansvarlig || p.ansvarlig, hva: l.tittel, kunde: [p.navn, p.kundeNavn].filter(Boolean).join(' · '), href: til('prosjekter', 'oppdrag', p.id) });
   return ut.filter((x) => x.dato <= slutt).sort((a, b) => a.dato.localeCompare(b.dato));
+}
+/** Fagområdene tallene ikke dekker, fordi brukeren ikke er logget inn der eller registeret ikke lot seg lese. */
+export function dekning(d: InternSvar) {
+  const med = INTERN_SEKTORER.filter((s) => d.sektorer.includes(s.id) && !d.mangler.includes(s.id));
+  return { med, uten: INTERN_SEKTORER.filter((s) => !d.sektorer.includes(s.id)), alle: med.length === INTERN_SEKTORER.length && !d.mangler.length };
+}
+const ramse = (l: ReactNode[]) => l.map((x, i) => <span key={i}>{i > 0 && (i === l.length - 1 ? ' og ' : ', ')}{x}</span>);
+/** Sier hvilke fagområder tallene dekker. «bareDelvis» viser linjen bare når noe mangler. */
+export function Dekning({ hva, bareDelvis }: { hva: string; bareDelvis?: boolean }) {
+  const { d } = useIntern(), { med, uten, alle } = dekning(d);
+  if (alle) return bareDelvis ? null : <p className="dempet liten-tekst wi-dekker">{hva} dekker alle fire fagområdene og kundene utenfor dem.</p>;
+  return <p className="wi-dekker delvis">{hva} dekker {med.length ? <>bare {ramse(med.map((s) => s.navn))}</> : 'ingen av fagområdene'}, ikke hele byrået.{uten.length > 0 && <> Logg inn på {ramse(uten.map((s) => <a key={s.id} href={`/login?til=${s.id}`}>{s.navn}</a>))} for å få med resten.</>}</p>;
 }
 /** Kundemøter i en periode, også avtalte møter uten egen møteregistrering. */
 type Motelinje = { id?: string; sektor?: InternSektor; dato: string; tid?: string; tema: string; deltakere?: string; eksterne?: string; ansvarlig?: string; sted?: string; nokkel?: string; sektorer?: InternSektor[]; nesteSteg?: string; booketAv?: string; booketDato?: string; gjennomfort?: boolean };

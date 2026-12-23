@@ -7,7 +7,7 @@ import { MineOppgaver } from './Oppgaver';
 import { Dokumentvalg } from './Dokumentvalg';
 import { lesCvbank, tjenesterFraFag, type CvPerson } from '@/lib/intern/cvbank';
 import { helSetning } from '@/lib/tekst';
-import { HarJobbetMed } from './Team';
+import { HarJobbetMed, Radgiverhode } from './Team';
 import { NIVAER, utsnitt } from '@/lib/intern/team';
 import { NIVA_NAVN, plussDager, samlet, STANDARD_TIMER, ukenr } from '@/lib/intern/kapasitet';
 import { Segment } from '../felles';
@@ -86,14 +86,13 @@ const kortOmtale = (t: string) => helSetning(t.replace(/^[^.]{0,80} er (?:senior
 
 function Radgivere() {
   const { d } = useIntern();
-  const [ny, setNy] = useState(false);
   const [kompetanse, setKompetanse] = useState(''), [sektor, setSektor] = useState('');
   const sort = (l: string[]) => [...new Set(l)].sort((a, b) => a.localeCompare(b, 'nb'));
   const alleFag = sort(d.radgivere.flatMap((r) => r.fag || [])), tjenester = d.tjenester.filter((t) => d.radgivere.some((r) => r.kompetanse?.includes(t.id)));
   const vist = d.radgivere.filter((r) => (!kompetanse || r.kompetanse?.includes(kompetanse) || r.fag?.includes(kompetanse)) && (!sektor || [...r.team, ...(r.sektorer || [])].some((x) => x === sektor)));
   return (
     <>
-      <div className="wi-hode"><h1>Rådgivere</h1><span className="seksjon-handlinger"><HentCv /><button className="knapp" onClick={() => setNy(true)}>Legg til rådgiver</button></span></div>
+      <Radgiverhode valgt="profiler" />
       <div className="wi-filtre">
         <label className="wi-filter"><span>Fagområde</span><select value={sektor} onChange={(e) => setSektor(e.target.value)}><option value="">Alle</option>{INTERN_SEKTORER.map((s) => <option key={s.id} value={s.id}>{s.navn}</option>)}</select></label>
         {alleFag.length + tjenester.length > 0 && <label className="wi-filter"><span>Fagkompetanse</span><select value={kompetanse} onChange={(e) => setKompetanse(e.target.value)}><option value="">Alle</option>{alleFag.map((f) => <option key={f} value={f}>{f}</option>)}{tjenester.length > 0 && <optgroup label="Tjenester">{tjenester.map((t) => <option key={t.id} value={t.id}>{t.navn}</option>)}</optgroup>}</select></label>}
@@ -106,7 +105,6 @@ function Radgivere() {
           {r.omtale && <span className="wi-omtale">{kortOmtale(r.omtale)}</span>}
           {!!r.fag?.length && <span className="wi-radgiver-fag">{r.fag.join(' · ')}</span>}
         </a>))}</div>
-      {ny && <RadgiverPanel lukk={() => setNy(false)} />}
       <Metode><p>Titler, omtaler og fagkompetanse er hentet fra CV-banken og kan endres i profilen. «Må bekreftes» står der kildene er uenige.</p></Metode>
     </>
   );
@@ -114,7 +112,7 @@ function Radgivere() {
 
 const FELT = { tittel: 'tittel', omtale: 'omtale', fag: 'fagkompetanse', erfaring: 'erfaring', utdanning: 'utdanning', kundeerfaring: 'kundeerfaring', cv: 'lenke til CV' } as const;
 /** Leser CV-banken i nettleseren og viser hva som fylles inn, før noe lagres. */
-function HentCv() {
+export function HentCv() {
   const { d, lagre, settFeil } = useIntern();
   const fil = useRef<HTMLInputElement>(null);
   const [cver, setCver] = useState<CvPerson[] | null>(null);
@@ -215,7 +213,7 @@ function RadgiverProfil({ id }: { id: string }) {
   );
 }
 
-function RadgiverPanel({ r, lukk }: { r?: Radgiver; lukk: () => void }) {
+export function RadgiverPanel({ r, lukk }: { r?: Radgiver; lukk: () => void }) {
   const { d, lagre } = useIntern();
   const [f, setF] = useState({ navn: r?.egen ? r.fullt : '', tittel: r?.tittel || '', timerUke: r?.timerUke != null ? String(r.timerUke) : '', erfaring: r?.erfaring || '', referanser: (r?.referanser || []).join('\n'), cv: r?.cv || '', omtale: r?.omtale || '', fag: (r?.fag || []).join('\n'), utdanning: r?.utdanning || '', kundeerfaring: r?.kundeerfaring || '', bekreftet: false });
   const [kompetanse, setK] = useState(r?.kompetanse || []);

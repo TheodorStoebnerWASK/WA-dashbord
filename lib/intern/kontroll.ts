@@ -15,6 +15,8 @@ export interface Kontroll {
   moter: { id: string; navn: string; sektor: InternSektor; dato?: string; avholdt: boolean }[];
   /** Ulike org.nr. med nesten likt navn: som regel samme konsern, og skal ikke slås sammen */
   naerNavn: { a: { id: string; navn: string }; b: { id: string; navn: string } }[];
+  /** Registrert i et fagområde der virksomheten ikke står i markedsregisteret */
+  omrader: { id: string; navn: string; kunde: boolean; registrert: InternSektor[]; marked: InternSektor[] }[];
   bekreftet: { rad: string; orgnr: string; navn?: string }[];
 }
 
@@ -22,7 +24,9 @@ const FORM = /(?<![\p{L}\d])(as|asa|sa|nuf|ab|ks|da|ans|ba|sf|hf|iks|kf|norge|no
 /** Navnet uten selskapsform og vanlige tillegg: «Alfa Norge AS» og «Alfa» blir like. */
 export const kjernenavn = (n: string) => n.toLowerCase().replace(/\(.*?\)/g, ' ').replace(FORM, ' ').replace(/[^\p{L}\d]+/gu, ' ').trim();
 
-export function kontroller(v: Virksomhet[], perKjerne: Map<string, Kandidat[]>, lager: Pick<InternLager, 'virksomheter' | 'koblinger' | 'ikkeSamme'>, feltnavn: { status: (s: string) => string; fase: (s: string) => string }): Kontroll {
+export const omradeSett = (v: Pick<Virksomhet, 'deler'>) => [...new Set(v.deler.map((x) => x.sektor))].sort().join();
+
+export function kontroller(v: Virksomhet[], perKjerne: Map<string, Kandidat[]>, marked: (v: Virksomhet) => InternSektor[], lager: Pick<InternLager, 'virksomheter' | 'koblinger' | 'ikkeSamme' | 'omradeOk'>, feltnavn: { status: (s: string) => string; fase: (s: string) => string }): Kontroll {
   const ikke = new Set(lager.ikkeSamme || []);
   const sammenslaing: Sammenslaing[] = [];
   for (const x of v) {
@@ -54,8 +58,14 @@ export function kontroller(v: Virksomhet[], perKjerne: Map<string, Kandidat[]>, 
   const perNavn = new Map<string, Virksomhet[]>();
   for (const x of v) if (x.orgnr) { const kj = kjernenavn(x.navn); if (kj) perNavn.set(kj, [...(perNavn.get(kj) || []), x]); }
   const naerNavn = [...perNavn.values()].filter((l) => l.length > 1).flatMap((l) => l.slice(1).map((b) => ({ a: { id: l[0].id, navn: l[0].navn }, b: { id: b.id, navn: b.navn } })));
+  // PA-registeret dekker de fleste store virksomheter, så det er ikke i seg selv et tegn på at kunden hører til PA
+  const omrader = v.flatMap((x) => {
+    const registrert = [...new Set(x.deler.map((d) => d.sektor))], m = marked(x);
+    const avvik = registrert.some((s) => (s === 'annet' ? m.some((y) => y !== 'pa') : !m.includes(s)));
+    return avvik && lager.omradeOk?.[x.id] !== omradeSett(x) ? [{ id: x.id, navn: x.navn, kunde: x.status === 'kunde', registrert, marked: m }] : [];
+  }).sort((a, b) => Number(b.kunde) - Number(a.kunde) || a.navn.localeCompare(b.navn, 'nb'));
   return {
-    virksomheter: v.length, registreringer: v.reduce((a, x) => a + x.deler.length, 0), medOrgnr: v.filter((x) => x.orgnr).length, iFlere: v.filter((x) => new Set(x.deler.map((d) => d.sektor)).size > 1).length,
+    omrader, virksomheter: v.length, registreringer: v.reduce((a, x) => a + x.deler.length, 0), medOrgnr: v.filter((x) => x.orgnr).length, iFlere: v.filter((x) => new Set(x.deler.map((d) => d.sektor)).size > 1).length,
     sammenslaing, konflikter, dobbelt, naerNavn,
     moter: v.flatMap((x) => x.deler.filter((d) => d.motestatus).map((d) => ({ id: x.id, navn: x.navn, sektor: d.sektor, dato: d.motestatus!.dato, avholdt: d.motestatus!.avholdt }))),
     bekreftet: Object.entries(lager.koblinger).map(([rad, orgnr]) => ({ rad, orgnr, navn: v.find((x) => x.orgnr === orgnr)?.navn })),

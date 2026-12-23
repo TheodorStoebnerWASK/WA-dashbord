@@ -99,7 +99,7 @@ når endringen er publisert. Økten varer i ett døgn.
 Alle sidene bruker toppen i `components/plattform/Topp.tsx`: søk, bruker, hovedmenyen (Oversikt, Kunder og salg, Oppdrag, Arendalsuka, Byrået)
 og de fire fagområdene. Undermenyene i WA Intern står i `components/intern/Intern.tsx`, og fanene i fagområdene i `lib/faner.ts`. En side med `skjult`
 har ingen egen fane, men adressen virker. Gamle adresser sendes videre av `nyAdresse` i `Intern.tsx` og `nyPaAdresse` i `lib/faner.ts`.
-Duplikat- og konfliktkontrollen ligger på `/intern#administrasjon`.
+Duplikat-, konflikt- og fagområdekontrollen, filinnhenting og markedsregisteret ligger på `/intern#administrasjon`.
 
 ### Kunder og salg
 

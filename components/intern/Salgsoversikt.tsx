@@ -7,7 +7,7 @@ import { OPPGAVE_FARGE, OPPGAVE_NAVN } from '../visninger/ks/felles';
 import { FASE_FARGE, FASE_NAVN } from '@/lib/salgsfaser';
 import type { Oppgave, Utvalg } from '@/lib/salgsregler';
 import { ALLE_OMRADER, INTERN_SEKTORER, MULIGHET_STATUS, sektorInfo, type Del, type InternSektor, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';
-import { apneTilbud, datoKort, finnR, ga, kr, lenkeI, lenkeUtvalg, Merke, moterI, muligheterFor, PIPELINE, Person, SektorMerke, til, Tomt, useIntern, type Salgslinje } from './felles';
+import { apneTilbud, datoKort, Dekning, finnR, ga, kr, lenkeI, lenkeUtvalg, Merke, moterI, muligheterFor, PIPELINE, Person, SektorMerke, til, Tomt, useIntern, type Salgslinje } from './felles';
 import { Salgstavle } from './Salgstavle';
 import { MulighetPanel, STATUSFARGE } from './Salg';
 import { TilbudPanel, useFilter, VLogo } from './Kunder';
@@ -57,6 +57,7 @@ export function Salgsoversikt({ start }: { start: string }) {
   return (
     <>
       <div className="wi-filtre">{visning}{f.ui}</div>
+      <Dekning hva="Tallene" bareDelvis />
       <div className="rutenett-2">
         <Seksjon tittel="Virksomheter per salgsfase">
           <ul className="wi-soyler">{faser.map(({ fase, per, sum: n }) => <li key={fase}><span>{FASE_NAVN[fase]}</span><span className="wi-stabel">{per.map((x) => <a key={x.s.id} href={lenkeUtvalg(x.s.id, fase, navn)} style={{ width: `${(x.n / maksFase) * 100}%`, background: x.s.farge }} title={`${x.s.navn}: ${x.n}`} aria-label={`${x.s.navn}: ${x.n} i fasen ${FASE_NAVN[fase]}`} />)}</span><b>{n}</b></li>)}</ul>

@@ -250,7 +250,7 @@ export function KsSelskaper() {
                 <tbody>
                   {liste.slice(0, antall).map((x) => {
                     const ki = k(x.nokkel);
-                    const neste = (ki?.moter || []).find((m) => m.dato >= idag)?.dato || (ki?.avtaltMote && ki.avtaltMote >= idag ? ki.avtaltMote : undefined);
+                    const neste = (ki?.moter || []).find((m) => m.dato >= idag && m.gjennomfort !== false)?.dato || (ki?.avtaltMote && ki.avtaltMote >= idag ? ki.avtaltMote : undefined);
                     return (
                       <tr key={x.nokkel} className="klikkbar" onClick={() => setValgt(x.nokkel)}>
                         <td><b>{x.navn}</b>{x.sektor === 'egen' && <span className="dempet liten-tekst"> (lagt inn av teamet)</span>}</td>

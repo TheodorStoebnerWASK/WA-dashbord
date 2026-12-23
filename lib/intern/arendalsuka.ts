@@ -17,7 +17,7 @@ export const KVELD = '17:00';
 /** Koblingen til kunderegisteret og salgsmuligheten. Status, ansvarlig og neste steg leses fra salgsmuligheten når den finnes. */
 export interface Kobling { virksomhet?: string; mulighet?: string; /** Satt når salgsmuligheten ligger i et fagområde brukeren ikke har tilgang til */ annetOmrade?: string; /** Fra selskapsregistrene ved visning. Lagres ikke. */ logo?: string }
 export interface Tid extends Kobling { id: string; start: string; slutt: string; hvem?: string; ansvarlig?: string; pakke?: string; status: string; pris?: number; lenke?: string; notat?: string }
-export interface AMulighet extends Kobling { id: string; hvem: string; tema?: string; ansvarlig?: string; pakke?: string; status?: string; nesteSteg?: string }
+export interface AMulighet extends Kobling { id: string; hvem: string; tema?: string; ansvarlig?: string; pakke?: string; status?: string; nesteSteg?: string; /** Når virksomheten skal følges opp */ nesteDato?: string }
 export interface Post { id: string; type?: string; hva: string; beskrivelse?: string; hvem?: string; ansvarlig?: string; status?: string; dato?: string; belop?: number }
 export interface Rigg { id: string; hva: string; pris?: number; antall?: number; dager?: number }
 export interface Natt { id: string; hvem: string; netter: string[] }
@@ -41,7 +41,7 @@ export function vaskRad(liste: DListe, r: any, id: string): unknown {
   if (!r || typeof r !== 'object') return null;
   switch (liste) {
     case 'tider': { const start = klokke(r.start), slutt = klokke(r.slutt); return start && slutt && slutt > start ? { id, start, slutt, hvem: tekst(r.hvem), ansvarlig: tekst(r.ansvarlig, 60), pakke: tekst(r.pakke, 80), status: TID_STATUS.includes(r.status) ? r.status : 'Ledig', pris: tall(r.pris), lenke: lenke(r.lenke), notat: tekst(r.notat, 1000) } : null; }
-    case 'muligheter': { const hvem = tekst(r.hvem); return hvem ? { id, hvem, tema: tekst(r.tema, 300), ansvarlig: tekst(r.ansvarlig, 60), pakke: tekst(r.pakke, 80), status: tekst(r.status, 60), nesteSteg: tekst(r.nesteSteg, 500) } : null; }
+    case 'muligheter': { const hvem = tekst(r.hvem); return hvem ? { id, hvem, tema: tekst(r.tema, 300), ansvarlig: tekst(r.ansvarlig, 60), pakke: tekst(r.pakke, 80), status: tekst(r.status, 60), nesteSteg: tekst(r.nesteSteg, 500), nesteDato: dato(r.nesteDato) } : null; }
     case 'utgifter': case 'inntekter': return post(r, id);
     case 'rigg': { const hva = tekst(r.hva); return hva ? { id, hva, pris: tall(r.pris), antall: tall(r.antall), dager: tall(r.dager) } : null; }
     case 'overnatting': { const hvem = tekst(r.hvem, 80); return hvem ? { id, hvem, netter: NETTER.filter((n) => Array.isArray(r.netter) && r.netter.includes(n)) } : null; }
@@ -55,9 +55,10 @@ export function vaskDreiebok(b: any): Dreiebok | null {
   return ut.tider.length ? ut : null;
 }
 
-/** Ny innhenting fra Excel: radene for samme navn beholder koblingen til salgsprosessen. */
+/** Ny innhenting fra Excel: radene for samme navn beholder koblingen til salgsprosessen og oppfølgingsdatoen, som ikke står i filen. */
 export function beholdKoblinger(ny: Dreiebok, gammel?: Dreiebok) {
   const lik = (t?: string) => (t || '').toLowerCase().replace(/\b(as|asa)\b/g, '').replace(/[^\p{L}\d]/gu, '');
+  for (const r of ny.muligheter) r.nesteDato ||= gammel?.muligheter.find((x) => lik(x.hvem) !== '' && lik(x.hvem) === lik(r.hvem))?.nesteDato;
   for (const l of ['tider', 'muligheter'] as const) {
     const brukt = new Set<string>();
     for (const r of ny[l]) {

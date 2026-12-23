@@ -59,7 +59,7 @@ export function Rapport() {
   const vurdering = r.metoder.filter((x) => x.fase === 'vurdering');
   const besluttet = r.metoder.filter((x) => (x.fase === 'innfort' || x.fase === 'ikke-innfort') && x.dato >= toAar);
   const fargeAv = (f: string) => FASER.find((x) => x.id === f)!;
-  const neste = (k?.moter || []).filter((m) => m.dato >= idag).slice(0, 3);
+  const neste = (k?.moter || []).filter((m) => m.dato >= idag && m.gjennomfort !== false).slice(0, 3);
   const sektor = marked!.sektorer.find((x) => x.id === s.sektor)?.navn;
 
   return (

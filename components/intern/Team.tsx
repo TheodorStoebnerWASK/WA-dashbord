@@ -1,10 +1,9 @@
 'use client';
 // Hvem kan hva, hvem har jobbet for hvem, og hvilket team passer til en kunde. Reglene ligger i lib/intern/team.ts.
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Segment, Seksjon } from '../felles';
 import { Metode } from '../Metode';
 import { VLogo } from './Kunder';
-import { HentTimeliste } from './Timeliste';
 import { Relevante } from './Casebank';
 import { plussDager, ukenr } from '@/lib/intern/kapasitet';
 import { behovsliste, erArbeid, erfaringer, finnKandidater, foreslaTeam, kompetanser, NIVAER, type Behov, type Erfaring, type Kandidat } from '@/lib/intern/team';
@@ -18,14 +17,25 @@ export function useErfaringer() {
 }
 const ErfaringTekst = ({ e }: { e: Erfaring }) => <>{e.prosjekt ? <a href={til('prosjekter', 'oppdrag', e.prosjekt)}>{e.hva}</a> : e.hva}{e.periode && <span className="dempet">, {e.periode}</span>}</>;
 
+type Radgivervisning = 'profiler' | 'kompetanse' | 'kunder' | 'team';
+const RADGIVERSTI: Record<Radgivervisning, string[]> = { profiler: ['radgivere'], kompetanse: ['kompetanse'], kunder: ['kompetanse', 'kunder'], team: ['team'] };
+/** Overskriften og valget mellom visningene under Rådgivere. */
+export function Radgiverhode({ valgt, children }: { valgt: Radgivervisning; children?: ReactNode }) {
+  return (
+    <>
+      <div className="wi-hode"><h1>Rådgivere</h1>{children}</div>
+      <div className="wi-filtre"><Segment<Radgivervisning> etikett="Visning" verdi={valgt} sett={(v) => ga('kapasitet', ...RADGIVERSTI[v])} valg={[{ id: 'profiler', navn: 'Profiler' }, { id: 'kompetanse', navn: 'Kompetanse' }, { id: 'kunder', navn: 'Kundeerfaring' }, { id: 'team', navn: 'Finn team' }]} /></div>
+    </>
+  );
+}
+
 // ---------- Kompetanse og erfaring ----------
 export function Kompetanse({ fane }: { fane: string }) {
   const kunder = fane === 'kunder';
   const [ny, setNy] = useState(false);
   return (
     <>
-      <div className="wi-hode"><h1>Kompetanse</h1><span className="seksjon-handlinger"><HentTimeliste /><button className="knapp knapp--sekundar" onClick={() => setNy(true)}>Registrer erfaring</button><a className="knapp" href={til('kapasitet', 'team')}>Finn team</a></span></div>
-      <div className="wi-filtre"><Segment<string> etikett="Visning" verdi={kunder ? 'kunder' : 'fag'} sett={(v) => ga('kapasitet', 'kompetanse', ...(v === 'kunder' ? ['kunder'] : []))} valg={[{ id: 'fag', navn: 'Fag og tjenester' }, { id: 'kunder', navn: 'Kunder og oppdrag' }]} /></div>
+      <Radgiverhode valgt={kunder ? 'kunder' : 'kompetanse'}><button className="knapp knapp--sekundar" onClick={() => setNy(true)}>Registrer erfaring</button></Radgiverhode>
       {kunder ? <Kundeerfaring /> : <Fagliste />}
       {ny && <JobbetPanel lukk={() => setNy(false)} />}
     </>
@@ -52,13 +62,12 @@ function Fagliste() {
       {!treff.length && <Tomt>Ingen kompetanse passer med søket.</Tomt>}
       {tabell(treff.filter((k) => k.tjeneste), 'Tjenester')}
       {tabell(treff.filter((k) => !k.tjeneste), 'Fag')}
-      {!s && !sarbar && <Mangler />}
       <Metode><p>Tjenester, fag, nivå og ønsker registreres i rådgiverprofilen. Nivået er rådgiverens egen vurdering og skal ikke brukes til å måle prestasjoner. Står det ikke noe nivå, er det ikke registrert.</p></Metode>
     </>
   );
 }
 /** Det Finn team trenger, og som ikke er registrert på rådgiveren. */
-function Mangler() {
+export function ProfilMangler() {
   const { d } = useIntern();
   const alle = useErfaringer();
   const rader = d.radgivere.map((r) => ({ r, l: [
@@ -67,7 +76,7 @@ function Mangler() {
   ].filter(Boolean) as string[] })).filter((x) => x.l.length);
   if (!rader.length) return null;
   return (
-    <Seksjon tittel="Mangler i profilene">
+    <Seksjon tittel="Mangler i profilene" stil={{ ikon: 'person', farge: '#8A6100' }}>
       <div className="tabell-rull"><table className="pa-tabell wi-tabell wi-kompetanse wi-mangel"><thead><tr><th>Rådgiver</th><th>Ikke registrert</th></tr></thead>
         <tbody>{rader.map(({ r, l }) => <tr key={r.id}><td><Person t={r.id} lenke /></td><td className="bryt">{l.join(', ')[0].toUpperCase() + l.join(', ').slice(1)}</td></tr>)}</tbody></table></div>
     </Seksjon>
@@ -181,7 +190,8 @@ function Teamvalg({ start, mulighet }: { start?: Virksomhet; mulighet: string })
   const rader = visAlle ? k : k.slice(0, 8);
   return (
     <>
-      <div className="wi-hode"><div><h1>Finn team</h1>{m && <p className="dempet">{m.navn}</p>}</div></div>
+      <Radgiverhode valgt="team" />
+      {m && <p className="dempet">{m.navn}</p>}
       <div className="wi-finnteam">
         <form className="wi-behov" onSubmit={(e) => e.preventDefault()} aria-label="Behov">
           <Felt etikett="Kunde"><input list="wi-teamkunder" value={kundetekst} placeholder="Kunde eller prospekt" onChange={(e) => { const v = d.virksomheter.find((x) => x.navn === e.target.value); setKundetekst(e.target.value); setEgne(null); if (v && !sektor) setSektor(v.deler[0].sektor); }} /></Felt>
