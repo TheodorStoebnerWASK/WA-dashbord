@@ -86,7 +86,7 @@ fagområdene fra passordene, og navnet fra «Du er» eller den personlige koden 
 2. Sett `SSO_TENANT_ID`, `SSO_KLIENT_ID` og `SSO_KLIENT_HEMMELIGHET` i Vercel og publiser på nytt.
 3. Når alle kommer inn, settes `PASSORD_AV=1`. Da virker bare Microsoft-innloggingen.
 
-Bare kontoer på wask.no slipper inn. Adressen kobles til rådgiveren på navn, og fagområdene følger teamene i `lib/team.ts`.
+Bare kontoer på wask.no slipper inn. Adressen kobles til rådgiveren på navn, og alle som er med i et team i `lib/team.ts`, får alle fire fagområdene. Den som ikke er med i noe team, slipper ikke inn.
 Avvik settes i `SSO_BRUKERE`, for eksempel `geiro=geiro:helse,pa;karen.g=karen:alle`. Personen etter likhetstegnet må finnes i `lib/team.ts`. Tom liste etter kolon sperrer kontoen
 når endringen er publisert. Økten varer i ett døgn.
 

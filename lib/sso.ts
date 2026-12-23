@@ -48,7 +48,8 @@ export function omraderFor(id: string, lokal: string): Omrade[] {
   if (o) return o.id === id ? o.omrader ?? team(id) : [];
   return team(id);
 }
-const team = (id: string) => OMRADER.filter((s) => TEAMS[s].some((p) => p.id === id));
+/** Alle som er med i et team, har alle fagområdene. Den som ikke er med i noe team, slipper ikke inn. */
+const team = (id: string) => (OMRADER.some((s) => TEAMS[s].some((p) => p.id === id)) ? OMRADER : []);
 
 // ---------- Signert økt ----------
 const b64 = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
