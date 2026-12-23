@@ -8,10 +8,8 @@ name: Markedsregister (WA Public Affairs)
 on:
   # Tidene settes av Vercel Cron (vercel.json), som starter jobben med workflow_dispatch.
   # GitHubs egen planlegging startet jobbene timevis for sent, og er derfor tatt ut.
+  # Endringer i koden starter ikke jobben. Kjør den ved behov under Actions.
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['scripts/pa-selskaper.mjs', 'scripts/lib/selskaper.mjs', 'scripts/lib/sektorregistre.mjs', 'config/pa/radar-sektorer.json', 'config/pa/univers-tillegg.json', '.github/workflows/pa-selskaper.yml']
 
 permissions:
   contents: write

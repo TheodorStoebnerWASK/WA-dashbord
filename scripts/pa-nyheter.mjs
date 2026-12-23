@@ -1,4 +1,4 @@
-// WA Public Affairs: hyppig nyhetsoppdatering (hver time på dagtid). Henter bare nyhetene, ikke Stortinget og
+// WA Public Affairs: hyppig nyhetsoppdatering (annenhver time). Henter bare nyhetene, ikke Stortinget og
 // regjeringen, så den går raskt. Forsidestrømmene har bare 20–40 saker, så uten hyppige kjøringer forsvinner
 // artikler før de blir fanget opp. Representanter og statsråder til politikkfilteret leses fra forrige fulle kjøring.
 // Bruk: node scripts/pa-nyheter.mjs
