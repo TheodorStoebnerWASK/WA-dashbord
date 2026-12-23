@@ -64,6 +64,10 @@ export interface Prosjekt {
   endret?: string; endretAv?: string;
 }
 export interface Fravaer { id: string; fra: string; til: string }
+/** Kompetansenivå: grunnleggende, god eller svært god */
+export type Niva = 1 | 2 | 3;
+/** Arbeid for en kunde som ikke er ført som oppdrag. Vises bare for dem som har tilgang til fagområdet. */
+export interface Jobbet { id: string; kunde?: string; kundeNavn: string; sektor: InternSektor; hva: string; rolle?: string; /** Årstall */ fra?: string; til?: string; tjenester?: string[] }
 export interface RadgiverInfo {
   navn?: string; tittel?: string; timerUke?: number; kompetanse?: string[]; sektorer?: InternSektor[]; erfaring?: string;
   referanser?: string[]; cv?: string; fravaer?: Fravaer[]; skjult?: boolean; endret?: string; endretAv?: string;
@@ -73,6 +77,9 @@ export interface RadgiverInfo {
   kundeerfaring?: string; kundeerfaringSkjult?: boolean;
   /** Opplysninger som må bekreftes av rådgiveren */
   bekreft?: string[];
+  /** Nivå og ønsker, per tjeneste-id eller fag slik det står i «fag» */
+  niva?: Record<string, Niva>; vil?: string[];
+  jobbet?: Jobbet[];
 }
 export interface Radgiver extends RadgiverInfo { id: string; navn: string; fullt: string; bilde?: boolean; team: InternSektor[]; egen?: boolean }
 export interface TjenesteInfo { navn?: string; beskrivelse?: string; referanser?: string[]; lenker?: Lenke[]; skjult?: boolean; endret?: string; endretAv?: string }

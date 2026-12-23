@@ -78,6 +78,7 @@ export function MulighetPanel({ v, m, lukk }: { v: Virksomhet; m?: Salgsmulighet
         </div>
         <fieldset className="wi-valg"><legend>Tjenester</legend>{d.tjenester.map((t) => <label key={t.id} className="bryter"><input type="checkbox" checked={tj.includes(t.id)} onChange={(e) => setTj(e.target.checked ? [...tj, t.id] : tj.filter((x) => x !== t.id))} /> {t.navn}</label>)}</fieldset>
         <Handling>{f.status === 'vunnet' && !f.prosjekt && <button type="button" className="knapp knapp--sekundar" disabled={!f.navn.trim()} onClick={() => send(true)}>Lagre og opprett oppdrag</button>}</Handling>
+        {m && <p><a href={til('kapasitet', 'team', `${v.id}~${m.id}`)} onClick={lukk}>Finn team til oppdraget</a></p>}
         {m?.kilde && <p className="liten-tekst">Kilde: {m.kilde.url ? <a href={m.kilde.url} target="_blank" rel="noreferrer">{m.kilde.tittel}</a> : m.kilde.tittel}{m.kilde.id && <> · <a href={sakSti(d.sektorer, m.kilde.id)}>Åpne saken</a></>}</p>}
         {m && m.historikk.length > 0 && <><h3>Historikk</h3><ul className="wi-liste">{[...m.historikk].reverse().map((h, i) => <li key={i}><b>{datoKort(h.dato)}</b> {h.hva}<span className="dempet liten-tekst">{h.av}</span></li>)}</ul></>}
       </form>

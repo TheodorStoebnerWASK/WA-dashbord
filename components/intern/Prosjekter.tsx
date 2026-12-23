@@ -20,7 +20,8 @@ const kundeFor = (p: Prosjekt) => p.kundeNavn || INTERNT;
 type Vis = 'pagaende' | 'avsluttet' | 'leveranser';
 export function Prosjekter({ under, id }: { under: string; id: string }) {
   const { d } = useIntern();
-  const [ny, kundeId, mulighetId] = id.split(':');
+  // Finn team sender med rådgivere, tjenester, timer og start: ny~<kunde>~<mulighet>~<team>~<tjenester>~<timer>~<start>
+  const [ny, kundeId, mulighetId, team = '', tjenester = '', timerUke = '', start = ''] = id.split(id.startsWith('ny~') ? '~' : ':');
   const p = d.prosjekter.find((x) => x.id === id);
   if (under === 'oppdrag' && id && ny !== 'ny') return p ? <Profil p={p} /> : <Tomt>Fant ikke oppdraget. <a href={til('prosjekter')}>Alle oppdrag</a></Tomt>;
   const vis: Vis = under === 'leveranser' || under === 'avsluttet' ? under : 'pagaende';
@@ -28,7 +29,7 @@ export function Prosjekter({ under, id }: { under: string; id: string }) {
     <>
       <div className="wi-hode"><h1>Oppdrag</h1><button className="knapp" onClick={() => ga('prosjekter', 'oppdrag', 'ny')}>Nytt oppdrag</button></div>
       <Oppdrag vis={vis} />
-      {ny === 'ny' && <ProsjektPanel key={id} kunde={d.virksomheter.find((v) => hoererTil(v, kundeId))} mulighet={d.muligheter.find((m) => m.id === mulighetId)} lukk={() => ga('prosjekter', 'oppdrag')} />}
+      {ny === 'ny' && <ProsjektPanel key={id} kunde={d.virksomheter.find((v) => hoererTil(v, kundeId))} mulighet={d.muligheter.find((m) => m.id === mulighetId)} forslag={team ? { team: team.split('+').filter((r) => d.radgivere.some((x) => x.id === r)), tjenester: tjenester.split('+').filter(Boolean), timer: timerUke.replace('.', ','), start } : undefined} lukk={() => ga('prosjekter', 'oppdrag')} />}
     </>
   );
 }
@@ -109,12 +110,12 @@ function Profil({ p }: { p: Prosjekt }) {
   );
 }
 
-function ProsjektPanel({ p, kunde, mulighet: m, lukk }: { p?: Prosjekt; kunde?: Virksomhet; mulighet?: Salgsmulighet; lukk: () => void }) {
+function ProsjektPanel({ p, kunde, mulighet: m, forslag, lukk }: { p?: Prosjekt; kunde?: Virksomhet; mulighet?: Salgsmulighet; forslag?: { team: string[]; tjenester: string[]; timer: string; start: string }; lukk: () => void }) {
   const { d, lagre } = useIntern();
   const meg = finnR(d.radgivere, useMeg());
-  const [f, setF] = useState({ navn: p?.navn || m?.navn || '', beskrivelse: p?.beskrivelse || '', mappe: (p && mappe(p)?.url) || '', sektor: (p?.sektor || m?.sektor || kunde?.deler[0].sektor || (d.sektorer.length === 1 ? d.sektorer[0] : '')) as InternSektor | '', kunde: p?.kunde || kunde?.id || '', kundeNavn: p?.kundeNavn || kunde?.navn || '', ansvarlig: p?.ansvarlig ?? (finnR(d.radgivere, m?.ansvarlig || kunde?.ansvarlige[0])?.id || ''), start: p?.start || (p ? '' : d.idag), slutt: p?.slutt || '', status: (p?.status || 'pagar') as ProsjektStatus });
-  const [team, setTeam] = useState((p?.team || []).map((t) => ({ r: t.r, timer: t.timer ? String(t.timer) : '' })));
-  const [tjenester, setTj] = useState(p?.tjenester || m?.tjenester || []);
+  const [f, setF] = useState({ navn: p?.navn || m?.navn || '', beskrivelse: p?.beskrivelse || '', mappe: (p && mappe(p)?.url) || '', sektor: (p?.sektor || m?.sektor || kunde?.deler[0].sektor || (d.sektorer.length === 1 ? d.sektorer[0] : '')) as InternSektor | '', kunde: p?.kunde || kunde?.id || '', kundeNavn: p?.kundeNavn || kunde?.navn || '', ansvarlig: p?.ansvarlig ?? (finnR(d.radgivere, m?.ansvarlig || kunde?.ansvarlige[0])?.id || forslag?.team[0] || ''), start: p?.start || (p ? '' : forslag?.start || d.idag), slutt: p?.slutt || '', status: (p?.status || 'pagar') as ProsjektStatus });
+  const [team, setTeam] = useState(p ? p.team.map((t) => ({ r: t.r, timer: t.timer ? String(t.timer) : '' })) : (forslag?.team || []).map((r) => ({ r, timer: forslag!.timer })));
+  const [tjenester, setTj] = useState(p?.tjenester || forslag?.tjenester || m?.tjenester || []);
   const [lev, setLev] = useState<Leveranse[]>(p?.leveranser || []);
   const [lenker, setL] = useState<Lenke[]>(p ? p.lenker.filter((l) => l !== mappe(p)) : []);
   const valgtKunde = d.virksomheter.find((v) => v.id === f.kunde);

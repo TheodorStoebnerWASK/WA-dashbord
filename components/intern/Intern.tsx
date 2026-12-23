@@ -9,6 +9,7 @@ import { Oversikt } from './Oversikt';
 import { FASER, Kunder } from './Kunder';
 import { Kontroll } from './Salg';
 import { Kapasitet } from './Kapasitet';
+import { FinnTeam, Kompetanse } from './Team';
 import { Tjenester } from './Tjenester';
 import { Prosjekter } from './Prosjekter';
 import { Ressurser } from './Ressurser';
@@ -20,7 +21,7 @@ interface Undervalg { navn: string; hash: string[] }
 const UNDER: Partial<Record<Hovedvalg, Undervalg[]>> = {
   kunder: [{ navn: 'Kunder', hash: ['kunder', 'register'] }, { navn: 'Salgsoversikt', hash: ['kunder', 'salg'] }, { navn: 'Møter', hash: ['kunder', 'moter'] }],
   arendalsuka: [{ navn: 'Program og salg', hash: ['arendalsuka', 'program'] }, { navn: 'Huset', hash: ['arendalsuka', 'huset'] }, { navn: 'Budsjett', hash: ['arendalsuka', 'budsjett'] }],
-  byraet: [{ navn: 'Rådgivere', hash: ['kapasitet', 'radgivere'] }, { navn: 'Tjenester', hash: ['tjenester'] }, { navn: 'Kapasitet', hash: ['kapasitet', 'uker'] }, { navn: 'Ressurser', hash: ['ressurser'] }],
+  byraet: [{ navn: 'Rådgivere', hash: ['kapasitet', 'radgivere'] }, { navn: 'Kompetanse', hash: ['kapasitet', 'kompetanse'] }, { navn: 'Finn team', hash: ['kapasitet', 'team'] }, { navn: 'Kapasitet', hash: ['kapasitet', 'uker'] }, { navn: 'Tjenester', hash: ['tjenester'] }, { navn: 'Ressurser', hash: ['ressurser'] }],
 };
 /** Sidene i Byrået har beholdt adressene de hadde som egne hovedfaner. Nyheter og søk har ingen fane. */
 const VALG: Record<string, Hovedvalg | undefined> = { oversikt: 'oversikt', kunder: 'kunder', prosjekter: 'prosjekter', arendalsuka: 'arendalsuka', byraet: 'byraet', kapasitet: 'byraet', tjenester: 'byraet', ressurser: 'byraet', administrasjon: 'byraet', nyheter: undefined, sok: undefined };
@@ -56,7 +57,7 @@ function Innhold({ side, under, id }: { side: string; under: string; id: string 
       {side === 'prosjekter' && <Prosjekter under={under} id={id} />}
       {side === 'nyheter' && <Nyheter omrade={under} />}
       {side === 'arendalsuka' && <Arendalsuka under={under} />}
-      {side === 'kapasitet' && <Kapasitet under={under} id={id} />}
+      {side === 'kapasitet' && (under === 'team' ? <FinnTeam id={id} /> : under === 'kompetanse' ? <Kompetanse fane={id} /> : <Kapasitet under={under} id={id} />)}
       {side === 'tjenester' && <Tjenester valgt={under} />}
       {side === 'administrasjon' && <Kontroll />}
       {side === 'ressurser' && <Ressurser valgt={under} />}

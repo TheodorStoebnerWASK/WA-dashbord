@@ -82,10 +82,10 @@ function tidTilSalg(d: InternLager, id: string, p: Tilgangsprofil, av: string) {
 }
 
 async function hent(p: Tilgangsprofil): Promise<InternSvar> {
-  const har = p.omrader, idag = idagNorge(), uker = ukerFra(idag);
+  const har = p.omrader, idag = idagNorge(), uker = ukerFra(idag, 12);
   const { lager: l, virksomheter, mangler, prosjekter, muligheter, katalog: register } = await samletFor(p);
   const synlige = new Set(virksomheter.map((v) => v.id));
-  const rg = radgivere(l, INTERN_SEKTORER.every((s) => kanSeOmrade(p, s.id))), fra = plussDager(idag, -370); // møtestatistikken går tolv måneder tilbake
+  const rg = radgivere(l, INTERN_SEKTORER.every((s) => kanSeOmrade(p, s.id))).map((r) => (r.jobbet ? { ...r, jobbet: r.jobbet.filter((j) => kanSeOmrade(p, j.sektor)) } : r)), fra = plussDager(idag, -370); // møtestatistikken går tolv måneder tilbake
   return {
     aktivert: true, bruker: p.bruker && { id: p.bruker.id, navn: p.bruker.navn, fullt: p.bruker.fullt }, sektorer: har, idag, uker, radgivere: rg, mangler, prosjekter, muligheter,
     // Notater, eldre møter og kontaktpersonene hentes når profilen åpnes. Listen får bare navn og rolle på den første.
@@ -353,14 +353,36 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       if (!fast && !navn) throw new Feil('Rådgiveren mangler navn');
       const fravaer = (Array.isArray(r.fravaer) ? r.fravaer : []).slice(0, 60).map((x: any) => ({ id: tekst(x?.id, 20) || nyId(), fra: dato(x?.fra)!, til: dato(x?.til) || dato(x?.fra)! })).filter((x: any) => x.fra);
       if (fravaer.some((x: any) => x.til < x.fra)) throw new Feil('Fraværet slutter før det starter');
+      const g = d.radgivere[id], kompetanse = liste(r.kompetanse), fag = liste(r.fag, 20);
+      // Nivå gjelder bare det rådgiveren står med. Ønsker kan også gjelde tjenester rådgiveren ikke leverer ennå.
+      const niva = r.niva === undefined ? g?.niva : Object.fromEntries(Object.entries(r.niva || {}).filter(([n, v]) => [1, 2, 3].includes(v as number) && (kompetanse.includes(n) || fag.includes(n)))) as RadgiverInfo['niva'];
       d.radgivere[id] = {
-        navn, tittel: tekst(r.tittel, 100), timerUke: tall(r.timerUke, 60), kompetanse: liste(r.kompetanse), sektorer: liste(r.sektorer).filter((x) => sektorInfo(x)) as InternSektor[],
+        niva, vil: r.vil === undefined ? g?.vil : liste(r.vil, 60), jobbet: g?.jobbet,
+        navn, tittel: tekst(r.tittel, 100), timerUke: tall(r.timerUke, 60), kompetanse, sektorer: liste(r.sektorer).filter((x) => sektorInfo(x)) as InternSektor[],
         erfaring: utenKontakt(tekst(r.erfaring, 4000)), referanser: liste(r.referanser, 40, 200), cv: lenke(r.cv), fravaer,
-        omtale: utenKontakt(tekst(r.omtale, 1500)), fag: liste(r.fag, 20), utdanning: utenKontakt(tekst(r.utdanning, 3000)), bekreft: r.bekreftet ? [] : d.radgivere[id]?.bekreft,
+        omtale: utenKontakt(tekst(r.omtale, 1500)), fag, utdanning: utenKontakt(tekst(r.utdanning, 3000)), bekreft: r.bekreftet ? [] : d.radgivere[id]?.bekreft,
         // Den som ikke ser kundeerfaringen, kan heller ikke slette den
         kundeerfaring: INTERN_SEKTORER.every((s) => kanSeOmrade(p, s.id)) ? utenKontakt(tekst(r.kundeerfaring, 3000)) : d.radgivere[id]?.kundeerfaring, skjult: r.skjult && !fast ? true : undefined, ...stempel,
       };
       return { id };
+    });
+    case 'jobbet': return endreIntern((d) => { // hvem som har jobbet med hva, når det ikke er ført som oppdrag
+      const j = b.jobbet || {}, sektor = j.sektor as InternSektor, kundeNavn = tekst(j.kundeNavn), hva = utenKontakt(tekst(j.hva, 300));
+      const r = tekst(b.r, 40) || '', aar = (v: unknown) => (typeof v === 'string' && /^(19|20)\d\d$/.test(v) ? v : undefined);
+      if (!ALLE_PERSONER.some((x) => x.id === r) && !(r.startsWith('r-') && d.radgivere[r])) throw new Feil('Velg rådgiver');
+      if (!kanSeOmrade(p, sektor)) throw new Feil('Velg fagområde');
+      if (!kundeNavn || !hva) throw new Feil('Fyll ut kunde og hva rådgiveren har gjort');
+      const fra = aar(j.fra), til = aar(j.til);
+      if (fra && til && til < fra) throw new Feil('Sluttåret er før startåret');
+      const har = d.radgivere[r]?.jobbet || [], gammel = har.find((x) => x.id === j.id && kanSeOmrade(p, x.sektor));
+      const ny = { id: gammel?.id || nyId('j-'), kunde: tekst(j.kunde, 80), kundeNavn, sektor, hva, rolle: tekst(j.rolle, 100), fra, til, tjenester: liste(j.tjenester) };
+      d.radgivere[r] = { ...d.radgivere[r], jobbet: gammel ? har.map((x) => (x.id === ny.id ? ny : x)) : [...har, ny].slice(-300), ...stempel };
+      return { id: ny.id };
+    });
+    case 'slettJobbet': return endreIntern((d) => {
+      const g = d.radgivere[b.r], j = g?.jobbet?.find((x) => x.id === b.id);
+      if (!j || !kanSeOmrade(p, j.sektor)) throw new Feil('Fant ikke registreringen', 404);
+      d.radgivere[b.r] = { ...g, jobbet: g.jobbet!.filter((x) => x.id !== b.id), ...stempel }; return {};
     });
     case 'cvbank': { // CV-banken fra PowerPoint. Fyller tomme felt, og erstatter bare registrerte opplysninger når det er valgt.
       const personer = (Array.isArray(b.personer) ? b.personer : []).slice(0, 60);

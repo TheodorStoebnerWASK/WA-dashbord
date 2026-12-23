@@ -3,7 +3,8 @@ import { arbeidsdager, helligdager, kapasitet, mandag, niva, samlet, ukeFor, uke
 import { kjernenavn, kontroller } from '../lib/intern/kontroll';
 import { samle } from '../lib/intern/samle';
 import { kanSeOmrade, kanSeProsjekt, passordprofil } from '../lib/tilgang/modell';
-import type { InternSektor, Prosjekt, Radgiver } from '../lib/intern/typer';
+import { behovsliste, erfaringer, finnKandidater, foreslaTeam, kompetanser, utsnitt } from '../lib/intern/team';
+import type { InternSektor, Prosjekt, Radgiver, Virksomhet } from '../lib/intern/typer';
 import { fellesNyheter, type FellesNyhet } from '../lib/nyheter/felles';
 import { lesNyeste, lesNyheter } from '../lib/nyheter/les';
 import type { KundeInfo } from '../lib/types';
@@ -146,5 +147,34 @@ async function cvTest() {
   lik('utvalg: møte som ikke ble holdt, er ikke avholdt', gjeldendeFase({ fase: 'mote', moter: [{ id: 'x', dato: '2026-12-01', tema: '', av: '', opprettet: '', gjennomfort: false }] }, '2026-12-23'), 'mote');
 }
 dreiebokTest().then(cvTest).then(nyhetTest).then(() => {
+// Erfaring og teamvalg
+{
+  const v = (x: Partial<Virksomhet>): Virksomhet => ({ id: 'v1', navn: 'Testfisk AS', bransje: 'Havbruk', deler: [], ansvarlige: [], kontakter: [], moter: [], tjenester: [], aktuelle: [], ...x });
+  const rg = [r({ id: 'a', navn: 'Anne', fullt: 'Anne A', kompetanse: ['pr'], niva: { pr: 3 } }), r({ id: 'b', navn: 'Bo', fullt: 'Bo B', kompetanse: ['pr', 'pa'], niva: { pr: 1 }, erfaring: 'Rådgiver i havbruksnæringen', vil: ['krise'] }), r({ id: 'c', navn: 'Cis', fullt: 'Cis C', kundeerfaring: 'Strategi for Testfisk og andre.' }), r({ id: 'x', navn: 'Xan', fullt: 'Xan X' })];
+  rg[0].jobbet = [{ id: 'j1', kunde: 'v2', kundeNavn: 'Annenfisk', sektor: 'maritim', hva: 'Mediestrategi', fra: '2023', til: '2025', tjenester: ['krise'] }];
+  const kunder = [v({ ansvarlige: ['Bo'], status: 'prospekt', moter: [{ id: 'm', dato: '2026-12-01', tema: 'M', deltakere: 'Bo, Cis', sektor: 'maritim' }, { id: 'm2', dato: '2027-01-20', tema: 'M', deltakere: 'Anne', sektor: 'maritim' }] }), v({ id: 'v2', navn: 'Annenfisk AS' })];
+  const pr = [p({ team: [{ r: 'b', timer: 37.5 }], kunde: 'v2', kundeNavn: 'Annenfisk', navn: 'Kampanje', start: '2027-01-11', slutt: '2027-02-05' })];
+  const uker = ukerFra('2026-12-22', 12), tj = [['pr', 'PR'], ['pa', 'PA'], ['krise', 'Krise']].map(([id, navn]) => ({ id, navn, beskrivelse: '', ikon: '', farge: '', referanser: [], lenker: [] }));
+  const d = { virksomheter: kunder, prosjekter: pr, radgivere: rg, tjenester: tj, idag: '2026-12-22', kapasitet: kapasitet(rg, uker, pr) };
+  const e = erfaringer(d, (t) => rg.find((x) => x.id === t || x.navn === t || x.fullt === t));
+  lik('erfaring fra oppdrag, register, salg og møter', e.map((x) => `${x.r}:${x.type}:${x.navn}`).sort(), ['a:erfaring:Annenfisk AS', 'b:mote:Testfisk AS', 'b:oppdrag:Annenfisk AS', 'b:salg:Testfisk AS', 'c:mote:Testfisk AS']);
+  lik('periode', e.find((x) => x.r === 'a')!.periode, '2023–2025');
+  const behov = { kunde: kunder[0], tjenester: ['pr', 'pa', 'krise'], fag: [], sektor: '' as const, ord: ['havbruk'], timer: 10, fra: 3, uker: 4 };
+  const k = finnKandidater(d, e, behov);
+  const k1 = (id: string) => k.find((x) => x.r.id === id)!;
+  lik('uten treff er ikke med', k.some((x) => x.r.id === 'x'), false);
+  lik('kundenavnet i CV-en teller', k1('c').grunner[0], 'Testfisk AS er nevnt i kundeerfaringen');
+  lik('fullbooket har ikke tid, uregistrert er ukjent', [k1('b').ledig, k1('b').nokTid, k1('a').ledig, k1('a').nokTid], [0, false, null, null]);
+  lik('levert tjenesten teller som dekket', k1('a').dekker.includes('t:krise'), true);
+  lik('begynnelsen av ordet holder', k1('b').grunner.some((g) => g.includes('«havbruk» står i tidligere erfaring')), true);
+  lik('pågående arbeid i samme bransje varsles', [k1('b').merknader.length, k1('a').merknader.length], [1, 0]);
+  const id = behovsliste(behov, d).map((x) => x.id);
+  lik('fullbooket foreslås ikke', foreslaTeam(k, id, 3).includes('b'), false);
+  lik('teamet dekker behovene når alle har tid', foreslaTeam(finnKandidater(d, e, { ...behov, fra: 8 }), id, 3).sort(), ['a', 'b']);
+  lik('bare kunde valgt fyller teamet', foreslaTeam(finnKandidater(d, e, { ...behov, tjenester: [], ord: [], fra: 8 }), [], 2).length, 2);
+  lik('ett navn i begynnelsen av et annet er ikke treff', finnKandidater({ ...d, radgivere: [r({ id: 'q', kundeerfaring: 'Testfiskeren' })] }, [], { ...behov, tjenester: [], ord: [] }).length, 0);
+  lik('høyest nivå først', kompetanser(d)[0].hvem.map((x) => x.r), ['a', 'b']);
+  lik('kapasitetsutsnitt', [utsnitt(d.kapasitet[1], 0, 3).registrert, utsnitt(d.kapasitet[1], 3, 4).registrert], [false, true]);
+}
 console.log(feil ? `${feil} feil` : 'Alle kontroller bestått'); process.exit(feil ? 1 : 0);
 });

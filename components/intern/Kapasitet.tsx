@@ -7,8 +7,11 @@ import { MineOppgaver } from './Oppgaver';
 import { Dokumentvalg } from './Dokumentvalg';
 import { lesCvbank, type CvPerson } from '@/lib/intern/cvbank';
 import { helSetning } from '@/lib/tekst';
+import { HarJobbetMed } from './Team';
+import { NIVAER, utsnitt } from '@/lib/intern/team';
 import { NIVA_NAVN, plussDager, samlet, STANDARD_TIMER, ukenr } from '@/lib/intern/kapasitet';
-import { INTERN_SEKTORER, PROSJEKT_FARGE, PROSJEKT_STATUS, type Fravaer, type InternSektor, type Radgiver } from '@/lib/intern/typer';
+import { Segment } from '../felles';
+import { INTERN_SEKTORER, type Niva, PROSJEKT_FARGE, PROSJEKT_STATUS, type Fravaer, type InternSektor, type Radgiver } from '@/lib/intern/typer';
 import { datoKort, Felt, finnR, ga, Handling, Merke, Panel, Person, SektorMerke, Soyle, STATUS_NAVN, til, timer, Tomt, useIntern } from './felles';
 
 /** Timer uten planlagt oppdrag. En overbooket uke trekker ikke fra de andre. */
@@ -23,28 +26,31 @@ export function Kapasitet({ under, id }: { under: string; id: string }) {
 function Uker() {
   const { d } = useIntern();
   const [apen, setApen] = useState('');
-  const med = d.kapasitet.some((k) => k.registrert);
+  const [antall, setAntall] = useState<'4' | '12'>('4');
+  const uker = d.uker.slice(0, Number(antall)), rader = d.kapasitet.map((k) => utsnitt(k, 0, uker.length));
+  const med = rader.some((k) => k.registrert);
   return (
     <>
       <div className="wi-hode"><h1>Kapasitet</h1><a className="knapp" href={til('prosjekter', 'oppdrag', 'ny')}>Planlegg oppdrag</a></div>
+      <div className="wi-filtre"><Segment<'4' | '12'> etikett="Periode" verdi={antall} sett={setAntall} valg={[{ id: '4', navn: '4 uker' }, { id: '12', navn: '12 uker' }]} /></div>
       <p className="wi-tegn">{(['ledig', 'hoy', 'over'] as const).map((n) => <span key={n}><i className={n} />{NIVA_NAVN[n]}</span>)}</p>
-      <div className="tabell-rull"><table className="pa-tabell wi-tabell wi-uker">
-        <thead><tr><th>Rådgiver</th>{d.uker.map((u) => <th key={u}>Uke {ukenr(u)}<span className="dempet">{ukeTekst(u)}</span></th>)}</tr></thead>
+      <div className="tabell-rull"><table className={`pa-tabell wi-tabell wi-uker${antall === '12' ? ' lang' : ''}`}>
+        <thead><tr><th>Rådgiver</th>{uker.map((u) => <th key={u}>Uke {ukenr(u)}<span className="dempet">{ukeTekst(u)}</span></th>)}</tr></thead>
         <tbody>
-          {d.radgivere.map((r) => { const k = d.kapasitet.find((x) => x.r === r.id)!; const vis = apen === r.id; return (
+          {d.radgivere.map((r) => { const k = rader.find((x) => x.r === r.id)!; const vis = apen === r.id; return (
             <Fragment key={r.id}>
               <tr>
                 <td><span className="wi-navn"><Person t={r.id} lenke />{k.uker.some((u) => u.oppdrag.length) && <button className="lenkeknapp" aria-expanded={vis} onClick={() => setApen(vis ? '' : r.id)}>{vis ? 'Skjul' : 'Oppdrag'}</button>}</span></td>
-                {k.registrert ? k.uker.map((u) => <td key={u.uke}><Soyle andel={u.andel} etikett={r.navn} /></td>) : <td colSpan={d.uker.length} className="dempet">Ingen timer registrert</td>}
+                {k.registrert ? k.uker.map((u) => <td key={u.uke}><Soyle andel={u.andel} etikett={r.navn} /></td>) : <td colSpan={uker.length} className="dempet">Ingen timer registrert</td>}
               </tr>
               {vis && <tr className="wi-detalj"><td className="dempet">Planlagt av tilgjengelig</td>{k.uker.map((u) => <td key={u.uke}><b>{timer(u.planlagt)} av {timer(u.tilgjengelig)}</b>{u.oppdrag.map((o, i) => <span key={i}>{o.navn}: {timer(o.timer)}</span>)}</td>)}</tr>}
             </Fragment>); })}
-          {med && <tr className="wi-sum"><td>Samlet</td>{d.uker.map((u, i) => <td key={u}><Soyle andel={samlet(d.kapasitet, i)} etikett="Samlet" /></td>)}</tr>}
+          {med && <tr className="wi-sum"><td>Samlet</td>{uker.map((u, i) => <td key={u}><Soyle andel={samlet(rader, i)} etikett="Samlet" /></td>)}</tr>}
         </tbody>
       </table></div>
       <Metode tittel="Slik beregnes kapasiteten">
         <p>Planlagte timer på oppdragene deles på tilgjengelig arbeidstid. Arbeidstiden er {STANDARD_TIMER.toLocaleString('nb-NO')} timer per uke når annet ikke er registrert, og reduseres for helligdager og registrert fravær. Oppdrag på pause og avsluttede oppdrag er ikke med.</p>
-        <p>Høy belastning er fra 80 prosent, overbooket er over 100 prosent. Rådgivere uten registrerte timer de neste fire ukene er ikke med, og regnes ikke som ledige. Tallene viser planlagt arbeid og skal ikke brukes til å måle prestasjoner. Oppdrag i fagområder du ikke er logget inn på, vises uten navn.</p>
+        <p>Høy belastning er fra 80 prosent, overbooket er over 100 prosent. Rådgivere uten registrerte timer i perioden er ikke med, og regnes ikke som ledige. Tallene viser planlagt arbeid og skal ikke brukes til å måle prestasjoner. Oppdrag i fagområder du ikke er logget inn på, vises uten navn.</p>
       </Metode>
     </>
   );
@@ -122,7 +128,7 @@ function RadgiverProfil({ id }: { id: string }) {
   const [rediger, setRediger] = useState(false);
   const r = d.radgivere.find((x) => x.id === id);
   if (!r) return <Tomt>Fant ikke rådgiveren. <a href={til('kapasitet', 'radgivere')}>Alle rådgivere</a></Tomt>;
-  const k = d.kapasitet.find((x) => x.r === r.id)!;
+  const k = utsnitt(d.kapasitet.find((x) => x.r === r.id)!, 0, 4);
   const oppdrag = d.prosjekter.filter((p) => p.status !== 'ferdig' && (finnR(d.radgivere, p.ansvarlig)?.id === r.id || p.team.some((t) => t.r === r.id)));
   const leveranser = d.prosjekter.filter((p) => p.status !== 'ferdig').flatMap((p) => p.leveranser.filter((l) => !l.ferdig && finnR(d.radgivere, l.ansvarlig || p.ansvarlig)?.id === r.id).map((l) => ({ p, l }))).sort((a, b) => (a.l.dato || '9').localeCompare(b.l.dato || '9'));
   const kunder = d.virksomheter.filter((v) => v.status === 'kunde' && v.ansvarlige.some((a) => finnR(d.radgivere, a)?.id === r.id));
@@ -139,9 +145,10 @@ function RadgiverProfil({ id }: { id: string }) {
       {r.omtale && <p className="wi-ingress">{r.omtale}</p>}
       <div className="rutenett-2">
         <Seksjon tittel="Fagkompetanse" stil={{ ikon: 'skole', farge: '#5B4B8A' }}>
-          {!!r.fag?.length && <ul className="wi-punkter">{r.fag.map((f) => <li key={f}>{f}</li>)}</ul>}
+          {!!r.fag?.length && <ul className="wi-punkter">{r.fag.map((f) => <li key={f}>{f}{r.niva?.[f] && <span className="dempet"> ({NIVAER[r.niva[f]].toLowerCase()})</span>}</li>)}</ul>}
           {!r.fag?.length && !r.kompetanse?.length && <Tomt>Fagkompetanse er ikke registrert.</Tomt>}
-          {r.kompetanse?.length ? <><h3>Tjenester</h3><p className="wi-merker">{r.kompetanse.map((t) => { const x = d.tjenester.find((y) => y.id === t); return x && <a key={t} href={til('tjenester', t)}><Merke tekst={x.navn} farge={x.farge} /></a>; })}</p></> : null}
+          {r.kompetanse?.length ? <><h3>Tjenester</h3><p className="wi-merker">{r.kompetanse.map((t) => { const x = d.tjenester.find((y) => y.id === t); return x && <a key={t} href={til('tjenester', t)}><Merke tekst={r.niva?.[t] ? `${x.navn}: ${NIVAER[r.niva[t]].toLowerCase()}` : x.navn} farge={x.farge} /></a>; })}</p></> : null}
+          {!!r.vil?.length && <><h3>Vil jobbe mer med</h3><p>{r.vil.map((t) => d.tjenester.find((y) => y.id === t)?.navn || t).join(', ')}</p></>}
           {erfaringFra.length > 0 && <><h3>Sektorerfaring</h3><p className="wi-merker">{erfaringFra.map((s) => <SektorMerke key={s} s={s} />)}</p></>}
         </Seksjon>
         <Seksjon tittel="Erfaring og utdanning" stil={{ ikon: 'koffert', farge: '#1F7A52' }}>
@@ -160,6 +167,7 @@ function RadgiverProfil({ id }: { id: string }) {
           <p className="dempet liten-tekst">Arbeidstid {timer(r.timerUke ?? STANDARD_TIMER)} per uke{r.timerUke == null ? ' (standard)' : ''}.{fravaer.length > 0 && ` Fravær: ${fravaer.map((f) => (f.fra === f.til ? datoKort(f.fra) : `${datoKort(f.fra)}–${datoKort(f.til)}`)).join(', ')}.`}</p>
         </Seksjon>
       </div>
+      <HarJobbetMed r={r} />
       <MineOppgaver r={r} />
       <div className="rutenett-2">
         <Seksjon tittel="Pågående oppdrag" stil={{ ikon: 'liste', farge: '#1F7A52' }}>
@@ -185,10 +193,13 @@ function RadgiverPanel({ r, lukk }: { r?: Radgiver; lukk: () => void }) {
   const { d, lagre } = useIntern();
   const [f, setF] = useState({ navn: r?.egen ? r.fullt : '', tittel: r?.tittel || '', timerUke: r?.timerUke != null ? String(r.timerUke) : '', erfaring: r?.erfaring || '', referanser: (r?.referanser || []).join('\n'), cv: r?.cv || '', omtale: r?.omtale || '', fag: (r?.fag || []).join('\n'), utdanning: r?.utdanning || '', kundeerfaring: r?.kundeerfaring || '', bekreftet: false });
   const [kompetanse, setK] = useState(r?.kompetanse || []);
+  const [niva, setNiva] = useState<Record<string, Niva | undefined>>(r?.niva || {}), [vil, setVil] = useState(r?.vil || []);
   const [sektorer, setS] = useState<InternSektor[]>(r?.sektorer || r?.team || []);
   const [fravaer, setFr] = useState<Fravaer[]>(r?.fravaer || []);
+  const fagliste = [...new Set(f.fag.split('\n').map((x) => x.trim()).filter(Boolean))];
+  const nivaRad = (id: string, navn: string, paa: boolean) => <><select aria-label={`Nivå i ${navn}`} disabled={!paa} value={paa ? niva[id] || '' : ''} onChange={(e) => setNiva({ ...niva, [id]: (Number(e.target.value) || undefined) as Niva | undefined })}><option value="">Nivå ikke satt</option>{([1, 2, 3] as Niva[]).map((n) => <option key={n} value={n}>{NIVAER[n]}</option>)}</select><label className="bryter"><input type="checkbox" aria-label={`Vil jobbe mer med ${navn}`} checked={vil.includes(id)} onChange={(e) => setVil(veksle(vil, id, e.target.checked))} /> Vil mer</label></>;
   const veksle = <T,>(l: T[], x: T, paa: boolean) => (paa ? [...l, x] : l.filter((y) => y !== x));
-  const send = (skjult = false) => lagre({ type: 'radgiver', radgiver: { id: r?.id, ...f, timerUke: f.timerUke.replace(',', '.'), referanser: f.referanser.split('\n'), fag: f.fag.split('\n'), kompetanse, sektorer, fravaer, skjult } });
+  const send = (skjult = false) => lagre({ type: 'radgiver', radgiver: { id: r?.id, ...f, timerUke: f.timerUke.replace(',', '.'), referanser: f.referanser.split('\n'), fag: f.fag.split('\n'), kompetanse, niva, vil: vil.filter((x) => fagliste.includes(x) || d.tjenester.some((t) => t.id === x)), sektorer, fravaer, skjult } });
   return (
     <Panel tittel={r ? r.fullt : 'Ny rådgiver'} lukk={lukk}>
       <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); const x = await send(); if (x.ok) { lukk(); if (!r && x.id) ga('kapasitet', 'radgivere', x.id); } }}>
@@ -201,7 +212,8 @@ function RadgiverPanel({ r, lukk }: { r?: Radgiver; lukk: () => void }) {
         {!!r?.bekreft?.length && <label className="bryter"><input type="checkbox" checked={f.bekreftet} onChange={(e) => setF({ ...f, bekreftet: e.target.checked })} /> <span>Bekreftet. {r.bekreft.join(' ')}</span></label>}
         <Felt etikett="Kort omtale" bred><textarea rows={3} value={f.omtale} onChange={(e) => setF({ ...f, omtale: e.target.value })} /></Felt>
         <Felt etikett="Fagkompetanse, ett område per linje" bred><textarea rows={4} value={f.fag} onChange={(e) => setF({ ...f, fag: e.target.value })} /></Felt>
-        <fieldset className="wi-valg"><legend>Tjenester rådgiveren kan levere</legend>{d.tjenester.map((t) => <label key={t.id} className="bryter"><input type="checkbox" checked={kompetanse.includes(t.id)} onChange={(e) => setK(veksle(kompetanse, t.id, e.target.checked))} /> {t.navn}</label>)}</fieldset>
+        {fagliste.length > 0 && <fieldset className="wi-nivaer"><legend>Nivå i fagene, og hva rådgiveren vil jobbe mer med</legend>{fagliste.map((x) => <div key={x}><span>{x}</span>{nivaRad(x, x, true)}</div>)}</fieldset>}
+        <fieldset className="wi-nivaer"><legend>Tjenester rådgiveren kan levere</legend>{d.tjenester.map((t) => <div key={t.id}><label className="bryter"><input type="checkbox" checked={kompetanse.includes(t.id)} onChange={(e) => setK(veksle(kompetanse, t.id, e.target.checked))} /> {t.navn}</label>{nivaRad(t.id, t.navn, kompetanse.includes(t.id))}</div>)}</fieldset>
         <fieldset className="wi-valg"><legend>Sektorerfaring</legend>{INTERN_SEKTORER.map((s) => <label key={s.id} className="bryter"><input type="checkbox" checked={sektorer.includes(s.id)} onChange={(e) => setS(veksle(sektorer, s.id, e.target.checked))} /> {s.kort}</label>)}</fieldset>
         <Felt etikett="Tidligere erfaring" bred><textarea rows={3} value={f.erfaring} onChange={(e) => setF({ ...f, erfaring: e.target.value })} /></Felt>
         <Felt etikett="Utdanning" bred><textarea rows={3} value={f.utdanning} onChange={(e) => setF({ ...f, utdanning: e.target.value })} /></Felt>
