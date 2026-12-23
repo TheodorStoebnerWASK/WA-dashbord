@@ -102,11 +102,16 @@ const deltar = (d: InternSvar, { v, m }: { v: Virksomhet; m: { id?: string; delt
   const med = [...navn(m.deltakere), ...navn(m.moteansvarlig)];
   return (med.length ? med : m.id ? navn(m.booketAv) : v.ansvarlige).some((x) => finnNavn((y) => finnR(d.radgivere, y), x)?.id === id);
 };
-type Motevalg = 'kommende' | 'avholdt' | 'ubekreftet' | 'avlyst' | 'utenbooker';
+type Motevalg = 'kommende' | 'avholdt' | 'ubekreftet' | 'avlyst' | 'utenbooker' | 'utendeltakere';
+type Moterad = ReturnType<typeof moterI>[number];
+/** Møter der det mangler hvem fra WA som booket eller var med. Samme regel brukes i merknaden på forsiden. */
+export const manglerBooker = (d: InternSvar, { m }: Moterad) => !!m.id && !navn(m.booketAv).some((x) => finnNavn((y) => finnR(d.radgivere, y), x));
+export const manglerDeltakere = (d: InternSvar, { m }: Moterad) => !!m.id && motestatus(m, d.idag) === 'gjennomfort' && !m.deltakere && !m.moteansvarlig;
 const MOTEVALG: { id: Motevalg; navn: string; status?: Motestatus; tom: string }[] = [
   { id: 'kommende', navn: 'Kommende', status: 'kommende', tom: 'Ingen kommende møter' }, { id: 'avholdt', navn: 'Gjennomførte', status: 'gjennomfort', tom: 'Ingen gjennomførte møter de siste tolv månedene' },
   { id: 'ubekreftet', navn: 'Ikke bekreftet', status: 'ubekreftet', tom: 'Ingen passerte møter venter på bekreftelse' }, { id: 'avlyst', navn: 'Avlyste', status: 'avlyst', tom: 'Ingen avlyste møter' },
-  { id: 'utenbooker', navn: 'Ukjent booker', tom: 'Alle møtene har en registrert booker' }];
+  { id: 'utenbooker', navn: 'Ukjent booker', tom: 'Alle møtene har en registrert booker' },
+  { id: 'utendeltakere', navn: 'Uten deltakere', tom: 'Alle gjennomførte møter har registrerte deltakere' }];
 function Moter({ start }: { start: string }) {
   const { d } = useIntern();
   const f = useFilter(start);
@@ -117,7 +122,7 @@ function Moter({ start }: { start: string }) {
   useEffect(() => { setNaar(valgtNaar(start)); }, [start]);
   const [rediger, setRediger] = useState<{ v: Virksomhet; m: InternMote } | null>(null);
   const alle = moterI(d, plussDager(d.idag, -365), '9999-12-31').filter((x) => f.passerOmrade(x.v) && (!mine || (meg && deltar(d, x, meg.id))) && (!f.ansvarlig || deltar(d, x, f.ansvarlig))).map((x) => ({ ...x, status: motestatus(x.m, d.idag) }));
-  const passer = (x: (typeof alle)[number], y: (typeof MOTEVALG)[number]) => (y.status ? x.status === y.status : !!x.m.id && !x.m.booketAv);
+  const passer = (x: (typeof alle)[number], y: (typeof MOTEVALG)[number]) => (y.status ? x.status === y.status : y.id === 'utenbooker' ? manglerBooker(d, x) : manglerDeltakere(d, x));
   const valg = MOTEVALG.find((x) => x.id === naar)!, liste = alle.filter((x) => passer(x, valg));
   if (naar !== 'kommende') liste.reverse();
   return (
