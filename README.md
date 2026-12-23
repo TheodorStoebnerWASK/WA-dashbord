@@ -96,8 +96,7 @@ Fanene i de fire fagområdene ligger i `lib/faner.ts`. Menyen, søket, «Innhold
 
 ### Forsiden
 
-Bilder til fagkortene legges i `public/omrade/<id>.jpg` (960 × 600) og føres opp i `FOTO` i `components/intern/Oversikt.tsx` med kreditering.
-Bruk bare bilder vi har rett til å bruke. Uten bilde vises en flate i fagområdets farge.
+Bildene på fagkortene ligger i `public/omrade/<id>.jpg` (960 × 600). Bruk bare bilder vi har rett til å bruke.
 
 ### Kunder og salg
 

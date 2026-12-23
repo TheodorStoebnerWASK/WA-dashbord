@@ -3,7 +3,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Seksjon, Segment } from '../felles';
 import { omradeSti } from '../plattform/Topp';
-import { Ikon, IkonFlis } from '../Ikon';
+import { IkonFlis } from '../Ikon';
 import { Metode } from '../Metode';
 import { FASE_FARGE, FASE_NAVN } from '@/lib/salgsfaser';
 import { INTERN_SEKTORER, type InternSektor, type Radgiver } from '@/lib/intern/typer';
@@ -28,69 +28,34 @@ export function FristListe({ liste, idag }: { liste: ReturnType<typeof frister>;
   );
 }
 
-/** Bilder til fagkortene, lagt i public/omrade/<id>.jpg. Bare bilder vi har rett til å bruke, med kreditering. Uten bilde vises en flate i fagområdets farge. */
-const FOTO: Partial<Record<InternSektor, { utsnitt?: string; kredit: string; url: string }>> = {};
-
-/** De mest brukte sidene i hvert fagområde. Resten står i innholdslisten på områdets forside. */
+/** De viktigste sidene i hvert fagområde, høyst fire. Resten står i innholdslisten på områdets forside. Bildene ligger i public/omrade/<id>.jpg. */
 const DIREKTE: Record<InternSektor, { navn: string; hash: string }[]> = {
-  helse: [{ navn: 'Salgsmuligheter', hash: 'kunder/salg' }, { navn: 'EMA', hash: 'marked/kommer' }, { navn: 'Nye metoder', hash: 'marked/beslutning' }, { navn: 'Blå resept', hash: 'marked/blaresept' }, { navn: 'Markedsoversikt', hash: 'marked/markedsoversikt' }, { navn: 'Helsepolitikk', hash: 'politikk' }],
-  maritim: [{ navn: 'Salgsmuligheter', hash: 'kunder/salg' }, { navn: 'Tidlige signaler', hash: 'kunder/signaler' }, { navn: 'Pitchliste', hash: 'kunder/kontakter' }, { navn: 'Markedsoversikt', hash: 'marked/selskaper' }, { navn: 'Anbud', hash: 'anbud' }, { navn: 'Maritim politikk', hash: 'politikk' }],
-  kritisk: [{ navn: 'Salgsmuligheter', hash: 'kunder/salg' }, { navn: 'Aktuelt om selskapene', hash: 'kunder/kundeoversikt' }, { navn: 'Pitchliste', hash: 'kunder/kontakter' }, { navn: 'Markedsoversikt', hash: 'marked/selskaper' }, { navn: 'Anbud', hash: 'anbud' }, { navn: 'Politikk', hash: 'politikk' }],
-  pa: [{ navn: 'Salgsmuligheter', hash: 'kunder/ovmuligheter' }, { navn: 'Politiske signaler', hash: 'kunder/ovsignaler' }, { navn: 'Pitchliste', hash: 'kunder/pselskaper' }, { navn: 'Min overvåking', hash: 'kunder/ovmin' }, { navn: 'Kundeoppfølging', hash: 'kunder/ovkunder' }, { navn: 'Politiske nyheter', hash: 'nyheter' }],
+  helse: [{ navn: 'Salgsmuligheter', hash: 'kunder/salg' }, { navn: 'EMA', hash: 'marked/kommer' }, { navn: 'Nye metoder', hash: 'marked/beslutning' }, { navn: 'Markedsoversikt', hash: 'marked/markedsoversikt' }],
+  maritim: [{ navn: 'Salgsmuligheter', hash: 'kunder/salg' }, { navn: 'Tidlige signaler', hash: 'kunder/signaler' }, { navn: 'Anbud', hash: 'anbud' }, { navn: 'Markedsoversikt', hash: 'marked/selskaper' }],
+  kritisk: [{ navn: 'Salgsmuligheter', hash: 'kunder/salg' }, { navn: 'Pitchliste', hash: 'kunder/kontakter' }, { navn: 'Anbud', hash: 'anbud' }, { navn: 'Markedsoversikt', hash: 'marked/selskaper' }],
+  pa: [{ navn: 'Salgsmuligheter', hash: 'kunder/ovmuligheter' }, { navn: 'Politiske signaler', hash: 'kunder/ovsignaler' }, { navn: 'Min overvåking', hash: 'kunder/ovmin' }, { navn: 'Pitchliste', hash: 'kunder/pselskaper' }],
 };
 
+/** Hele kortet åpner fagdashbordet: lenken på knappen dekker kortet, og snarveiene ligger over den. */
 function Fagdashbord() {
   const { d } = useIntern();
   return (
     <section className="wi-fagkort" aria-label="Fagdashbord">
-      {INTERN_SEKTORER.map((s) => { const har = d.sektorer.includes(s.id), href = har ? omradeSti(s.id) : `/login?til=${s.id}`; return (
+      {INTERN_SEKTORER.map((s) => { const har = d.sektorer.includes(s.id); return (
         <article key={s.id} style={{ '--omr': s.farge } as CSSProperties}>
-          <a className="wi-fagkort-topp" href={href}>
-            {FOTO[s.id] ? <img src={`/omrade/${s.id}.jpg`} alt="" width={960} height={600} style={{ objectPosition: FOTO[s.id]!.utsnitt }} /> : <span className="wi-fagkort-flate"><Ikon navn={s.ikon} str={56} /></span>}
-            <span className="wi-fagkort-tekst"><h2>{s.navn}</h2><span>{s.om}</span></span>
-          </a>
+          <img src={`/omrade/${s.id}.jpg`} alt="" width={960} height={600} />
+          <div className="wi-fagkort-tekst"><h2>{s.navn}</h2><span>{s.om}</span></div>
           {har && <ul>{DIREKTE[s.id].map((x) => <li key={x.hash}><a href={`${s.sti}#${x.hash}`}>{x.navn}</a></li>)}</ul>}
-          <a className="wi-fagkort-knapp" href={href}>{har ? 'Åpne fagdashbord' : 'Logg inn'}<span aria-hidden="true">→</span></a>
+          <a className="wi-fagkort-knapp" href={har ? omradeSti(s.id) : `/login?til=${s.id}`} aria-label={har ? `Åpne ${s.navn}` : `Logg inn på ${s.navn}`}>{har ? 'Åpne fagdashbord' : 'Logg inn'}<span aria-hidden="true">→</span></a>
         </article>); })}
     </section>
   );
 }
 
-const FELLES: { navn: string; href: string; om: string }[] = [
-  { navn: 'Kunder og salg', href: til('kunder'), om: 'Alle virksomheter på tvers av fagområdene, salgsprosess, oppfølging og møter' },
-  { navn: 'Prosjekter', href: til('prosjekter'), om: 'Oppdrag, tilbud og leveranser' },
-  { navn: 'Politikk', href: '/pa#oversikt', om: 'Stortinget, regjeringen, økonomi, opinion og lokalpolitikk' },
-  { navn: 'Nyheter', href: til('nyheter'), om: 'Nyheter fra alle fagområdene' },
-  { navn: 'Byrået', href: til('byraet'), om: 'Kapasitet, rådgivere, tjenester og ressurser' },
+const SNARVEIER: { navn: string; href: string }[] = [
+  { navn: 'Tjenesteoversikt', href: til('tjenester') }, { navn: 'Casebank', href: til('ressurser', 'casebank') }, { navn: 'Salgspresentasjoner', href: til('ressurser', 'tilbud') },
+  { navn: 'Rådgivere', href: til('kapasitet', 'radgivere') }, { navn: 'Kapasitet', href: til('kapasitet', 'uker') }, { navn: 'Arendalsuka 2027', href: til('ressurser', 'arendalsuka') },
 ];
-/** Hvordan plattformen henger sammen: det som er felles, og det som ligger i hvert fagområde. */
-function Organisering() {
-  const { d } = useIntern();
-  return (
-    <section className="wi-organisering" aria-label="Slik er plattformen organisert">
-      <h2>Slik er plattformen organisert</h2>
-      <div>
-        <div>
-          <h3>Felles for hele byrået</h3>
-          <p>Ligger i menyen øverst.</p>
-          <dl>{FELLES.filter((x) => x.navn !== 'Politikk' || d.sektorer.includes('pa')).map((x) => <div key={x.navn}><dt><a href={x.href}>{x.navn}</a></dt><dd>{x.om}</dd></div>)}</dl>
-        </div>
-        <div>
-          <h3>Fire fagområder</h3>
-          <p>Ligger på linjen under menyen. Hvert område har egen meny og egne salgsmuligheter, kunder, markedsdata og nyheter.</p>
-          <dl>{INTERN_SEKTORER.map((s) => <div key={s.id}><dt><a href={d.sektorer.includes(s.id) ? omradeSti(s.id) : `/login?til=${s.id}`}>{s.navn}</a></dt><dd>{OMRADE_INNHOLD[s.id]}</dd></div>)}</dl>
-        </div>
-      </div>
-      <p>Kunder og møter som registreres i et fagområde, vises også i det felles Kunder og salg.</p>
-    </section>
-  );
-}
-const OMRADE_INNHOLD: Record<InternSektor, string> = {
-  helse: 'EMA, Nye metoder, blå resept, kliniske studier og helsepolitikk',
-  maritim: 'Tidlige signaler, anbud og maritim politikk',
-  kritisk: 'Aktuelt om selskapene, anbud og politikk for energi, samferdsel og beredskap',
-  pa: 'Politiske signaler, overvåking og kundeoppfølging',
-};
 
 function Nokkeltall() {
   const { d } = useIntern();
@@ -107,7 +72,6 @@ function Nokkeltall() {
   return <Seksjon tittel="Byrået denne uken" hoyre={<span className="dempet">Uke {ukenr(d.idag)}</span>}><div className="wi-nokkel">{tall.map((x) => <a key={x.navn} href={x.href}>{x.tall == null ? <b className="mangler">Ikke registrert</b> : <b>{x.tall}</b>}<span>{x.navn}{x.hint && <small>{x.hint}</small>}</span></a>)}</div></Seksjon>;
 }
 
-const bilder = INTERN_SEKTORER.filter((s) => FOTO[s.id]);
 const MAKS = 5;
 export function Oversikt() {
   const { d } = useIntern();
@@ -118,7 +82,6 @@ export function Oversikt() {
   return (
     <div className="wi-forside">
       <div className="wi-identitet"><h1>WA Intern</h1><p>{dato[0].toUpperCase() + dato.slice(1)}</p></div>
-      <Organisering />
       <Fagdashbord />
       <Nokkeltall />
       <div className="rutenett-2">
@@ -130,6 +93,7 @@ export function Oversikt() {
           </> : <Tomt>Ingen frister de neste tre ukene.</Tomt>}
         </Seksjon>
       </div>
+      <Seksjon tittel="Snarveier"><nav className="wi-snarveier" aria-label="Snarveier">{SNARVEIER.map((x) => <a key={x.navn} href={x.href}>{x.navn}</a>)}</nav></Seksjon>
       <div className="rutenett-2">
         <Salgsarbeid />
         <NyeMuligheter />
@@ -138,14 +102,10 @@ export function Oversikt() {
         <KundeNytt />
         <Kapasitetsbilde />
       </div>
-      <nav className="wi-snarveier" aria-label="Snarveier">
-        <a href={til('tjenester')}>Tjenesteoversikt</a><a href={til('ressurser', 'casebank')}>Casebank</a><a href={til('ressurser', 'tilbud')}>Salgspresentasjoner</a><a href={til('ressurser', 'arendalsuka')}>Arendalsuka</a>
-      </nav>
-      <Metode tittel={bilder.length ? 'Om tallene og bildene' : 'Om tallene'}>
+      <Metode tittel="Om tallene">
         <p>Kunder, salg og møter hentes fra kunderegistrene i fagområdene du er logget inn på. En virksomhet telles én gang, også når den står i flere fagområder. I oversikten per fagområde telles den i hvert av dem.</p>
         <p>Åpne tilbud er salgsmuligheter og virksomheter i fasen «Tilbud sendt» eller med kommende tilbudsfrist. Kapasitet er planlagte timer på oppdragene delt på tilgjengelig arbeidstid, uten helligdager og fravær. Rådgivere uten registrert arbeidstid eller oppdrag er ikke med i prosenten.</p>
         <p>Frister gjelder de neste tre ukene. Leveranser og oppfølginger som er passert, blir stående i 30 dager.</p>
-        {bilder.length > 0 && <p>Bilder: {bilder.map((s, i) => <span key={s.id}>{i > 0 && ' · '}<a href={FOTO[s.id]!.url} target="_blank" rel="noreferrer">{s.navn}</a>: {FOTO[s.id]!.kredit}</span>)}.</p>}
       </Metode>
     </div>
   );
