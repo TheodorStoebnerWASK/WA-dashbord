@@ -3440,3 +3440,25 @@ main.hoved.wi { padding-top: var(--space-5); }
 @media (max-width: 600px) { .wi-hvem li { grid-template-columns: minmax(0, 1fr); } .wi-nivaer > div { grid-template-columns: minmax(0, 1fr) auto; } .wi-nivaer > div > :first-child { grid-column: 1 / -1; } .wi-kandidater > li { grid-template-columns: 44px minmax(0, 1fr); } .wi-kandidater > li > button { grid-column: 2; justify-self: start; } .wi-teamrad { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .wi-behov .wi-felt input { min-height: 38px; padding: 0 10px; border: 1px solid var(--border-hairline); background: #fff; font: var(--type-body-sm); color: var(--text-primary); }
 .wi-icv { margin-bottom: var(--space-4); font: var(--type-body-sm); }
+
+/* WA Intern: salgstavle, timeføring og timeliste */
+.wi-tavle { display: grid; grid-template-columns: repeat(5, minmax(210px, 1fr)); gap: var(--space-3); overflow-x: auto; align-items: start; padding-bottom: var(--space-3); }
+.wi-tavle section { display: grid; gap: var(--space-2); padding: var(--space-2); min-height: 200px; align-content: start; background: rgb(0 0 0 / .03); }
+.wi-tavle section.over { outline: 2px solid #22709E; }
+.wi-tavle h2 { font: var(--type-body-sm); font-weight: 600; margin: 0; padding: var(--space-1) 0 var(--space-2); border-bottom: 3px solid; }
+.wi-tavle h2 span { font-weight: 400; opacity: .7; }
+.wi-tavle article { display: grid; gap: var(--space-2); padding: var(--space-3); background: #fff; border: 1px solid rgb(0 0 0 / .12); cursor: grab; min-width: 0; }
+.wi-tavle article p { margin: 0; }
+.wi-tavle article a { overflow-wrap: anywhere; }
+.wi-tavle select { width: 100%; }
+.wi-timeforing form { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr auto; gap: var(--space-3); align-items: center; }
+.wi-timefelt { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.wi-timefelt label { display: flex; align-items: center; gap: var(--space-2); }
+.wi-timefelt input { width: 104px; padding: var(--space-2); font: inherit; border: 1px solid rgb(0 0 0 / .2); background: #fff; }
+.wi-timekunder li { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-3); align-items: center; }
+.wi-timekunder .wi-linje { grid-column: 1 / -1; }
+@media (max-width: 720px) {
+  .wi-tavle { grid-template-columns: repeat(5, 78vw); scroll-snap-type: x proximity; }
+  .wi-tavle section { scroll-snap-align: start; }
+  .wi-timeforing form, .wi-timekunder li { grid-template-columns: 1fr; }
+}

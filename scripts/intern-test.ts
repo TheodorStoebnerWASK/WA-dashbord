@@ -1,4 +1,5 @@
 // Kontroll av WA Intern: kapasitetsberegning og sammenslåing av kunderegistrene. Kjør: npx tsx scripts/intern-test.ts
+import { finnAnsatt, lesCsv, samleTimer } from '../lib/intern/timeliste';
 import { arbeidsdager, helligdager, kapasitet, mandag, niva, samlet, ukeFor, ukenr, ukerFra } from '../lib/intern/kapasitet';
 import { kjernenavn, kontroller } from '../lib/intern/kontroll';
 import { samle } from '../lib/intern/samle';
@@ -176,6 +177,18 @@ dreiebokTest().then(cvTest).then(nyhetTest).then(() => {
   lik('ett navn i begynnelsen av et annet er ikke treff', finnKandidater({ ...d, radgivere: [r({ id: 'q', kundeerfaring: 'Testfiskeren' })] }, [], { ...behov, tjenester: [], ord: [] }).length, 0);
   lik('høyest nivå først', kompetanser(d)[0].hvem.map((x) => x.r), ['a', 'b']);
   lik('kapasitetsutsnitt', [utsnitt(d.kapasitet[1], 0, 3).registrert, utsnitt(d.kapasitet[1], 3, 4).registrert], [false, true]);
+}
+{
+  const enc = new TextEncoder();
+  const csv = lesCsv(enc.encode('Timeliste 2025;;;;;\nAnsatt;Kundenr;Kunde;Prosjektleder;Prosjekt;Dato;Timer\nBo Midt Berg;1;10001 Testfisk AS;X;12 Kampanje vår;03.02.2025;7,5\n"Berg, Bo";1;10001 Testfisk AS;X;"12 Kampanje";2024-11-01;2\nBo Berg;2;10002 24SevenOffice AS;X;13 PR;45700;1\nBo Berg;;;X;14 Internt;45700;9\nSum;;;;;;19,5'))!;
+  lik('kolonner i timeliste', csv.valg, { ansatt: 0, kunde: 2, prosjekt: 4, dato: 5, timer: 6 });
+  lik('linjer i timeliste', samleTimer(csv, csv.valg).map((x) => [x.ansatt, x.kunde, x.prosjekt, x.fra, x.timer]), [['Bo Midt Berg', 'Testfisk AS', 'Kampanje vår', '2025', 7.5], ['Berg, Bo', 'Testfisk AS', 'Kampanje', '2024', 2], ['Bo Berg', '24SevenOffice AS', 'PR', '2025', 1]]);
+  const sitat = lesCsv(enc.encode('Ansatt,Kunde,Prosjekt,Måned,Antall timer\nBo Berg,"Fisk, Salt AS","Si ""hei"" nå",2025-03,"1 200,5"\nBo Berg,24SevenOffice,PR,mars 2024,1'))!;
+  lik('sitattegn, komma og tusenskille', samleTimer(sitat, sitat.valg).map((x) => [x.kunde, x.prosjekt, x.fra, x.timer]), [['Fisk, Salt AS', 'Si "hei" nå', '2025', 1200.5], ['24SevenOffice', 'PR', '2024', 1]]);
+  lik('eldre tegnsett', lesCsv(new Uint8Array([...'Ansatt;Kunde\nBj'].map((c) => c.charCodeAt(0)).concat(0xf8, ...[...'rn Li;Fisk'].map((c) => c.charCodeAt(0)))))!.rader[0][0], 'Bjørn Li');
+  lik('uten overskrifter', lesCsv(enc.encode('a;b\n1;2')), null);
+  const folk = [{ fullt: 'Bo Midt Berg' }, { fullt: 'Bo Hansen' }];
+  lik('ansatt kjennes igjen på første og siste navn', ['Bo Berg', 'Berg, Bo Midt', 'Bo', 'Bo Dahl'].map((n) => finnAnsatt(folk, n)?.fullt), ['Bo Midt Berg', 'Bo Midt Berg', undefined, undefined]);
 }
 console.log(feil ? `${feil} feil` : 'Alle kontroller bestått'); process.exit(feil ? 1 : 0);
 });

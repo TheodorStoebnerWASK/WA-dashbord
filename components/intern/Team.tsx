@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Segment, Seksjon } from '../felles';
 import { Metode } from '../Metode';
 import { VLogo } from './Kunder';
+import { HentTimeliste } from './Timeliste';
 import { plussDager, ukenr } from '@/lib/intern/kapasitet';
 import { behovsliste, erArbeid, erfaringer, finnKandidater, foreslaTeam, kompetanser, NIVAER, type Behov, type Erfaring, type Kandidat } from '@/lib/intern/team';
 import { hoererTil, INTERN_SEKTORER, sektorInfo, type InternSektor, type Jobbet, type Radgiver, type Virksomhet } from '@/lib/intern/typer';
@@ -22,7 +23,7 @@ export function Kompetanse({ fane }: { fane: string }) {
   const [ny, setNy] = useState(false);
   return (
     <>
-      <div className="wi-hode"><h1>Kompetanse</h1><span className="seksjon-handlinger"><button className="knapp knapp--sekundar" onClick={() => setNy(true)}>Registrer erfaring</button><a className="knapp" href={til('kapasitet', 'team')}>Finn team</a></span></div>
+      <div className="wi-hode"><h1>Kompetanse</h1><span className="seksjon-handlinger"><HentTimeliste /><button className="knapp knapp--sekundar" onClick={() => setNy(true)}>Registrer erfaring</button><a className="knapp" href={til('kapasitet', 'team')}>Finn team</a></span></div>
       <div className="wi-filtre"><Segment<string> etikett="Visning" verdi={kunder ? 'kunder' : 'fag'} sett={(v) => ga('kapasitet', 'kompetanse', ...(v === 'kunder' ? ['kunder'] : []))} valg={[{ id: 'fag', navn: 'Fag og tjenester' }, { id: 'kunder', navn: 'Kunder og oppdrag' }]} /></div>
       {kunder ? <Kundeerfaring /> : <Fagliste />}
       {ny && <JobbetPanel lukk={() => setNy(false)} />}
@@ -50,10 +51,28 @@ function Fagliste() {
       {!treff.length && <Tomt>Ingen kompetanse passer med søket.</Tomt>}
       {tabell(treff.filter((k) => k.tjeneste), 'Tjenester')}
       {tabell(treff.filter((k) => !k.tjeneste), 'Fag')}
+      {!s && !sarbar && <Mangler />}
       <Metode><p>Tjenester, fag, nivå og ønsker registreres i rådgiverprofilen. Nivået er rådgiverens egen vurdering og skal ikke brukes til å måle prestasjoner. Står det ikke noe nivå, er det ikke registrert.</p></Metode>
     </>
   );
 }
+/** Det Finn team trenger, og som ikke er registrert på rådgiveren. */
+function Mangler() {
+  const { d } = useIntern();
+  const alle = useErfaringer();
+  const rader = d.radgivere.map((r) => ({ r, l: [
+    !r.kompetanse?.length && 'tjenester', !!r.kompetanse?.length && r.kompetanse.some((t) => !r.niva?.[t]) && 'nivå på tjenestene', !r.fag?.length && 'fagkompetanse',
+    !r.kundeerfaring && !r.kundeerfaringSkjult && !alle.some((e) => e.r === r.id && erArbeid(e)) && 'kundeerfaring', !d.kapasitet.find((k) => k.r === r.id)?.registrert && 'planlagte timer',
+  ].filter(Boolean) as string[] })).filter((x) => x.l.length);
+  if (!rader.length) return null;
+  return (
+    <Seksjon tittel="Mangler i profilene">
+      <div className="tabell-rull"><table className="pa-tabell wi-tabell wi-kompetanse wi-mangel"><thead><tr><th>Rådgiver</th><th>Ikke registrert</th></tr></thead>
+        <tbody>{rader.map(({ r, l }) => <tr key={r.id}><td><Person t={r.id} lenke /></td><td className="bryt">{l.join(', ')[0].toUpperCase() + l.join(', ').slice(1)}</td></tr>)}</tbody></table></div>
+    </Seksjon>
+  );
+}
+
 function Kundeerfaring() {
   const { d } = useIntern();
   const alle = useErfaringer();

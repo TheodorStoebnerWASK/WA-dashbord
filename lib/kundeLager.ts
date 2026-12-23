@@ -47,4 +47,4 @@ export function flyttKunde(data: Data, fra: string, til: string, av: string) {
 }
 
 /** Navn som skal regnes som samme selskap: «Abbott», «Abbott Norge» og «ABBOTT NORGE AS» blir like. */
-export const sammeNavn = (s?: string) => (s || '').toLowerCase().replace(/[^a-z0-9æøå]+/g, ' ').replace(/\b(as|asa|nuf|sa|norge|norway|norsk)\b/g, ' ').replace(/\s+/g, ' ').trim();
+export { sammeNavn } from './navn';

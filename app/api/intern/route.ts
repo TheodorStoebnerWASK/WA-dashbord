@@ -21,8 +21,10 @@ import { kanSeOmrade, kanSeProsjekt, type Tilgangsprofil } from '@/lib/tilgang/m
 import { endretAv, tilgangsprofil } from '@/lib/tilgangServer';
 import { beholdKoblinger, erSolgt, LISTER, vaskDreiebok, vaskRad, type AMulighet, type DListe, type Dreiebok, type Tid } from '@/lib/intern/arendalsuka';
 import { erFil } from '@/lib/intern/fil';
-import { INTERN_SEKTORER, hoererTil, MULIGHET_STATUS, PROSJEKT_STATUS, RESSURS_KATEGORIER, sektorInfo, type Salgsmulighet, type InternLager, type InternSektor, type InternSvar, type Lenke, type Prosjekt, type Radgiver, type Tjeneste, type RadgiverInfo } from '@/lib/intern/typer';
+import { type Jobbet, INTERN_SEKTORER, hoererTil, MULIGHET_STATUS, PROSJEKT_STATUS, RESSURS_KATEGORIER, sektorInfo, type Salgsmulighet, type InternLager, type InternSektor, type InternSvar, type Lenke, type Prosjekt, type Radgiver, type Tjeneste, type RadgiverInfo } from '@/lib/intern/typer';
 import { utenKontakt } from '@/lib/intern/cvbank';
+
+const MAKS_ERFARING = 1000;
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -376,9 +378,29 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       if (fra && til && til < fra) throw new Feil('Sluttåret er før startåret');
       const har = d.radgivere[r]?.jobbet || [], gammel = har.find((x) => x.id === j.id && kanSeOmrade(p, x.sektor));
       const ny = { id: gammel?.id || nyId('j-'), kunde: tekst(j.kunde, 80), kundeNavn, sektor, hva, rolle: tekst(j.rolle, 100), fra, til, tjenester: liste(j.tjenester) };
-      d.radgivere[r] = { ...d.radgivere[r], jobbet: gammel ? har.map((x) => (x.id === ny.id ? ny : x)) : [...har, ny].slice(-300), ...stempel };
+      d.radgivere[r] = { ...d.radgivere[r], jobbet: gammel ? har.map((x) => (x.id === ny.id ? ny : x)) : [...har, ny], ...stempel };
+      if (d.radgivere[r].jobbet!.length > MAKS_ERFARING) throw new Feil('Rådgiveren har for mange registreringer');
       return { id: ny.id };
     });
+    case 'timeliste': { // erfaring fra en timeliste. Samme rådgiver, kunde og prosjekt utvider perioden på det som er registrert. Timer lagres ikke.
+      const rader = (Array.isArray(b.rader) ? b.rader : []).slice(0, 5000), aar = (v: unknown) => (typeof v === 'string' && /^(19|20)\d\d$/.test(v) ? v : undefined);
+      if (!rader.length) throw new Feil('Fant ingen linjer å hente inn');
+      if (rader.some((x: any) => !kanSeOmrade(p, x?.sektor))) throw new Feil('Velg fagområde');
+      await taKopi('før innhenting av timeliste');
+      return endreIntern((d) => {
+        const per = new Map<string, Jobbet[]>();
+        for (const x of rader) {
+          const r = tekst(x.r, 40) || '', kundeNavn = tekst(x.kundeNavn), hva = utenKontakt(tekst(x.hva, 300)) || 'Oppdrag', fra = aar(x.fra), til = aar(x.til);
+          if (!kundeNavn || (!ALLE_PERSONER.some((q) => q.id === r) && !(r.startsWith('r-') && d.radgivere[r]))) continue;
+          const l = per.get(r) || [...(d.radgivere[r]?.jobbet || [])]; per.set(r, l);
+          const i = l.findIndex((j) => j.sektor === x.sektor && sammeNavn(j.kundeNavn) === sammeNavn(kundeNavn) && j.hva.toLowerCase() === hva.toLowerCase());
+          if (i < 0) l.push({ id: nyId('j-'), kunde: tekst(x.kunde, 80), kundeNavn, sektor: x.sektor, hva, fra, til });
+          else l[i] = { ...l[i], fra: [l[i].fra, fra].filter(Boolean).sort()[0], til: [l[i].til, til].filter(Boolean).sort().pop() };
+        }
+        for (const [r, jobbet] of per) { if (jobbet.length > MAKS_ERFARING) throw new Feil('For mange linjer per rådgiver. Hent inn en kortere periode.'); d.radgivere[r] = { ...d.radgivere[r], jobbet, ...stempel }; }
+        return {};
+      });
+    }
     case 'slettJobbet': return endreIntern((d) => {
       const g = d.radgivere[b.r], j = g?.jobbet?.find((x) => x.id === b.id);
       if (!j || !kanSeOmrade(p, j.sektor)) throw new Feil('Fant ikke registreringen', 404);

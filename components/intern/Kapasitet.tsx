@@ -11,7 +11,7 @@ import { HarJobbetMed } from './Team';
 import { NIVAER, utsnitt } from '@/lib/intern/team';
 import { NIVA_NAVN, plussDager, samlet, STANDARD_TIMER, ukenr } from '@/lib/intern/kapasitet';
 import { Segment } from '../felles';
-import { INTERN_SEKTORER, type Niva, PROSJEKT_FARGE, PROSJEKT_STATUS, type Fravaer, type InternSektor, type Radgiver } from '@/lib/intern/typer';
+import { INTERN_SEKTORER, type Niva, PROSJEKT_FARGE, PROSJEKT_STATUS, type Fravaer, type InternSektor, type Prosjekt, type Radgiver } from '@/lib/intern/typer';
 import { datoKort, Felt, finnR, ga, Handling, Merke, Panel, Person, SektorMerke, Soyle, STATUS_NAVN, til, timer, Tomt, useIntern } from './felles';
 
 /** Timer uten planlagt oppdrag. En overbooket uke trekker ikke fra de andre. */
@@ -48,11 +48,36 @@ function Uker() {
           {med && <tr className="wi-sum"><td>Samlet</td>{uker.map((u, i) => <td key={u}><Soyle andel={samlet(rader, i)} etikett="Samlet" /></td>)}</tr>}
         </tbody>
       </table></div>
+      <UtenTimer />
       <Metode tittel="Slik beregnes kapasiteten">
         <p>Planlagte timer på oppdragene deles på tilgjengelig arbeidstid. Arbeidstiden er {STANDARD_TIMER.toLocaleString('nb-NO')} timer per uke når annet ikke er registrert, og reduseres for helligdager og registrert fravær. Oppdrag på pause og avsluttede oppdrag er ikke med.</p>
         <p>Høy belastning er fra 80 prosent, overbooket er over 100 prosent. Rådgivere uten registrerte timer i perioden er ikke med, og regnes ikke som ledige. Tallene viser planlagt arbeid og skal ikke brukes til å måle prestasjoner. Oppdrag i fagområder du ikke er logget inn på, vises uten navn.</p>
       </Metode>
     </>
+  );
+}
+
+/** Pågående oppdrag der noen på teamet mangler planlagte timer. Timene føres rett i listen. */
+function UtenTimer() {
+  const { d } = useIntern();
+  const l = d.prosjekter.filter((p) => p.status !== 'ferdig' && p.status !== 'pause' && (!p.slutt || p.slutt >= d.idag) && (!p.team.length || p.team.some((t) => !t.timer)));
+  if (!l.length) return null;
+  return (
+    <Seksjon tittel={`Oppdrag uten planlagte timer (${l.length})`}>
+      <ul className="wi-liste wi-timeforing">{l.map((p) => <Timeforing key={p.id} p={p} />)}</ul>
+    </Seksjon>
+  );
+}
+function Timeforing({ p }: { p: Prosjekt }) {
+  const { d, lagre, lagrer } = useIntern();
+  const [t, setT] = useState<Record<string, string>>({});
+  const tall = (r: string, n: number) => { const x = Number((t[r] ?? '').replace(',', '.')); return t[r] && Number.isFinite(x) && x >= 0 ? x : n; };
+  return (
+    <li><form onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'prosjekt', prosjekt: { ...p, team: p.team.map((x) => ({ ...x, timer: tall(x.r, x.timer) })) } })).ok) setT({}); }}>
+      <span><a href={til('prosjekter', 'oppdrag', p.id)}><b>{p.navn}</b></a>{p.kundeNavn && <span className="dempet liten-tekst wi-linje">{p.kundeNavn}</span>}</span>
+      {p.team.length ? <span className="wi-timefelt">{p.team.map((x) => { const navn = finnR(d.radgivere, x.r)?.navn || x.r; return <label key={x.r}><span>{navn}</span><input inputMode="decimal" aria-label={`Timer per uke for ${navn} på ${p.navn}`} placeholder="Timer/uke" value={t[x.r] ?? (x.timer ? String(x.timer).replace('.', ',') : '')} onChange={(e) => setT({ ...t, [x.r]: e.target.value })} /></label>; })}</span> : <span className="dempet">Ingen på teamet</span>}
+      {p.team.length > 0 && <button className="knapp knapp--sekundar" disabled={lagrer || !Object.values(t).some(Boolean)}>Lagre</button>}
+    </form></li>
   );
 }
 

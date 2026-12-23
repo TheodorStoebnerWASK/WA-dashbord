@@ -1,4 +1,5 @@
 // Dreieboken for Arendalsuka: typer, innlesing fra Excel, kontroll av det som lagres, og summene. Innholdet ligger bare i det private lageret.
+import { lesArkene, type Ark, type Zip } from '../xlsx';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { erFil } from './fil';
 export const PAKKER = ['Pakke 1 – Lokale og konsept', 'Pakke 2 – Konsept og publikum', 'Pakke 3 – Komplett arrangement'];
@@ -94,18 +95,6 @@ export function summer(d: Dreiebok) {
 export const riggSum = (r: Rigg) => (r.pris == null || r.antall == null || r.dager == null ? undefined : r.pris * r.antall * r.dager);
 
 // ---------- Innlesing fra Excel ----------
-type Ark = Record<string, string | number>;
-const avkod = (s: string) => s.replace(/&#x([\da-f]+);/gi, (_, x) => String.fromCodePoint(parseInt(x, 16))).replace(/&#(\d+);/g, (_, x) => String.fromCodePoint(+x)).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
-const rik = (x: string) => avkod([...x.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map((m) => m[1]).join(''));
-function lesArk(xml: string, delte: string[]): Ark {
-  const ut: Ark = {};
-  for (const m of xml.matchAll(/<c r="([A-Z]+\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
-    const type = /\bt="(\w+)"/.exec(m[2])?.[1], v = /<v>([\s\S]*?)<\/v>/.exec(m[3] || '')?.[1];
-    const x = type === 's' ? delte[Number(v)] : type === 'inlineStr' ? rik(m[3] || '') : type === 'str' ? avkod(v || '') : type === 'e' ? '' : v != null ? Number(v) : '';
-    if (typeof x === 'string' ? x.trim() : Number.isFinite(x)) ut[m[1]] = typeof x === 'string' ? x.trim() : x;
-  }
-  return ut;
-}
 const KOL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 /** Radene under en overskriftsrad, som oppslag på kolonnenavn. Overskriftsraden er den der første kolonne har teksten «start». */
 function tabell(a: Ark, start: string) {
@@ -120,14 +109,10 @@ const tilRad = (l: Rad[], slutt: (r: Rad) => boolean) => { const i = l.findIndex
 const tid = (v: unknown) => { const n = typeof v === 'number' ? Math.round((v % 1) * 1440) : NaN; return Number.isFinite(n) ? `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}` : undefined; };
 const dag = (v: unknown) => (typeof v === 'number' && v > 20000 ? new Date(Math.round((v - 25569) * 864e5)).toISOString().slice(0, 10) : undefined);
 
-interface Zip { file(n: string): { async(t: 'string'): Promise<string> } | null }
 /** Leser arkene Lokaler, Hus, budsjett og Muligheter. Kaster feil når det ikke er dreieboken. */
 export async function lesDreiebok(zip: Zip): Promise<Dreiebok> {
-  const les = async (n: string) => (await zip.file(n)?.async('string')) || '';
-  const delte = [...(await les('xl/sharedStrings.xml')).matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => rik(m[1].replace(/<rPh[\s\S]*?<\/rPh>/g, '')));
-  const rels = Object.fromEntries([...(await les('xl/_rels/workbook.xml.rels')).matchAll(/<Relationship\b[^>]*>/g)].map((m) => [/\bId="([^"]+)"/.exec(m[0])?.[1], /\bTarget="([^"]+)"/.exec(m[0])?.[1]]));
-  const arkene = [...(await les('xl/workbook.xml')).matchAll(/<sheet\b[^>]*>/g)].map((m) => ({ navn: avkod(/\bname="([^"]*)"/.exec(m[0])?.[1] || '').toLowerCase(), sti: rels[/\br:id="([^"]+)"/.exec(m[0])?.[1] || ''] }));
-  const ark = async (del: string) => { const s = arkene.find((x) => x.navn.includes(del))?.sti; return s ? lesArk(await les(s.startsWith('/') ? s.slice(1) : `xl/${s}`), delte) : {}; };
+  const arkene = await lesArkene(zip);
+  const ark = async (del: string) => arkene.find((x) => x.navn.includes(del))?.celler() || ({} as Ark);
   const [lok, hus, bud, mul] = [await ark('lokaler'), await ark('hus'), await ark('budsjett'), await ark('muligheter')];
 
   // Et tidspunkt starter der status er satt, og varer til nedriggen eller neste tidspunkt med status
