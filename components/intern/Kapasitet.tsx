@@ -5,7 +5,7 @@ import { Seksjon } from '../felles';
 import { Metode } from '../Metode';
 import { MineOppgaver } from './Oppgaver';
 import { Dokumentvalg } from './Dokumentvalg';
-import { lesCvbank, type CvPerson } from '@/lib/intern/cvbank';
+import { lesCvbank, tjenesterFraFag, type CvPerson } from '@/lib/intern/cvbank';
 import { helSetning } from '@/lib/tekst';
 import { HarJobbetMed } from './Team';
 import { NIVAER, utsnitt } from '@/lib/intern/team';
@@ -94,26 +94,27 @@ function HentCv() {
   const fil = useRef<HTMLInputElement>(null);
   const [cver, setCver] = useState<CvPerson[] | null>(null);
   const [erstatt, setErstatt] = useState(false);
+  const [utelatt, setUtelatt] = useState<string[]>([]); // «navn|tjeneste» som ikke skal med
   const les = async (f?: File) => {
     if (!f) return;
     try {
       const { default: JSZip } = await import('jszip');
       const l = await lesCvbank(await JSZip.loadAsync(f).catch(() => { throw new Error('Kunne ikke lese filen. Velg CV-banken som PowerPoint-fil (.pptx).'); }));
       if (!l.length) throw new Error('Fant ingen CV-er i filen.');
-      setErstatt(false); setCver(l);
+      setErstatt(false); setUtelatt([]); setCver(l);
     } catch (e) { settFeil((e as Error).message); }
     finally { if (fil.current) fil.current.value = ''; }
   };
   const norm = (t: string) => t.toLowerCase().replace(/\s+/g, ' ').trim();
-  const rader = (cver || []).map((c) => { const r = d.radgivere.find((x) => norm(x.fullt) === norm(c.navn)); const fylles = (Object.keys(FELT) as (keyof typeof FELT)[]).filter((k) => c[k]?.length && (erstatt || !(r?.[k]?.length || (k === 'kundeerfaring' && r?.kundeerfaringSkjult)))); return { c, r, fylles }; });
-  const med = rader.filter((x) => x.r && x.fylles.length);
+  const rader = (cver || []).map((c) => { const r = d.radgivere.find((x) => norm(x.fullt) === norm(c.navn)); const fylles = (Object.keys(FELT) as (keyof typeof FELT)[]).filter((k) => c[k]?.length && (erstatt || !(r?.[k]?.length || (k === 'kundeerfaring' && r?.kundeerfaringSkjult)))); const forslag = r && !r.kompetanse?.length ? tjenesterFraFag(c.fag).filter((t) => d.tjenester.some((x) => x.id === t)) : []; return { c, r, fylles, forslag, kompetanse: forslag.filter((t) => !utelatt.includes(`${c.navn}|${t}`)) }; });
+  const med = rader.filter((x) => x.r && (x.fylles.length || x.kompetanse.length));
   return (
     <>
       <input ref={fil} type="file" accept=".pptx" hidden aria-label="CV-bank som PowerPoint-fil" onChange={(e) => les(e.target.files?.[0])} />
       <button className="knapp knapp--sekundar" onClick={() => fil.current?.click()}>Hent inn CV-bank</button>
       {cver && <Panel tittel="Hent inn CV-bank" lukk={() => setCver(null)}>
-        <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'cvbank', erstatt, personer: med.map(({ c, r }) => ({ ...c, id: r!.id })) })).ok) setCver(null); }}>
-          <ul className="wi-liste">{rader.map(({ c, r, fylles }) => <li key={c.navn}><b>{c.navn}</b>{c.tittel && `, ${c.tittel}`}<span className="dempet liten-tekst wi-linje">{!r ? 'Står ikke i rådgiverlisten og hentes ikke inn' : fylles.length ? `Fylles inn: ${fylles.map((k) => FELT[k]).join(', ')}` : 'Alt er registrert fra før'}</span>{(r && r.tittel === c.tittel && !r.bekreft?.length ? [] : c.bekreft).map((b) => <span key={b} className="wi-bekreft">Må bekreftes. {b}</span>)}</li>)}</ul>
+        <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'cvbank', erstatt, personer: med.map(({ c, r, kompetanse }) => ({ ...c, kompetanse, id: r!.id })) })).ok) setCver(null); }}>
+          <ul className="wi-liste">{rader.map(({ c, r, fylles, forslag }) => <li key={c.navn}><b>{c.navn}</b>{c.tittel && `, ${c.tittel}`}<span className="dempet liten-tekst wi-linje">{!r ? 'Står ikke i rådgiverlisten og hentes ikke inn' : fylles.length ? `Fylles inn: ${fylles.map((k) => FELT[k]).join(', ')}` : forslag.length ? 'CV-en er registrert fra før' : 'Alt er registrert fra før'}</span>{forslag.length > 0 && <fieldset className="wi-valg"><legend>Tjenester ut fra fagkompetansen. Ta bort det som ikke stemmer.</legend>{forslag.map((t) => { const id = `${c.navn}|${t}`; return <label key={t} className="bryter"><input type="checkbox" checked={!utelatt.includes(id)} onChange={(e) => setUtelatt(e.target.checked ? utelatt.filter((x) => x !== id) : [...utelatt, id])} /> {d.tjenester.find((x) => x.id === t)!.navn}</label>; })}</fieldset>}{(r && r.tittel === c.tittel && !r.bekreft?.length ? [] : c.bekreft).map((b) => <span key={b} className="wi-bekreft">Må bekreftes. {b}</span>)}</li>)}</ul>
           <label className="bryter"><input type="checkbox" checked={erstatt} onChange={(e) => setErstatt(e.target.checked)} /> Erstatt det som er registrert fra før</label>
           <p className="dempet liten-tekst">Telefonnumre og e-postadresser hentes ikke inn. Tekst som navngir kunder, vises bare for dem som har tilgang til alle fagområdene.</p>
           <Handling />

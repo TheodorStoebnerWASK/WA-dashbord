@@ -396,7 +396,10 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
           const ny: RadgiverInfo = { tittel: tekst(x.tittel, 100), omtale: utenKontakt(tekst(x.omtale, 1500)), fag: liste(x.fag, 20).map((y) => utenKontakt(y)).filter((y): y is string => !!y), erfaring: utenKontakt(tekst(x.erfaring, 4000)), utdanning: utenKontakt(tekst(x.utdanning, 3000)), kundeerfaring: utenKontakt(tekst(x.kundeerfaring, 3000)), cv: lenke(x.cv) };
           const tom = (v: unknown) => v == null || v === '' || (Array.isArray(v) && !v.length);
           const felt = Object.fromEntries(Object.entries(ny).filter(([n, v]) => !tom(v) && (b.erstatt === true || tom(g[n as keyof RadgiverInfo]))));
-          if (Object.keys(felt).length) d.radgivere[x.id] = { ...g, ...felt, ...(felt.tittel ? { bekreft: liste(x.bekreft, 10, 300) } : {}), ...stempel };
+          // Tjenestene er forslag ut fra fagkompetansen, og erstatter aldri det rådgiveren har valgt
+          const gyldig = new Set(tjenester(d).map((t) => t.id)), kompetanse = liste(x.kompetanse).filter((t) => gyldig.has(t));
+          if (kompetanse.length && !g.kompetanse?.length) felt.kompetanse = kompetanse;
+          if (Object.keys(felt).length) d.radgivere[x.id] = { ...g, ...felt, ...('tittel' in felt ? { bekreft: liste(x.bekreft, 10, 300) } : {}), ...stempel };
         }
         return {};
       });

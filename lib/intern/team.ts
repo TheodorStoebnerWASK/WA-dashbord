@@ -6,7 +6,7 @@ import { hoererTil, sektorInfo, type InternSektor, type InternSvar, type Kapasit
 export const NIVAER: Record<Niva, string> = { 1: 'Grunnleggende', 2: 'God', 3: 'Svært god' };
 
 /** Det rådgiveren har gjort for én virksomhet. «id» finnes bare på det som er ført i erfaringsregisteret, og kan endres. */
-export interface Erfaring { r: string; type: 'oppdrag' | 'erfaring' | 'ansvarlig' | 'salg' | 'mote'; v?: string; navn: string; hva: string; periode?: string; sektor?: InternSektor; naa?: boolean; tjenester?: string[]; id?: string; prosjekt?: string }
+export interface Erfaring { r: string; type: 'oppdrag' | 'erfaring' | 'ansvarlig' | 'cv' | 'salg' | 'mote'; v?: string; navn: string; hva: string; periode?: string; sektor?: InternSektor; naa?: boolean; tjenester?: string[]; id?: string; prosjekt?: string }
 /** Oppdrag og kundeansvar er arbeid for kunden. Salgsarbeid og møter er kjennskap. */
 export const erArbeid = (e: Erfaring) => e.type === 'oppdrag' || e.type === 'erfaring' || e.type === 'ansvarlig';
 
@@ -27,7 +27,10 @@ export function erfaringer(d: Data, finn: FinnR): Erfaring[] {
     const v = kunde.get(j.kunde || '');
     ut.push({ r: r.id, type: 'erfaring', v: v?.id, navn: v?.navn || j.kundeNavn, hva: j.rolle ? `${j.hva} (${j.rolle.toLowerCase()})` : j.hva, periode: aar(j.fra, j.til), sektor: j.sektor, tjenester: j.tjenester, id: j.id });
   }
+  const cver = d.radgivere.map((r) => ({ r: r.id, t: [r.kundeerfaring, ...(r.referanser || [])].filter(Boolean).join('\n') })).filter((x) => x.t);
   for (const v of d.virksomheter) {
+    const kort = kjent(v.navn);
+    if (kort.length > 2) for (const c of cver) if (nevner(c.t, kort)) ut.push({ r: c.r, type: 'cv', v: v.id, navn: v.navn, hva: 'Nevnt i CV-en' });
     const erKunde = v.status === 'kunde' || v.status === 'tidligere';
     for (const r of new Set(v.ansvarlige.map((a) => finn(a)?.id))) if (r) ut.push({ r, type: erKunde ? 'ansvarlig' : 'salg', v: v.id, navn: v.navn, hva: erKunde ? (v.status === 'kunde' ? 'Kundeansvarlig' : 'Kundeansvarlig, tidligere kunde') : 'Ansvarlig i salgsarbeidet', naa: v.status !== 'tidligere' });
     const moter = new Map<string, Set<string>>();
@@ -78,7 +81,7 @@ export function finnKandidater(d: Pick<InternSvar, 'radgivere' | 'tjenester' | '
     const grunner: string[] = [], dekker: string[] = [], merknader: string[] = [], mine = alle.filter((e) => e.r === r.id);
     let vekt = 0;
     if (b.kunde) {
-      const her = mine.filter((e) => hoererTil(b.kunde!, e.v)), arbeid = her.filter(erArbeid), annet = her.filter((e) => !erArbeid(e));
+      const her = mine.filter((e) => hoererTil(b.kunde!, e.v)), arbeid = her.filter(erArbeid), annet = her.filter((e) => !erArbeid(e) && e.type !== 'cv');
       const cv = kundenavn.length > 2 && FELT.slice(1, 4).find(([, f]) => nevner(f(r), kundenavn));
       if (arbeid.length) { vekt += 6; grunner.push(`Har jobbet for ${b.kunde.navn}: ${[...new Set(arbeid.map((e) => e.hva))].join(', ')}`); }
       else if (cv) { vekt += 4; grunner.push(`${b.kunde.navn} er nevnt i ${cv[0]}`); }

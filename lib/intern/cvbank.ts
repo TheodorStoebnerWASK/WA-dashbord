@@ -5,6 +5,13 @@ export interface CvPerson {
   /** Setninger som navngir kunder. Vises bare for dem som har tilgang til alle fagområdene. */
   kundeerfaring?: string; cv?: string; bekreft: string[];
 }
+/** Tjenester fagkompetansen tyder på. Forslag som brukeren godkjenner før de lagres. */
+const TJENESTE_FAG: [string, RegExp][] = [
+  ['public-affairs', /myndighetskontakt|samfunnskontakt|politisk|valgkamp|public affairs/i], ['pr', /(?<![\wæøå])pr(?![\wæøå])|presse|medie/i],
+  ['strategisk', /kommunikasjon.*strategi|strategisk (?:kommunikasjon|posisjonering)|budskap/i], ['access', /markedstilgang|markedsadgang|(?<![\wæøå])access/i], ['krise', /krise|beredskap/i],
+  ['film', /film|innhold|konsept/i], ['endring', /organisasjonsutvikling|endringsledelse|internkommunikasjon/i], ['arrangement', /event|arrangement/i],
+];
+export const tjenesterFraFag = (fag: string[]) => TJENESTE_FAG.filter(([, r]) => fag.some((f) => r.test(f))).map(([id]) => id);
 interface Zip { file(n: string): { async(t: 'string'): Promise<string> } | null }
 
 const KONTAKT = /[\w.+-]+@[\w-]+\.[\w.]+|(?:\+\d{2}[\s\u00a0]?)?(?:\d[\s\u00a0]?){8,}/;

@@ -10,7 +10,7 @@ import { lesNyeste, lesNyheter } from '../lib/nyheter/les';
 import type { KundeInfo } from '../lib/types';
 import { gjeldendeFase, iUtvalg, kundestatus, lesUtvalg } from '../lib/salgsregler';
 import { bookerAv, bookingdato, deltakereFra, erGjennomfort, finnNavn, motestatistikk, periodeFra, slaSammen } from '../lib/intern/moter';
-import { lesCvbank, tolkCv, utenKontakt } from '../lib/intern/cvbank';
+import { lesCvbank, tjenesterFraFag, tolkCv, utenKontakt } from '../lib/intern/cvbank';
 import { beholdKoblinger, lesDreiebok, riggSum, summer, tidstype, vaskRad } from '../lib/intern/arendalsuka';
 
 let feil = 0;
@@ -157,7 +157,8 @@ dreiebokTest().then(cvTest).then(nyhetTest).then(() => {
   const uker = ukerFra('2026-12-22', 12), tj = [['pr', 'PR'], ['pa', 'PA'], ['krise', 'Krise']].map(([id, navn]) => ({ id, navn, beskrivelse: '', ikon: '', farge: '', referanser: [], lenker: [] }));
   const d = { virksomheter: kunder, prosjekter: pr, radgivere: rg, tjenester: tj, idag: '2026-12-22', kapasitet: kapasitet(rg, uker, pr) };
   const e = erfaringer(d, (t) => rg.find((x) => x.id === t || x.navn === t || x.fullt === t));
-  lik('erfaring fra oppdrag, register, salg og møter', e.map((x) => `${x.r}:${x.type}:${x.navn}`).sort(), ['a:erfaring:Annenfisk AS', 'b:mote:Testfisk AS', 'b:oppdrag:Annenfisk AS', 'b:salg:Testfisk AS', 'c:mote:Testfisk AS']);
+  lik('erfaring fra oppdrag, register, salg og møter', e.map((x) => `${x.r}:${x.type}:${x.navn}`).sort(), ['a:erfaring:Annenfisk AS', 'b:mote:Testfisk AS', 'b:oppdrag:Annenfisk AS', 'b:salg:Testfisk AS', 'c:cv:Testfisk AS', 'c:mote:Testfisk AS']);
+  lik('tjenester fra fag', [tjenesterFraFag(['Myndighetskontakt', 'Pressearbeid']), tjenesterFraFag(['Strategisk analyse', 'Prosjektledelse']), tjenesterFraFag(['Krisehåndtering', 'Helse og markedstilgang'])], [['public-affairs', 'pr'], [], ['access', 'krise']]);
   lik('periode', e.find((x) => x.r === 'a')!.periode, '2023–2025');
   const behov = { kunde: kunder[0], tjenester: ['pr', 'pa', 'krise'], fag: [], sektor: '' as const, ord: ['havbruk'], timer: 10, fra: 3, uker: 4 };
   const k = finnKandidater(d, e, behov);

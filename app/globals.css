@@ -3439,3 +3439,4 @@ main.hoved.wi { padding-top: var(--space-5); }
 @media (max-width: 900px) { .wi-finnteam { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .wi-hvem li { grid-template-columns: minmax(0, 1fr); } .wi-nivaer > div { grid-template-columns: minmax(0, 1fr) auto; } .wi-nivaer > div > :first-child { grid-column: 1 / -1; } .wi-kandidater > li { grid-template-columns: 44px minmax(0, 1fr); } .wi-kandidater > li > button { grid-column: 2; justify-self: start; } .wi-teamrad { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .wi-behov .wi-felt input { min-height: 38px; padding: 0 10px; border: 1px solid var(--border-hairline); background: #fff; font: var(--type-body-sm); color: var(--text-primary); }
+.wi-icv { margin-bottom: var(--space-4); font: var(--type-body-sm); }

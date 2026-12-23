@@ -109,6 +109,7 @@ Tjenester som er registrert på kunder tidligere, ligger fortsatt lagret.
 
 - **Kompetanse** (`#kapasitet/kompetanse`): tjenester og fag med nivå og hvem som vil jobbe mer med dem, og hvem som har
   jobbet for hvilke kunder. Listen samler oppdrag, kundeansvar og erfaring ført på rådgiveren (`jobbet`).
+  CV-banken gir forslag til tjenester ut fra fagkompetansen, og kunder nevnt i CV-en tas med.
 - **Finn team** (`#kapasitet/team/<kunde>~<salgsmulighet>`): foreslår team ut fra kunde, tjenester, fag, ord og ledig tid.
   Faste regler i `lib/intern/team.ts`, ingen KI. Hver rådgiver vises med grunnene, og teamet kan gjøres om til et oppdrag.
 - Erfaring vises bare for dem som har tilgang til fagområdet. Uten planlagte timer er kapasiteten ukjent, ikke ledig.

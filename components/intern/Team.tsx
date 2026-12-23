@@ -61,29 +61,32 @@ function Kundeerfaring() {
   const [apen, setApen] = useState<{ r: string; id: string } | null>(null), [vis, setVis] = useState(40);
   const grupper = useMemo(() => { const m = new Map<string, { navn: string; v?: Virksomhet; rader: Erfaring[] }>(); for (const e of alle) { const k = e.v || e.navn.toLowerCase(); const g = m.get(k) || { navn: e.navn, v: d.virksomheter.find((v) => v.id === e.v), rader: [] }; g.rader.push(e); m.set(k, g); } return [...m.values()].sort((a, b) => nb(a.navn, b.navn)); }, [alle, d]);
   const s = q.trim().toLowerCase();
-  const treff = grupper.map((g) => ({ ...g, rader: g.rader.filter((e) => (!bare || erArbeid(e)) && (!r || e.r === r) && (!s || [g.navn, g.v?.bransje, e.hva, finnR(d.radgivere, e.r)?.fullt].some((x) => x?.toLowerCase().includes(s)))) })).filter((g) => g.rader.length);
+  const treff = grupper.map((g) => ({ ...g, rader: g.rader.filter((e) => (!bare || erArbeid(e) || e.type === 'cv') && (!r || e.r === r) && (!s || [g.navn, g.v?.bransje, e.hva, finnR(d.radgivere, e.r)?.fullt].some((x) => x?.toLowerCase().includes(s)))) })).filter((g) => g.rader.length);
+  // Kunder i CV-ene som ikke står i registeret, finnes bare i teksten
+  const iCv = s.length > 1 ? d.radgivere.filter((x) => (!r || x.id === r) && [x.kundeerfaring, ...(x.referanser || [])].some((t) => t?.toLowerCase().includes(s))) : [];
   const valgt = apen && d.radgivere.find((x) => x.id === apen.r)?.jobbet?.find((j) => j.id === apen.id);
   return (
     <>
       <div className="wi-filtre"><input className="sokefelt" type="search" placeholder="Søk etter kunde, bransje eller oppdrag" aria-label="Søk i kundeerfaringen" value={q} onChange={(e) => setQ(e.target.value)} />
         <label className="wi-filter"><span>Rådgiver</span><PersonValg verdi={r} sett={setR} tom="Alle" /></label>
         <label className="bryter"><input type="checkbox" checked={!bare} onChange={(e) => setBare(!e.target.checked)} /> Ta med møter og salgsarbeid</label></div>
+      {iCv.length > 0 && <div className="wi-merker wi-icv"><span>«{q.trim()}» er nevnt i CV-en til</span>{iCv.map((x) => <Person key={x.id} t={x.id} lenke />)}</div>}
       {treff.length ? <div className="tabell-rull"><table className="pa-tabell wi-tabell wi-kompetanse">
         <thead><tr><th>Kunde</th><th>Hvem har jobbet med hva</th></tr></thead>
         <tbody>{treff.slice(0, vis).map((g) => <tr key={g.v?.id || g.navn}>
           <td className="bryt"><span className="wi-navn">{g.v && <VLogo v={g.v} str={24} />}<span>{g.v ? <a href={til('kunder', 'profil', g.v.id)}><b>{g.navn}</b></a> : <b>{g.navn}</b>}{g.v?.bransje && <span className="dempet liten-tekst wi-linje">{g.v.bransje}</span>}</span></span></td>
           <td><ul className="wi-hvem">{[...new Set(g.rader.map((e) => e.r))].map((x) => <li key={x}><Person t={x} lenke /><span>{g.rader.filter((e) => e.r === x).map((e, i) => <span key={i} className="wi-linje"><ErfaringTekst e={e} />{e.id && <> <button className="lenkeknapp" aria-label={`Rediger ${e.hva}`} onClick={() => setApen({ r: x, id: e.id! })}>Rediger</button></>}</span>)}</span></li>)}</ul></td>
-        </tr>)}</tbody></table></div> : <Tomt>{s || r ? 'Ingen erfaring passer med filtrene.' : 'Ingen kundeerfaring er registrert.'}</Tomt>}
+        </tr>)}</tbody></table></div> : iCv.length > 0 ? null : <Tomt>{s || r ? 'Ingen erfaring passer med filtrene.' : 'Ingen kundeerfaring er registrert.'}</Tomt>}
       {treff.length > vis && <button className="lenkeknapp" onClick={() => setVis(vis + 100)}>Vis flere ({treff.length - vis})</button>}
       {valgt && <JobbetPanel r={apen!.r} j={valgt} lukk={() => setApen(null)} />}
-      <Metode><p>Listen samler oppdrag, kundeansvar og erfaring som er registrert på rådgiveren. Møter gjelder de siste tolv månedene. Kunder i fagområder du ikke har tilgang til, er ikke med. Timer og fakturering ligger i Tripletex.</p></Metode>
+      <Metode><p>Listen samler oppdrag, kundeansvar, erfaring som er registrert på rådgiveren, og kunder som er nevnt i CV-en. Møter gjelder de siste tolv månedene. Kunder i fagområder du ikke har tilgang til, er ikke med. Timer og fakturering ligger i Tripletex.</p></Metode>
     </>
   );
 }
 
 /** Det rådgiveren har jobbet med, per kunde. Brukes i rådgiverprofilen. */
 export function HarJobbetMed({ r }: { r: Radgiver }) {
-  const alle = useErfaringer().filter((e) => e.r === r.id && erArbeid(e));
+  const alle = useErfaringer().filter((e) => e.r === r.id && (erArbeid(e) || e.type === 'cv'));
   const [apen, setApen] = useState<Jobbet | 'ny' | null>(null);
   const kunder = [...new Set(alle.map((e) => e.navn))].sort(nb);
   return (
@@ -143,7 +146,7 @@ function Teamvalg({ start, mulighet }: { start?: Virksomhet; mulighet: string })
   const [egne, setEgne] = useState<string[] | null>(null), [visAlle, setVisAlle] = useState(false);
   const kunde = d.virksomheter.find((v) => v.navn.toLowerCase() === kundetekst.trim().toLowerCase());
   const ukevalg = UKER.filter((n) => fra + n <= d.uker.length || n === 4), antallUker = Math.min(uker, d.uker.length - fra);
-  const b: Behov = { kunde, tjenester, fag, sektor, ord: ordtekst.split(',').map((x) => x.trim()).filter((x) => x.length > 1), timer: Number(timerTekst.replace(',', '.')) || undefined, fra, uker: antallUker };
+  const b: Behov = { kunde, tjenester, fag, sektor, ord: [...(kunde ? [] : [kundetekst]), ...ordtekst.split(',')].map((x) => x.trim()).filter((x) => x.length > 1), timer: Number(timerTekst.replace(',', '.')) || undefined, fra, uker: antallUker };
   const behov = behovsliste(b, d), harBehov = !!kunde || behov.length > 0;
   const k = harBehov ? finnKandidater(d, alle, b) : [];
   const valgt = (egne ?? foreslaTeam(k, behov.map((x) => x.id), antall)).filter((r) => d.radgivere.some((x) => x.id === r));
@@ -163,7 +166,7 @@ function Teamvalg({ start, mulighet }: { start?: Virksomhet; mulighet: string })
         <form className="wi-behov" onSubmit={(e) => e.preventDefault()} aria-label="Behov">
           <Felt etikett="Kunde"><input list="wi-teamkunder" value={kundetekst} placeholder="Kunde eller prospekt" onChange={(e) => { const v = d.virksomheter.find((x) => x.navn === e.target.value); setKundetekst(e.target.value); setEgne(null); if (v && !sektor) setSektor(v.deler[0].sektor); }} /></Felt>
           <datalist id="wi-teamkunder">{d.virksomheter.map((v) => <option key={v.id} value={v.navn} />)}</datalist>
-          {kundetekst.trim() && !kunde && <p className="dempet liten-tekst">Fant ikke kunden i registeret. Velg fra listen for å bruke kundeerfaring.</p>}
+          {kundetekst.trim() && !kunde && <p className="dempet liten-tekst">Kunden står ikke i registeret. Navnet søkes opp i CV-ene.</p>}
           <fieldset className="wi-valg"><legend>Tjenester</legend>{d.tjenester.map((t) => <label key={t.id} className="bryter"><input type="checkbox" checked={tjenester.includes(t.id)} onChange={() => endre(setTj)(bytt(tjenester, t.id))} /> {t.navn}</label>)}</fieldset>
           {fagliste.length > 0 && <Felt etikett="Fag"><select value="" onChange={(e) => e.target.value && endre(setFag)(bytt(fag, e.target.value))}><option value="">Legg til fag</option>{fagliste.filter((x) => !fag.includes(x)).map((x) => <option key={x} value={x}>{x}</option>)}</select></Felt>}
           {fag.length > 0 && <p className="wi-merker">{fag.map((x) => <button type="button" key={x} className="wi-brikke" aria-label={`Fjern ${x}`} onClick={() => endre(setFag)(bytt(fag, x))}>{x} <span aria-hidden>×</span></button>)}</p>}
