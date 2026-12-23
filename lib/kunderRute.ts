@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server';
 import type { KundeInfo, KundeData } from '@/lib/types';
 import { finnTeam } from '@/lib/team';
 import { endreKunder, flyttKunde, kunderAktivert as aktivert, lesKunder, PITCHFELT, type KundeSektor } from '@/lib/kundeLager';
+import { erHoldt, erKommende } from '@/lib/salgsregler';
 import { ryddDubletter } from '@/lib/rydd';
 import { dagligKopi } from '@/lib/sikkerhetskopi';
 import { endretAv, sperr } from '@/lib/tilgangServer';
@@ -76,12 +77,13 @@ export function endre(k: KundeInfo, b: Record<string, any>, av: string, nokkel: 
     const ny = { id: tekst(m.id, 12) || crypto.randomUUID().slice(0, 8), dato, tid: tid && /^\d{2}:\d{2}$/.test(tid) ? tid : undefined, tema, deltakere: tekst(m.deltakere, 200) || undefined, ansvarlig: ansvarlig || undefined, sted: tekst(m.sted, 200) || undefined, eksterne: tekst(m.eksterne, 300) || undefined, nesteSteg: tekst(m.nesteSteg, 1000) || undefined,
       booketAv: m.booketAv === undefined ? gammel?.booketAv : tekst(m.booketAv, 60) || undefined,
       booketDato: m.booketDato === undefined ? gammel?.booketDato : /^\d{4}-\d{2}-\d{2}$/.test(booketDato) && booketDato <= dagens ? booketDato : undefined,
-      gjennomfort: dato > dagens ? (m.gjennomfort === false || (m.gjennomfort === undefined && gammel?.gjennomfort === false && gammel.dato === dato) ? false : undefined) : m.gjennomfort === undefined ? gammel?.gjennomfort : typeof m.gjennomfort === 'boolean' ? m.gjennomfort : undefined,
+      moteansvarlig: m.moteansvarlig === undefined ? gammel?.moteansvarlig : tekst(m.moteansvarlig, 60) || undefined, felles: gammel?.felles, ulike: gammel?.ulike,
+      gjennomfort: dato > dagens ? (m.gjennomfort === false || (m.gjennomfort === undefined && gammel?.gjennomfort === false && gammel.dato === dato) ? false : undefined) : m.gjennomfort === undefined ? gammel?.gjennomfort : typeof m.gjennomfort === 'boolean' ? m.gjennomfort : dato < dagens ? null : undefined,
       av: gammel?.av || av, opprettet: gammel?.opprettet || new Date().toISOString() };
     k.moter = [...(k.moter || []).filter((x) => x.id !== ny.id), ny].sort((a, c) => (a.dato + (a.tid || '')).localeCompare(c.dato + (c.tid || ''))).slice(-300);
     // Avtalt møte følger møtelisten når møtet avlyses, eller når en avlysning tas tilbake
-    const neste = k.moter.find((x) => x.dato >= dagens && x.gjennomfort !== false)?.dato;
-    if (ny.gjennomfort === false && k.avtaltMote === dato) k.avtaltMote = neste;
+    const neste = k.moter.find((x) => erKommende(x, dagens))?.dato;
+    if (gammel && k.avtaltMote === gammel.dato && !k.moter.some((x) => x.dato === k.avtaltMote && erKommende(x, dagens))) k.avtaltMote = neste;
     else if (gammel?.gjennomfort === false && ny.gjennomfort !== false && dato >= dagens && !k.avtaltMote) k.avtaltMote = neste;
     // Et nytt møte oppdaterer Pitch: prospekt, fase «Møte avtalt», dato og ansvarlig
     if (nytt && ny.gjennomfort !== false) {
@@ -89,13 +91,14 @@ export function endre(k: KundeInfo, b: Record<string, any>, av: string, nokkel: 
       if (!k.status) k.status = 'prospekt';
       // Fremtidig møte: «Møte avtalt». Møte som alt er holdt: «Møte avholdt». Senere faser (tilbud, kunde) beholdes.
       const tidlig = !k.fase || ['aktuell', 'kontaktet', 'vent', 'mote'].includes(k.fase);
-      if (tidlig) k.fase = dato >= idag ? 'mote' : k.fase === 'mote' && k.avtaltMote && k.avtaltMote >= idag ? 'mote' : 'avholdt';
+      if (tidlig) k.fase = dato >= idag ? 'mote' : k.fase === 'mote' && k.avtaltMote && k.avtaltMote >= idag ? 'mote' : erHoldt(ny, idag) ? 'avholdt' : 'mote';
       if (dato >= idag) { if (!k.avtaltMote || k.avtaltMote < idag || dato < k.avtaltMote) k.avtaltMote = dato; }
-      else if (!k.sistKontakt || dato > k.sistKontakt) k.sistKontakt = dato;
+      else if (erHoldt(ny, idag) && (!k.sistKontakt || dato > k.sistKontakt)) k.sistKontakt = dato;
       // Et møte som legges inn i etterkant overskriver ikke ansvarlig eller kommentar som allerede er satt
       const fremtidig = dato >= idag;
       // Ansvarlig rådgiver for selskapet settes bare når ingen er satt fra før (den som booker, er ikke alltid ansvarlig)
-      if (ansvarlig && !k.ansvarlig) k.ansvarlig = finnTeam(ansvarlig)?.navn || ansvarlig;
+      const eier = tekst(m.moteansvarlig, 60) || (m.booketAv ? '' : ansvarlig);
+      if (eier && !k.ansvarlig) k.ansvarlig = finnTeam(eier)?.navn || eier;
       const kommentar = tekst(m.kommentar, 1000);
       if (kommentar && (fremtidig || !k.kommentar)) { k.kommentar = kommentar; k.kommentarDato = new Date(Date.now() + 36e5).toISOString().slice(0, 10); k.kommentarAv = av; }
       // Neste steg fra møtet blir selskapets neste steg, men et nyere neste steg overskrives ikke av et eldre møte

@@ -9,7 +9,7 @@ import { endre } from '@/lib/kunderRute';
 import { egenNokkel } from '@/lib/newbiz';
 import { dagligKopi, taKopi } from '@/lib/sikkerhetskopi';
 import { ALLE_PERSONER, TEAMS } from '@/lib/team';
-import type { KundeInfo } from '@/lib/types';
+import type { KundeInfo, KundeMote } from '@/lib/types';
 import { FASE_NAVN } from '@/lib/salgsfaser';
 import { endreRadar } from '@/lib/radar/visning';
 import { samletFor } from '@/lib/intern/data';
@@ -22,7 +22,8 @@ import { endretAv, tilgangsprofil } from '@/lib/tilgangServer';
 import { beholdKoblinger, erSolgt, LISTER, vaskDreiebok, vaskRad, type AMulighet, type DListe, type Dreiebok, type Tid } from '@/lib/intern/arendalsuka';
 import { erFil } from '@/lib/intern/fil';
 import { type Jobbet, INTERN_SEKTORER, hoererTil, MULIGHET_STATUS, PROSJEKT_STATUS, RESSURS_KATEGORIER, sektorInfo, type Salgsmulighet, type InternLager, type InternSektor, type InternSvar, type Lenke, type Prosjekt, type Radgiver, type Tjeneste, type RadgiverInfo, type Virksomhet } from '@/lib/intern/typer';
-import { andreForinger } from '@/lib/intern/moter';
+import { erKommende } from '@/lib/salgsregler';
+import { andreForinger, slaSammen } from '@/lib/intern/moter';
 import { utenKontakt } from '@/lib/intern/cvbank';
 import type { Case } from '@/lib/intern/casebank';
 import { sikkerhet } from '@/lib/sikkerhet';
@@ -187,6 +188,13 @@ async function skrivKunde(sektor: InternSektor, nokkel: string, b: Record<string
   if (feil) throw new Feil(feil);
 }
 
+/** Retter møter som er ført, uten å røre resten av registreringen. */
+const rettMoter = (sektor: InternSektor, nokkel: string, f: (l: KundeMote[]) => KundeMote[], av: string) => endreKunder((d) => {
+  const k = d[nokkel]; if (!k?.moter) return;
+  const for_ = k.moter, idag = idagNorge(); k.moter = f(for_);
+  if (k.avtaltMote && for_.some((m) => m.dato === k.avtaltMote) && !k.moter.some((m) => m.dato === k.avtaltMote && erKommende(m, idag))) k.avtaltMote = k.moter.find((m) => erKommende(m, idag))?.dato;
+  k.endret = new Date().toISOString(); k.endretAv = av;
+}, sektor);
 /** Radarens tilstand for et politisk forslag. Historikken følger med. */
 async function settForslag(id: string, felt: Record<string, unknown>, av: string) {
   await endreRadar((r) => {
@@ -233,19 +241,29 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       if (tekst(b.notat, 4000)) endring.notat = b.notat;
       if (!Object.keys(endring).length) throw new Feil('Ingen endring');
       // Møter og kontaktpersoner registreres ett sted. De vises samlet i WA Intern uansett.
-      if (endring.felt) for (const d of deler) await skrivKunde(d.sektor, d.nokkel, { felt: endring.felt }, av, v.navn);
-      if (endring.mote || endring.kontaktperson || endring.notat) {
-        // Ved retting må endringen treffe registreringen den kom fra
-        const sted = b.fra ? deler.find((d) => d.sektor === b.fra) : deler[0];
-        if (!sted) throw new Feil('Fant ikke registreringen', 404);
-        await skrivKunde(sted.sektor, sted.nokkel, { mote: endring.mote, kontaktperson: endring.kontaktperson, notat: endring.notat }, av, v.navn);
-        // Er møtet også ført i andre fagområder, følger dato og utfall med. Ellers blir det stående ubekreftet der.
+      // Ved retting må endringen treffe registreringen den kom fra
+      const sted = b.fra ? deler.find((d) => d.sektor === b.fra) : deler[0], ett = endring.mote || endring.kontaktperson || endring.notat;
+      if (ett && !sted) throw new Feil('Fant ikke registreringen', 404);
+      if (endring.felt && !ett) for (const d of deler) await skrivKunde(d.sektor, d.nokkel, { felt: endring.felt }, av, v.navn);
+      if (ett && sted) {
+        await skrivKunde(sted.sektor, sted.nokkel, endring, av, v.navn); // møtet og neste steg i én lagring
+        // Er det samme møtet også ført andre steder, følger dato og utfall med. Ellers blir det stående ubekreftet der.
         const m = endring.mote, fort = m?.id && v.moter.find((x) => x.id === m.id && x.sektor === sted.sektor && x.nokkel === sted.nokkel);
-        if (fort) for (const { sektor, nokkel, ...x } of andreForinger(v.moter, fort)) {
-          const utfall = m.gjennomfort === undefined ? x.gjennomfort : m.gjennomfort ?? undefined;
-          if (utfall !== x.gjennomfort || m.dato !== x.dato) await skrivKunde(sektor, nokkel!, { mote: { ...x, dato: m.dato, gjennomfort: utfall ?? null, booketAv: undefined, booketDato: undefined } }, av, v.navn);
-        }
+        if (fort) for (const { sektor, nokkel, id } of andreForinger(v.moter, fort)) await rettMoter(sektor, nokkel!, (l) => l.map((x) => (x.id === id ? { ...x, dato: /^\d{4}-\d{2}-\d{2}$/.test(m.dato) ? m.dato : x.dato, gjennomfort: m.gjennomfort === undefined || (m.gjennomfort === true && m.dato > idagNorge()) ? x.gjennomfort : m.gjennomfort } : x)), av);
       }
+      return { id: v.id };
+    }
+    case 'moteSamme': { // en rådgiver avgjør om to føringer er samme møte. Begge blir stående der de er ført.
+      const v = await finn(b.id), alle = slaSammen(v.moter), treff = (r: any) => alle.find((x) => x.foringer.some((y) => y.id === r?.id && y.sektor === r?.sektor));
+      const a = treff(b.a), c = treff(b.b);
+      if (!a || !c) throw new Feil('Fant ikke møtet', 404);
+      if (b.samme === true ? a === c : a === c && a.foringer.length < 2) throw new Feil('Ingen endring');
+      const felles = a.foringer.concat(c.foringer).find((x) => x.felles)?.felles || nyId('m-');
+      const forste = a === c ? a.foringer.filter((x) => x.id === b.a.id && x.sektor === b.a.sektor) : a.foringer, andre = a === c ? a.foringer.filter((x) => !forste.includes(x)) : c.foringer;
+      const holdt = [...a.foringer, ...c.foringer].map((x) => x.gjennomfort).find((x) => x !== undefined);
+      for (const [l, mot] of [[forste, andre], [andre, forste]] as const) for (const x of l) await rettMoter(x.sektor, x.nokkel!, (m) => m.map((y) => (y.id !== x.id ? y : b.samme === true
+        ? { ...y, felles, ulike: y.ulike?.filter((z) => !mot.some((w) => w.id === z)), gjennomfort: x.gjennomfort === undefined ? holdt ?? y.gjennomfort : y.gjennomfort }
+        : { ...y, felles: a === c && l === forste ? undefined : y.felles, ulike: [...new Set([...(y.ulike || []), ...mot.map((w) => w.id)])] })), av);
       return { id: v.id };
     }
     case 'nySelskap': { // legg virksomheten inn i ett eller flere dashbord, uten å lage dubletter

@@ -178,7 +178,15 @@ export interface KundeMote { id: string; dato: string; tid?: string; tema: strin
   /** Deltakere fra selskapet (valgfritt) og neste steg etter møtet (valgfritt) */
   eksterne?: string; nesteSteg?: string;
   /** Hvem som booket møtet og når, og om møtet er bekreftet gjennomført (false: ble ikke holdt) */
-  booketAv?: string; booketDato?: string; gjennomfort?: boolean }
+  booketAv?: string; booketDato?: string;
+  /** true: gjennomført. false: avlyst. null: en rådgiver har sagt at det ikke er bekreftet */
+  gjennomfort?: boolean | null;
+  /** Den som har ansvaret for møtet. «ansvarlig» over er den som booket, i eldre registreringer */
+  moteansvarlig?: string;
+  /** Lik på alle føringene av det samme møtet, også i andre fagområder */
+  felles?: string;
+  /** Møter en rådgiver har sagt at ikke er dette møtet */
+  ulike?: string[] }
 export interface KundeKontakt { id: string; navn: string; rolle?: string; epost?: string; mobil?: string; av?: string; endret?: string }
 export type PitchFase = 'aktuell' | 'kontaktet' | 'mote' | 'avholdt' | 'tilbud' | 'vunnet' | 'vent' | 'ikke-na';
 export interface KundeInfo {

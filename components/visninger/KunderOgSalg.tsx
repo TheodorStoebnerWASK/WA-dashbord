@@ -2,6 +2,7 @@
 // WA Helse › Kunder og salg: Oversikt, Selskaper (register med profil) og det som binder fanene sammen.
 // Alt bygger på de samme kundedataene som før (privat Vercel Blob via /api/kunder). Ingenting lagres på nytt
 // eller i et parallelt register: status, fase, ansvarlig, kontakter, møter og notater hentes og lagres der de alltid har ligget.
+import { erKommende } from '@/lib/salgsregler';
 import { navnLogo } from '@/lib/navnLogo';
 import { S, api } from '@/lib/sektor';
 import { useEffect, useMemo, useState } from 'react';
@@ -250,7 +251,7 @@ export function KsSelskaper() {
                 <tbody>
                   {liste.slice(0, antall).map((x) => {
                     const ki = k(x.nokkel);
-                    const neste = (ki?.moter || []).find((m) => m.dato >= idag && m.gjennomfort !== false)?.dato || (ki?.avtaltMote && ki.avtaltMote >= idag ? ki.avtaltMote : undefined);
+                    const neste = (ki?.moter || []).find((m) => erKommende(m, idag))?.dato || (ki?.avtaltMote && ki.avtaltMote >= idag ? ki.avtaltMote : undefined);
                     return (
                       <tr key={x.nokkel} className="klikkbar" onClick={() => setValgt(x.nokkel)}>
                         <td><b>{x.navn}</b>{x.sektor === 'egen' && <span className="dempet liten-tekst"> (lagt inn av teamet)</span>}</td>

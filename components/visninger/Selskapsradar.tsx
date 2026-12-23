@@ -1,4 +1,5 @@
 'use client';
+import { erKommende } from '@/lib/salgsregler';
 import { navnLogo } from '@/lib/navnLogo';
 import { useSendt } from '../GlobalSok';
 import { useEffect, useMemo, useState } from 'react';
@@ -284,7 +285,7 @@ function KundeStripe({ nokkel }: { nokkel: string }) {
   const { data } = useKunder();
   if (!data?.aktivert) return null;
   const k = data.kunder[nokkel];
-  const neste = (k?.moter || []).find((m) => m.dato >= iso(new Date()) && m.gjennomfort !== false);
+  const neste = (k?.moter || []).find((m) => erKommende(m, iso(new Date())));
   return (
     <div className="kunde-stripe">
       <span>{k?.ansvarlig ? <>Ansvarlig hos WA: <b>{k.ansvarlig}</b></> : <span className="dempet">Ingen ansvarlig hos WA</span>}</span>

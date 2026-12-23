@@ -6,8 +6,8 @@ import { FASE_FARGE, FASE_NAVN } from '@/lib/salgsfaser';
 import type { KundeInfo, KundeStatus, PitchFase } from '@/lib/types';
 import type { Utvalg } from '@/lib/salgsregler';
 import { niva, NIVA_NAVN, plussDager } from '@/lib/intern/kapasitet';
-import { hoererTil, INTERN_SEKTORER, sektorInfo, type InternSektor, type Salgsmulighet, type InternSvar, type Radgiver, type Virksomhet } from '@/lib/intern/typer';
-import { slaSammen } from '@/lib/intern/moter';
+import { hoererTil, INTERN_SEKTORER, sektorInfo, type InternMote, type InternSektor, type Salgsmulighet, type InternSvar, type Radgiver, type Virksomhet } from '@/lib/intern/typer';
+import { motestatus, slaSammen } from '@/lib/intern/moter';
 import { oppgave } from '../visninger/ks/felles';
 import { mittNavn, useValgtNavn } from '../plattform/meg';
 
@@ -205,8 +205,8 @@ export function frister(d: InternSvar, dager = 21): Frist[] {
       if (m.nesteDato) ut.push({ dato: m.nesteDato, type: 'Oppfølging', hvem: m.ansvarlig || v.ansvarlige[0], hva: m.navn, kunde: [v.navn, m.nesteSteg].filter(Boolean).join(' · '), href, v, m });
     }
     if (v.tilbudsfrist && v.tilbudsfrist >= d.idag) ut.push({ dato: v.tilbudsfrist, type: 'Tilbudsfrist', hvem: v.ansvarlige[0], hva: v.navn, href, v });
-    const moter = v.moter.filter((x) => x.dato >= d.idag && x.gjennomfort !== false);
-    for (const x of moter) ut.push({ dato: x.dato, type: 'Kundemøte', hvem: x.ansvarlig || x.deltakere?.split(',')[0] || v.ansvarlige[0], hva: v.navn, kunde: x.tema !== 'Møte' ? x.tema : undefined, href, v });
+    const moter = slaSammen(v.moter).filter((x) => motestatus(x, d.idag) === 'kommende');
+    for (const x of moter) ut.push({ dato: x.dato, type: 'Kundemøte', hvem: x.moteansvarlig || x.deltakere?.split(',')[0] || x.booketAv || v.ansvarlige[0], hva: v.navn, kunde: x.tema !== 'Møte' ? x.tema : undefined, href, v });
     if (v.nesteMote && !moter.some((x) => x.dato === v.nesteMote)) ut.push({ dato: v.nesteMote, type: 'Kundemøte', hvem: v.ansvarlige[0], hva: v.navn, href, v });
     if (v.nesteDato && v.status !== 'tidligere' && v.fase !== 'ikke-na') ut.push({ dato: v.nesteDato, type: 'Oppfølging', hvem: v.ansvarlige[0], hva: v.navn, kunde: v.nesteSteg, href, v });
   }
@@ -228,7 +228,7 @@ export function Dekning({ hva, bareDelvis }: { hva: string; bareDelvis?: boolean
   return <p className="wi-dekker delvis">{hva} dekker {med.length ? <>bare {ramse(med.map((s) => s.navn))}</> : 'ingen av fagområdene'}, ikke hele byrået.{uten.length > 0 && <> Logg inn på {ramse(uten.map((s) => <a key={s.id} href={`/login?til=${s.id}`}>{s.navn}</a>))} for å få med resten.</>}</p>;
 }
 /** Kundemøter i en periode, også avtalte møter uten egen møteregistrering. */
-type Motelinje = { id?: string; sektor?: InternSektor; dato: string; tid?: string; tema: string; deltakere?: string; eksterne?: string; ansvarlig?: string; sted?: string; nokkel?: string; sektorer?: InternSektor[]; nesteSteg?: string; booketAv?: string; booketDato?: string; gjennomfort?: boolean };
+type Motelinje = { id?: string; sektor?: InternSektor; dato: string; tid?: string; tema: string; deltakere?: string; eksterne?: string; ansvarlig?: string; sted?: string; nokkel?: string; sektorer?: InternSektor[]; nesteSteg?: string; booketAv?: string; booketDato?: string; gjennomfort?: boolean; moteansvarlig?: string; foringer?: InternMote[] };
 export const moterI = (d: InternSvar, fra: string, tilOgMed: string) => d.virksomheter.flatMap((v) => {
   const m = slaSammen(v.moter).filter((x) => x.dato >= fra && x.dato <= tilOgMed).map((x) => ({ v, m: x as Motelinje }));
   return v.avtaltMote && v.avtaltMote >= fra && v.avtaltMote <= tilOgMed && !m.some((x) => x.m.dato === v.avtaltMote) ? [...m, { v, m: { dato: v.avtaltMote, tema: 'Avtalt møte', ansvarlig: v.ansvarlige[0] } }] : m;

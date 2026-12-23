@@ -7,6 +7,7 @@ import { Seksjon, Segment, Stat } from '../../felles';
 import { useLat } from '../Innspill';
 import { useKunder, alleMoter, periodeGrenser, gjelder, iso, MoteDager, IkkeAktivert, SektorVelger, type Periode } from '../kunder';
 import { PersonVelger, SelskapNavn } from '../KundeOversikt';
+import { erHoldt } from '@/lib/salgsregler';
 import { registrer } from './felles';
 import type { MarkedData, Selskap } from '@/lib/types';
 
@@ -41,8 +42,9 @@ export function Moter() {
   const [fra, til] = grenser(tid);
   const alle = alleMoter(kunder).filter((m) => (!sektor || selskapAv.get(m.nokkel)?.sektor === sektor) && gjelder(person, m.deltakere, m.ansvarlig));
   const valgte = alle.filter((m) => m.dato >= fra && m.dato <= til);
-  const kommende = valgte.filter((m) => m.dato >= idag);
-  const avholdt = valgte.filter((m) => m.dato < idag).reverse();
+  const erFrem = (m: (typeof valgte)[number]) => m.dato >= idag && !erHoldt(m, idag);
+  const kommende = valgte.filter(erFrem), avholdt = valgte.filter((m) => !erFrem(m)).reverse();
+  const utfall = (m: { nokkel?: string }, x: Parameters<typeof lagre>[1]) => lagre(m.nokkel!, x);
   const telle = (t: Tid) => { const [f, u] = grenser(t); return alle.filter((m) => m.dato >= f && m.dato <= u).length; };
   const selskap = (m: { nokkel?: string }) => { const s = selskapAv.get(m.nokkel!); return s ? <SelskapNavn s={s} status={kunder.kunder[s.nokkel]?.status} /> : m.nokkel; };
   const slett = (m: { nokkel?: string; id: string }) => lagre(m.nokkel!, { slettMote: m.id });
@@ -65,11 +67,11 @@ export function Moter() {
         <Segment etikett="Periode" verdi={tid} sett={setTid} valg={TIDER} />
       </div>
       <Seksjon tittel={`Kommende møter (${kommende.length})`}>
-        <MoteDager moter={kommende} selskap={selskap} slett={slett}
+        <MoteDager moter={kommende} selskap={selskap} slett={slett} lagre={utfall}
           tomt={tid === 'siste30' || tid === 'siste90' ? 'Perioden du har valgt, ligger bak oss.' : `Ingen kommende møter${hvem} i perioden. Registrer et møte med «+ Nytt møte».`} />
       </Seksjon>
       <Seksjon tittel={`Tidligere møter (${avholdt.length})`}>
-        <MoteDager moter={visAlleAvholdt ? avholdt : avholdt.slice(0, 15)} selskap={selskap} slett={slett}
+        <MoteDager moter={visAlleAvholdt ? avholdt : avholdt.slice(0, 15)} selskap={selskap} slett={slett} lagre={utfall}
           tomt={`Ingen tidligere møter${hvem} i perioden.`} />
         {avholdt.length > 15 && (
           <button className="knapp knapp-lys vis-flere" onClick={() => setVisAlleAvholdt(!visAlleAvholdt)}>

@@ -47,7 +47,7 @@ function Moter({ kommende, tidligere, nytt }: { kommende: Rad[]; tidligere: Rad[
           <span className="mote-tid">{new Date(m.dato + 'T12:00').toLocaleDateString('nb-NO', { weekday: 'long' })} {m.dato.slice(0, 4) === d.idag.slice(0, 4) ? datoKort(m.dato).replace(/ \d{4}$/, '') : datoKort(m.dato)}{m.tid && `, kl. ${m.tid.replace(':', '.')}`}</span>
           <VLogo v={v} str={28} />
           <span className="forside-mote-tekst"><a className="navnlenke" href={til('kunder', 'profil', v.id)}><b>{v.navn}</b></a>
-            <span className="dempet liten-tekst">{[m.tema, m.sted, m.deltakere || (m.ansvarlig && finnR(d.radgivere, m.ansvarlig)?.navn)].filter(Boolean).join(' · ')}</span>
+            <span className="dempet liten-tekst">{[m.tema, m.sted, m.deltakere || m.moteansvarlig].filter(Boolean).join(' · ')}</span>
             {status !== 'kommende' && <Motemerke v={v} m={m} />}</span>
         </li>); })}</ul> : <Tomt>{naar === 'kommende' ? 'Ingen kommende møter.' : 'Ingen tidligere møter.'}</Tomt>}
       {siste > 0 && <nav className="wi-blad" aria-label="Bla i møtene"><button className="lenkeknapp" disabled={!n} onClick={() => setSide(n - 1)}>Forrige</button><span className="dempet liten-tekst" role="status">{n * SIDE + 1}–{n * SIDE + vist.length} av {alle.length}</span><button className="lenkeknapp" disabled={n === siste} onClick={() => setSide(n + 1)}>Neste</button></nav>}
@@ -75,7 +75,7 @@ export function Oversikt() {
       <div className="stats salg-stats wi-forsidetall">
         <Stat tall={kunder} etikett={flertall(kunder, 'aktiv kunde', 'aktive kunder')} hint={hint(del)} onClick={() => ga('kunder', 'register', 'kunde')} />
         <Stat tall={kommende.length} etikett={flertall(kommende.length, 'kommende møte', 'kommende møter')} hint={hint(del)} onClick={() => ga('kunder', 'moter')} />
-        <Stat tall={antall('gjennomfort')} etikett={flertall(antall('gjennomfort'), 'avholdt møte siste 12 måneder', 'avholdte møter siste 12 måneder')} hint={hint(del, ub > 0 && `${ub} ${flertall(ub, 'passert møte', 'passerte møter')} ikke bekreftet`)} onClick={() => ga('kunder', 'moter', ub ? 'ubekreftet' : 'avholdt')} />
+        <Stat tall={antall('gjennomfort')} etikett={flertall(antall('gjennomfort'), 'gjennomført møte siste 12 måneder', 'gjennomførte møter siste 12 måneder')} hint={hint(del, ub > 0 && `${ub} ${flertall(ub, 'passert møte', 'passerte møter')} ikke bekreftet`)} onClick={() => ga('kunder', 'moter', ub ? 'ubekreftet' : 'avholdt')} />
       </div>
       <Dekning hva="Kundetallene og møtestatistikken" />
       <div className="rutenett-2 oversikt-rad">
@@ -86,20 +86,21 @@ export function Oversikt() {
               <span className="plass">{i + 1}</span>
               <Person t={r.id} str={48} navn={false} />
               <span className="rangering-navn"><b><a href={til('kapasitet', 'radgivere', r.id)}>{r.fullt}</a></b>
-                <span className="dempet liten-tekst">{[`${t?.fremover || 0} kommende`, `${t?.gjennomfort || 0} gjennomført`, t?.ubekreftet && `${t.ubekreftet} ikke bekreftet`, t?.avlyst && `${t.avlyst} avlyst`, `deltatt i ${t?.deltatt || 0}`].filter(Boolean).join(' · ')}</span>
+                <span className="dempet liten-tekst">{[`${t?.fremover || 0} kommende`, `${t?.gjennomfort || 0} gjennomført`, t?.ubekreftet && `${t.ubekreftet} ikke bekreftet`, t?.avlyst && `${t.avlyst} avlyst`, t?.utenDato && `${t.utenDato} uten bookingdato`, `deltatt i ${t?.deltatt || 0}`].filter(Boolean).join(' · ')}</span>
                 <span className="rangering-stolpe"><span style={{ width: `${((t?.booket || 0) / topp) * 100}%` }} /></span></span>
               <span className="tall">{t?.booket || 0}<small>booket</small></span>
-            </li>))}</ol>
-          {s.utenBooker > 0 && <p className="dempet liten-tekst wi-mangler">{s.utenBooker} {flertall(s.utenBooker, 'møte', 'møter')} uten registrert booker er ikke fordelt.</p>}
+            </li>))}
+            {Object.values(s.ukjent).some(Boolean) && <li className="ukjent"><span className="plass" /><span className="avatar tom" style={{ width: 48, height: 48 }} aria-hidden="true">?</span><span className="rangering-navn"><b><a href={til('kunder', 'moter', 'utenbooker')}>Ukjent booker</a></b><span className="dempet liten-tekst">{[s.ukjent.fremover && `${s.ukjent.fremover} kommende`, s.ukjent.gjennomfort && `${s.ukjent.gjennomfort} gjennomført`, s.ukjent.ubekreftet && `${s.ukjent.ubekreftet} ikke bekreftet`, s.ukjent.avlyst && `${s.ukjent.avlyst} avlyst`, s.ukjent.utenDato && `${s.ukjent.utenDato} uten bookingdato`].filter(Boolean).join(' · ')}</span></span><span className="tall">{s.ukjent.booket}<small>booket</small></span></li>}</ol>
+          {s.utenDeltakere > 0 && <p className="dempet liten-tekst wi-mangler">{s.utenDeltakere} gjennomførte {flertall(s.utenDeltakere, 'møte', 'møter')} mangler deltakere.</p>}
         </Seksjon>
         <Moter kommende={kommende} tidligere={tidligere} nytt={() => setNytt(true)} />
       </div>
       {nytt && <NyttMote lukk={() => setNytt(false)} />}
       <Metode tittel="Om tallene">
-        <p>Tallene hentes fra kunderegistrene i fagområdene du er logget inn på. En virksomhet telles én gang, også når den står i flere fagområder. Det samme gjelder møter med samme virksomhet på samme dag, når klokkeslettene ikke er ulike.</p>
+        <p>Tallene hentes fra kunderegistrene i fagområdene du er logget inn på. En virksomhet telles én gang, også når den står i flere fagområder. Et møte som er ført i flere fagområder, telles én gang når klokkeslett og tema eller deltakere stemmer, eller når en rådgiver har bekreftet at det er samme møte. Andre mulige dobbeltføringer telles som to møter til de er avklart under Møter.</p>
         <p>Et møte er gjennomført når en rådgiver har bekreftet det, eller når det ble registrert etter møtedatoen. Passerte møter uten bekreftelse telles for seg. Avlyste møter er verken kommende eller gjennomførte, men er med i tallet på bookede møter.</p>
-        <p>Rangeringen følger perioden du velger. Bookede møter følger datoen møtet ble booket. Er den ikke ført, brukes datoen møtet ble registrert. For møter registrert i etterkant brukes møtedatoen. Kommende møter er alle møter frem i tid, uavhengig av perioden.</p>
-        <p>Møtene telles på den som er registrert som booker. For eldre møter er det den som står som ansvarlig for møtet, slik fagdashbordene også teller. Kundeansvarlig brukes ikke. Deltatt er gjennomførte møter personen var med på, også når andre booket. Står det ingen deltakere på møtet, regnes den som booket, som deltaker.</p>
+        <p>Rangeringen følger perioden du velger. Bookede møter følger datoen møtet ble booket. Er den ikke ført, brukes datoen møtet ble registrert. Møter registrert i etterkant har ingen kjent bookingdato og er ikke med i tallet, men vises som «uten bookingdato». Kommende møter er alle møter frem i tid, uavhengig av perioden.</p>
+        <p>Møtene telles på den som er registrert som booker. For eldre møter er det den som står som ansvarlig for møtet, slik fagdashbordene også teller. Kundeansvarlig brukes ikke. Er bookeren ikke kjent, telles møtet for seg. Deltatt er gjennomførte møter personen var møteansvarlig for eller deltok i, også når andre booket.</p>
       </Metode>
     </div>
   );

@@ -1,5 +1,6 @@
 'use client';
 // Kunder → Kontaktinfo og Pitch. Lagres privat i Vercel Blob sammen med resten av kundedataene.
+import { erKommende } from '@/lib/salgsregler';
 import { FASE_NAVN, FASE_FARGE } from '@/lib/salgsfaser';
 import { S, api } from '@/lib/sektor';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -307,7 +308,7 @@ export function Pitch({ salg = false }: { salg?: boolean } = {}) {
   if (!marked || !kunder) return <p className="laster"><span className="spinner" /> Laster …</p>;
   if (!kunder.aktivert) return <IkkeAktivert />;
 
-  const neste = (k: KundeInfo) => (k.moter || []).find((m) => m.dato >= idag && m.gjennomfort !== false)?.dato;
+  const neste = (k: KundeInfo) => (k.moter || []).find((m) => erKommende(m, idag))?.dato;
   const iListen = alle.filter((s) => iPitch(kunder.kunder[s.nokkel])).map((s) => ({ s, k: kunder.kunder[s.nokkel] }));
   const erAktiv = (k: KundeInfo) => k.status !== 'tidligere' && k.fase !== 'ikke-na' && k.fase !== 'vent';
   const grunnlag = filter === 'selskaper' ? alle.map((s) => ({ s, k: kunder.kunder[s.nokkel] || ({} as KundeInfo) })) : iListen;

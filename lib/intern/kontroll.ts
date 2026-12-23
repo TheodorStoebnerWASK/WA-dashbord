@@ -9,7 +9,7 @@ export interface Konflikt { id: string; navn: string; felt: string; verdier: { s
 export interface Kontroll {
   virksomheter: number; registreringer: number; medOrgnr: number; iFlere: number;
   sammenslaing: Sammenslaing[]; konflikter: Konflikt[];
-  /** To registreringer i samme område, eller samme møte registrert i flere områder */
+  /** To registreringer i samme område. Mulige doble møter vises under Møter. */
   dobbelt: { id: string; navn: string; tekst: string }[];
   /** Salgsfasen sier «Møte avtalt», men møtet er passert */
   moter: { id: string; navn: string; sektor: InternSektor; dato?: string; avholdt: boolean }[];
@@ -52,8 +52,6 @@ export function kontroller(v: Virksomhet[], perKjerne: Map<string, Kandidat[]>, 
   for (const x of v) {
     const s = x.deler.map((d) => d.sektor);
     if (new Set(s).size < s.length) dobbelt.push({ id: x.id, navn: x.navn, tekst: 'Registrert to ganger i samme fagområde' });
-    const sett = new Map<string, InternSektor>();
-    for (const m of x.moter) { const n = `${m.dato} ${m.tid || ''}`; const f = sett.get(n); if (f && f !== m.sektor) dobbelt.push({ id: x.id, navn: x.navn, tekst: `Møtet ${m.dato} er registrert i to fagområder` }); else sett.set(n, m.sektor); }
   }
   const perNavn = new Map<string, Virksomhet[]>();
   for (const x of v) if (x.orgnr) { const kj = kjernenavn(x.navn); if (kj) perNavn.set(kj, [...(perNavn.get(kj) || []), x]); }

@@ -87,7 +87,7 @@ export function Salgsoversikt({ start }: { start: string }) {
         </Seksjon></div>
         <div id="salg-moter"><Seksjon tittel={`Kommende salgsmøter (${moter.length})`} hoyre={<a href={til('kunder', 'moter')}>Alle møter</a>}>
           {moter.length ? <Mer alle={moter} vis={(l) => <div className="tabell-rull"><table className="pa-tabell wi-tabell"><thead><tr><th>Dato</th><th>Virksomhet</th><th className="k-bred">Fra WA</th></tr></thead>
-            <tbody>{l.map(({ v, m }, i) => <tr key={i}><td>{datoKort(m.dato)}{m.tid && <span className="dempet liten-tekst wi-linje">kl. {m.tid}</span>}</td><td className="bryt"><Navn v={v} under={m.tema} /></td><td className="k-bred bryt">{m.deltakere || <Person t={m.ansvarlig || v.ansvarlige[0]} />}</td></tr>)}</tbody></table></div>} /> : <Tomt>Ingen kommende salgsmøter.</Tomt>}
+            <tbody>{l.map(({ v, m }, i) => <tr key={i}><td>{datoKort(m.dato)}{m.tid && <span className="dempet liten-tekst wi-linje">kl. {m.tid}</span>}</td><td className="bryt"><Navn v={v} under={m.tema} /></td><td className="k-bred bryt">{m.deltakere || <Person t={m.moteansvarlig || v.ansvarlige[0]} />}</td></tr>)}</tbody></table></div>} /> : <Tomt>Ingen kommende salgsmøter.</Tomt>}
         </Seksjon></div>
       </div>
 

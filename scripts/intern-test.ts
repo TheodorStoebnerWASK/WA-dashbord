@@ -12,7 +12,7 @@ import { fellesNyheter, type FellesNyhet } from '../lib/nyheter/felles';
 import { lesNyeste, lesNyheter } from '../lib/nyheter/les';
 import type { KundeInfo } from '../lib/types';
 import { gjeldendeFase, iUtvalg, kundestatus, lesUtvalg, oppgave, sisteKontakt, uavklartMote } from '../lib/salgsregler';
-import { bookerAv, bookingdato, deltakereFra, erGjennomfort, finnNavn, motestatistikk, motestatus, periodeFra, slaSammen } from '../lib/intern/moter';
+import { bookerAv, bookingdato, deltakereFra, erGjennomfort, finnNavn, motestatistikk, motestatus, muligDobbelt, periodeFra, slaSammen } from '../lib/intern/moter';
 import { lesCvbank, tjenesterFraFag, tolkCv, utenKontakt } from '../lib/intern/cvbank';
 import { beholdKoblinger, lesDreiebok, riggSum, summer, tidstype, vaskRad } from '../lib/intern/arendalsuka';
 
@@ -47,13 +47,13 @@ const kunde = (x: Partial<KundeInfo>): KundeInfo => ({ notater: [], ...x });
 const navn: Record<string, { orgnr?: string; navn: string }> = { 'helse:111111111': { orgnr: '111111111', navn: 'Alfa AS' }, 'maritim:alfa': { orgnr: '111111111', navn: 'Alfa' }, 'helse:222222222': { orgnr: '222222222', navn: 'Beta' }, 'pa:333333333': { orgnr: '333333333', navn: 'Beta' } };
 const v = samle([
   { sektor: 'helse', kunder: { 111111111: kunde({ status: 'prospekt', fase: 'tilbud', ansvarlig: 'Geiro', nesteDato: '2027-02-01', nesteSteg: 'Sen' }), 222222222: kunde({ status: 'kunde' }), 'tom': kunde({}) } },
-  { sektor: 'maritim', kunder: { alfa: kunde({ status: 'kunde', ansvarlig: 'Rune', nesteDato: '2027-01-05', nesteSteg: 'Tidlig', moter: [{ id: 'm', dato: '2026-12-01', tema: 'x', av: '', opprettet: '' }] }), 'egen-alfa-as': kunde({ navn: 'Alfa AS', notater: [{ id: '1', tekst: 'x', av: '', dato: '' }] }) } },
+  { sektor: 'maritim', kunder: { alfa: kunde({ status: 'kunde', ansvarlig: 'Rune', nesteDato: '2027-01-05', nesteSteg: 'Tidlig', moter: [{ id: 'm', dato: '2026-12-01', tema: 'x', av: '', opprettet: '', gjennomfort: true }] }), 'egen-alfa-as': kunde({ navn: 'Alfa AS', notater: [{ id: '1', tekst: 'x', av: '', dato: '' }] }) } },
   { sektor: 'pa', kunder: { 333333333: kunde({ status: 'prospekt' }), 'egen-beta': kunde({ navn: 'Beta', status: 'tidligere' }) } },
 ], (s, nokkel, t) => navn[`${s}:${nokkel}`] || { navn: t }, { virksomheter: { 111111111: { tilbudsverdi: 5 } }, koblinger: {} }, n, '2026-12-22');
 const alfa = v.find((x) => x.id === '111111111')!;
 lik('én virksomhet per org.nr., uten tomme rader', v.map((x) => x.id).sort(), ['111111111', '222222222', '333333333', 'n-beta']);
 lik('alle registreringene følger med', alfa.deler.map((x) => x.sektor), ['helse', 'maritim', 'maritim']);
-lik('høyeste status og fase', [alfa.status, alfa.fase, alfa.ansvarlige], ['kunde', 'tilbud', ['Geiro', 'Rune']]);
+lik('høyeste status og fase', [alfa.status, alfa.fase, alfa.ansvarlige], ['kunde', 'tilbud', ['Rune', 'Geiro']]);
 lik('neste steg er det som kommer først', [alfa.nesteSteg, alfa.nesteDato, alfa.sistKontakt], ['Tidlig', '2027-01-05', '2026-12-01']);
 lik('tillegg følger org.nr.', alfa.tilbudsverdi, 5);
 
@@ -144,16 +144,24 @@ async function cvTest() {
   lik('møter: navn med etternavn eller initial', ['Ola', 'Ola N.', 'ola normann', 'Ola Hansen', 'Per'].map((x) => finnNavn(sok, x)?.navn), ['Ola', 'Ola', 'Ola', undefined, undefined]);
   lik('møter: bookingdato', [bookingdato(gammel), bookingdato({ ...gammel, dato: '2026-12-09' }), bookingdato({ ...gammel, booketDato: '2026-12-01' })], ['2026-12-10', undefined, '2026-12-01']);
   lik('møter: passert dato er ikke gjennomført', [erGjennomfort(gammel), erGjennomfort({ ...gammel, dato: '2026-12-09' }), erGjennomfort({ ...gammel, dato: '2026-12-09', gjennomfort: false })], [undefined, true, false]);
-  const m = (x: object) => ({ id: 'a', dato: '2026-12-15', tema: 'Tema', sektor: 'helse' as InternSektor, ...x });
-  lik('møter: samme møte i to fagområder', slaSammen([m({ tid: '10:00' }), m({ sektor: 'pa', tema: 'Annet', booketAv: 'Ola' })]).map((x) => [x.sektorer, x.booketAv]), [[['helse', 'pa'], 'Ola']]);
-  lik('møter: ulike klokkeslett er to møter', slaSammen([m({ tid: '10:00' }), m({ sektor: 'pa', tid: '13:00' })]).length, 2);
-  lik('møter: to møter i ett fagområde', slaSammen([m({}), m({ tema: 'Annet' })]).length, 2);
-  const s = motestatistikk([{ moter: [m({ booketAv: 'Ola', booketDato: '2026-12-01', gjennomfort: true, deltakere: 'Ola, Kari' }), m({ sektor: 'pa', booketAv: 'Kari', booketDato: '2026-12-02' }), m({ dato: '2027-01-05', booketAv: 'Kari', booketDato: '2026-12-20' }), m({ dato: '2026-12-16', booketDato: '2026-11-30' }), m({ dato: '2026-12-17', booketDato: '2026-12-10', gjennomfort: false })] }], (n) => n, '2026-12-01', '2026-12-23');
-  lik('møter: telles én gang, på den som booket, og på alle som deltok', s, { fremover: 1, booket: 3, gjennomfort: 1, ubekreftet: 1, avlyst: 1, deltatt: 0, utenBooker: 2, per: { Ola: { fremover: 0, booket: 1, gjennomfort: 1, ubekreftet: 0, avlyst: 0, deltatt: 1 }, Kari: { fremover: 1, booket: 1, gjennomfort: 0, ubekreftet: 0, avlyst: 0, deltatt: 1 } } });
-  lik('møter: status', [m({}), m({ gjennomfort: true }), m({ gjennomfort: false }), m({ dato: '2026-12-23' }), m({ dato: '2027-01-05', gjennomfort: false })].map((x) => motestatus(x, '2026-12-23')), ['ubekreftet', 'gjennomfort', 'avlyst', 'kommende', 'avlyst']);
-  lik('møter: kommende uten bookingdato er booket, avlyst er ikke kommende', motestatistikk([{ moter: [m({ dato: '2027-01-05', booketAv: 'Ola' }), m({ dato: '2027-01-06', booketAv: 'Ola', booketDato: '2026-12-20', gjennomfort: false })] }], (n) => n, '2026-12-01', '2026-12-23').per.Ola, { fremover: 1, booket: 2, gjennomfort: 0, ubekreftet: 0, avlyst: 1, deltatt: 0 });
-  lik('møter: ansvarlig og deltakere teller ikke som booker', motestatistikk([{ moter: [m({ ansvarlig: 'Ola', deltakere: 'Kari', gjennomfort: true })] }], (n) => n, '2026-12-01', '2026-12-23'), { fremover: 0, booket: 1, gjennomfort: 1, ubekreftet: 0, avlyst: 0, deltatt: 0, utenBooker: 1, per: { Kari: { fremover: 0, booket: 0, gjennomfort: 0, ubekreftet: 0, avlyst: 0, deltatt: 1 } } });
-  lik('møter: ført i etterkant er booket, men ikke bekreftet', motestatistikk([{ moter: [m({ booketAv: 'Ola', dato: '2026-12-03' })] }], (n) => n, '2026-12-01', '2026-12-23').per, { Ola: { fremover: 0, booket: 1, gjennomfort: 0, ubekreftet: 1, avlyst: 0, deltatt: 0 } });
+  lik('møter: registrert som ikke bekreftet', erGjennomfort({ ...gammel, dato: '2026-12-09', gjennomfort: null }), undefined);
+  const m = (x: object) => ({ id: 'a', dato: '2026-12-15', tema: 'Tema', sektor: 'helse' as InternSektor, ...x }), tall = (x: object) => ({ fremover: 0, booket: 0, utenDato: 0, gjennomfort: 0, ubekreftet: 0, avlyst: 0, deltatt: 0, ...x });
+  const stat = (...moter: ReturnType<typeof m>[]) => motestatistikk([{ moter }], (n) => n, '2026-12-01', '2026-12-23');
+  lik('møter: samme møte i to fagområder', slaSammen([m({ tid: '10:00', deltakere: 'Ola N' }), m({ sektor: 'pa', tid: '10:00', tema: 'Annet', booketAv: 'Ola' })]).map((x) => [x.sektorer, x.booketAv, x.foringer.length]), [[['helse', 'pa'], 'Ola', 2]]);
+  lik('møter: ulike klokkeslett er to møter', [slaSammen([m({ tid: '10:00' }), m({ sektor: 'pa', tid: '13:00' })]).length, muligDobbelt([m({ tid: '10:00' }), m({ sektor: 'pa', tid: '13:00' })]).length], [2, 0]);
+  lik('møter: to møter i ett fagområde', [slaSammen([m({}), m({ id: 'b', tema: 'Annet' })]).length, muligDobbelt([m({}), m({ id: 'b', tema: 'Annet' })]).length], [2, 0]);
+  const usikre = [m({}), m({ id: 'b', sektor: 'pa', tema: 'Annet', tid: '10:00' })];
+  lik('møter: usikker dobbeltføring er et forslag, ikke en sammenslåing', [slaSammen(usikre).length, muligDobbelt(usikre).length], [2, 1]);
+  lik('møter: felles møte-ID, også når datoene er ulike', [slaSammen([m({ felles: 'm-1' }), m({ id: 'b', sektor: 'pa', dato: '2026-12-16', felles: 'm-1' })]).length, slaSammen([m({ felles: 'm-1' }), m({ id: 'b', sektor: 'pa', felles: 'm-2' })]).length], [1, 2]);
+  lik('møter: avklart som to ulike', [slaSammen([m({ tid: '10:00', tema: 'X', ulike: ['b'] }), m({ id: 'b', sektor: 'pa', tid: '10:00', tema: 'X' })]).length, muligDobbelt([m({ ulike: ['b'] }), m({ id: 'b', sektor: 'pa' })]).length], [2, 0]);
+  lik('møter: likt klokkeslett uten felles tema eller deltakere er usikkert', [slaSammen([m({ tid: '10:00', deltakere: 'Ola' }), m({ id: 'b', sektor: 'pa', tid: '10:00', tema: 'Annet', deltakere: 'Kari' })]).length, slaSammen([m({ tid: '10:00', tema: 'Møte' }), m({ id: 'b', sektor: 'pa', tid: '10:00', tema: 'Møte' })]).length], [2, 2]);
+  lik('møter: telles én gang, på den som booket, og på alle som deltok', stat(m({ tid: '09:00', booketAv: 'Ola', booketDato: '2026-12-01', gjennomfort: true, deltakere: 'Ola, Kari' }), m({ sektor: 'pa', tid: '09:00', booketAv: 'Kari', booketDato: '2026-12-02' }), m({ dato: '2027-01-05', booketAv: 'Kari', booketDato: '2026-12-20' }), m({ dato: '2026-12-16', booketDato: '2026-11-30' }), m({ dato: '2026-12-17', booketDato: '2026-12-10', gjennomfort: false })),
+    { ...tall({ fremover: 1, booket: 3, gjennomfort: 1, ubekreftet: 1, avlyst: 1 }), ukjent: tall({ booket: 1, ubekreftet: 1, avlyst: 1 }), utenDeltakere: 0, per: { Ola: tall({ booket: 1, gjennomfort: 1, deltatt: 1 }), Kari: tall({ booket: 1, fremover: 1, deltatt: 1 }) } });
+  lik('møter: status', [m({}), m({ gjennomfort: true }), m({ gjennomfort: false }), m({ dato: '2026-12-23' }), m({ dato: '2027-01-05', gjennomfort: false }), m({ dato: '2026-12-23', gjennomfort: true })].map((x) => motestatus(x, '2026-12-23')), ['ubekreftet', 'gjennomfort', 'avlyst', 'kommende', 'avlyst', 'gjennomfort']);
+  lik('møter: ukjent bookingdato telles for seg, avlyst er ikke kommende', stat(m({ dato: '2027-01-05', booketAv: 'Ola' }), m({ dato: '2027-01-06', booketAv: 'Ola', booketDato: '2026-12-20', gjennomfort: false })).per.Ola, tall({ fremover: 1, booket: 1, utenDato: 1, avlyst: 1 }));
+  lik('møter: møteansvarlig og deltakere teller ikke som booker', stat(m({ moteansvarlig: 'Ola', deltakere: 'Kari', gjennomfort: true })), { ...tall({ utenDato: 1, gjennomfort: 1 }), ukjent: tall({ utenDato: 1, gjennomfort: 1 }), utenDeltakere: 0, per: { Kari: tall({ deltatt: 1 }), Ola: tall({ deltatt: 1 }) } });
+  lik('møter: uten deltakere får ikke bookeren deltakelse', (({ per, utenDeltakere }) => [per.Ola.deltatt, utenDeltakere])(stat(m({ booketAv: 'Ola', gjennomfort: true }))), [0, 1]);
+  lik('møter: booket før perioden, holdt i perioden', stat(m({ booketAv: 'Ola', booketDato: '2026-11-10', gjennomfort: true })).per.Ola, tall({ gjennomfort: 1 }));
   lik('møter: perioder', (['maned', 'kvartal', 'ar', 'ar12'] as const).map((p) => periodeFra(p, '2026-12-23')), ['2026-12-01', '2026-10-01', '2026-01-01', '2025-12-23']);
   lik('utvalg: møte som ikke ble holdt, er ikke avholdt', gjeldendeFase({ fase: 'mote', moter: [{ id: 'x', dato: '2026-12-01', tema: '', av: '', opprettet: '', gjennomfort: false }] }, '2026-12-23'), 'mote');
 }

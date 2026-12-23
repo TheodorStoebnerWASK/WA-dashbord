@@ -1,5 +1,6 @@
 'use client';
 // Delt kundestatus, møter og notater (lagret privat i Vercel Blob via /api/kunder).
+import { erHoldt, erKommende, erPassert, MOTESTATUS, motestatus } from '@/lib/salgsregler';
 import { S, api } from '@/lib/sektor';
 import { useCallback, useEffect, useState } from 'react';
 import { datoKort } from '@/lib/analyse';
@@ -133,21 +134,30 @@ export function Navnefelt() {
 }
 
 /** Én møterad. Selskapet vises bare når listen blander selskaper. */
-export function MoteRad({ m, selskap, slett }: { m: KundeMote; selskap?: React.ReactNode; slett?: () => void }) {
+/** Status på et passert eller avlyst møte. Er utfallet ukjent, føres det her. */
+export function MoteUtfall({ m, lagre }: { m: KundeMote; lagre?: (endring: { mote: KundeMote }) => unknown }) {
+  const s = motestatus(m, iso(new Date()));
+  if (s === 'kommende') return null;
+  return <span className="wi-motestatus liten-tekst"><span className={`s-${s}`}>{MOTESTATUS[s]}</span>{s === 'ubekreftet' && lagre && <>
+    <button className="lenkeknapp" aria-label={`Bekreft at møtet ${datoKort(m.dato)} ble gjennomført`} onClick={() => lagre({ mote: { ...m, gjennomfort: true } })}>Gjennomført</button>
+    <button className="lenkeknapp" aria-label={`Merk møtet ${datoKort(m.dato)} som avlyst`} onClick={() => lagre({ mote: { ...m, gjennomfort: false } })}>Avlyst</button></>}</span>;
+}
+export function MoteRad({ m, selskap, slett, lagre }: { m: KundeMote; selskap?: React.ReactNode; slett?: () => void; lagre?: (endring: { mote: KundeMote }) => unknown }) {
   return (
     <li className="mote-rad">
       <span className="mote-tid">{m.tid || 'Hele dagen'}</span>
       <div>
         {selskap && <div className="mote-selskap">{selskap}</div>}
         <b>{m.tema}</b>
-        <div className="dempet liten-tekst">{[m.gjennomfort === false && 'Avlyst', m.deltakere && `Fra WA: ${m.deltakere}`, m.sted].filter(Boolean).join(' · ')}{slett && <> <button className="lenkeknapp liten" onClick={() => confirm(`Er du sikker på at du vil slette møtet «${m.tema}» ${datoKort(m.dato)}?\n\nMøtet forsvinner for hele teamet og kan ikke hentes tilbake.`) && slett()}>Slett</button></>}</div>
+        <div className="dempet liten-tekst">{[m.deltakere && `Fra WA: ${m.deltakere}`, m.sted].filter(Boolean).join(' · ')}{slett && <> <button className="lenkeknapp liten" onClick={() => confirm(`Er du sikker på at du vil slette møtet «${m.tema}» ${datoKort(m.dato)}?\n\nMøtet forsvinner for hele teamet og kan ikke hentes tilbake.`) && slett()}>Slett</button></>}</div>
+        <MoteUtfall m={m} lagre={lagre} />
       </div>
     </li>
   );
 }
 
 /** Møter gruppert per dag. */
-export function MoteDager({ moter, selskap, slett, tomt }: { moter: (KundeMote & { nokkel?: string })[]; selskap?: (m: KundeMote & { nokkel?: string }) => React.ReactNode; slett?: (m: KundeMote & { nokkel?: string }) => void; tomt: string }) {
+export function MoteDager({ moter, selskap, slett, lagre, tomt }: { lagre?: (m: KundeMote & { nokkel?: string }, endring: { mote: KundeMote }) => unknown; moter: (KundeMote & { nokkel?: string })[]; selskap?: (m: KundeMote & { nokkel?: string }) => React.ReactNode; slett?: (m: KundeMote & { nokkel?: string }) => void; tomt: string }) {
   if (!moter.length) return <p className="tomt">{tomt}</p>;
   const dager = new Map<string, typeof moter>();
   for (const m of moter) dager.set(m.dato, [...(dager.get(m.dato) || []), m]);
@@ -157,7 +167,7 @@ export function MoteDager({ moter, selskap, slett, tomt }: { moter: (KundeMote &
       {[...dager].map(([dato, liste]) => (
         <div key={dato} className={`motedag${dato === idag ? ' idag' : ''}`}>
           <h4><span className="ukedag">{dato === idag ? 'I dag' : ukedag(dato)}</span> {datoKort(dato)}</h4>
-          <ul>{liste.map((m) => <MoteRad key={(m.nokkel || '') + m.id} m={m} selskap={selskap?.(m)} slett={slett ? () => slett(m) : undefined} />)}</ul>
+          <ul>{liste.map((m) => <MoteRad key={(m.nokkel || '') + m.id} m={m} selskap={selskap?.(m)} slett={slett ? () => slett(m) : undefined} lagre={lagre ? (x) => lagre(m, x) : undefined} />)}</ul>
         </div>
       ))}
     </div>
@@ -233,14 +243,15 @@ export interface Behov { prio: number; type: 'mote' | 'tilbud' | 'kontakt' | 'ny
  */
 export function oppfolgingsbehov(k: KundeInfo | undefined, idag = iso(new Date())): Behov | null {
   if (!k || !iAktivProsess(k)) return null;
-  const sisteMote = [...(k.moter || [])].reverse().find((m) => m.dato < idag && m.gjennomfort !== false)?.dato;
+  const sisteMote = [...(k.moter || [])].reverse().find((m) => erPassert(m, idag))?.dato;
+  const sisteHoldt = (k.moter || []).filter((m) => erHoldt(m, idag)).map((m) => m.dato).sort().pop(), kontakt = [k.sistKontakt, sisteHoldt].filter(Boolean).sort().pop();
   const sist = [k.sistKontakt, sisteMote].filter(Boolean).sort().pop();
   const siden = sist ? dagerMellom(sist, idag) : null;
-  if (k.avtaltMote && k.avtaltMote < idag && (!sist || sist < k.avtaltMote) && k.fase !== 'vunnet')
+  if (k.avtaltMote && k.avtaltMote < idag && (!kontakt || kontakt < k.avtaltMote) && k.fase !== 'vunnet')
     return { prio: 1, type: 'mote', tekst: `Møtet ${datoKort(k.avtaltMote)} er passert. Oppdater fase og siste kontakt.` };
   if (k.fase === 'tilbud' && (siden == null || siden > 14))
     return { prio: 2, type: 'tilbud', tekst: siden == null ? 'Tilbud sendt, ingen kontakt registrert etterpå.' : `Tilbud sendt, ingen kontakt på ${siden} dager.` };
-  const kommende = (k.moter || []).some((m) => m.dato >= idag && m.gjennomfort !== false) || (k.avtaltMote && k.avtaltMote >= idag);
+  const kommende = (k.moter || []).some((m) => erKommende(m, idag)) || (k.avtaltMote && k.avtaltMote >= idag);
   if (kommende) return null;
   if (k.fase === 'aktuell') return { prio: 3, type: 'ny', tekst: 'Skal kontaktes.' };
   if (k.status === 'kunde' && siden != null && siden > 90) return { prio: 4, type: 'kunde', tekst: `Kunde uten kontakt på ${siden} dager.` };

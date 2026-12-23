@@ -3483,3 +3483,8 @@ a.kunde-flis { color: inherit; text-decoration: none; }
   .wi-forside .moterangering li { grid-template-columns: 22px 44px minmax(0, 1fr) 54px; gap: 10px; } .wi-forside .forside-moter li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .wi-pitch .dato { grid-column: 1 / -1; } .wi-pitch .dato:not(:empty)::before { content: 'Følges opp '; } .wi-dagsplan th:nth-child(3), .wi-dagsplan .ansv { display: none; } .wi-dagsplan .kun-smal { display: inline; }
 }
+
+/* WA Intern: ukjent booker i rangeringen og møter som kan være ført to ganger */
+.wi-forside .moterangering li.ukjent .avatar.tom { display: grid; place-items: center; border-radius: 50%; background: #EEF1F4; color: #5B6672; font-size: 18px; }
+.wi-motestatus .lenkeknapp { margin-left: 12px; } .wi-dobbelt { margin: 0 0 var(--space-4); } .wi-dobbelt summary { cursor: pointer; font-weight: 600; } .wi-dobbelt .wi-liste { margin-top: 8px; }
+.wi-dobbelt li { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; } .wi-dobbelt .knapp { min-height: 40px; }

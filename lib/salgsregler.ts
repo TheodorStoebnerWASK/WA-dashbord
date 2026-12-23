@@ -4,19 +4,26 @@ import type { KundeInfo, KundeStatus, PitchFase } from './types';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-type Mote = { dato: string; gjennomfort?: boolean; opprettet?: string };
+type Mote = { dato: string; gjennomfort?: boolean | null; opprettet?: string };
 /** Bekreftet av en rådgiver, eller registrert etter at møtet var holdt. At datoen er passert, er ikke nok. */
-export const erGjennomfort = (m: Mote): boolean | undefined => m.gjennomfort ?? (m.opprettet && m.opprettet.slice(0, 10) > m.dato ? true : undefined);
-/** Møtet er gjennomført og datoen passert. */
-export const erHoldt = (m: Mote, idag: string) => m.dato < idag && erGjennomfort(m) === true;
-/** Datoen er passert, og møtet er ikke avlyst. Er det ikke bekreftet, er utfallet ukjent. */
-export const erPassert = (m: Mote, idag: string) => m.dato < idag && m.gjennomfort !== false;
+export const erGjennomfort = (m: Mote): boolean | undefined => (m.gjennomfort === null ? undefined : m.gjennomfort ?? (m.opprettet && m.opprettet.slice(0, 10) > m.dato ? true : undefined));
+/** Møtestatusen, lik overalt. Avlyst gjelder også frem i tid. Er datoen passert uten bekreftelse, er utfallet ukjent. */
+export type Motestatus = 'kommende' | 'gjennomfort' | 'ubekreftet' | 'avlyst';
+export const MOTESTATUS: Record<Motestatus, string> = { kommende: 'Kommende', gjennomfort: 'Gjennomført', ubekreftet: 'Ikke bekreftet', avlyst: 'Avlyst' };
+export function motestatus(m: Mote, idag: string): Motestatus {
+  const g = erGjennomfort(m);
+  return g === false ? 'avlyst' : g && m.dato <= idag ? 'gjennomfort' : m.dato >= idag ? 'kommende' : 'ubekreftet';
+}
+export const erKommende = (m: Mote, idag: string) => motestatus(m, idag) === 'kommende';
+export const erHoldt = (m: Mote, idag: string) => motestatus(m, idag) === 'gjennomfort';
+/** Gjennomført eller ikke bekreftet. */
+export const erPassert = (m: Mote, idag: string) => ['gjennomfort', 'ubekreftet'].includes(motestatus(m, idag));
 const sistePasserte = (k?: KundeInfo, idag = iso(new Date())) => (k?.moter || []).filter((m) => erPassert(m, idag)).sort((a, b) => b.dato.localeCompare(a.dato))[0];
 /** Er selskapet i salgsoppfølgingen (har status kunde/prospekt eller en fase)? */
 export const iOppfolging = (k?: KundeInfo) => !!k && (k.status === 'kunde' || k.status === 'prospekt' || !!k.fase);
 /** Neste møte i kalenderen, ellers avtalt møte som ikke er passert. */
 export function nesteMote(k?: KundeInfo, idag = iso(new Date())) {
-  return (k?.moter || []).filter((m) => m.dato >= idag && m.gjennomfort !== false).sort((a, b) => (a.dato + (a.tid || '')).localeCompare(b.dato + (b.tid || '')))[0]?.dato
+  return (k?.moter || []).filter((m) => erKommende(m, idag)).sort((a, b) => (a.dato + (a.tid || '')).localeCompare(b.dato + (b.tid || '')))[0]?.dato
     || (k?.avtaltMote && k.avtaltMote >= idag ? k.avtaltMote : undefined);
 }
 /** Siste kontakt: registrert dato eller siste gjennomførte møte, det som er nyest. */
@@ -28,7 +35,7 @@ export function sisteKontakt(k?: KundeInfo, idag = iso(new Date())) {
 export function moteUtenOppfolging(k?: KundeInfo, idag = iso(new Date())) {
   const siste = sistePasserte(k, idag);
   if (!siste || !k) return undefined;
-  const etter = (k.endret || '').slice(0, 10) > siste.dato && (!!k.nesteSteg || !!k.nesteDato);
+  const etter = (k.endret || '').slice(0, 10) > siste.dato && (!!k.nesteSteg || !!k.nesteDato) || (siste.dato === idag && (k.nesteDato || '') > idag);
   if (siste.nesteSteg || etter || (k.sistKontakt && k.sistKontakt > siste.dato) || nesteMote(k, idag)) return undefined;
   return siste;
 }

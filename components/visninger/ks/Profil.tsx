@@ -1,6 +1,7 @@
 'use client';
 // Den felles selskapsprofilen i WA Helse. Ett selskap har én profil, uansett hvor man klikker på det
 // (forsiden, Kunder og salg, Marked, Salgsmuligheter, søket). Brukes også som forberedelse til kundemøter.
+import { erHoldt } from '@/lib/salgsregler';
 import { navnLogo } from '@/lib/navnLogo';
 import { S, api } from '@/lib/sektor';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -15,7 +16,7 @@ import { KontaktListe, DatoFelt } from '../KundeKontakter';
 import { OmSelskapet } from '../../OmSelskapet';
 import { Selskapsradar } from '../Selskapsradar';
 import { TeamVelger } from '../Team';
-import { useKunder, iso, ukedag, Notater, IkkeAktivert, STATUS_NAVN, STATUS_FARGE, KildeMerke } from '../kunder';
+import { MoteUtfall, useKunder, iso, ukedag, Notater, IkkeAktivert, STATUS_NAVN, STATUS_FARGE, KildeMerke } from '../kunder';
 import { datoKort } from '@/lib/analyse';
 import { analyserSelskap } from '@/lib/selskapsanalyse';
 import { kundeSignaler, BLA_STATUS_FORKLARING } from '@/lib/kundesignal';
@@ -74,8 +75,9 @@ function Profil({ s, marked }: { s: Selskap & { egenSektor?: string }; marked: M
   const sektor = s.sektor === 'egen' ? s.egenSektor || 'Lagt inn av teamet' : marked.sektorer.find((x) => x.id === s.sektor)?.navn;
   const sett = (felt: NonNullable<Parameters<typeof lagre>[1]['felt']>) => lagre(s.nokkel, { felt });
   const moter = [...(k.moter || [])].sort((a, b) => (a.dato + (a.tid || '')).localeCompare(b.dato + (b.tid || '')));
-  const kommende = moter.filter((m) => m.dato >= idag);
-  const holdt = moter.filter((m) => m.dato < idag).reverse();
+  const erFrem = (m: KundeMote) => m.dato >= idag && !erHoldt(m, idag);
+  const kommende = moter.filter(erFrem);
+  const holdt = moter.filter((m) => !erFrem(m)).reverse();
   const sist = sisteKontakt(k, idag);
   const neste = nesteMote(k, idag);
   const o = oppgave(k, idag);
@@ -159,9 +161,9 @@ function Profil({ s, marked }: { s: Selskap & { egenSektor?: string }; marked: M
               <NesteSteg nokkel={s.nokkel} k={k} />
             </div>
             <h4 className="eyebrow">Kommende møter</h4>
-            {kommende.length ? <MoteListe moter={kommende} slett={(m) => lagre(s.nokkel, { slettMote: m.id })} /> : <p className="dempet liten-tekst">Ingen kommende møter.</p>}
+            {kommende.length ? <MoteListe moter={kommende} slett={(m) => lagre(s.nokkel, { slettMote: m.id })} lagre={(x) => lagre(s.nokkel, x)} /> : <p className="dempet liten-tekst">Ingen kommende møter.</p>}
             <h4 className="eyebrow">Møtehistorikk</h4>
-            {holdt.length ? <MoteListe moter={holdt} slett={(m) => lagre(s.nokkel, { slettMote: m.id })} />
+            {holdt.length ? <MoteListe moter={holdt} slett={(m) => lagre(s.nokkel, { slettMote: m.id })} lagre={(x) => lagre(s.nokkel, x)} />
               : <Tomt tekst="Ingen møter registrert med selskapet ennå." knapp={<button className="knapp knapp--stille" onClick={() => registrer('mote', { nokkel: s.nokkel })}>+ Registrer møte</button>} />}
           </Seksjon></div>
 
@@ -213,7 +215,7 @@ function Profil({ s, marked }: { s: Selskap & { egenSektor?: string }; marked: M
   );
 }
 
-function MoteListe({ moter, slett }: { moter: KundeMote[]; slett: (m: KundeMote) => void }) {
+function MoteListe({ moter, slett, lagre }: { moter: KundeMote[]; slett: (m: KundeMote) => void; lagre: (x: { mote: KundeMote }) => unknown }) {
   return (
     <ul className="profil-moter">
       {moter.map((m) => (
@@ -223,6 +225,7 @@ function MoteListe({ moter, slett }: { moter: KundeMote[]; slett: (m: KundeMote)
             <b>{m.tema}</b>
             <div className="dempet liten-tekst">{[m.deltakere && `Fra WA: ${m.deltakere}`, m.eksterne && `Fra selskapet: ${m.eksterne}`, m.sted].filter(Boolean).join(' · ')}</div>
             {m.nesteSteg && <div className="liten-tekst">Neste steg: {m.nesteSteg}</div>}
+            <MoteUtfall m={m} lagre={lagre} />
             <button className="lenkeknapp liten" onClick={() => confirm(`Er du sikker på at du vil slette møtet «${m.tema}» ${datoKort(m.dato)}?\n\nMøtet forsvinner for hele teamet og kan ikke hentes tilbake.`) && slett(m)}>Slett</button>
           </div>
         </li>

@@ -1,7 +1,7 @@
 'use client';
 // Kunder og salg på tvers av fagområdene. Endringer lagres i kunderegisteret til fagområdet virksomheten hører til.
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { finnNavn, motestatus, MOTESTATUS, navn, slaSammen, type Motestatus } from '@/lib/intern/moter';
+import { finnNavn, motestatus, MOTESTATUS, muligDobbelt, navn, slaSammen, type SamletMote, type Motestatus } from '@/lib/intern/moter';
 import { Seksjon, Segment } from '../felles';
 import { Metode } from '../Metode';
 import { mittNavn } from '../plattform/meg';
@@ -97,15 +97,16 @@ function Kundeliste({ start }: { start: string }) {
 }
 const Omrader = ({ v }: { v: Virksomhet }) => <span className="wi-merker">{[...new Set(v.deler.map((x) => x.sektor))].map((s) => <SektorMerke key={s} s={s} />)}</span>;
 
-/** Deltakerne er fritekst med komma eller «og» mellom navnene. Uten registrerte deltakere brukes den som booket, ellers kundeansvarlig. */
-const deltar = (d: InternSvar, { v, m }: { v: Virksomhet; m: { deltakere?: string; ansvarlig?: string } }, id: string) => {
-  const med = navn(m.deltakere);
-  return (med.length ? med : m.ansvarlig ? [m.ansvarlig] : v.ansvarlige).some((x) => finnNavn((y) => finnR(d.radgivere, y), x)?.id === id);
+/** Deltakere og møteansvarlig. Er ingen av dem ført, brukes den som booket. Avtalte møter uten møteregistrering vises for kundeansvarlig. */
+const deltar = (d: InternSvar, { v, m }: { v: Virksomhet; m: { id?: string; deltakere?: string; moteansvarlig?: string; booketAv?: string } }, id: string) => {
+  const med = [...navn(m.deltakere), ...navn(m.moteansvarlig)];
+  return (med.length ? med : m.id ? navn(m.booketAv) : v.ansvarlige).some((x) => finnNavn((y) => finnR(d.radgivere, y), x)?.id === id);
 };
-type Motevalg = 'kommende' | 'avholdt' | 'ubekreftet' | 'avlyst';
-const MOTEVALG: { id: Motevalg; navn: string; status: Motestatus; tom: string }[] = [
+type Motevalg = 'kommende' | 'avholdt' | 'ubekreftet' | 'avlyst' | 'utenbooker';
+const MOTEVALG: { id: Motevalg; navn: string; status?: Motestatus; tom: string }[] = [
   { id: 'kommende', navn: 'Kommende', status: 'kommende', tom: 'Ingen kommende møter' }, { id: 'avholdt', navn: 'Gjennomførte', status: 'gjennomfort', tom: 'Ingen gjennomførte møter de siste tolv månedene' },
-  { id: 'ubekreftet', navn: 'Ikke bekreftet', status: 'ubekreftet', tom: 'Ingen passerte møter venter på bekreftelse' }, { id: 'avlyst', navn: 'Avlyste', status: 'avlyst', tom: 'Ingen avlyste møter' }];
+  { id: 'ubekreftet', navn: 'Ikke bekreftet', status: 'ubekreftet', tom: 'Ingen passerte møter venter på bekreftelse' }, { id: 'avlyst', navn: 'Avlyste', status: 'avlyst', tom: 'Ingen avlyste møter' },
+  { id: 'utenbooker', navn: 'Ukjent booker', tom: 'Alle møtene har en registrert booker' }];
 function Moter({ start }: { start: string }) {
   const { d } = useIntern();
   const f = useFilter(start);
@@ -116,31 +117,33 @@ function Moter({ start }: { start: string }) {
   useEffect(() => { setNaar(valgtNaar(start)); }, [start]);
   const [rediger, setRediger] = useState<{ v: Virksomhet; m: InternMote } | null>(null);
   const alle = moterI(d, plussDager(d.idag, -365), '9999-12-31').filter((x) => f.passerOmrade(x.v) && (!mine || (meg && deltar(d, x, meg.id))) && (!f.ansvarlig || deltar(d, x, f.ansvarlig))).map((x) => ({ ...x, status: motestatus(x.m, d.idag) }));
-  const valg = MOTEVALG.find((x) => x.id === naar)!, liste = alle.filter((x) => x.status === valg.status);
+  const passer = (x: (typeof alle)[number], y: (typeof MOTEVALG)[number]) => (y.status ? x.status === y.status : !!x.m.id && !x.m.booketAv);
+  const valg = MOTEVALG.find((x) => x.id === naar)!, liste = alle.filter((x) => passer(x, valg));
   if (naar !== 'kommende') liste.reverse();
   return (
     <>
       <div className="wi-filtre">
-        <Segment etikett="Status" verdi={naar} sett={setNaar} valg={MOTEVALG.map((x) => ({ id: x.id, navn: `${x.navn} (${alle.filter((y) => y.status === x.status).length})` }))} />
+        <Segment etikett="Status" verdi={naar} sett={setNaar} valg={MOTEVALG.map((x) => ({ x, n: alle.filter((y) => passer(y, x)).length })).filter(({ x, n }) => x.status || n || naar === x.id).map(({ x, n }) => ({ id: x.id, navn: `${x.navn} (${n})` }))} />
         <Segment etikett="Møter" verdi={mine ? 'mine' : 'alle'} sett={(x) => setMine(x === 'mine')} valg={[{ id: 'alle', navn: 'Alle møter' }, { id: 'mine', navn: 'Mine møter' }]} />
         {f.omradeUi}{!mine && <label className="wi-filter"><span>Deltaker</span><PersonValg verdi={f.ansvarlig} sett={f.settAnsvarlig} tom="Alle" /></label>}
       </div>
       <Dekning hva="Møtelisten" bareDelvis />
+      <MuligDobbelt virksomheter={d.virksomheter.filter((v) => f.passerOmrade(v))} />
       {mine && !meg ? <Tomt>Velg navnet ditt i brukermenyen øverst til høyre for å se møtene dine.</Tomt> : liste.length ? <>
         <p className="dempet liten-tekst" role="status">{liste.length} {liste.length === 1 ? 'møte' : 'møter'}{naar !== 'kommende' && ' de siste tolv månedene'}</p>
         <div className="tabell-rull"><table className="pa-tabell klikkbar wi-tabell">
-          <thead><tr><th>Dato</th><th>Virksomhet</th><th className="k-bred">Fagområde</th><th>Tema</th><th className="k-bred">Fra WA</th><th className="k-bred">Fra virksomheten</th><th className="k-bred">Sted</th><th></th></tr></thead>
+          <thead><tr><th>Dato</th><th>Virksomhet</th><th className="k-bred">Fagområde</th><th>Tema</th><th className="k-bred">Fra WA</th><th className="k-bred">Booket av</th><th className="k-bred">Fra virksomheten</th><th className="k-bred">Sted</th><th></th></tr></thead>
           <tbody>{liste.map(({ v, m, status }, i) => (
             <tr key={i} className="klikkbar" onClick={() => ga('kunder', 'profil', v.id)}>
               <td>{datoKort(m.dato)}{m.tid && <span className="dempet liten-tekst wi-linje">kl. {m.tid}</span>}</td>
               <td className="bryt"><span className="wi-navn"><VLogo v={v} /><a href={til('kunder', 'profil', v.id)} onClick={(e) => e.stopPropagation()}>{v.navn}</a></span></td>
               <td className="k-bred">{m.sektorer ? <span className="wi-merker">{m.sektorer.map((s) => <SektorMerke key={s} s={s} />)}</span> : <Omrader v={v} />}</td>
-              <td className="bryt">{m.id || naar === 'kommende' ? m.tema : 'Avtalt møte som ikke er ført i møtelisten'}{status === 'ubekreftet' && <Motemerke v={v} m={m} />}</td>
-              <td className="k-bred bryt">{m.deltakere || (m.ansvarlig ? <Person t={m.ansvarlig} /> : '')}</td><td className="k-bred bryt">{m.eksterne}</td><td className="k-bred">{m.sted}</td>
+              <td className="bryt">{m.id || naar === 'kommende' ? m.tema : 'Avtalt møte som ikke er ført i møtelisten'}{(status === 'ubekreftet' || naar === 'utenbooker') && <Motemerke v={v} m={m} />}</td>
+              <td className="k-bred bryt">{m.deltakere}{m.moteansvarlig && <span className="dempet liten-tekst wi-linje">Ansvarlig: {m.moteansvarlig}</span>}</td><td className="k-bred">{m.booketAv ? <Person t={m.booketAv} /> : m.id && <span className="dempet">Ukjent</span>}</td><td className="k-bred bryt">{m.eksterne}</td><td className="k-bred">{m.sted}</td>
               <td>{m.id && m.sektor && <button className="lenkeknapp" aria-label={`Rediger møtet med ${v.navn}`} onClick={(e) => { e.stopPropagation(); setRediger({ v, m: m as InternMote }); }}>Rediger</button>}</td>
             </tr>))}</tbody></table></div></> : <Tomt>{valg.tom}{mine ? ' med deg som deltaker.' : '.'}</Tomt>}
       {rediger && <MotePanel v={rediger.v} mote={rediger.m} lukk={() => setRediger(null)} />}
-      <Metode><p>Mine møter er møter du står som deltaker på. Står det ingen deltakere på møtet, brukes den som booket, ellers den som er ansvarlig for virksomheten.</p><p>Et møte er gjennomført når en rådgiver har bekreftet det, eller når det ble registrert etter møtedatoen. Eldre møter ligger i virksomhetens historikk.</p></Metode>
+      <Metode><p>Mine møter er møter du er ansvarlig for eller deltar i. Er ingen av delene ført, brukes den som booket. Avtalte møter som ikke er ført i møtelisten, vises for den som er ansvarlig for virksomheten.</p><p>Et møte er gjennomført når en rådgiver har bekreftet det, eller når det ble registrert etter møtedatoen. Samme møte ført i flere fagområder vises én gang når klokkeslett og tema eller deltakere stemmer, eller når en rådgiver har bekreftet det. Ellers vises det som mulig dobbeltføring. Eldre møter ligger i virksomhetens historikk.</p></Metode>
     </>
   );
 }
@@ -271,7 +274,8 @@ function Profil({ id }: { id: string }) {
       {arendal.length > 0 && <Seksjon tittel="Arendalsuka 2027" stil={{ ikon: 'kalender', farge: '#2F6F99' }} hoyre={<a href={til('arendalsuka', 'program')}>Programmet</a>}><ul className="wi-liste">{arendal.map((t) => <li key={t.id}><b>Kl. {t.start.replace(':', '.')}–{t.slutt.replace(':', '.')}</b> {t.status}<span className="dempet liten-tekst">{[t.pakke, t.pris != null ? kr(t.pris) : 'Pris ikke avklart'].filter(Boolean).join(' · ')}</span></li>)}</ul></Seksjon>}
       <div className="rutenett-2">
         <Seksjon tittel="Møter" stil={{ ikon: 'kalender', farge: '#A35714' }} hoyre={<button className="lenkeknapp" onClick={() => setRediger('mote')}>Nytt møte</button>}>
-          {moter.length ? <ul className="wi-liste">{[...kommende, ...tidligere].slice(0, 12).map((m) => <li key={m.sektor + m.id}><b>{datoKort(m.dato)}{m.tid ? ` kl. ${m.tid}` : ''}</b> {m.tema} <button className="lenkeknapp" onClick={() => { setValgt(m); setRediger('mote'); }}>Rediger</button>{motestatus(m, d.idag) !== 'kommende' && <Motemerke v={v} m={m} />}<span className="dempet liten-tekst">{[m.deltakere && `Fra WA: ${m.deltakere}`, m.eksterne && `Fra virksomheten: ${m.eksterne}`, m.nesteSteg && `Neste steg: ${m.nesteSteg}`].filter(Boolean).join(' · ')}</span></li>)}</ul> : <Tomt>Ingen møter registrert.</Tomt>}
+          <MuligDobbelt virksomheter={[{ ...v, moter: x?.moter || v.moter }]} />
+          {moter.length ? <ul className="wi-liste">{[...kommende, ...tidligere].slice(0, 12).map((m) => <li key={m.sektor + m.id}><b>{datoKort(m.dato)}{m.tid ? ` kl. ${m.tid}` : ''}</b> {m.tema} <button className="lenkeknapp" onClick={() => { setValgt(m); setRediger('mote'); }}>Rediger</button>{motestatus(m, d.idag) !== 'kommende' && <Motemerke v={v} m={m} />}<span className="dempet liten-tekst">{[m.moteansvarlig && `Møteansvarlig: ${m.moteansvarlig}`, m.deltakere && `Fra WA: ${m.deltakere}`, `Booket av: ${m.booketAv || 'ukjent'}`, m.eksterne && `Fra virksomheten: ${m.eksterne}`, m.nesteSteg && `Neste steg: ${m.nesteSteg}`, m.sektorer.length > 1 && `Ført i ${m.sektorer.map((s) => sektorInfo(s)!.navn).join(' og ')}`].filter(Boolean).join(' · ')}</span></li>)}</ul> : <Tomt>Ingen møter registrert.</Tomt>}
         </Seksjon>
         <Seksjon tittel="Kontaktpersoner" stil={{ ikon: 'person', farge: '#22709E' }} hoyre={<button className="lenkeknapp" onClick={() => setRediger('kontakt')}>Legg til</button>}>
           {x === undefined ? venter : !x ? feilet : x.kontakter.length ? <ul className="wi-liste">{x.kontakter.map((k) => <li key={k.sektor + k.id}><b>{k.navn}</b> {k.rolle} <button className="lenkeknapp" onClick={() => { setValgt(k); setRediger('kontakt'); }}>Rediger</button><span className="dempet liten-tekst">{k.epost && <a href={`mailto:${k.epost}`}>{k.epost}</a>}{k.epost && k.mobil && ' · '}{k.mobil && <a href={`tel:${k.mobil.replace(/\s/g, '')}`}>{k.mobil}</a>}</span></li>)}</ul> : <Tomt>Ingen kontaktpersoner registrert.</Tomt>}
@@ -311,7 +315,7 @@ function Historikk({ v, x }: { v: Virksomhet; x: Detaljer }) {
   const rader = [
     ...x.notater.map((n) => ({ dato: n.dato, art: 'Notat', tekst: n.tekst, av: n.av, s: [n.sektor] })),
     ...x.kommentarer.map((k) => ({ dato: k.dato || '', art: 'Kommentar', tekst: k.tekst, av: k.av, s: [k.sektor] })),
-    ...slaSammen(x.moter).filter((m) => m.dato < d.idag).map((m) => ({ dato: m.dato, art: m.gjennomfort === false ? 'Avlyst møte' : m.gjennomfort ? 'Møte' : 'Møte, ikke bekreftet', tekst: m.tema, av: m.ansvarlig, s: m.sektorer })),
+    ...slaSammen(x.moter).filter((m) => motestatus(m, d.idag) !== 'kommende').map((m) => ({ dato: m.dato, art: m.gjennomfort === false ? 'Avlyst møte' : m.gjennomfort ? 'Møte' : 'Møte, ikke bekreftet', tekst: [m.tema, m.nesteSteg && `Neste steg: ${m.nesteSteg}`].filter(Boolean).join('. '), av: m.booketAv && `Booket av ${m.booketAv}`, s: m.sektorer })),
     ...muligheterFor(d, v).flatMap((m) => m.historikk.map((h) => ({ dato: h.dato, art: 'Salgsmulighet', tekst: `${m.navn}: ${h.hva}`, av: h.av, s: [m.sektor] }))),
   ].sort((a, b) => b.dato.localeCompare(a.dato));
   if (!rader.length) return <Tomt>Ingen historikk registrert.</Tomt>;
@@ -378,28 +382,61 @@ export function NesteStegPanel({ v, m, lukk }: { v: Virksomhet; m?: Salgsmulighe
 }
 const HvorLagres = ({ v, verdi, sett }: { v: Virksomhet; verdi: string; sett: (s: string) => void }) => (v.deler.length > 1 ? <Felt etikett="Registreres i"><select value={verdi} onChange={(e) => sett(e.target.value)}>{v.deler.map((x) => <option key={x.sektor} value={x.sektor}>{sektorInfo(x.sektor)!.navn}</option>)}</select></Felt> : null);
 
-/** Status på et passert eller avlyst møte. Er møtet ikke bekreftet, føres utfallet her. */
+/** Status på et passert eller avlyst møte. Er møtet ikke bekreftet, føres utfallet her, sammen med neste steg. */
 export function Motemerke({ v, m }: { v: Virksomhet; m: Partial<InternMote> & { dato: string } }) {
-  const { lagre } = useIntern();
-  const { d } = useIntern();
-  const [venter, setVenter] = useState(false), status = motestatus(m, d.idag);
-  const sett = (gjennomfort: boolean) => async (e: { stopPropagation: () => void }) => { e.stopPropagation(); setVenter(true); await lagre({ type: 'kunde', id: v.id, fra: m.sektor, nokkel: m.nokkel, mote: { ...m, gjennomfort } }); setVenter(false); };
-  return <span className="wi-motestatus liten-tekst"><span className={`s-${status}`}>{MOTESTATUS[status]}</span>{status === 'ubekreftet' && m.id && <>
-    <button className="lenkeknapp" disabled={venter} aria-label={`Bekreft at møtet med ${v.navn} ble gjennomført`} onClick={sett(true)}>Gjennomført</button>
-    <button className="lenkeknapp" disabled={venter} aria-label={`Merk møtet med ${v.navn} som avlyst`} onClick={sett(false)}>Avlyst</button></>}</span>;
+  const { d, lagre, lagrer } = useIntern();
+  const [panel, setPanel] = useState<'' | 'bekreft' | 'registrer'>(''), status = motestatus(m, d.idag);
+  const lukk = () => setPanel('');
+  return <span className="wi-motestatus liten-tekst" onClick={(e) => e.stopPropagation()}><span className={`s-${status}`}>{MOTESTATUS[status]}</span>{status === 'ubekreftet' && (m.id ? <>
+    <button className="lenkeknapp" aria-label={`Bekreft at møtet med ${v.navn} ble gjennomført`} onClick={() => setPanel('bekreft')}>Gjennomført</button>
+    <button className="lenkeknapp" disabled={lagrer} aria-label={`Merk møtet med ${v.navn} som avlyst`} onClick={() => lagre({ type: 'kunde', id: v.id, fra: m.sektor, nokkel: m.nokkel, mote: { ...motefelt(m), gjennomfort: false } })}>Avlyst</button></>
+    : <button className="lenkeknapp" aria-label={`Registrer møtet med ${v.navn}`} onClick={() => setPanel('registrer')}>Registrer møtet</button>)}
+    {panel === 'bekreft' && <BekreftPanel v={v} m={m as InternMote} lukk={lukk} />}{panel === 'registrer' && <MotePanel v={v} dato={m.dato} lukk={lukk} />}</span>;
+}
+/** Feltene som lagres på møtet. Uten «booketAv» beholdes det som står. */
+const motefelt = ({ id, dato, tid, tema, sted, deltakere, eksterne, ansvarlig, moteansvarlig, nesteSteg }: Partial<InternMote>) => ({ id, dato, tid, tema, sted, deltakere, eksterne, ansvarlig, moteansvarlig, nesteSteg });
+const DeltakerValg = ({ med, sett }: { med: string[]; sett: (l: string[]) => void }) => { const { d } = useIntern(); return <fieldset className="wi-valg"><legend>Deltakere fra WA</legend>{d.radgivere.map((r) => <label key={r.id} className="bryter"><input type="checkbox" checked={med.includes(r.navn)} onChange={(e) => sett(e.target.checked ? [...med, r.navn] : med.filter((x) => x !== r.navn))} /> {r.navn}</label>)}</fieldset>; };
+/** Bekreft møtet og registrer neste steg i samme lagring. */
+function BekreftPanel({ v, m, lukk }: { v: Virksomhet; m: InternMote; lukk: () => void }) {
+  const { d, lagre } = useIntern();
+  const del = v.deler.find((x) => x.sektor === m.sektor && x.nokkel === m.nokkel) || v.deler[0];
+  const fra = { nesteSteg: del.nesteSteg || '', nesteDato: del.nesteDato || '' }, [f, setF] = useState(fra);
+  const start = navn(m.deltakere).map((x) => finnNavn((y) => finnR(d.radgivere, y), x)?.navn || x), [med, setMed] = useState(start);
+  const felt = Object.fromEntries((['nesteSteg', 'nesteDato'] as const).filter((n) => f[n] !== fra[n]).map((n) => [n, f[n]]));
+  return (
+    <Panel tittel={`Møtet med ${v.navn} ${datoKort(m.dato)}`} lukk={lukk}>
+      <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'kunde', id: v.id, fra: m.sektor, nokkel: m.nokkel, mote: { ...motefelt(m), deltakere: med.join() === start.join() ? m.deltakere : med.join(', '), nesteSteg: felt.nesteSteg || m.nesteSteg, gjennomfort: true }, ...(Object.keys(felt).length && { felt }) })).ok) lukk(); }}>
+        <Felt etikett="Neste steg" bred><input autoFocus value={f.nesteSteg} onChange={(e) => setF({ ...f, nesteSteg: e.target.value })} /></Felt>
+        <Felt etikett="Følges opp"><input type="date" value={f.nesteDato} onChange={(e) => setF({ ...f, nesteDato: e.target.value })} /></Felt>
+        <DeltakerValg med={med} sett={setMed} />
+        <Handling tekst="Bekreft gjennomført" />
+        {v.deler.length > 1 && <p className="dempet liten-tekst">Neste steg lagres i {sektorInfo(del.sektor)!.navn}.</p>}
+      </form>
+    </Panel>
+  );
+}
+/** Møter som kan være ført to ganger. Ingenting slås sammen før en rådgiver har svart. */
+function MuligDobbelt({ virksomheter }: { virksomheter: Virksomhet[] }) {
+  const { lagre, lagrer } = useIntern();
+  const l = virksomheter.flatMap((v) => muligDobbelt(v.moter).map(([a, b]) => ({ v, a, b })));
+  if (!l.length) return null;
+  const vis = (m: SamletMote) => `«${m.tema}»${m.tid ? ` kl. ${m.tid}` : ''} (${m.sektorer.map((s) => sektorInfo(s)!.kort).join(', ')})`;
+  const svar = (x: (typeof l)[number], samme: boolean) => lagre({ type: 'moteSamme', id: x.v.id, samme, a: { id: x.a.id, sektor: x.a.sektor }, b: { id: x.b.id, sektor: x.b.sektor } });
+  return <details className="wi-dobbelt merknad" open={l.length < 4 || undefined}><summary>{l.length === 1 ? 'Ett møte kan være ført to ganger' : `${l.length} møter kan være ført to ganger`}</summary><ul className="wi-liste">{l.map((x) => <li key={x.v.id + x.a.sektor + x.a.id + x.b.sektor + x.b.id}><span><b>{x.v.navn}</b> {datoKort(x.a.dato)}: {vis(x.a)} og {vis(x.b)}</span> <span className="wi-merker"><button className="knapp liten" disabled={lagrer} aria-label={`Samme møte med ${x.v.navn} ${datoKort(x.a.dato)}`} onClick={() => svar(x, true)}>Samme møte</button><button className="knapp liten knapp--stille" disabled={lagrer} aria-label={`To ulike møter med ${x.v.navn} ${datoKort(x.a.dato)}`} onClick={() => svar(x, false)}>To ulike møter</button></span></li>)}</ul></details>;
 }
 const JA_NEI: Record<string, boolean | null | undefined> = { ja: true, nei: false, '': null };
-function MotePanel({ v, mote, lukk }: { v: Virksomhet; mote?: InternMote | null; lukk: () => void }) {
+function MotePanel({ v, mote, dato, lukk }: { v: Virksomhet; mote?: (InternMote & Partial<SamletMote>) | null; dato?: string; lukk: () => void }) {
   const { d, lagre } = useIntern();
   const meg = finnR(d.radgivere, d.bruker?.navn || mittNavn()); // må være klart når skjemaet åpnes
   const [s, setS] = useState<string>(mote?.sektor || v.deler[0].sektor);
-  const [m, setM] = useState({ dato: mote?.dato || d.idag, tid: mote?.tid || '', tema: mote?.tema || '', sted: mote?.sted || '', eksterne: mote?.eksterne || '', nesteSteg: mote?.nesteSteg || '' });
+  const [m, setM] = useState({ dato: mote?.dato || dato || d.idag, moteansvarlig: mote?.moteansvarlig || '', tid: mote?.tid || '', tema: mote?.tema || '', sted: mote?.sted || '', eksterne: mote?.eksterne || '', nesteSteg: mote?.nesteSteg || '' });
   const [booketAv, setBooketAv] = useState(mote ? mote.booketAv || '' : meg?.navn || '');
   const [booketDato, setBooketDato] = useState(mote ? mote.booketDato || '' : d.idag);
   const [valgtStatus, setHoldt] = useState<string | null>(mote ? (mote.gjennomfort === undefined ? '' : mote.gjennomfort ? 'ja' : 'nei') : null);
   // Navn som ikke finnes i teamet, beholdes slik de er skrevet
   const [med, setMed] = useState<string[]>(() => (mote ? navn(mote.deltakere).map((x) => finnNavn((y) => finnR(d.radgivere, y), x)?.navn || x) : meg ? [meg.navn] : []));
   // Nye møter tilbake i tid føres som gjennomført når ikke noe annet velges
+  const like = mote ? [] : slaSammen(v.moter).filter((x) => x.dato === m.dato && x.gjennomfort !== false), delt = mote?.foringer && mote.foringer.length > 1 ? mote.foringer : undefined;
   const passert = m.dato <= d.idag, holdt = valgtStatus === null ? (m.dato < d.idag ? 'ja' : '') : !passert && valgtStatus === 'ja' ? '' : valgtStatus, booket = booketDato && booketDato <= m.dato ? booketDato : '';
   return (
     <Panel tittel={`Møte med ${v.navn}`} lukk={lukk}>
@@ -408,6 +445,7 @@ function MotePanel({ v, mote, lukk }: { v: Virksomhet; mote?: InternMote | null;
           <Felt etikett="Dato"><input type="date" required value={m.dato} onChange={(e) => setM({ ...m, dato: e.target.value })} /></Felt>
           <Felt etikett="Klokkeslett"><input type="time" value={m.tid} onChange={(e) => setM({ ...m, tid: e.target.value })} /></Felt>
           <Felt etikett="Tema" bred><input value={m.tema} onChange={(e) => setM({ ...m, tema: e.target.value })} /></Felt>
+          <Felt etikett="Møteansvarlig"><PersonValg som="navn" verdi={m.moteansvarlig} sett={(x) => setM({ ...m, moteansvarlig: x })} tom="Ikke registrert" /></Felt>
           <Felt etikett="Booket av"><PersonValg som="navn" verdi={booketAv} sett={setBooketAv} tom="Ikke registrert" /></Felt>
           <Felt etikett="Booket dato"><input type="date" max={m.dato < d.idag ? m.dato : d.idag} value={booket} onChange={(e) => setBooketDato(e.target.value)} /></Felt>
           <Felt etikett="Status"><select value={holdt} onChange={(e) => setHoldt(e.target.value)}><option value="">{m.dato < d.idag ? 'Ikke bekreftet' : 'Kommende'}</option>{passert && <option value="ja">Gjennomført</option>}<option value="nei">Avlyst</option></select></Felt>
@@ -416,7 +454,9 @@ function MotePanel({ v, mote, lukk }: { v: Virksomhet; mote?: InternMote | null;
           <Felt etikett="Neste steg" bred><input value={m.nesteSteg} onChange={(e) => setM({ ...m, nesteSteg: e.target.value })} /></Felt>
           {!mote && <HvorLagres v={v} verdi={s} sett={setS} />}
         </div>
-        <fieldset className="wi-valg"><legend>Deltakere fra WA</legend>{d.radgivere.map((r) => <label key={r.id} className="bryter"><input type="checkbox" checked={med.includes(r.navn)} onChange={(e) => setMed(e.target.checked ? [...med, r.navn] : med.filter((x) => x !== r.navn))} /> {r.navn}</label>)}</fieldset>
+        <DeltakerValg med={med} sett={setMed} />
+        {like.length > 0 && <p className="merknad">{like.length === 1 ? 'Et møte' : `${like.length} møter`} med {v.navn} {datoKort(m.dato)} er alt registrert: {like.map((x) => `«${x.tema}»${x.tid ? ` kl. ${x.tid}` : ''} i ${x.sektorer.map((y) => sektorInfo(y)!.navn).join(' og ')}`).join(', ')}. Registrer bare hvis dette er et annet møte.</p>}
+        {delt && <p className="dempet liten-tekst">Møtet er ført i {delt.map((x) => sektorInfo(x.sektor)!.navn).join(' og ')}. Dato og status gjelder alle. {mote!.sektor !== delt[1].sektor && <button type="button" className="lenkeknapp" onClick={async () => { if ((await lagre({ type: 'moteSamme', id: v.id, samme: false, a: { id: delt[1].id, sektor: delt[1].sektor }, b: { id: mote!.id, sektor: mote!.sektor } })).ok) lukk(); }}>Ikke samme møte</button>}</p>}
         <Handling tekst={mote ? 'Lagre' : 'Registrer møtet'} />
         <p className="dempet liten-tekst">Det sendes ingen kalenderinvitasjon.</p>
       </form>
