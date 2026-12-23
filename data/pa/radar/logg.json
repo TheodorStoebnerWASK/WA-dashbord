@@ -1,5 +1,20 @@
 [
  {
+  "tid": "2026-12-23T13:10:49.731Z",
+  "sekunder": 118,
+  "kandidater": 2275,
+  "ko": 45,
+  "behandlet": 13,
+  "feilet": 0,
+  "venter": 32,
+  "iKo": 0,
+  "nyeSignaler": 3,
+  "signaler": 8044,
+  "ki": {
+   "grunn": "KI kjøres i eget steg (scripts/ki-agent.ts)"
+  }
+ },
+ {
   "tid": "2026-12-22T20:10:39.473Z",
   "sekunder": 142,
   "kandidater": 2285,

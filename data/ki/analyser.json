@@ -5,17 +5,22 @@
    "plattform": "pa",
    "signaler": [
     "c64cfad2f51a",
+    "cd7aeb37a172",
     "7a189008cb07",
     "01faefd867c1",
     "22c5fc8c9ffa",
-    "52ea97f51d66",
-    "af23a4ec4ef2"
+    "52ea97f51d66"
    ],
    "dokumenter": [
     {
      "id": "kudos-a36f7c35-fb54-4b06-a30e-2a22c0b1825c",
      "versjon": "89f95926567ad9e4f26dbe23522b20b5e5dfbd30d736fce6756c5aefef133f37",
      "hash": "89f95926567ad9e4"
+    },
+    {
+     "id": "einnsyn-jp_01mah7ny3ce7692avz3sbjrmfn",
+     "versjon": "1",
+     "hash": "8f9c4491d0a73711"
     },
     {
      "id": "stortinget-inns-202526-393l",
@@ -44,8 +49,8 @@
     },
     {
      "id": "einnsyn-jp_01m7w7e6dce76vh3b3f9ze306b",
-     "versjon": "6",
-     "hash": "e9aa0e79e0455d91"
+     "versjon": "5",
+     "hash": "0c3ed72f2db55520"
     },
     {
      "id": "einnsyn-jp_01m8v465sxep9s0htfqc9yhnfh",
@@ -54,8 +59,8 @@
     },
     {
      "id": "einnsyn-jp_01m8rw3af0ebdsedcyabgvc6sw",
-     "versjon": "3",
-     "hash": "c1ed31a723e3dfee"
+     "versjon": "2",
+     "hash": "6e6fd860032cba54"
     },
     {
      "id": "einnsyn-jp_01m7mpzckweszv8w2d53fnnsxc",
@@ -65,16 +70,19 @@
    ],
    "grunnlag": "fulltekst",
    "modell": "claude-haiku-5-5",
-   "dato": "2026-12-22",
+   "dato": "2026-12-23",
    "ingenFunn": true,
    "ingenFunnGrunn": "",
-   "overskrift": "Lovforslag om unntak for skadeforsikring fra hvitvaskingsloven og frivillig FIU-rapportering",
-   "hvaSkjer": "Finansdepartementet har lagt fram Prop. 37 L (2026, 2027) med endringer i hvitvaskingsloven, finansforetaksloven og finansavtaleloven. Forslaget unntar skadeforsikring fra hvitvaskingsloven og åpner for frivillig rapportering til FIU-en.",
-   "konsekvenser": "Skadeforsikring faller ut av hvitvaskingsreglenes kundetiltak og rapportering, noe som reduserer etterlevelseskostnadene for forsikringsaktører. Virkningen for enkeltselskaper er ikke oppgitt i utdraget.",
-   "behov": "Ingen konkret WA-leveranse identifisert; eventuell oppfølging krever at det avklares om sjøforsikringsaktører omfattes av unntaket.",
-   "hvorforNaa": "Proposisjonen er datert 11. desember 2026 og er under behandling i Stortinget, men frist eller vedtak er ikke oppgitt i utdraget.",
+   "overskrift": "Lovforslag om hvitvasking: kontantgrenser og rapportering til FIU",
+   "hvaSkjer": "Prop. 37 L (2026, 2027) foreslår endringer i hvitvaskingsloven, finansforetaksloven og finansavtaleloven. Forslaget tydeliggjør at taushetsplikt ikke hindrer frivillig rapportering til FIU.",
+   "konsekvenser": "For e-pengeforetak og betalingsforetak kan endringene påvirke kundetiltak, rapportering og kontantrutiner. En beløpsgrense for kontanter er vurdert, ikke foreslått.",
+   "behov": "Myndighetskontakt mot Finansdepartementet og Finanstilsynet om konsekvensene for betalingsforetak før Stortinget behandler proposisjonen.",
+   "hvorforNaa": "Proposisjonen er datert 11. desember 2026 og er nå i Stortinget.",
    "tidspunkt": "ikke oppgitt",
-   "tjenester": [],
+   "tjenester": [
+    "Myndighetskontakt",
+    "Interessent- og maktkartlegging"
+   ],
    "vindu": "aktuell mulighet",
    "endringstype": "enkeltsak",
    "foreslatteSelskaper": [],
@@ -83,43 +91,41 @@
    "aktor": "annen",
    "selskaper": [],
    "avviste": [
-    "918713867",
-    "919932465",
     "920428959",
     "997523814",
-    "921695322",
     "919041021",
     "917351538",
     "920970931",
     "831247592"
    ],
    "berorteTyper": [
-    "Forsikringsaktører",
-    "Betalingsaktører"
+    "e-pengeforetak",
+    "betalingsforetak",
+    "finansforetak"
    ],
    "prioritet": "lav",
-   "prioritetGrunn": "Ingen identifisert kandidat med dokumentert kobling til unntaket.",
-   "betydning": "lav",
-   "hast": "lav",
+   "prioritetGrunn": "Konkret lovforslag med mulige plikter for betalingsaktører, men ikke vedtatt, og koblingen til enkeltselskaper er ikke kontrollert mot lovteksten.",
+   "betydning": "middels",
+   "hast": "middels",
    "sikkerhet": "middels",
    "kilde": {
-    "utdrag": "af23a4ec4ef2",
-    "sitat": "Departementet foreslår endringer i hvitvaskingsloven § 4 for å unnta skadeforsikring fra hvitvaskingsloven.",
+    "utdrag": "7a189008cb07",
+    "sitat": "Arbeidsgruppen mener kostnadene med kontanthåndtering og etterlevelse av ulike beløpsgrenser, herunder eventuelle særregler om kundetiltak, også er relevante i vurderingen av om en beløpsgrense kan og bør innføres, og på hvilket nivå, på samme måte som i Prop. 76 L (2016– 2017) Endringer i hvitvaskingsloven og verdipapirhandelloven (beløpsgrense for kontantvederlag mv.).",
     "dok": "kudos-a36f7c35-fb54-4b06-a30e-2a22c0b1825c",
-    "side": 12,
-    "kapittel": "3.1.5 Departementets vurdering",
-    "avsnitt": 45
+    "side": 17,
+    "kapittel": "55 L (2023–2024) Endringer i finansavtaleloven",
+    "avsnitt": 67
    },
    "usikkerhet": {
-    "fakta": "Proposisjon datert 11. desember 2026 med forslag om unntak for skadeforsikring og ny § 16-2 a i finansforetaksloven.",
-    "mulig": "Sjøforsikring kan være omfattet dersom den regnes som skadeforsikring, men utdraget sier ikke det.",
-    "vurdering": "Ikke avklart. Originaldokumentet må kontrolleres for om sjøforsikring er omfattet og for ikrafttredelse."
+    "fakta": "Prop. 37 L (2026, 2027) er datert 11.12.2026 og omtaler beløpsgrense for kontanter, rapportering til FIU og registrering av skatterådgivere.",
+    "mulig": "Kandidatene kan få utvidede kundetiltak eller rapporteringsplikter.",
+    "vurdering": "Dokumentet er bare delvis lest, og det er ikke kontrollert hvilke bestemmelser som endelig foreslås. Beløpsgrensen er vurdert, ikke foreslått."
    },
    "historisk": false,
    "varsle": false,
    "endringer": [],
    "nokkeltall": [],
-   "kostnad": 0.002777
+   "kostnad": 0.002179
   },
   "pa:innfrakt-melk": {
    "sak": "innfrakt-melk",
@@ -5981,10 +5987,144 @@
    "endringer": [],
    "nokkeltall": [],
    "kostnad": 0.001217
+  },
+  "maritim:u-3b7126706a0f": {
+   "sak": "u-3b7126706a0f",
+   "plattform": "maritim",
+   "signaler": [
+    "u-3b7126706a0f"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-3b7126706a0f",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-23",
+   "ingenFunn": false,
+   "overskrift": "Mattilsynet: lav risiko etter døde fisk ved tre Mowi-lokaliteter",
+   "hvaSkjer": "Mattilsynet sier risikoen er lav etter at et begrenset antall døde fisk ble funnet ved tre Mowi-lokaliteter i Foodwatch-saken. Kilden er en ingress, og resten av saken er ikke lest.",
+   "konsekvenser": "Oppslaget kan skape omdømmepress mot Mowi og oppdrettsbransjen, selv om Mattilsynet vurderer risikoen som lav. Det er ikke oppgitt om hendelsen påvirker salg, sertifisering eller tillatelser.",
+   "behov": "Krise- og omdømmehåndtering: vurdering av behov for faktaunderlag og mediehåndtering mot Mowi.",
+   "hvorforNaa": "Saken er datert 23. desember 2026 og er et tidlig signal fra pågående offentlig debatt.",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [
+    "Krise- og omdømmehåndtering",
+    "Mediestrategi og mediehåndtering"
+   ],
+   "vindu": "tidlig mulighet",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": true,
+   "status": "tidlig signal",
+   "aktor": "annen",
+   "selskaper": [
+    {
+     "orgnr": "964118191",
+     "navn": "Mowi",
+     "hvorfor": "Nevnt i oppslaget som oppdretter av lokalitetene saken gjelder; mulig omdømmerisiko for selskapet",
+     "art": "risiko",
+     "kobling": "dokumentert"
+    }
+   ],
+   "avviste": [],
+   "berorteTyper": [
+    "oppdrett",
+    "sjømat"
+   ],
+   "prioritet": "lav",
+   "prioritetGrunn": "Ingress og en nyhetssak; Mattilsynet sier lav risiko, men saken kan utvikle seg.",
+   "betydning": "lav",
+   "hast": "middels",
+   "sikkerhet": "lav",
+   "kilde": {
+    "utdrag": "u-3b7126706a0f",
+    "sitat": "Mattilsynet om Foodwatch-skandalen: – Lav risiko",
+    "dok": "u-3b7126706a0f"
+   },
+   "usikkerhet": {
+    "fakta": "Kilden er en nyhetsingress: Mattilsynet sier lav risiko og at det gjelder et begrenset antall døde fisk ved tre Mowi-lokaliteter.",
+    "mulig": "Omdømmepress kan føre til spørsmål fra kunder, investorer eller politikere.",
+    "vurdering": "Originalsaken er ikke lest. Det må kontrolleres hva Foodwatch påstår, og om Mattilsynet har gitt pålegg eller varsel."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.002179
+  },
+  "maritim:u-d4bc061586c4": {
+   "sak": "u-d4bc061586c4",
+   "plattform": "maritim",
+   "signaler": [
+    "u-d4bc061586c4"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-d4bc061586c4",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-23",
+   "ingenFunn": false,
+   "overskrift": "Dolphin Drilling utnevner Melissa Clare til interimistisk konsernsjef",
+   "hvaSkjer": "Styret i Dolphin Drilling har utnevnt Melissa Clare som interimistisk CEO fra 22. desember 2026. Meldingen er en børsmelding på Oslo Børs.",
+   "konsekvenser": "Lederskiftet i et børsnotert selskap kan gi behov for investorkommunikasjon om strategi og neste fase. Det er ikke oppgitt om endringen gjelder varig ledelse.",
+   "behov": "Finans- og investorkommunikasjon om ledelsesskiftet og den videre strategien.",
+   "hvorforNaa": "Utnevnelsen er gjort 22. desember 2026 og gjelder fra samme dag.",
+   "tidspunkt": "Gjelder fra 22. desember 2026; videre tidsplan ikke oppgitt.",
+   "tjenester": [
+    "Finans- og investorkommunikasjon",
+    "Kommunikasjonsstrategi og posisjonering"
+   ],
+   "vindu": "tidlig mulighet",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": true,
+   "status": "tidlig signal",
+   "aktor": "annen",
+   "selskaper": [
+    {
+     "orgnr": "929255038",
+     "navn": "Dolphin Drilling",
+     "hvorfor": "Børsnotert offshore- og borerigg-selskap med lederskifte; behovet for investorkommunikasjon må avklares",
+     "art": "risiko",
+     "kobling": "dokumentert"
+    }
+   ],
+   "avviste": [],
+   "berorteTyper": [
+    "offshore",
+    "børsnoterte selskaper"
+   ],
+   "prioritet": "lav",
+   "prioritetGrunn": "Lederskifte i interimsform, og kilden viser ingen kjent endring av strategi.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "lav",
+   "kilde": {
+    "utdrag": "u-d4bc061586c4",
+    "sitat": "Dolphin Drilling appoints Melissa Clare as Interim CEO to lead the next phase",
+    "dok": "u-d4bc061586c4"
+   },
+   "usikkerhet": {
+    "fakta": "Styret har utnevnt Melissa Clare som Interim CEO fra 22.12.2026. Kilden er en børsmelding på ingressnivå.",
+    "mulig": "Investorer kan spørre om strategi og eventuell ny ledelse.",
+    "vurdering": "Det er ikke kjent om en permanent CEO skal rekrutteres eller om strategien endres. Dette må avklares mot selskapets egen melding."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.002179
   }
  },
  "ko": {
-  "tid": "2026-12-22T20:10:40.841Z",
+  "tid": "2026-12-23T13:10:50.710Z",
   "antall": 0,
   "saker": []
  }
