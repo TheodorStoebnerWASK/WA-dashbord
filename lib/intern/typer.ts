@@ -41,6 +41,9 @@ export interface Virksomhet {
   kontakt?: { navn: string; rolle?: string; antall: number };
   tilbudsverdi?: number; tilbudsfrist?: string; tjenester: string[]; aktuelle: string[];
 }
+/** Er virksomheten kunde, er kundeansvarlig den som er ansvarlig i fagområdet der den er det. Ellers alle som er ansvarlige. */
+export const kundeansvarlige = (v: Pick<Virksomhet, 'status' | 'ansvarlige' | 'deler'>) =>
+  (v.status === 'kunde' ? [...new Set(v.deler.filter((x) => x.status === 'kunde').flatMap((x) => x.ansvarlig || []))] : v.ansvarlige);
 export type MulighetStatus = 'apen' | 'vunnet' | 'tapt' | 'avvist';
 export const MULIGHET_STATUS: Record<MulighetStatus, string> = { apen: 'Åpen', vunnet: 'Vunnet', tapt: 'Tapt', avvist: 'Avvist' };
 /** Én salgsmulighet. En virksomhet kan ha flere samtidig, i ulike fagområder og for ulike tjenester eller oppdrag. */

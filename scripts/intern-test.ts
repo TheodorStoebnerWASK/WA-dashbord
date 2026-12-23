@@ -7,10 +7,11 @@ import { samle } from '../lib/intern/samle';
 import { kanSeOmrade, kanSeProsjekt, passordprofil } from '../lib/tilgang/modell';
 import { behovsliste, erfaringer, finnKandidater, foreslaTeam, kompetanser, utsnitt } from '../lib/intern/team';
 import type { InternSektor, Prosjekt, Radgiver, Virksomhet } from '../lib/intern/typer';
+import { kundeansvarlige } from '../lib/intern/typer';
 import { fellesNyheter, type FellesNyhet } from '../lib/nyheter/felles';
 import { lesNyeste, lesNyheter } from '../lib/nyheter/les';
 import type { KundeInfo } from '../lib/types';
-import { gjeldendeFase, iUtvalg, kundestatus, lesUtvalg } from '../lib/salgsregler';
+import { gjeldendeFase, iUtvalg, kundestatus, lesUtvalg, oppgave, sisteKontakt, uavklartMote } from '../lib/salgsregler';
 import { bookerAv, bookingdato, deltakereFra, erGjennomfort, finnNavn, motestatistikk, motestatus, periodeFra, slaSammen } from '../lib/intern/moter';
 import { lesCvbank, tjenesterFraFag, tolkCv, utenKontakt } from '../lib/intern/cvbank';
 import { beholdKoblinger, lesDreiebok, riggSum, summer, tidstype, vaskRad } from '../lib/intern/arendalsuka';
@@ -106,8 +107,13 @@ async function nyhetTest() {
 }
 // Salgsreglene som fagdashbordene og WA Intern deler
 {
-  const idag = '2026-12-23', k = (x: Partial<KundeInfo>) => ({ notater: [], ...x }) as KundeInfo, m = (dato: string) => ({ id: dato, dato, tema: 'x', av: 'x', opprettet: '' });
-  lik('fase: passert møte er avholdt', gjeldendeFase(k({ fase: 'mote', moter: [m('2026-12-01')] }), idag), 'avholdt');
+  const idag = '2026-12-23', k = (x: Partial<KundeInfo>) => ({ notater: [], ...x }) as KundeInfo, m = (dato: string, gjennomfort?: boolean) => ({ id: dato, dato, tema: 'x', av: 'x', opprettet: '', gjennomfort });
+  lik('fase: bare bekreftet møte er avholdt', [true, undefined, false].map((x) => gjeldendeFase(k({ fase: 'mote', moter: [m('2026-12-01', x)] }), idag)), ['avholdt', 'mote', 'mote']);
+  lik('fase: møte registrert i etterkant er avholdt', gjeldendeFase(k({ fase: 'mote', moter: [{ ...m('2026-12-01'), opprettet: '2026-12-02T10:00:00Z' }] }), idag), 'avholdt');
+  lik('siste kontakt: bare gjennomførte møter', [true, undefined, false].map((x) => sisteKontakt(k({ sistKontakt: '2026-11-01', moter: [m('2026-12-01', x)] }), idag)), ['2026-12-01', '2026-11-01', '2026-11-01']);
+  lik('oppfølging: ubekreftet møte kalles ikke avholdt', [true, undefined, false].map((x) => /er avholdt/.test(oppgave(k({ status: 'kunde', ansvarlig: 'A', moter: [m('2026-12-01', x)] }), idag)?.tekst || '')), [true, false, false]);
+  lik('oppfølging: ubekreftet møte må avklares', oppgave(k({ status: 'kunde', ansvarlig: 'A', moter: [m('2026-12-01')] }), idag)?.type, 'etter-mote');
+  lik('uavklart møte får datoen til møtet', uavklartMote(k({ fase: 'mote', moter: [m('2026-12-01')] }), idag), { dato: '2026-12-01' });
   lik('fase: nytt møte er fortsatt avtalt', gjeldendeFase(k({ fase: 'mote', moter: [m('2026-12-01'), m('2027-01-05')] }), idag), 'mote');
   lik('fase: passert dato uten registrert møte endres ikke', gjeldendeFase(k({ fase: 'mote', avtaltMote: '2026-12-01' }), idag), 'mote');
   lik('utvalg: passert møte vises ikke som kommende', iUtvalg(k({ fase: 'mote', status: 'prospekt', moter: [m('2026-12-01')] }), 'moter', idag), false);
@@ -157,11 +163,14 @@ dreiebokTest().then(cvTest).then(nyhetTest).then(() => {
   const v = (x: Partial<Virksomhet>): Virksomhet => ({ id: 'v1', navn: 'Testfisk AS', bransje: 'Havbruk', deler: [], ansvarlige: [], kontakter: [], moter: [], tjenester: [], aktuelle: [], ...x });
   const rg = [r({ id: 'a', navn: 'Anne', fullt: 'Anne A', kompetanse: ['pr'], niva: { pr: 3 } }), r({ id: 'b', navn: 'Bo', fullt: 'Bo B', kompetanse: ['pr', 'pa'], niva: { pr: 1 }, erfaring: 'Rådgiver i havbruksnæringen', vil: ['krise'] }), r({ id: 'c', navn: 'Cis', fullt: 'Cis C', kundeerfaring: 'Strategi for Testfisk og andre.' }), r({ id: 'x', navn: 'Xan', fullt: 'Xan X' })];
   rg[0].jobbet = [{ id: 'j1', kunde: 'v2', kundeNavn: 'Annenfisk', sektor: 'maritim', hva: 'Mediestrategi', fra: '2023', til: '2025', tjenester: ['krise'] }];
-  const kunder = [v({ ansvarlige: ['Bo'], status: 'prospekt', moter: [{ id: 'm', dato: '2026-12-01', tema: 'M', deltakere: 'Bo, Cis', sektor: 'maritim' }, { id: 'm2', dato: '2027-01-20', tema: 'M', deltakere: 'Anne', sektor: 'maritim' }] }), v({ id: 'v2', navn: 'Annenfisk AS' })];
+  const del = (sektor: InternSektor, ansvarlig: string, status: 'kunde' | 'prospekt') => ({ sektor, nokkel: 'x', ansvarlig, status, notater: 0, utvalg: [] });
+  const kunder = [v({ ansvarlige: ['Bo'], deler: [del('maritim', 'Bo', 'prospekt')], status: 'prospekt', moter: [{ id: 'm', dato: '2026-12-01', tema: 'M', deltakere: 'Bo, Cis', sektor: 'maritim' }, { id: 'm2', dato: '2027-01-20', tema: 'M', deltakere: 'Anne', sektor: 'maritim' }] }), v({ id: 'v2', navn: 'Annenfisk AS' })];
   const pr = [p({ team: [{ r: 'b', timer: 37.5 }], kunde: 'v2', kundeNavn: 'Annenfisk', navn: 'Kampanje', start: '2027-01-11', slutt: '2027-02-05' })];
   const uker = ukerFra('2026-12-22', 12), tj = [['pr', 'PR'], ['pa', 'PA'], ['krise', 'Krise']].map(([id, navn]) => ({ id, navn, beskrivelse: '', ikon: '', farge: '', referanser: [], lenker: [] }));
   const d = { virksomheter: kunder, prosjekter: pr, radgivere: rg, tjenester: tj, idag: '2026-12-22', kapasitet: kapasitet(rg, uker, pr) };
   const e = erfaringer(d, (t) => rg.find((x) => x.id === t || x.navn === t || x.fullt === t));
+  const delt = v({ status: 'kunde', ansvarlige: ['Anne', 'Bo'], deler: [del('helse', 'Anne', 'kunde'), del('pa', 'Bo', 'prospekt')] });
+  lik('kundeansvarlig følger statusen i eget fagområde', [erfaringer({ ...d, virksomheter: [delt], prosjekter: [] }, (t) => rg.find((x) => x.navn === t)).filter((x) => x.v === 'v1' && x.type !== 'cv').map((x) => `${x.r}:${x.hva}`), kundeansvarlige(delt), kundeansvarlige({ ...delt, status: 'prospekt' })], [['a:Kundeansvarlig', 'b:Ansvarlig i salgsarbeidet'], ['Anne'], ['Anne', 'Bo']]);
   lik('erfaring fra oppdrag, register, salg og møter', e.map((x) => `${x.r}:${x.type}:${x.navn}`).sort(), ['a:erfaring:Annenfisk AS', 'b:mote:Testfisk AS', 'b:oppdrag:Annenfisk AS', 'b:salg:Testfisk AS', 'c:cv:Testfisk AS', 'c:mote:Testfisk AS']);
   lik('tjenester fra fag', [tjenesterFraFag(['Myndighetskontakt', 'Pressearbeid']), tjenesterFraFag(['Strategisk analyse', 'Prosjektledelse']), tjenesterFraFag(['Krisehåndtering', 'Helse og markedstilgang'])], [['public-affairs', 'pr'], [], ['access', 'krise']]);
   lik('periode', e.find((x) => x.r === 'a')!.periode, '2023–2025');

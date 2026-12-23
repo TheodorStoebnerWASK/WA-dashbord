@@ -99,9 +99,9 @@ export function Salgsoversikt({ start }: { start: string }) {
       {apen && (apen.m ? <MulighetPanel v={apen.v} m={apen.m} lukk={() => setApen(null)} /> : <TilbudPanel v={apen.v} lukk={() => setApen(null)} />)}
       <Metode tittel="Om tallene">
         <p>Tallene bygger på status, salgsfase og møter i de fire kunderegistrene. En virksomhet som følges opp i flere fagområder, telles i hvert av dem. Tidligere kunder og avslag er ikke med i salgsfasene.</p>
-        <p>Kundestatus og salgsfase er uavhengige av hverandre. En kunde kan ha en salgsfase når det pågår nytt salg. Er møtet registrert og passert, regnes «Møte avtalt» som «Møte avholdt».</p>
+        <p>Kundestatus og salgsfase er uavhengige av hverandre. En kunde kan ha en salgsfase når det pågår nytt salg. Er møtet gjennomført, regnes «Møte avtalt» som «Møte avholdt». Et passert møte må være bekreftet, eller registrert etter møtedatoen.</p>
         <p>Åpne tilbud er virksomheter og salgsmuligheter i fasen «Tilbud sendt» eller med kommende tilbudsfrist. Salgsmøter er møter med virksomheter som ikke er kunde i fagområdet, og med kunder i en salgsfase.</p>
-        <p>Møter uten registrert neste steg, passerte oppfølgingsdatoer, tilbud uten kontakt på 14 dager, virksomheter som skal kontaktes, kunder uten kontakt på 90 dager og virksomheter uten ansvarlig krever handling.</p>
+        <p>Møter som ikke er bekreftet eller mangler neste steg, passerte oppfølgingsdatoer, tilbud uten kontakt på 14 dager, virksomheter som skal kontaktes, kunder uten kontakt på 90 dager og virksomheter uten ansvarlig krever handling.</p>
       </Metode>
     </>
   );

@@ -4,8 +4,14 @@ import type { KundeInfo, KundeStatus, PitchFase } from './types';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-/** Møtedatoen er passert, og møtet er ikke registrert som ikke gjennomført. */
-export const erHoldt = (m: { dato: string; gjennomfort?: boolean }, idag: string) => m.dato < idag && m.gjennomfort !== false;
+type Mote = { dato: string; gjennomfort?: boolean; opprettet?: string };
+/** Bekreftet av en rådgiver, eller registrert etter at møtet var holdt. At datoen er passert, er ikke nok. */
+export const erGjennomfort = (m: Mote): boolean | undefined => m.gjennomfort ?? (m.opprettet && m.opprettet.slice(0, 10) > m.dato ? true : undefined);
+/** Møtet er gjennomført og datoen passert. */
+export const erHoldt = (m: Mote, idag: string) => m.dato < idag && erGjennomfort(m) === true;
+/** Datoen er passert, og møtet er ikke avlyst. Er det ikke bekreftet, er utfallet ukjent. */
+export const erPassert = (m: Mote, idag: string) => m.dato < idag && m.gjennomfort !== false;
+const sistePasserte = (k?: KundeInfo, idag = iso(new Date())) => (k?.moter || []).filter((m) => erPassert(m, idag)).sort((a, b) => b.dato.localeCompare(a.dato))[0];
 /** Er selskapet i salgsoppfølgingen (har status kunde/prospekt eller en fase)? */
 export const iOppfolging = (k?: KundeInfo) => !!k && (k.status === 'kunde' || k.status === 'prospekt' || !!k.fase);
 /** Neste møte i kalenderen, ellers avtalt møte som ikke er passert. */
@@ -13,14 +19,14 @@ export function nesteMote(k?: KundeInfo, idag = iso(new Date())) {
   return (k?.moter || []).filter((m) => m.dato >= idag && m.gjennomfort !== false).sort((a, b) => (a.dato + (a.tid || '')).localeCompare(b.dato + (b.tid || '')))[0]?.dato
     || (k?.avtaltMote && k.avtaltMote >= idag ? k.avtaltMote : undefined);
 }
-/** Siste kontakt: registrert dato eller siste avholdte møte, det som er nyest. */
+/** Siste kontakt: registrert dato eller siste gjennomførte møte, det som er nyest. */
 export function sisteKontakt(k?: KundeInfo, idag = iso(new Date())) {
   const mote = [...(k?.moter || [])].filter((m) => erHoldt(m, idag)).sort((a, b) => b.dato.localeCompare(a.dato))[0]?.dato;
   return [k?.sistKontakt, mote].filter(Boolean).sort().pop();
 }
-/** Avholdte møter uten registrert neste steg etterpå. */
+/** Siste passerte møte når det mangler neste steg etterpå. Avlyste møter er ikke med. */
 export function moteUtenOppfolging(k?: KundeInfo, idag = iso(new Date())) {
-  const siste = [...(k?.moter || [])].filter((m) => erHoldt(m, idag)).sort((a, b) => b.dato.localeCompare(a.dato))[0];
+  const siste = sistePasserte(k, idag);
   if (!siste || !k) return undefined;
   const etter = (k.endret || '').slice(0, 10) > siste.dato && (!!k.nesteSteg || !!k.nesteDato);
   if (siste.nesteSteg || etter || (k.sistKontakt && k.sistKontakt > siste.dato) || nesteMote(k, idag)) return undefined;
@@ -37,12 +43,13 @@ const kort = (d: string) => new Date(d + 'T12:00').toLocaleDateString('nb-NO', {
 export function oppgave(k?: KundeInfo, idag = iso(new Date())): Oppgave | null {
   if (!k || !iOppfolging(k) || k.status === 'tidligere' || k.fase === 'ikke-na' || k.fase === 'vent') return null;
   const mote = moteUtenOppfolging(k, idag);
-  if (mote) return { prio: 1, type: 'etter-mote', tekst: `Møtet ${kort(mote.dato)} er avholdt. Registrer neste steg.` };
+  if (mote) return { prio: 1, type: 'etter-mote', tekst: erGjennomfort(mote) ? `Møtet ${kort(mote.dato)} er avholdt. Registrer neste steg.` : `Møtet ${kort(mote.dato)} er passert, men ikke bekreftet. Registrer hva som skjedde.` };
   if (k.nesteDato && k.nesteDato <= idag) return { prio: 2, type: 'frist', tekst: `${k.nesteDato === idag ? 'Skal følges opp i dag' : `Oppfølgingsfristen ${kort(k.nesteDato)} er passert`}${k.nesteSteg ? `: ${k.nesteSteg}` : '.'}` };
   if (k.avtaltMote && k.avtaltMote < idag && !nesteMote(k, idag) && (!k.sistKontakt || k.sistKontakt < k.avtaltMote) && !(k.moter || []).some((m) => m.dato === k.avtaltMote))
     return { prio: 2, type: 'etter-mote', tekst: `Avtalt møte ${kort(k.avtaltMote)} er passert. Registrer hva som skjedde.` };
   if (nesteMote(k, idag) || (k.nesteDato && k.nesteDato > idag)) return null;
-  const sist = sisteKontakt(k, idag);
+  // Et passert møte som ikke er bekreftet, kan ha vært kontakt. Da varsles det ikke om manglende kontakt for tidlig.
+  const sist = [sisteKontakt(k, idag), sistePasserte(k, idag)?.dato].filter(Boolean).sort().pop();
   const siden = sist ? dager(sist, idag) : null;
   if (k.fase === 'tilbud' && (siden == null || siden > 14)) return { prio: 3, type: 'tilbud', tekst: siden == null ? 'Tilbud sendt, ingen kontakt registrert etterpå.' : `Tilbud sendt, ingen kontakt på ${siden} dager.` };
   if (k.fase === 'aktuell') return { prio: 4, type: 'kontakt', tekst: k.nesteSteg ? `Skal kontaktes: ${k.nesteSteg}` : 'Skal kontaktes.' };
@@ -55,11 +62,11 @@ export function oppgave(k?: KundeInfo, idag = iso(new Date())): Oppgave | null {
 // ---------- Utvalg ----------
 /** Kundestatus. Eldre registreringer med fasen «Vunnet» og uten status regnes som kunde. */
 export const kundestatus = (k?: KundeInfo): KundeStatus | undefined => k?.status || (k?.fase === 'vunnet' ? 'kunde' : undefined);
-/** Fasen som gjelder nå. «Møte avtalt» blir «Møte avholdt» når møtet er registrert og passert, og ikke noe nytt møte er avtalt. */
+/** Fasen som gjelder nå. «Møte avtalt» blir «Møte avholdt» når møtet er gjennomført, og ikke noe nytt møte er avtalt. */
 export const gjeldendeFase = (k?: KundeInfo, idag = iso(new Date())): PitchFase | undefined =>
   (k?.fase === 'mote' && !nesteMote(k, idag) && (k.moter || []).some((m) => erHoldt(m, idag)) ? 'avholdt' : k?.fase);
-/** Fasen sier at et møte er avtalt, men datoen er passert uten at noe møte er registrert. */
-export const uavklartMote = (k?: KundeInfo, idag = iso(new Date())) => (gjeldendeFase(k, idag) === 'mote' && !nesteMote(k, idag) ? { dato: k!.avtaltMote } : undefined);
+/** Fasen sier at et møte er avtalt, men datoen er passert uten at møtet er bekreftet. */
+export const uavklartMote = (k?: KundeInfo, idag = iso(new Date())) => (gjeldendeFase(k, idag) === 'mote' && !nesteMote(k, idag) ? { dato: [k!.avtaltMote, sistePasserte(k, idag)?.dato].filter(Boolean).sort().pop() } : undefined);
 export const aktivtSalg = (k?: KundeInfo) => iOppfolging(k) && k!.status !== 'tidligere' && k!.fase !== 'ikke-na';
 
 /** Utvalgene i Salgsoversikten i WA Intern. Adressene i fagdashbordene bruker de samme navnene. */

@@ -86,7 +86,7 @@ export const STATUS_FARGE: Record<KundeStatus, string> = { kunde: '#1F7A52', pro
 export const PIPELINE: PitchFase[] = ['aktuell', 'kontaktet', 'mote', 'avholdt', 'tilbud'];
 
 /** Salgsoppgaven for virksomheten, med samme regler som i dashbordene. */
-export const oppgaveFor = (v: Virksomhet, idag: string) => oppgave({ status: v.status, fase: v.fase, ansvarlig: v.ansvarlige[0], moter: v.moter as unknown as KundeInfo['moter'], sistKontakt: v.sistKontakt, avtaltMote: v.avtaltMote, nesteSteg: v.nesteSteg, nesteDato: v.nesteDato, endret: v.endret, notater: [] }, idag);
+export const oppgaveFor = (v: Virksomhet, idag: string) => oppgave({ status: v.status, fase: v.fase, ansvarlig: v.ansvarlige[0], moter: slaSammen(v.moter) as unknown as KundeInfo['moter'], sistKontakt: v.sistKontakt, avtaltMote: v.avtaltMote, nesteSteg: v.nesteSteg, nesteDato: v.nesteDato, endret: v.endret, notater: [] }, idag);
 
 // ---------- Byggeklosser ----------
 /** Kontaktpersonen hos virksomheten: den første som er registrert, og hvor mange det er ellers. */

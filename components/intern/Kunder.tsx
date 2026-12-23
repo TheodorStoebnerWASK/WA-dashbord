@@ -1,7 +1,7 @@
 'use client';
 // Kunder og salg på tvers av fagområdene. Endringer lagres i kunderegisteret til fagområdet virksomheten hører til.
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { finnNavn, motestatus, MOTESTATUS, navn, type Motestatus } from '@/lib/intern/moter';
+import { finnNavn, motestatus, MOTESTATUS, navn, slaSammen, type Motestatus } from '@/lib/intern/moter';
 import { Seksjon, Segment } from '../felles';
 import { Metode } from '../Metode';
 import { mittNavn } from '../plattform/meg';
@@ -14,7 +14,7 @@ import { Kundeteam } from './Team';
 import { Relevante } from './Casebank';
 import { Salgsoversikt } from './Salgsoversikt';
 import { plussDager } from '@/lib/intern/kapasitet';
-import { ALLE_OMRADER, finnVirksomhet, hoererTil, PROSJEKT_FARGE, PROSJEKT_STATUS, sektorInfo, type InternMote, type InternSektor, type InternSvar, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';
+import { ALLE_OMRADER, finnVirksomhet, hoererTil, kundeansvarlige, PROSJEKT_FARGE, PROSJEKT_STATUS, sektorInfo, type InternMote, type InternSektor, type InternSvar, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';
 import { datoKort, Dekning, FlereFiltre, Kontakt, Felt, finnR, ga, Handling, kr, Merke, moterI, muligheterFor, nesteFor, oppgaveFor, type Salgslinje, Panel, Person, PersonValg, PIPELINE, SektorMerke, STATUS_FARGE, STATUS_NAVN, til, Tomt, useIntern, useMeg, lenkeI } from './felles';
 
 export const VLogo = ({ v, str = 28 }: { v: { navn: string; logo?: string }; str?: number }) => <Logo s={v as unknown as Selskap} str={str} />;
@@ -81,7 +81,7 @@ function Kundeliste({ start }: { start: string }) {
           <tr key={v.id} className="klikkbar" onClick={() => ga('kunder', 'profil', v.id)}>
             <td className="bryt"><span className="wi-navn"><VLogo v={v} /><a href={til('kunder', 'profil', v.id)} onClick={(e) => e.stopPropagation()}>{v.navn}</a></span></td>
             <td className="k-bred"><Omrader v={v} /></td>
-            <td>{v.ansvarlige.length ? <span className="wi-merker">{v.ansvarlige.map((a) => <Person key={a} t={a} navn={v.ansvarlige.length === 1} />)}</span> : <span className="dempet">Ingen</span>}</td>
+            <td>{kundeansvarlige(v).length ? <span className="wi-merker">{kundeansvarlige(v).map((a, _, l) => <Person key={a} t={a} navn={l.length === 1} />)}</span> : <span className="dempet">Ingen</span>}</td>
             <td className="k-bred">{v.kontakt && <Kontakt v={v} />}</td>
             <td className="k-bred">{datoKort(v.sistKontakt)}</td>
             <td>{datoKort(v.nesteMote)}</td>
@@ -90,7 +90,7 @@ function Kundeliste({ start }: { start: string }) {
       {liste.length > antall && <button className="knapp knapp--sekundar vis-flere" onClick={() => setAntall(antall + 50)}>Vis flere</button>}
       <Metode tittel="Om registeret">
         <p>Listen viser registreringene i fagdashbordene og kundene utenfor fagområdene. De er slått sammen på organisasjonsnummer. Uten organisasjonsnummer brukes navnet, og bare når det er entydig. Har fagområdene ulik kundestatus, vises den som er kommet lengst.</p>
-        <p>Siste kontakt er registrert kontakt eller siste avholdte møte. Markedsregisteret, med alle kjente virksomheter i fagområdene, ligger under <a href={til('administrasjon')}>Administrasjon</a>.</p>
+        <p>Siste kontakt er registrert kontakt eller siste gjennomførte møte. Markedsregisteret, med alle kjente virksomheter i fagområdene, ligger under <a href={til('administrasjon')}>Administrasjon</a>.</p>
       </Metode>
     </>
   );
@@ -237,7 +237,7 @@ function Profil({ id }: { id: string }) {
   const o = oppgaveFor(v, d.idag), neste = nesteFor(d, v), muligheter = muligheterFor(d, v);
   const arendal = (d.arendalsuka?.tider || []).filter((t) => !['Ledig', 'Ikke til salgs'].includes(t.status) && hoererTil(v, t.virksomhet));
   const fakta = (navn: string, verdi: ReactNode, tom: string, endre?: () => void, handling = 'Endre') => <div><span className="eyebrow">{navn}</span>{verdi || <span className="dempet">{tom}</span>}{endre && <button className="lenkeknapp" aria-label={`${handling} ${navn.toLowerCase()}`} onClick={endre}>{handling}</button>}</div>;
-  const moter = x?.moter || v.moter;
+  const moter = slaSammen(x?.moter || v.moter);
   const kommende = moter.filter((m) => motestatus(m, d.idag) === 'kommende').reverse(), tidligere = moter.filter((m) => motestatus(m, d.idag) !== 'kommende');
   const lukk = () => { setRediger(''); setValgt(null); };
   const venter = <p className="dempet"><span className="spinner" /> Henter …</p>;
@@ -249,7 +249,7 @@ function Profil({ id }: { id: string }) {
         <div className="seksjon-handlinger"><button className="knapp" onClick={() => setRediger('salg')}>Oppdater salg</button><button className="knapp knapp--sekundar" onClick={() => setRediger('mote')}>Nytt møte</button></div></div>
       {o && <p className="merknad">{o.tekst}</p>}
       <div className="stats kompakt wi-fakta">
-        {fakta('Kundeansvarlig', v.ansvarlige.length > 0 && <span className="wi-merker">{v.ansvarlige.map((a) => <Person key={a} t={a} lenke />)}</span>, 'Ingen', () => setRediger('salg'))}
+        {fakta('Kundeansvarlig', kundeansvarlige(v).length > 0 && <span className="wi-merker">{kundeansvarlige(v).map((a) => <Person key={a} t={a} lenke />)}</span>, 'Ingen', () => setRediger('salg'))}
         {fakta('Kontaktperson', v.kontakt && <Kontakt v={v} />, 'Ingen registrert', () => setRediger('kontakt'), 'Legg til')}
         {fakta('Siste kontakt', datoKort(v.sistKontakt), 'Ingen registrert')}
         {fakta('Neste møte', datoKort(v.nesteMote), 'Ikke avtalt')}
@@ -309,13 +309,13 @@ function Historikk({ v, x }: { v: Virksomhet; x: Detaljer }) {
   const { d } = useIntern();
   const [alle, setAlle] = useState(false);
   const rader = [
-    ...x.notater.map((n) => ({ dato: n.dato, art: 'Notat', tekst: n.tekst, av: n.av, s: n.sektor })),
-    ...x.kommentarer.map((k) => ({ dato: k.dato || '', art: 'Kommentar', tekst: k.tekst, av: k.av, s: k.sektor })),
-    ...x.moter.filter((m) => m.dato < d.idag).map((m) => ({ dato: m.dato, art: m.gjennomfort === false ? 'Avlyst møte' : 'Møte', tekst: m.tema, av: m.ansvarlig, s: m.sektor })),
-    ...muligheterFor(d, v).flatMap((m) => m.historikk.map((h) => ({ dato: h.dato, art: 'Salgsmulighet', tekst: `${m.navn}: ${h.hva}`, av: h.av, s: m.sektor }))),
+    ...x.notater.map((n) => ({ dato: n.dato, art: 'Notat', tekst: n.tekst, av: n.av, s: [n.sektor] })),
+    ...x.kommentarer.map((k) => ({ dato: k.dato || '', art: 'Kommentar', tekst: k.tekst, av: k.av, s: [k.sektor] })),
+    ...slaSammen(x.moter).filter((m) => m.dato < d.idag).map((m) => ({ dato: m.dato, art: m.gjennomfort === false ? 'Avlyst møte' : m.gjennomfort ? 'Møte' : 'Møte, ikke bekreftet', tekst: m.tema, av: m.ansvarlig, s: m.sektorer })),
+    ...muligheterFor(d, v).flatMap((m) => m.historikk.map((h) => ({ dato: h.dato, art: 'Salgsmulighet', tekst: `${m.navn}: ${h.hva}`, av: h.av, s: [m.sektor] }))),
   ].sort((a, b) => b.dato.localeCompare(a.dato));
   if (!rader.length) return <Tomt>Ingen historikk registrert.</Tomt>;
-  return <><ul className="wi-liste">{(alle ? rader : rader.slice(0, 8)).map((r, i) => <li key={i}><b>{datoKort(r.dato) || 'Uten dato'}</b> <span className="wi-fritekst">{r.tekst}</span><span className="dempet liten-tekst">{[r.art, r.av, sektorInfo(r.s)?.navn].filter(Boolean).join(' · ')}</span></li>)}</ul>{rader.length > 8 && <button className="lenkeknapp" onClick={() => setAlle(!alle)}>{alle ? 'Vis færre' : `Vis alle ${rader.length}`}</button>}</>;
+  return <><ul className="wi-liste">{(alle ? rader : rader.slice(0, 8)).map((r, i) => <li key={i}><b>{datoKort(r.dato) || 'Uten dato'}</b> <span className="wi-fritekst">{r.tekst}</span><span className="dempet liten-tekst">{[r.art, r.av, r.s.map((s) => sektorInfo(s)?.navn).join(' og ')].filter(Boolean).join(' · ')}</span></li>)}</ul>{rader.length > 8 && <button className="lenkeknapp" onClick={() => setAlle(!alle)}>{alle ? 'Vis færre' : `Vis alle ${rader.length}`}</button>}</>;
 }
 
 /** Virksomhet som står i markedsregisteret, men som ingen arbeider med ennå. */

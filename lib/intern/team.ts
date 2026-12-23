@@ -1,5 +1,6 @@
 // Erfaring og teamvalg: hvem har jobbet med hva, og hvem passer til en kunde. Faste regler, ingen KI. Hvert treff har en grunn
 // som vises for brukeren. Alt regnes ut i nettleseren fra det brukeren allerede har tilgang til.
+import type { KundeStatus } from '../types';
 import { finnNavn } from './moter';
 import { hoererTil, sektorInfo, type InternSektor, type InternSvar, type KapasitetRad, type Niva, type Radgiver, type Virksomhet } from './typer';
 
@@ -10,6 +11,7 @@ export interface Erfaring { r: string; type: 'oppdrag' | 'erfaring' | 'ansvarlig
 /** Oppdrag og kundeansvar er arbeid for kunden. Salgsarbeid og møter er kjennskap. */
 export const erArbeid = (e: Erfaring) => e.type === 'oppdrag' || e.type === 'erfaring' || e.type === 'ansvarlig';
 
+const VEKT: Record<string, number> = { '': 0, prospekt: 1, tidligere: 2, kunde: 3 };
 export type FinnR = (t?: string) => Radgiver | undefined;
 const aar = (fra?: string, til?: string) => { const a = fra?.slice(0, 4), b = til?.slice(0, 4); return a && b && a !== b ? `${a}–${b}` : a && !b ? `fra ${a}` : a || (b ? `til ${b}` : undefined); };
 type Data = Pick<InternSvar, 'virksomheter' | 'prosjekter' | 'radgivere' | 'idag'>;
@@ -31,8 +33,10 @@ export function erfaringer(d: Data, finn: FinnR): Erfaring[] {
   for (const v of d.virksomheter) {
     const kort = kjent(v.navn);
     if (kort.length > 2) for (const c of cver) if (nevner(c.t, kort)) ut.push({ r: c.r, type: 'cv', v: v.id, navn: v.navn, hva: 'Nevnt i CV-en' });
-    const erKunde = v.status === 'kunde' || v.status === 'tidligere';
-    for (const r of new Set(v.ansvarlige.map((a) => finn(a)?.id))) if (r) ut.push({ r, type: erKunde ? 'ansvarlig' : 'salg', v: v.id, navn: v.navn, hva: erKunde ? (v.status === 'kunde' ? 'Kundeansvarlig' : 'Kundeansvarlig, tidligere kunde') : 'Ansvarlig i salgsarbeidet', naa: v.status !== 'tidligere' });
+    // Statusen i rådgiverens eget fagområde avgjør. Er rådgiveren ansvarlig i flere, brukes den høyeste.
+    const rolle = new Map<string, KundeStatus | undefined>();
+    for (const x of v.deler) { const r = finn(x.ansvarlig)?.id; if (r && (!rolle.has(r) || VEKT[x.status || ''] > VEKT[rolle.get(r) || ''])) rolle.set(r, x.status); }
+    for (const [r, s] of rolle) ut.push({ r, type: s === 'kunde' || s === 'tidligere' ? 'ansvarlig' : 'salg', v: v.id, navn: v.navn, hva: s === 'kunde' ? 'Kundeansvarlig' : s === 'tidligere' ? 'Kundeansvarlig, tidligere kunde' : 'Ansvarlig i salgsarbeidet', naa: s !== 'tidligere' });
     const moter = new Map<string, Set<string>>();
     for (const m of v.moter) if (m.dato <= d.idag && m.gjennomfort !== false) for (const n of (m.deltakere || '').split(/[,;&/+\n]|\bog\b/)) { const r = n.trim() && finnNavn(finn, n.trim())?.id; if (r) moter.set(r, (moter.get(r) || new Set()).add(m.dato)); }
     for (const [r, x] of moter) ut.push({ r, type: 'mote', v: v.id, navn: v.navn, hva: `${x.size} ${x.size === 1 ? 'møte' : 'møter'} siste 12 md.` });

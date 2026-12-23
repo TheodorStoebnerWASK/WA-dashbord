@@ -155,8 +155,10 @@ function RadgiverProfil({ id }: { id: string }) {
   const k = utsnitt(d.kapasitet.find((x) => x.r === r.id)!, 0, 4);
   const oppdrag = d.prosjekter.filter((p) => p.status !== 'ferdig' && (finnR(d.radgivere, p.ansvarlig)?.id === r.id || p.team.some((t) => t.r === r.id)));
   const leveranser = d.prosjekter.filter((p) => p.status !== 'ferdig').flatMap((p) => p.leveranser.filter((l) => !l.ferdig && finnR(d.radgivere, l.ansvarlig || p.ansvarlig)?.id === r.id).map((l) => ({ p, l }))).sort((a, b) => (a.l.dato || '9').localeCompare(b.l.dato || '9'));
-  const kunder = d.virksomheter.filter((v) => v.status === 'kunde' && v.ansvarlige.some((a) => finnR(d.radgivere, a)?.id === r.id));
-  const salg = d.virksomheter.filter((v) => v.status !== 'kunde' && v.fase && v.fase !== 'ikke-na' && v.ansvarlige.some((a) => finnR(d.radgivere, a)?.id === r.id));
+  // Statusen gjelder fagområdet der rådgiveren er ansvarlig
+  const ansvar = d.virksomheter.map((v) => ({ v, deler: v.deler.filter((x) => finnR(d.radgivere, x.ansvarlig)?.id === r.id) }));
+  const kunder = ansvar.filter((x) => x.deler.some((y) => y.status === 'kunde')).map(({ v }) => ({ v, status: 'kunde' as const }));
+  const salg = ansvar.filter((x) => !x.deler.some((y) => y.status === 'kunde')).flatMap(({ v, deler }) => { const x = deler.find((y) => y.fase && y.fase !== 'ikke-na'); return x ? [{ v, status: x.status }] : []; });
   const erfaringFra = (r.sektorer || []).filter((s) => !r.team.includes(s)), bekreft = r.bekreft || [];
   const ferdige = d.prosjekter.filter((p) => p.status === 'ferdig' && p.team.some((t) => t.r === r.id));
   const fravaer = (r.fravaer || []).filter((f) => f.til >= d.idag);
@@ -202,7 +204,7 @@ function RadgiverProfil({ id }: { id: string }) {
         </Seksjon>
       </div>
       <Seksjon tittel="Kunder og salg" stil={{ ikon: 'koffert', farge: '#22709E' }}>
-        {kunder.length + salg.length ? <p className="wi-merker">{[...kunder, ...salg].map((v) => <a key={v.id} className="wi-brikke" href={til('kunder', 'profil', v.id)}>{v.navn} <span className="dempet">{v.status ? STATUS_NAVN[v.status] : 'I salgsprosess'}</span></a>)}</p> : <Tomt>Ikke ansvarlig for noen virksomheter i fagområdene du er logget inn på.</Tomt>}
+        {kunder.length + salg.length ? <p className="wi-merker">{[...kunder, ...salg].map(({ v, status }) => <a key={v.id} className="wi-brikke" href={til('kunder', 'profil', v.id)}>{v.navn} <span className="dempet">{status ? STATUS_NAVN[status] : 'I salgsprosess'}</span></a>)}</p> : <Tomt>Ikke ansvarlig for noen virksomheter i fagområdene du er logget inn på.</Tomt>}
       </Seksjon>
       <Seksjon tittel="Fagdashbord" stil={{ ikon: 'lag', farge: '#5E5B55' }}>
         {r.team.length ? <p className="wi-merker">{INTERN_SEKTORER.filter((s) => r.team.includes(s.id)).map((s) => <a key={s.id} className="wi-brikke" href={s.sti}>{s.navn}</a>)}</p> : <Tomt>Står ikke i teamet for noen av fagdashbordene.</Tomt>}

@@ -57,7 +57,7 @@ export function Moter() {
         <Stat tall={telle('uke')} etikett="møter denne uken" onClick={() => setTid('uke')} />
         <Stat tall={telle('nesteuke')} etikett="møter neste uke" onClick={() => setTid('nesteuke')} />
         <Stat tall={telle('maned')} etikett="møter denne måneden" onClick={() => setTid('maned')} />
-        <Stat tall={telle('siste30')} etikett="avholdt siste 30 dager" onClick={() => setTid('siste30')} />
+        <Stat tall={telle('siste30')} etikett="møter siste 30 dager" onClick={() => setTid('siste30')} />
       </div>
       <div className="lokale-filtre filterrad-kompakt">
         <PersonVelger person={person} sett={setPerson} kunder={kunder} />
@@ -68,9 +68,9 @@ export function Moter() {
         <MoteDager moter={kommende} selskap={selskap} slett={slett}
           tomt={tid === 'siste30' || tid === 'siste90' ? 'Perioden du har valgt, ligger bak oss.' : `Ingen kommende møter${hvem} i perioden. Registrer et møte med «+ Nytt møte».`} />
       </Seksjon>
-      <Seksjon tittel={`Avholdte møter (${avholdt.length})`}>
+      <Seksjon tittel={`Tidligere møter (${avholdt.length})`}>
         <MoteDager moter={visAlleAvholdt ? avholdt : avholdt.slice(0, 15)} selskap={selskap} slett={slett}
-          tomt={`Ingen avholdte møter${hvem} i perioden.`} />
+          tomt={`Ingen tidligere møter${hvem} i perioden.`} />
         {avholdt.length > 15 && (
           <button className="knapp knapp-lys vis-flere" onClick={() => setVisAlleAvholdt(!visAlleAvholdt)}>
             {visAlleAvholdt ? 'Vis færre' : `Vis alle ${avholdt.length}`}

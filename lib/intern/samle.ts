@@ -58,7 +58,8 @@ export function samle(kilder: Kilde[], slaaOpp: (sektor: InternSektor, nokkel: s
       id, orgnr: g[0].orgnr, navn: g.find((x) => !x.nokkel.startsWith('egen-'))?.navn || g[0].navn, logo: g.find((x) => x.logo)?.logo, bransje: g.find((x) => x.bransje)?.bransje, deler,
       tidligere,
       status: hoyest(STATUS_REKKE, deler.map((x) => x.status)), fase: hoyest(FASE_REKKE, deler.map((x) => x.fase)),
-      ansvarlige: [...new Set(deler.map((x) => x.ansvarlig).filter((x): x is string => !!x))],
+      // Den som er ansvarlig der virksomheten er kunde, står først
+      ansvarlige: [...new Set([...deler].sort((a, b) => STATUS_REKKE.indexOf(b.status!) - STATUS_REKKE.indexOf(a.status!)).map((x) => x.ansvarlig).filter((x): x is string => !!x))],
       sistKontakt: seneste(deler.map((x) => x.sistKontakt)), nesteMote: tidligste(deler.map((x) => x.nesteMote)),
       avtaltMote: seneste(g.map((x) => x.k.avtaltMote)), nesteSteg: neste?.nesteSteg, nesteDato: neste?.nesteDato, endret: seneste(g.map((x) => x.k.endret)),
       kontakter: kontakter.filter((x, i) => kontakter.findIndex((y) => y.navn.toLowerCase() === x.navn.toLowerCase()) === i),

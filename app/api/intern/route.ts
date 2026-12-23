@@ -22,6 +22,7 @@ import { endretAv, tilgangsprofil } from '@/lib/tilgangServer';
 import { beholdKoblinger, erSolgt, LISTER, vaskDreiebok, vaskRad, type AMulighet, type DListe, type Dreiebok, type Tid } from '@/lib/intern/arendalsuka';
 import { erFil } from '@/lib/intern/fil';
 import { type Jobbet, INTERN_SEKTORER, hoererTil, MULIGHET_STATUS, PROSJEKT_STATUS, RESSURS_KATEGORIER, sektorInfo, type Salgsmulighet, type InternLager, type InternSektor, type InternSvar, type Lenke, type Prosjekt, type Radgiver, type Tjeneste, type RadgiverInfo, type Virksomhet } from '@/lib/intern/typer';
+import { andreForinger } from '@/lib/intern/moter';
 import { utenKontakt } from '@/lib/intern/cvbank';
 import type { Case } from '@/lib/intern/casebank';
 import { sikkerhet } from '@/lib/sikkerhet';
@@ -238,6 +239,12 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
         const sted = b.fra ? deler.find((d) => d.sektor === b.fra) : deler[0];
         if (!sted) throw new Feil('Fant ikke registreringen', 404);
         await skrivKunde(sted.sektor, sted.nokkel, { mote: endring.mote, kontaktperson: endring.kontaktperson, notat: endring.notat }, av, v.navn);
+        // Er møtet også ført i andre fagområder, følger dato og utfall med. Ellers blir det stående ubekreftet der.
+        const m = endring.mote, fort = m?.id && v.moter.find((x) => x.id === m.id && x.sektor === sted.sektor && x.nokkel === sted.nokkel);
+        if (fort) for (const { sektor, nokkel, ...x } of andreForinger(v.moter, fort)) {
+          const utfall = m.gjennomfort === undefined ? x.gjennomfort : m.gjennomfort ?? undefined;
+          if (utfall !== x.gjennomfort || m.dato !== x.dato) await skrivKunde(sektor, nokkel!, { mote: { ...x, dato: m.dato, gjennomfort: utfall ?? null, booketAv: undefined, booketDato: undefined } }, av, v.navn);
+        }
       }
       return { id: v.id };
     }

@@ -257,7 +257,7 @@ export function Salgsoppfolging() {
           </div>
         )}
         {liste.length > antall && <button className="knapp knapp--stille" onClick={() => setAntall(antall + 60)}>Vis flere ({liste.length - antall} til)</button>}
-        <p className="dempet liten-tekst">Endringer lagres og deles med teamet. Siste kontakt omfatter registrert kontakt og avholdte møter. Kundestatus og salgsfase endres uavhengig av hverandre.</p>
+        <p className="dempet liten-tekst">Endringer lagres og deles med teamet. Siste kontakt omfatter registrert kontakt og gjennomførte møter. Kundestatus og salgsfase endres uavhengig av hverandre.</p>
         <details className="sekundaer">
           <summary>{S().id === 'helse' ? 'Import og sikkerhetskopi' : 'Import'}</summary>
           {S().id === 'helse' ? <><NewbizImport selskaper={marked.selskaper} /><Sikkerhetskopi /></> : <PitchlisteImport selskaper={marked.selskaper} />}

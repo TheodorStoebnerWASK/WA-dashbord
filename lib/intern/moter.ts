@@ -1,6 +1,9 @@
 // Møtestatistikken i WA Intern. Bookingdato, møtedato og gjennomføring holdes hver for seg, og et møte telles én gang selv om det er registrert i flere fagområder.
 import type { KundeMote } from '../types';
+import { erGjennomfort } from '../salgsregler';
 import type { InternMote, InternSektor, Virksomhet } from './typer';
+
+export { erGjennomfort };
 
 // Den som booket, sto i feltet «ansvarlig» på møtet før «booketAv» kom, og fagdashbordene teller fortsatt slik.
 // Fra 22. til 23. desember 2026 kunne WA Intern fylle ut feltet med kundeansvarlig, så for møter ført da er bookeren ukjent uten «booketAv».
@@ -12,8 +15,6 @@ type Grunnlag = Partial<Pick<KundeMote, 'booketAv' | 'booketDato' | 'gjennomfort
 export const bookerAv = (m: Grunnlag) => m.booketAv || (m.opprettet && m.opprettet >= USIKKER_FRA && m.opprettet < USIKKER_TIL ? undefined : m.ansvarlig);
 /** Datoen møtet ble booket, ellers datoen det ble registrert. Er møtet registrert i etterkant, er bookingdatoen ukjent. */
 export const bookingdato = (m: Grunnlag) => m.booketDato || (m.opprettet && m.opprettet.slice(0, 10) <= m.dato ? m.opprettet.slice(0, 10) : undefined);
-/** Bekreftet av en rådgiver, eller registrert etter at møtet var holdt. At datoen er passert, er ikke nok. */
-export const erGjennomfort = (m: Grunnlag): boolean | undefined => m.gjennomfort ?? (m.opprettet && m.opprettet.slice(0, 10) > m.dato ? true : undefined);
 
 /** Navnene i et fritekstfelt med komma, «og» eller lignende mellom. */
 export const navn = (t?: string) => (t || '').split(/[,;&/+\n]|\bog\b/).map((x) => x.trim()).filter(Boolean);
@@ -39,6 +40,8 @@ export type SamletMote = InternMote & { sektorer: InternSektor[] };
 const rent = (t?: string) => (t || '').trim().toLowerCase();
 /** Samme virksomhet og dag i to fagområder er samme møte, så lenge klokkeslettene ikke er ulike. I ett fagområde må også temaet være likt. */
 const sammeMote = (a: SamletMote, b: InternMote) => a.dato === b.dato && (a.sektorer.includes(b.sektor) ? rent(a.tema) === rent(b.tema) && a.tid === b.tid : !a.tid || !b.tid || a.tid === b.tid);
+/** Det samme møtet slik det er ført i andre fagområder. */
+export const andreForinger = (moter: InternMote[], m: InternMote) => moter.filter((x) => x.sektor !== m.sektor && sammeMote({ ...m, sektorer: [m.sektor] }, x));
 export function slaSammen(moter: InternMote[]): SamletMote[] {
   const ut: SamletMote[] = [];
   for (const m of moter) {
