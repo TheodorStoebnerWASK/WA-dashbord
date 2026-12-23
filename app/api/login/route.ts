@@ -9,7 +9,9 @@ export async function POST(req: Request) {
   if (!hemmelighet() || !TILGANGER.some((s) => passord(s))) return NextResponse.json({ ok: false, mangler: true }, { status: 503 });
   if (passordAv()) return NextResponse.json({ ok: false }, { status: 403 });
   const ip = klientAdresse(req);
-  const { pw, til } = (await req.json().catch(() => null)) || {};
+  const { pw: skrevet, til } = (await req.json().catch(() => null)) || {};
+  // Skript kan sende passordet i Authorization i stedet, så det slipper å stå i forespørselen. Samme kontroll og sperre gjelder.
+  const pw = skrevet ?? Buffer.from(req.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1] || '', 'latin1').toString('utf8');
   const r = await forsok(ip, async () => {
     const l = typeof pw === 'string' && pw && pw.length <= 200 ? TILGANGER.filter((x) => passord(x) && likeTekster(pw, passord(x))) : [];
     if (!l.length) { await registrerFeil(ip); await new Promise((ok) => setTimeout(ok, 600)); } // bremser gjetting
