@@ -1,5 +1,6 @@
 // Alt vi kan dokumentere om én fulgt sak, med det som er nytt siden brukeren sist markerte den som lest.
 // Brukeren må kunne se saken (egen, delt med brukeren eller felles).
+import { sperr } from '@/lib/tilgangServer';
 import type { NextRequest } from 'next/server';
 import { detalj } from '@/lib/overvaking/saker';
 import { brukerFraCookie, COOKIE_BRUKER, kanSe, lesBruker, lesDelt } from '@/lib/overvaking/lager';
@@ -7,6 +8,7 @@ import { brukerFraCookie, COOKIE_BRUKER, kanSe, lesBruker, lesDelt } from '@/lib
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
+  const nei = await sperr('pa'); if (nei) return nei;
   const meg = brukerFraCookie(req.cookies.get(COOKIE_BRUKER)?.value);
   if (!meg) return Response.json({ feil: 'Ikke innlogget' }, { status: 401 });
   const id = req.nextUrl.searchParams.get('id') || '';

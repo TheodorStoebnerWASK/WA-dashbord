@@ -44,7 +44,9 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
       - name: Hent og analyser
         # Regelbasert: innhenting, fulltekst, grovsortering og signaler. Ingen KI her.
-        run: node scripts/radar.mjs --minutter=35 --parallelt=4 ${{ inputs.pa_nytt && format('--pa-nytt={0}', inputs.pa_nytt) || '' }}
+        run: node scripts/radar.mjs --minutter=35 --parallelt=4 ${PA_NYTT:+"--pa-nytt=$PA_NYTT"}
+        env:
+          PA_NYTT: ${{ inputs.pa_nytt }}
       - name: KI-agent (WA Public Affairs, WA Helse og WA Maritim)
         # Bare når repository-variabelen RADAR_KI er «på» og nøkkelen finnes. Alle kall går gjennom det felles budsjettet
         # (lib/ki/budsjett.ts): absolutt grense 0,50 USD per kjøring og 20 USD per måned, ingen nye forsøk, stopp ved første feil.

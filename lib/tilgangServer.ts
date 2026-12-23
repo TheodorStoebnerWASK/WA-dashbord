@@ -1,7 +1,7 @@
 // Identitet og tilgang på serveren. Alle API-ene på plattformen henter tilgangen herfra, aldri fra det nettleseren sender.
 // Første treff i IDENTITETER gjelder, så Microsoft-kontoen går foran den personlige koden.
 import { cookies } from 'next/headers';
-import { tilganger } from './auth';
+import { tilganger, type Tilgang } from './auth';
 import { COOKIE_OKT, lesOkt } from './sso';
 import { brukerFraCookie, COOKIE_BRUKER } from './overvaking/lager';
 import { finnTeam } from './team';
@@ -35,4 +35,9 @@ export async function tilgangsprofil(): Promise<Tilgangsprofil> {
 export async function endretAv(valgt?: string): Promise<string> {
   const lager = await cookies();
   return (await lesIdentitet((n) => lager.get(n)?.value))?.navn || valgt || 'Ukjent';
+}
+/** Andre kontroll i rutene med kundedata, i tillegg til middleware. Gir et svar når tilgangen mangler. */
+export async function sperr(s: Tilgang): Promise<Response | null> {
+  const lager = await cookies();
+  return (await tilganger((n) => lager.get(n)?.value)).includes(s) ? null : new Response('Ikke innlogget', { status: 401 });
 }

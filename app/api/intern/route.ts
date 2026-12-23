@@ -23,6 +23,8 @@ import { beholdKoblinger, erSolgt, LISTER, vaskDreiebok, vaskRad, type AMulighet
 import { erFil } from '@/lib/intern/fil';
 import { type Jobbet, INTERN_SEKTORER, hoererTil, MULIGHET_STATUS, PROSJEKT_STATUS, RESSURS_KATEGORIER, sektorInfo, type Salgsmulighet, type InternLager, type InternSektor, type InternSvar, type Lenke, type Prosjekt, type Radgiver, type Tjeneste, type RadgiverInfo } from '@/lib/intern/typer';
 import { utenKontakt } from '@/lib/intern/cvbank';
+import type { Case } from '@/lib/intern/casebank';
+import { sikkerhet } from '@/lib/sikkerhet';
 
 const MAKS_ERFARING = 1000;
 
@@ -94,7 +96,7 @@ async function hent(p: Tilgangsprofil): Promise<InternSvar> {
     virksomheter: virksomheter.map((v) => ({ ...v, kontakter: [], kontakt: v.kontakter[0] && { navn: v.kontakter[0].navn, rolle: v.kontakter[0].rolle, antall: v.kontakter.length }, moter: v.moter.filter((m) => m.dato >= fra) })),
     tjenester: tjenester(l).map((t) => ({ ...t, referanser: t.referanser.filter((r) => synlige.has(r)), lenker: t.lenker.map((x) => (x.kunde && !synlige.has(x.kunde) ? { ...x, kunde: undefined } : x)) })), tjenesterBekreftet: l.tjenesterBekreftet,
     skjulteTjenester: tjenester(l, true).map(({ id, navn, beskrivelse }) => ({ id, navn, beskrivelse })),
-    ressurser: l.ressurser.filter((r) => !r.sektor || har.includes(r.sektor)), arendalsuka: l.arendalsuka && dreiebokFor(l.arendalsuka, l.muligheter, new Set(muligheter.map((m) => m.id)), register.rader),
+    ressurser: l.ressurser.filter((r) => !r.sektor || har.includes(r.sektor)), caser: (l.caser || []).filter((c) => !c.sektor || har.includes(c.sektor)), arendalsuka: l.arendalsuka && dreiebokFor(l.arendalsuka, l.muligheter, new Set(muligheter.map((m) => m.id)), register.rader),
     kapasitet: kapasitet(rg, uker, l.prosjekter, (x) => (kanSeProsjekt(p, x) ? x.navn : `Oppdrag i ${sektorInfo(x.sektor)?.navn}`)),
   };
 }
@@ -124,6 +126,7 @@ export async function GET(req: Request) {
   }
   if (!kunderAktivert()) return svar({ aktivert: false });
   try {
+    if (q0.get('sikkerhet')) return svar(await sikkerhet());
     if (q0.get('kontroll')) return svar((await kontrollFor(p)).k);
     if (profil != null) {
       const s = await samletFor(p), v = s.virksomheter.find((x) => x.id === profil);
@@ -451,6 +454,26 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       d.ressurser = gammel ? d.ressurser.map((x) => (x.id === ny.id ? ny : x)) : [...d.ressurser, ny].slice(-2000);
       return { id: ny.id };
     });
+    case 'caser': { // casebanken fra PowerPoint, eller én rettet case. Samme tittel erstatter, resten beholdes.
+      const inn = (Array.isArray(b.caser) ? b.caser : []).slice(0, 200);
+      if (!inn.length) throw new Feil('Fant ingen caser');
+      if (inn.length > 1) await taKopi('før innhenting av casebank');
+      return { id: await endreIntern((d) => {
+        const gyldig = new Set(tjenester(d).map((t) => t.id)), alle = [...(d.caser || [])]; let sist = '';
+        const par = (v: unknown, a: string, t: string) => (Array.isArray(v) ? v : []).slice(0, 20).map((x: any) => ({ [a]: tekst(x?.[a], 200) || '', [t]: tekst(x?.[t], 600) || '' })).filter((x) => x[a]) as any[];
+        for (const x of inn) {
+          const tittel = tekst(x?.tittel, 200), i = alle.findIndex((c) => (x?.id ? c.id === x.id : c.tittel.toLowerCase() === tittel?.toLowerCase()));
+          if (!tittel) throw new Feil('Casen mangler tittel');
+          if (x.sektor && !har.includes(x.sektor)) throw new Feil('Velg fagområde');
+          if (i >= 0 && alle[i].sektor && !har.includes(alle[i].sektor!)) throw new Feil('Casen finnes i et fagområde du ikke har tilgang til');
+          const ny: Case = { id: i >= 0 ? alle[i].id : nyId('c-'), tittel, sektor: x.sektor || undefined, kunde: tekst(x.kunde, 80), kundeNavn: tekst(x.kundeNavn), ingress: tekst(x.ingress, 2000), utfordring: tekst(x.utfordring, 3000), tiltak: par(x.tiltak, 'navn', 'tekst'), nokler: liste(x.nokler, 20, 300), resultater: par(x.resultater, 'tall', 'tekst'), mangler: x.mangler ? true : undefined, tjenester: liste(x.tjenester).filter((t) => gyldig.has(t)), av, dato: stempel.endret };
+          sist = ny.id; if (i >= 0) alle[i] = ny; else alle.push(ny);
+        }
+        if (alle.length > 1000) throw new Feil('Casebanken er full');
+        d.caser = alle; return sist;
+      }) };
+    }
+    case 'slettCase': return endreIntern((d) => { const c = d.caser?.find((x) => x.id === b.id); if (!c || (c.sektor && !har.includes(c.sektor))) throw new Feil('Fant ikke casen', 404); d.caser = d.caser.filter((x) => x.id !== b.id); return {}; });
     case 'slettRessurs': return endreIntern((d) => { d.ressurser = d.ressurser.filter((x) => x.id !== b.id || (x.sektor && !har.includes(x.sektor))); return {}; });
     case 'dreiebok': { // hele dreieboken fra Excel. Finnes den fra før, tas det kopi først.
       const ny = vaskDreiebok(b.dreiebok);

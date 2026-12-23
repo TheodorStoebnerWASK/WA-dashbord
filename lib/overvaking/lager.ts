@@ -4,6 +4,7 @@
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { lesJson, endreJson } from '@/lib/blobJson';
 import { TESTFIL } from '@/lib/kundeLager';
+import { hemmelighet } from '@/lib/hemmelighet';
 import { ALLE_PERSONER } from '@/lib/team';
 import { tomBrukerFil, tomDeltFil, type BrukerFil, type DeltFil, type FulgtSak, type Mappe, type Sok } from './typer';
 
@@ -57,7 +58,7 @@ export const rensMedlemmer = (m: unknown, eier: string) => (Array.isArray(m) ? [
 type Koder = Record<string, { salt: string; hash: string; opprettet: string }>;
 const lesKoder = () => les<Koder>('brukere', () => ({}));
 export const COOKIE_BRUKER = 'wa_pa_bruker';
-const nokkel = () => `${process.env.AUTH_SECRET || ''}:${process.env.DASHBOARD_PASSWORD_PA || ''}:overvaking`;
+const nokkel = () => `${hemmelighet()}:${process.env.DASHBOARD_PASSWORD_PA || ''}:overvaking`;
 const signer = (s: string) => createHmac('sha256', nokkel()).update(s).digest('base64url');
 
 export function lagBrukerCookie(id: string) {

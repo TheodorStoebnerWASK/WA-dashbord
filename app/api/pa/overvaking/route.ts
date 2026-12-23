@@ -1,6 +1,7 @@
 // Overvåking i WA Public Affairs: tilstanden for den innloggede rådgiveren (GET) og alle endringer (POST).
 // Beskyttet av middleware (passordet til WA Public Affairs) og i tillegg av den personlige innloggingen.
 // Personlige søk, saker og lesestatus ligger i brukerens egen fil og sendes bare til brukeren selv.
+import { sperr } from '@/lib/tilgangServer';
 import type { NextRequest } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { ALLE_PERSONER } from '@/lib/team';
@@ -97,6 +98,7 @@ async function tilstand(meg: string | null): Promise<Tilstand> {
 }
 
 export async function GET(req: NextRequest) {
+  const nei = await sperr('pa'); if (nei) return nei;
   const meg = brukerFraCookie(req.cookies.get(COOKIE_BRUKER)?.value);
   return Response.json(await tilstand(meg), { headers: { 'Cache-Control': 'private, no-store' } });
 }
@@ -150,6 +152,7 @@ async function gyldigMappe(meg: string, id: unknown): Promise<string | undefined
 }
 
 export async function POST(req: NextRequest) {
+  const nei = await sperr('pa'); if (nei) return nei;
   const meg = brukerFraCookie(req.cookies.get(COOKIE_BRUKER)?.value);
   if (!meg) return ikkeInnlogget();
   let b: Record<string, unknown>;

@@ -1,4 +1,5 @@
 // Kontroll av WA Intern: kapasitetsberegning og sammenslåing av kunderegistrene. Kjør: npx tsx scripts/intern-test.ts
+import { relevanteCaser, tilUtklipp, tolkCase } from '../lib/intern/casebank';
 import { finnAnsatt, lesCsv, samleTimer } from '../lib/intern/timeliste';
 import { arbeidsdager, helligdager, kapasitet, mandag, niva, samlet, ukeFor, ukenr, ukerFra } from '../lib/intern/kapasitet';
 import { kjernenavn, kontroller } from '../lib/intern/kontroll';
@@ -189,6 +190,14 @@ dreiebokTest().then(cvTest).then(nyhetTest).then(() => {
   lik('uten overskrifter', lesCsv(enc.encode('a;b\n1;2')), null);
   const folk = [{ fullt: 'Bo Midt Berg' }, { fullt: 'Bo Hansen' }];
   lik('ansatt kjennes igjen på første og siste navn', ['Bo Berg', 'Berg, Bo Midt', 'Bo', 'Bo Dahl'].map((n) => finnAnsatt(folk, n)?.fullt), ['Bo Midt Berg', 'Bo Midt Berg', undefined, undefined]);
+}
+{
+  const c = tolkCase('Testcase', [['Kort om saken.'], ['Utfordringen'], ['Kort om problemet.'], ['Slik gjorde vi det'], ['01'], ['Innsikt', 'Første tiltak.'], ['02'], ['Krisehåndtering', 'Andre tiltak.'], ['Nøkkelen til suksess'], ['Første punkt'], ['Bildet viser noe.'], ['Resultatet'], ['7 %'], ['av noe'], ['XX mill.'], ['av noe annet']], 'helse')!;
+  lik('case fra lysbilde', c, { tittel: 'Testcase', sektor: 'helse', ingress: 'Kort om saken.', utfordring: 'Kort om problemet.', tiltak: [{ navn: 'Innsikt', tekst: 'Første tiltak.' }, { navn: 'Krisehåndtering', tekst: 'Andre tiltak.' }], nokler: ['Første punkt'], resultater: [{ tall: '7 %', tekst: 'av noe' }], mangler: true });
+  lik('skilleark er ikke en case', tolkCase('WA Helse - Casebank', [['Bedre helse']]), null);
+  lik('uferdige tall kopieres ikke', tilUtklipp(c).includes('XX'), false);
+  const caser = [{ ...c, id: '1', kunde: 'v1', tjenester: ['krise'] }, { ...c, id: '2', tittel: 'B', sektor: 'pa' as const, kunde: 'v2', tjenester: ['pr'] }, { ...c, id: '3', tittel: 'C', sektor: undefined }];
+  lik('relevante caser', relevanteCaser(caser, { kunde: { id: 'v2', navn: 'x', bransje: 'Havbruk' }, bransjeFor: (id) => (id === 'v1' ? 'Havbruk' : 'Annet'), tjenester: ['krise'], navnFor: (x) => x }).map((x) => [x.c.id, x.grunner]), [['2', ['Samme kunde']], ['1', ['Samme bransje: Havbruk', 'krise']]]);
 }
 console.log(feil ? `${feil} feil` : 'Alle kontroller bestått'); process.exit(feil ? 1 : 0);
 });

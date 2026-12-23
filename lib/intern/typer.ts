@@ -1,5 +1,6 @@
 // WA Intern: felles typer. Selve innholdet ligger privat i lagringen, aldri i repoet.
 import type { Dreiebok } from './arendalsuka';
+import type { Case } from './casebank';
 import type { Oppgave, Utvalg } from '../salgsregler';
 import type { KundeKontakt, KundeStatus, PitchFase } from '../types';
 
@@ -106,9 +107,9 @@ export interface InternLager {
   muligheter: Salgsmulighet[];
   /** «virksomhet~org.nr.» som en rådgiver har sagt at ikke er samme virksomhet */
   ikkeSamme: string[];
-  arendalsuka?: Dreiebok;
+  arendalsuka?: Dreiebok; caser: Case[];
 }
-export const TOMT_LAGER: InternLager = { virksomheter: {}, koblinger: {}, prosjekter: [], radgivere: {}, tjenester: {}, ressurser: [], muligheter: [], ikkeSamme: [] };
+export const TOMT_LAGER: InternLager = { virksomheter: {}, koblinger: {}, prosjekter: [], radgivere: {}, tjenester: {}, ressurser: [], muligheter: [], ikkeSamme: [], caser: [] };
 export const hoererTil = (v: Pick<Virksomhet, 'id' | 'tidligere'>, id?: string) => !!id && (v.id === id || !!v.tidligere?.includes(id));
 /** Finner virksomheten fra profiladressen: id-en, eller «fagområde:nøkkel» fra et fagdashbord. */
 export const finnVirksomhet = (liste: Virksomhet[], id: string) => liste.find((v) => hoererTil(v, id)) || liste.find((v) => v.deler.some((x) => `${x.sektor}:${x.nokkel}` === id));
@@ -122,7 +123,7 @@ export interface InternSvar {
   muligheter: Salgsmulighet[];
   virksomheter: Virksomhet[]; prosjekter: Prosjekt[]; radgivere: Radgiver[]; tjenester: Tjeneste[]; tjenesterBekreftet?: { av: string; dato: string };
   skjulteTjenester: { id: string; navn: string; beskrivelse: string }[];
-  ressurser: Ressurs[]; kapasitet: KapasitetRad[]; uker: string[]; arendalsuka?: Dreiebok;
+  ressurser: Ressurs[]; caser: Case[]; kapasitet: KapasitetRad[]; uker: string[]; arendalsuka?: Dreiebok;
   /** Dashbord der kundedataene ikke lot seg lese, så tallene ikke ser komplette ut når de ikke er det */
   mangler: InternSektor[];
 }

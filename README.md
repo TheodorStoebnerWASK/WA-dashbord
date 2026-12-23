@@ -112,6 +112,7 @@ Tjenester som er registrert på kunder tidligere, ligger fortsatt lagret.
   CV-banken gir forslag til tjenester ut fra fagkompetansen, og kunder nevnt i CV-en tas med.
 - **Hent inn timeliste** (Kompetanse): leser Excel eller CSV i nettleseren (`lib/intern/timeliste.ts`). Rådgiver, kunde, prosjekt og årstall lagres, timer lagres ikke. Samme fil kan hentes inn flere ganger uten dubletter.
 - **Salgstavle**: Kunder og salg › Salgsoversikt › Tavle. Å flytte et kort endrer salgsfasen i fagdashbordet.
+- **Casebank** (Byrået): hentes fra PowerPoint (`lib/intern/casebank.ts`) og lagres privat. Resultater som ikke er fylt ut («XX»), hentes ikke inn. Relevante caser vises i Finn team, på tjenestene og på kundeprofilen.
 - **Finn team** (`#kapasitet/team/<kunde>~<salgsmulighet>`): foreslår team ut fra kunde, tjenester, fag, ord og ledig tid.
   Faste regler i `lib/intern/team.ts`, ingen KI. Hver rådgiver vises med grunnene, og teamet kan gjøres om til et oppdrag.
 - Erfaring vises bare for dem som har tilgang til fagområdet. Uten planlagte timer er kapasiteten ukjent, ikke ledig.
@@ -224,3 +225,11 @@ Dashbordet bruker WA-designsystemet fra nettsiden. `app/tokens.css` er kopiert u
 - Ingen kundenotater, kontaktpersoner, møte- eller pitchdata i repoet.
 - Offentlige jobbadresser fra Stortinget og publiserte høringsinnspill ligger i dataene, slik kildene publiserer dem.
 - Ingen e-postutsendelser, og ingen selskaper kontaktes automatisk.
+
+## Sikkerhet
+
+- Alle sider og API-er krever innlogging i `middleware.ts`. Rutene med kundedata kontrollerer tilgangen én gang til (`sperr` i `lib/tilgangServer.ts`).
+- Innloggingen er en signert kapsel som utløper etter 30 dager. Nytt passord logger alle ut. `AUTH_SECRET` skal være minst 32 tegn.
+- Ti mislykkede forsøk fra samme nett sperrer innloggingen i 15 minutter. Det samme gjelder den personlige koden i overvåkingen.
+- Skriving godtas bare fra våre egne sider. Innholdsreglene i `next.config.mjs` hindrer at siden sender data til andre nettsteder.
+- Status vises i WA Intern under Administrasjon. Kjør `npm audit --omit=dev` ved oppdatering av pakker.

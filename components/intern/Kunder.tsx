@@ -12,6 +12,7 @@ import type { KundeSak } from '@/lib/intern/politikk';
 import { Markedsregister, MulighetListe, SakLinje } from './Salg';
 import { KundeNytt } from './Oppgaver';
 import { Kundeteam } from './Team';
+import { Relevante } from './Casebank';
 import { Salgsoversikt } from './Salgsoversikt';
 import { plussDager } from '@/lib/intern/kapasitet';
 import { finnVirksomhet, hoererTil, INTERN_SEKTORER, PROSJEKT_FARGE, PROSJEKT_STATUS, sektorInfo, type InternMote, type InternSektor, type InternSvar, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';
@@ -259,6 +260,7 @@ function Profil({ id }: { id: string }) {
         </Seksjon>
       </div>
       <Kundeteam v={v} />
+      <Relevante kunde={v} tjenester={[...v.tjenester, ...v.aktuelle]} maks={3} bareKunde={v.status === 'kunde'} />
       {arendal.length > 0 && <Seksjon tittel="Arendalsuka 2027" stil={{ ikon: 'kalender', farge: '#2F6F99' }} hoyre={<a href={til('arendalsuka', 'program')}>Programmet</a>}><ul className="wi-liste">{arendal.map((t) => <li key={t.id}><b>Kl. {t.start.replace(':', '.')}–{t.slutt.replace(':', '.')}</b> {t.status}<span className="dempet liten-tekst">{[t.pakke, t.pris != null ? kr(t.pris) : 'Pris ikke avklart'].filter(Boolean).join(' · ')}</span></li>)}</ul></Seksjon>}
       <div className="rutenett-2">
         <Seksjon tittel="Møter" stil={{ ikon: 'kalender', farge: '#A35714' }} hoyre={<button className="lenkeknapp" onClick={() => setRediger('mote')}>Nytt møte</button>}>

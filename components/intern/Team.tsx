@@ -5,6 +5,7 @@ import { Segment, Seksjon } from '../felles';
 import { Metode } from '../Metode';
 import { VLogo } from './Kunder';
 import { HentTimeliste } from './Timeliste';
+import { Relevante } from './Casebank';
 import { plussDager, ukenr } from '@/lib/intern/kapasitet';
 import { behovsliste, erArbeid, erfaringer, finnKandidater, foreslaTeam, kompetanser, NIVAER, type Behov, type Erfaring, type Kandidat } from '@/lib/intern/team';
 import { hoererTil, INTERN_SEKTORER, sektorInfo, type InternSektor, type Jobbet, type Radgiver, type Virksomhet } from '@/lib/intern/typer';
@@ -218,6 +219,7 @@ function Teamvalg({ start, mulighet }: { start?: Virksomhet; mulighet: string })
               {k.length > rader.length && <button className="lenkeknapp" onClick={() => setVisAlle(true)}>Vis alle {k.length}</button>}
             </Seksjon>}
           </>}
+          {harBehov && <Relevante kunde={kunde} tjenester={tjenester} sektor={sektor} />}
           <Metode tittel="Slik lages forslaget">
             <p>Rekkefølgen følger faste regler. Arbeid for kunden veier tyngst, deretter tjenester og fag etter registrert nivå, treff på ord, erfaring fra samme bransje og fagområde. Grunnene står på hver rådgiver.</p>
             <p>Teamet settes sammen så flest mulig av behovene er dekket. Rådgivere uten nok ledig tid foreslås ikke, men kan velges. Mangler det planlagte timer, vet vi ikke om rådgiveren er ledig. Perioden er {datoKort(d.uker[fra])} til {datoKort(plussDager(d.uker[fra + antallUker - 1], 4))}.</p>

@@ -3462,3 +3462,15 @@ main.hoved.wi { padding-top: var(--space-5); }
   .wi-tavle section { scroll-snap-align: start; }
   .wi-timeforing form, .wi-timekunder li { grid-template-columns: 1fr; }
 }
+
+/* WA Intern: casebank */
+.wi-casenett { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.wi-case { display: grid; gap: var(--space-2); align-content: start; padding: var(--space-4); background: #fff; border: 1px solid rgb(0 0 0 / .12); color: inherit; text-decoration: none; min-width: 0; }
+.wi-case:hover, .wi-case:focus-visible { border-color: #1F7A52; }
+.wi-casetall strong { color: #1F7A52; }
+.wi-ingress { max-width: 70ch; font-size: 1.15rem; }
+.wi-resultater { list-style: none; margin: var(--space-4) 0 var(--space-6); padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-3); }
+.wi-resultater li { display: grid; gap: var(--space-1); padding: var(--space-3) 0 0; border-top: 3px solid #1F7A52; }
+.wi-resultater b { font-size: 1.5rem; font-weight: 500; }
+.wi-tiltak { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--space-4); padding-left: 1.2em; margin: 0; }
+.wi-tiltak span { display: block; }

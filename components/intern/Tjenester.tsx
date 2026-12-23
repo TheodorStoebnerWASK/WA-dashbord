@@ -1,5 +1,6 @@
 'use client';
 // Tjenestekatalogen: hva WA tilbyr, med referansekunder, casebeskrivelser, salgsmateriell og hvem som har kompetansen.
+import { Relevante } from './Casebank';
 import { useState } from 'react';
 import { Dokumentvalg } from './Dokumentvalg';
 import { Seksjon } from '../felles';
@@ -49,12 +50,13 @@ function Profil({ t }: { t: Tjeneste }) {
       <p className="wi-tilbake"><a href={til('tjenester')}>Alle tjenester</a></p>
       <div className="wi-hode"><div className="wi-profilhode"><IkonFlis ikon={t.ikon} farge={t.farge} str={52} /><div><h1>{t.navn}</h1><p>{t.beskrivelse}</p></div></div><button className="knapp" onClick={() => setRediger(true)}>Rediger</button></div>
       <Seksjon tittel="Referansekunder" stil={{ ikon: 'stjerne', farge: '#8A6100' }} hoyre={rediger1}>{liste(referanser, 'Ingen referansekunder er valgt.')}</Seksjon>
-      <Seksjon tittel="Casebeskrivelser" stil={{ ikon: 'dokument', farge: '#1F7A52' }} hoyre={<span className="seksjon-handlinger"><a href={til('ressurser', 'casebank')}>Casebank</a>{rediger1}</span>}>
+      <Seksjon tittel="Casebeskrivelser" stil={{ ikon: 'dokument', farge: '#1F7A52' }} hoyre={<span className="seksjon-handlinger"><a href={til('casebank')}>Casebank</a>{rediger1}</span>}>
         {cases(t).length ? <div className="wi-caser">{cases(t).map((x) => { const v = d.virksomheter.find((y) => y.id === x.kunde); return <article key={x.id}><h3>{x.tittel}</h3>{v && <a className="wi-navn" href={til('kunder', 'profil', v.id)}><VLogo v={v} str={20} />{v.navn}</a>}{x.tekst && <p className="wi-fritekst">{x.tekst}</p>}{x.url && <a href={x.url} target="_blank" rel="noreferrer">Åpne dokumentet</a>}</article>; })}</div> : <Tomt>Ingen casebeskrivelser.</Tomt>}
       </Seksjon>
       <Seksjon tittel="Salgsmateriell" stil={{ ikon: 'graf', farge: '#7A4FB0' }} hoyre={<span className="seksjon-handlinger"><a href={til('ressurser', 'tilbud')}>Tilbud og salgspresentasjoner</a>{rediger1}</span>}>
         {materiell(t).length ? <ul className="wi-liste">{materiell(t).map((x) => <li key={x.id}><a href={x.url} target="_blank" rel="noreferrer">{x.tittel}</a> <span className="dempet">{MATERIELL.find((y) => y.id === x.type)?.navn || MATERIELL[0].navn}</span></li>)}</ul> : <Tomt>Ingen lenker.</Tomt>}
       </Seksjon>
+      <Relevante tjenester={[t.id]} maks={6} />
       <div className="rutenett-2">
         <Seksjon tittel="Rådgivere" stil={{ ikon: 'folk', farge: '#22709E' }}>{r.length ? <p className="wi-merker">{r.map((x) => <Person key={x.id} t={x.id} str={32} lenke />)}</p> : <Tomt>Ingen rådgivere er koblet til. Kompetanse registreres i <a href={til('kapasitet', 'radgivere')}>rådgiverprofilen</a>.</Tomt>}</Seksjon>
         <Seksjon tittel="Oppdrag" stil={{ ikon: 'liste', farge: '#2F6F99' }}>{oppdrag.length ? <ul className="wi-liste">{oppdrag.map((p) => <li key={p.id}><a href={til('prosjekter', 'oppdrag', p.id)}>{p.navn}</a>{p.kundeNavn && <span className="dempet liten-tekst">{p.kundeNavn}</span>}</li>)}</ul> : <Tomt>Ingen oppdrag er registrert med tjenesten.</Tomt>}</Seksjon>

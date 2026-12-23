@@ -1,4 +1,5 @@
 // Kostnadsoversikt for KI-agenten (felles for WA Helse og WA Public Affairs). Bare lesing; ingen KI-kall.
+import { sperr } from '@/lib/tilgangServer';
 import { grenser, bruktIMåned, måned, POTTNAVN, type Kjoring, type Pott } from '@/lib/ki/budsjett';
 import { lesAnalyserForVisning as lesAnalyser } from '@/lib/ki/lager';
 import { samletForbruk } from '@/lib/ki/manuell';
@@ -11,6 +12,7 @@ import type { NextRequest } from 'next/server';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
+  const nei = await sperr('pa'); if (nei) return nei;
   // Rådgivernes egne caser og begrunnelser kan inneholde kundedialog: bare for innloggede
   const meg = brukerFraCookie(req.cookies.get(COOKIE_BRUKER)?.value);
   const g = grenser();

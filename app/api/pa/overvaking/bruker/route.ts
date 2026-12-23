@@ -1,6 +1,8 @@
 // Personlig innlogging i Overvåking. Krever at man allerede er inne i WA Public Affairs (middleware).
 // Første gang lager rådgiveren sin egen kode; den lagres bare som en saltet hash.
+import { sperr } from '@/lib/tilgangServer';
 import type { NextRequest } from 'next/server';
+import { forsok, klientAdresse, nullstill, registrerFeil } from '@/lib/innloggingsvern';
 import { COOKIE_BRUKER, lagBrukerCookie, opprettKode, sjekkKode } from '@/lib/overvaking/lager';
 
 export const dynamic = 'force-dynamic';
@@ -13,6 +15,7 @@ function medCookie(verdi: string, maxAge: number) {
 }
 
 export async function POST(req: NextRequest) {
+  const nei = await sperr('pa'); if (nei) return nei;
   let b: { handling?: string; id?: string; kode?: string };
   try { b = await req.json(); } catch { return Response.json({ feil: 'Ugyldig forespørsel' }, { status: 400 }); }
   if (!process.env.DASHBOARD_PASSWORD_PA) return Response.json({ feil: 'Innloggingen er ikke satt opp.' }, { status: 500 });
@@ -24,7 +27,11 @@ export async function POST(req: NextRequest) {
     return medCookie(lagBrukerCookie(id), 180 * 86400);
   }
   if (b.handling === 'inn') {
-    if (!(await sjekkKode(id, kode))) { await vent(); return Response.json({ feil: 'Feil kode.' }, { status: 401 }); }
+    const n = `${klientAdresse(req)}|kode-${id.slice(0, 40)}`;
+    const r = await forsok(n, async () => { const riktig = kode.length <= 200 && (await sjekkKode(id, kode)); if (!riktig) { await registrerFeil(n); await vent(); } return riktig; });
+    if ('vent' in r) return Response.json({ feil: `For mange forsøk. Prøv igjen om ${Math.max(1, Math.ceil(r.vent / 60))} min.` }, { status: 429, headers: { 'Retry-After': String(r.vent) } });
+    if (!r.svar) return Response.json({ feil: 'Feil kode.' }, { status: 401 });
+    await nullstill(n);
     return medCookie(lagBrukerCookie(id), 180 * 86400);
   }
   return Response.json({ feil: 'Ukjent handling' }, { status: 400 });

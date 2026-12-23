@@ -2,11 +2,13 @@
 // Ligger bak passordet (middleware) som resten av /api.
 import { NextResponse } from 'next/server';
 import { kunderAktivert, lesKunder } from '@/lib/kundeLager';
+import { sperr } from '@/lib/tilgangServer';
 import { kopier, taKopi, tell } from '@/lib/sikkerhetskopi';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  const nei = await sperr('helse'); if (nei) return nei;
   if (!kunderAktivert()) return NextResponse.json({ aktivert: false, kopier: [] });
   try {
     const [alle, na] = await Promise.all([kopier(), lesKunder('helse')]);
@@ -15,6 +17,7 @@ export async function GET() {
 }
 
 export async function POST() {
+  const nei = await sperr('helse'); if (nei) return nei;
   if (!kunderAktivert()) return NextResponse.json({ feil: 'Lagring er ikke aktivert' }, { status: 503 });
   try { return NextResponse.json({ ok: true, kopi: await taKopi('manuell') }); }
   catch (e) { return NextResponse.json({ feil: (e as Error).message.slice(0, 200) }, { status: 500 }); }

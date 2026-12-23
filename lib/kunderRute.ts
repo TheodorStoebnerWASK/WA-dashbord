@@ -7,7 +7,7 @@ import { finnTeam } from '@/lib/team';
 import { endreKunder, flyttKunde, kunderAktivert as aktivert, lesKunder, PITCHFELT, type KundeSektor } from '@/lib/kundeLager';
 import { ryddDubletter } from '@/lib/rydd';
 import { dagligKopi } from '@/lib/sikkerhetskopi';
-import { endretAv } from '@/lib/tilgangServer';
+import { endretAv, sperr } from '@/lib/tilgangServer';
 
 /** Dagens sikkerhetskopi tas før noe leses eller lagres. Feil her skal ikke stoppe arbeidet, men logges. */
 const kopi = () => dagligKopi().catch((e) => console.error('Sikkerhetskopi feilet:', (e as Error).message));
@@ -111,6 +111,7 @@ const tom = (nokkel: string, k: KundeInfo) => nokkel.startsWith('egen-') && !k.i
 /** GET og POST for kundedataene til ett dashbord. */
 export function lagKunderRute(sektor: KundeSektor) {
   async function GET() {
+    const nei = await sperr(sektor); if (nei) return nei;
   if (!aktivert()) return NextResponse.json({ aktivert: false, kunder: {} } satisfies KundeData);
   try {
     await kopi();
@@ -121,6 +122,7 @@ export function lagKunderRute(sektor: KundeSektor) {
 }
 
 async function POST(req: Request) {
+    const nei = await sperr(sektor); if (nei) return nei;
   if (!aktivert()) return NextResponse.json({ feil: 'Lagring er ikke aktivert' }, { status: 503 });
   const b = await req.json().catch(() => null);
   const av = await endretAv(tekst(b?.av, 60));

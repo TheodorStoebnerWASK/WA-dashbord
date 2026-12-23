@@ -2,6 +2,8 @@
 // kilderegister. POST lagrer rådgivernes vurderinger, muligheter, profiler og rapportlogg. Radaren er felles og åpen for
 // alle som er logget inn i WA Public Affairs; personlig kode brukes bare til å vise hvem som gjorde hva, når den finnes.
 // Beskyttet av middleware (passordet til WA Public Affairs). Kunde- og profildata ligger i privat Blob.
+import { tilgangFor } from '@/lib/auth';
+import { sperr } from '@/lib/tilgangServer';
 import type { NextRequest } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { ALLE_PERSONER, finnTeam, TEAMS } from '@/lib/team';
@@ -40,6 +42,7 @@ const maritimInfo = (x: Pick<Sak, 'tittel' | 'hva' | 'betydning' | 'behov' | 'se
 };
 
 export async function GET(req: NextRequest) {
+  const nei = await sperr(tilgangFor(req.nextUrl.pathname) || 'pa'); if (nei) return nei;
   // WA Maritim (/api/maritim/radar) bruker samme rute, avgrenset til maritimt relevante saker
   const maritim = req.nextUrl.pathname.startsWith('/api/maritim');
   const meg = brukerFraCookie(req.cookies.get(COOKIE_BRUKER)?.value) || FELLES;
@@ -181,6 +184,7 @@ type CfgSelskap = { id: string; orgnr?: string };
 const cfgId = (liste: { selskaper: CfgSelskap[] }, orgnr: string) => liste.selskaper.find((s) => s.orgnr === orgnr)?.id;
 
 export async function POST(req: NextRequest) {
+  const nei = await sperr(tilgangFor(req.nextUrl.pathname) || 'pa'); if (nei) return nei;
   const meg = brukerFraCookie(req.cookies.get(COOKIE_BRUKER)?.value) || FELLES;
   if (!kunderAktivert()) return feil('Lagring er ikke satt opp (mangler Vercel Blob).', 503);
   let b: Record<string, unknown>;

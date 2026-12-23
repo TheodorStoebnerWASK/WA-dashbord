@@ -2,13 +2,14 @@
 import { DELSTORRELSE, endelse, filadresse, FILTYPER, ID, MAKS_FIL } from '@/lib/intern/fil';
 import { lesInfo, skrivDel } from '@/lib/intern/fillager';
 import { kunderAktivert } from '@/lib/kundeLager';
-import { tilgangsprofil } from '@/lib/tilgangServer';
+import { sperr, tilgangsprofil } from '@/lib/tilgangServer';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 const svar = (d: unknown, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'private, no-store' } });
 
 export async function POST(req: Request) {
+  const nei = await sperr('intern'); if (nei) return nei;
   if (!kunderAktivert()) return svar({ feil: 'Lagring er ikke aktivert' }, 503);
   const q = new URL(req.url).searchParams, id = q.get('id') || '', navn = (q.get('navn') || '').slice(0, 200), del = Number(q.get('del')), str = Number(q.get('str'));
   const deler = Math.ceil(str / DELSTORRELSE);

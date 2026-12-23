@@ -1,5 +1,6 @@
 // Forhåndsvisning av et søk før det lagres, og treffene for et nøkkelord. Leser bare det felles datagrunnlaget,
 // ingen brukerdata. Beskyttet av middleware.
+import { sperr } from '@/lib/tilgangServer';
 import type { NextRequest } from 'next/server';
 import { treff } from '@/lib/overvaking/motor';
 import { ordUttrykk } from '@/lib/overvaking/sok';
@@ -18,6 +19,7 @@ function svar(uttrykk: string, filter: Filter, navn: string, maks: number) {
 }
 
 export async function POST(req: NextRequest) {
+  const nei = await sperr('pa'); if (nei) return nei;
   let b: { uttrykk?: string; filter?: Filter };
   try { b = await req.json(); } catch { return Response.json({ feil: 'Ugyldig forespørsel' }, { status: 400 }); }
   const f = b.filter || {};
@@ -27,6 +29,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
+  const nei = await sperr('pa'); if (nei) return nei;
   const ord = (req.nextUrl.searchParams.get('ord') || '').trim().slice(0, 80);
   if (ord.length < 2) return Response.json({ feil: 'Skriv inn et nøkkelord.' }, { status: 400 });
   const kilder = (req.nextUrl.searchParams.get('kilder') || '').split(',').filter((k): k is Kilde => KILDER.includes(k as Kilde));
