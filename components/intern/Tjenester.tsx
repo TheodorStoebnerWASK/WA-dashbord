@@ -1,6 +1,7 @@
 'use client';
 // Tjenestekatalogen: hva WA tilbyr, med referansekunder, casebeskrivelser, salgsmateriell og hvem som har kompetansen.
 import { useState } from 'react';
+import { Dokumentvalg } from './Dokumentvalg';
 import { Seksjon } from '../felles';
 import { VLogo } from './Kunder';
 import { IkonFlis } from '../Ikon';
@@ -69,9 +70,9 @@ export function LenkeRader({ lenker, sett, typer, tittel = 'Lenker til dokumente
     <fieldset className="wi-rader lenker"><legend>{tittel}</legend>
       {lenker.map((x, i) => { const s = (y: Partial<Lenke>) => sett(lenker.map((z, j) => (j === i ? { ...z, ...y } : z))); return <div key={x.id}>
         {typer && <select aria-label="Type" value={x.type || typer[0].id} onChange={(e) => s({ type: e.target.value })}>{typer.map((t) => <option key={t.id} value={t.id}>{t.navn}</option>)}</select>}
-        <input aria-label="Tittel" placeholder="Tittel" required value={x.tittel} onChange={(e) => s({ tittel: e.target.value })} /><input aria-label="Adresse" type="url" placeholder="https://" required value={x.url} onChange={(e) => s({ url: e.target.value })} />
+        <input aria-label="Tittel" placeholder="Tittel" required value={x.tittel} onChange={(e) => s({ tittel: e.target.value })} /><Dokumentvalg krav verdi={x.url} sett={(url, t) => s({ url, tittel: x.tittel || t || '' })} />
         <button type="button" className="lenkeknapp" onClick={() => sett(lenker.filter((_, j) => j !== i))}>Fjern</button></div>; })}
-      <button type="button" className="lenkeknapp" onClick={() => sett([...lenker, { id: Math.random().toString(36).slice(2, 10), tittel: '', url: '', type: typer?.[0].id }])}>Legg til lenke</button>
+      <button type="button" className="lenkeknapp" onClick={() => sett([...lenker, { id: Math.random().toString(36).slice(2, 10), tittel: '', url: '', type: typer?.[0].id }])}>Legg til dokument</button>
     </fieldset>
   );
 }
@@ -100,7 +101,7 @@ function TjenestePanel({ t, lukk }: { t?: Tjeneste; lukk: () => void }) {
             <input aria-label="Tittel på caset" placeholder="Tittel" required value={x.tittel} onChange={(e) => settCase(i, { tittel: e.target.value })} />
             <select aria-label="Kunde i caset" value={x.kunde || ''} onChange={(e) => settCase(i, { kunde: e.target.value })}><option value="">Uten kunde</option>{d.virksomheter.filter((v) => v.status === 'kunde' || v.status === 'tidligere' || v.id === x.kunde).map((v) => <option key={v.id} value={v.id}>{v.navn}</option>)}</select>
             <textarea aria-label="Beskrivelse av caset" placeholder="Utfordring, hva WA gjorde og resultat" rows={4} required={!x.url} value={x.tekst || ''} onChange={(e) => settCase(i, { tekst: e.target.value })} />
-            <input aria-label="Adresse til dokumentet" type="url" placeholder="https:// (valgfritt)" value={x.url} onChange={(e) => settCase(i, { url: e.target.value })} />
+            <Dokumentvalg navn="Adresse til dokumentet" plassholder="https:// (valgfritt)" verdi={x.url} sett={(url, t) => settCase(i, { url, tittel: x.tittel || t || '' })} />
             <button type="button" className="lenkeknapp" onClick={() => setCaser(caser.filter((_, j) => j !== i))}>Fjern</button></div>)}
           <button type="button" className="lenkeknapp" onClick={() => setCaser([...caser, { id: Math.random().toString(36).slice(2, 10), tittel: '', url: '', type: 'case' }])}>Legg til casebeskrivelse</button>
         </fieldset>

@@ -4,6 +4,7 @@ import { Fragment, useRef, useState } from 'react';
 import { Seksjon } from '../felles';
 import { Metode } from '../Metode';
 import { MineOppgaver } from './Oppgaver';
+import { Dokumentvalg } from './Dokumentvalg';
 import { lesCvbank, type CvPerson } from '@/lib/intern/cvbank';
 import { helSetning } from '@/lib/tekst';
 import { NIVA_NAVN, plussDager, samlet, STANDARD_TIMER, ukenr } from '@/lib/intern/kapasitet';
@@ -195,7 +196,7 @@ function RadgiverPanel({ r, lukk }: { r?: Radgiver; lukk: () => void }) {
           {(!r || r.egen) && <Felt etikett="Navn" bred><input required value={f.navn} onChange={(e) => setF({ ...f, navn: e.target.value })} /></Felt>}
           <Felt etikett="Stillingstittel"><input value={f.tittel} onChange={(e) => setF({ ...f, tittel: e.target.value })} /></Felt>
           <Felt etikett="Arbeidstid, timer per uke"><input inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" placeholder={STANDARD_TIMER.toLocaleString('nb-NO')} value={f.timerUke} onChange={(e) => setF({ ...f, timerUke: e.target.value })} /></Felt>
-          <Felt etikett="Lenke til CV" bred><input type="url" placeholder="https://" value={f.cv} onChange={(e) => setF({ ...f, cv: e.target.value })} /></Felt>
+          <Dokumentvalg etikett="CV som lenke eller fil" navn="Lenke til CV" verdi={f.cv} sett={(cv) => setF((x) => ({ ...x, cv }))} />
         </div>
         {!!r?.bekreft?.length && <label className="bryter"><input type="checkbox" checked={f.bekreftet} onChange={(e) => setF({ ...f, bekreftet: e.target.checked })} /> <span>Bekreftet. {r.bekreft.join(' ')}</span></label>}
         <Felt etikett="Kort omtale" bred><textarea rows={3} value={f.omtale} onChange={(e) => setF({ ...f, omtale: e.target.value })} /></Felt>

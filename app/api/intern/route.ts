@@ -20,6 +20,7 @@ import { avvisteForslag, forslagFra, politiskeSaker } from '@/lib/intern/politik
 import { kanSeOmrade, kanSeProsjekt, type Tilgangsprofil } from '@/lib/tilgang/modell';
 import { endretAv, tilgangsprofil } from '@/lib/tilgangServer';
 import { beholdKoblinger, erSolgt, LISTER, vaskDreiebok, vaskRad, type AMulighet, type DListe, type Dreiebok, type Tid } from '@/lib/intern/arendalsuka';
+import { erFil } from '@/lib/intern/fil';
 import { INTERN_SEKTORER, hoererTil, MULIGHET_STATUS, PROSJEKT_STATUS, RESSURS_KATEGORIER, sektorInfo, type Salgsmulighet, type InternLager, type InternSektor, type InternSvar, type Lenke, type Prosjekt, type Radgiver, type Tjeneste, type RadgiverInfo } from '@/lib/intern/typer';
 import { utenKontakt } from '@/lib/intern/cvbank';
 
@@ -143,6 +144,7 @@ const nyId = (p = '') => p + crypto.randomUUID().slice(0, 8);
 function lenke(v: unknown): string | undefined {
   const t = tekst(v, 2000);
   if (!t) return undefined;
+  if (erFil(t)) return t;
   try { const u = new URL(t); if (u.protocol === 'https:' || u.protocol === 'http:') return u.href; } catch { /* ugyldig */ }
   throw new Feil('Lenken må være en full adresse som starter med https://');
 }
@@ -395,10 +397,10 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
     case 'ressurs': return endreIntern((d) => {
       const r = b.ressurs || {};
       const url = lenke(r.url), tittel = tekst(r.tittel);
-      if (!url || !tittel) throw new Feil('Fyll ut tittel og lenke');
+      if (!url || !tittel) throw new Feil('Fyll ut tittel, og legg inn en lenke eller fil');
       if (!RESSURS_KATEGORIER.some((k) => k.id === r.kategori)) throw new Feil('Velg kategori');
       const gammel = d.ressurser.find((x) => x.id === r.id);
-      const ny = { id: gammel?.id || nyId('d-'), kategori: r.kategori, tittel, url, mappe: r.mappe ? true : undefined, sektor: har.includes(r.sektor) ? r.sektor : undefined, type: ['presentasjon', 'plan'].includes(r.type) ? r.type : undefined, av, dato: stempel.endret };
+      const ny = { id: gammel?.id || nyId('d-'), kategori: r.kategori, tittel, url, mappe: r.mappe && !erFil(url) ? true : undefined, sektor: har.includes(r.sektor) ? r.sektor : undefined, type: ['presentasjon', 'plan'].includes(r.type) ? r.type : undefined, av, dato: stempel.endret };
       d.ressurser = gammel ? d.ressurser.map((x) => (x.id === ny.id ? ny : x)) : [...d.ressurser, ny].slice(-2000);
       return { id: ny.id };
     });

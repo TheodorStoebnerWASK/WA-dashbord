@@ -1,12 +1,13 @@
 // Dreieboken for Arendalsuka: typer, innlesing fra Excel, kontroll av det som lagres, og summene. Innholdet ligger bare i det private lageret.
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { erFil } from './fil';
 export const PAKKER = ['Pakke 1 – Lokale og konsept', 'Pakke 2 – Konsept og publikum', 'Pakke 3 – Komplett arrangement'];
 export const TID_STATUS = ['Ledig', 'Tilbud sendt', 'Bekreftet', 'Kontrakt signert', 'Ikke til salgs'];
 /** Statusene slik de vises i dagsplanen. Verdiene som lagres, er de samme som i Excel-filen. */
 export const TID_VALG: [string, string][] = [['Ledig', 'Til salgs'], ['Tilbud sendt', 'Reservert'], ['Bekreftet', 'Booket'], ['Kontrakt signert', 'Booket, kontrakt signert'], ['Ikke til salgs', 'Ikke til salgs']];
 export const MULIGHET_STATUSER = ['Ikke kontaktet', 'Kontaktet', 'Tilbud sendt', 'Bekreftet', 'Nei'];
 export const UTGIFT_STATUS = ['Bekreftet', 'Venter bekreftelse', 'Tidligfase'];
-export const NETTER = ['Mandag', 'Tirsdag', 'Onsdag', 'Torsdag'];
+export const NETTER = ['Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag'];
 export const DAGER = ['Mandag 16.', 'Tirsdag 17.', 'Onsdag 18.', 'Torsdag 19.', 'Fredag 20.'];
 export const START = '2027-08-16', SLUTT = '2027-08-20';
 /** Arrangementstidene ligger på dagtid. Fra dette klokkeslettet leies lokalet ut for kvelden. */
@@ -32,7 +33,7 @@ const tekst = (v: unknown, maks = 200) => (typeof v === 'string' || typeof v ===
 const tall = (v: unknown) => { const n = typeof v === 'string' ? Number(v.replace(/[\s\u00a0]/g, '').replace(',', '.')) : Number(v); return v === '' || v == null || !Number.isFinite(n) || n < 0 ? undefined : Math.min(n, 1e9); };
 const klokke = (v: unknown) => (typeof v === 'string' && /^([01]\d|2[0-4]):[0-5]\d$/.test(v) ? v : undefined);
 const dato = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
-const lenke = (v: unknown) => { const t = tekst(v, 2000); if (!t) return undefined; try { const u = new URL(t); return /^https?:$/.test(u.protocol) ? u.href : undefined; } catch { return undefined; } };
+const lenke = (v: unknown) => { const t = tekst(v, 2000); if (!t) return undefined; if (erFil(t)) return t; try { const u = new URL(t); return /^https?:$/.test(u.protocol) ? u.href : undefined; } catch { return undefined; } };
 const post = (r: any, id: string): Post | null => { const hva = tekst(r.hva); return hva ? { id, hva, type: tekst(r.type, 80), beskrivelse: tekst(r.beskrivelse, 500), hvem: tekst(r.hvem), ansvarlig: tekst(r.ansvarlig, 60), status: tekst(r.status, 60), dato: dato(r.dato), belop: tall(r.belop) } : null; };
 /** Én rad slik den skal lagres, eller null når det viktigste mangler. */
 export function vaskRad(liste: DListe, r: any, id: string): unknown {

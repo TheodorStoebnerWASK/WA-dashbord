@@ -7,6 +7,8 @@ import { DAGER, KVELD, lesDreiebok, MULIGHET_STATUSER, NETTER, PAKKER, riggSum, 
 import { FASE_FARGE, FASE_NAVN } from '@/lib/salgsfaser';
 import { hoererTil, MULIGHET_STATUS, sektorInfo, type Ressurs, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';
 import { Ikon } from '../Ikon';
+import { erFil } from '@/lib/intern/fil';
+import { Dokumentvalg } from './Dokumentvalg';
 import { VLogo, type Treff } from './Kunder';
 import { RessursPanel } from './Ressurser';
 import { MulighetPanel, STATUSFARGE } from './Salg';
@@ -20,7 +22,7 @@ const kortNavn = (n: string) => n.toLowerCase().replace(/\b(as|asa|norge|norway)
 
 type Skjemafelt = { n: string; navn: string; type?: 'tall' | 'person' | 'dato' | 'url' | 'lang'; valg?: string[]; navnPa?: Record<string, string>; krav?: boolean; bred?: boolean };
 const FELT: Record<Exclude<DListe, 'overnatting' | 'huset'>, Skjemafelt[]> = {
-  tider: [{ n: 'hvem', navn: 'Hvem', bred: true }, { n: 'status', navn: 'Status', valg: TID_VALG.map(([v]) => v), navnPa: Object.fromEntries(TID_VALG), krav: true }, { n: 'pakke', navn: 'Pakke', valg: PAKKER }, { n: 'ansvarlig', navn: 'Ansvarlig', type: 'person' }, { n: 'pris', navn: 'Pris i kroner', type: 'tall' }, { n: 'lenke', navn: 'Lenke', type: 'url', bred: true }, { n: 'notat', navn: 'Notat', type: 'lang', bred: true }],
+  tider: [{ n: 'hvem', navn: 'Hvem', bred: true }, { n: 'status', navn: 'Status', valg: TID_VALG.map(([v]) => v), navnPa: Object.fromEntries(TID_VALG), krav: true }, { n: 'pakke', navn: 'Pakke', valg: PAKKER }, { n: 'ansvarlig', navn: 'Ansvarlig', type: 'person' }, { n: 'pris', navn: 'Pris i kroner', type: 'tall' }, { n: 'lenke', navn: 'Lenke eller fil', type: 'url', bred: true }, { n: 'notat', navn: 'Notat', type: 'lang', bred: true }],
   muligheter: [{ n: 'hvem', navn: 'Hvem', krav: true, bred: true }, { n: 'tema', navn: 'Forslag til tema', bred: true }, { n: 'status', navn: 'Status', valg: MULIGHET_STATUSER }, { n: 'ansvarlig', navn: 'Ansvarlig', type: 'person' }, { n: 'pakke', navn: 'Pakke', valg: PAKKER, bred: true }, { n: 'nesteSteg', navn: 'Neste steg', bred: true }],
   utgifter: [{ n: 'hva', navn: 'Hva', krav: true, bred: true }, { n: 'type', navn: 'Type' }, { n: 'belop', navn: 'Beløp i kroner', type: 'tall' }, { n: 'status', navn: 'Status', valg: UTGIFT_STATUS }, { n: 'dato', navn: 'Fakturadato', type: 'dato' }, { n: 'hvem', navn: 'Hvem' }, { n: 'ansvarlig', navn: 'Ansvarlig', type: 'person' }, { n: 'beskrivelse', navn: 'Beskrivelse', type: 'lang', bred: true }],
   inntekter: [{ n: 'hva', navn: 'Hva', krav: true, bred: true }, { n: 'hvem', navn: 'Hvem' }, { n: 'belop', navn: 'Beløp i kroner', type: 'tall' }, { n: 'status', navn: 'Status', valg: ['Tilbud sendt', 'Bekreftet', 'Kontrakt signert'] }, { n: 'dato', navn: 'Fakturadato', type: 'dato' }, { n: 'ansvarlig', navn: 'Ansvarlig', type: 'person' }, { n: 'beskrivelse', navn: 'Beskrivelse', type: 'lang', bred: true }],
@@ -42,13 +44,13 @@ function RadPanel({ r, lukk, koble, salg }: { r: Rediger; lukk: () => void; kobl
       <form className="reg-skjema" onSubmit={send}>
         {koblet && <p className="dempet liten-tekst">{r.rad.annetOmrade ? `Følges opp i ${r.rad.annetOmrade}.` : tid ? 'Status og pris oppdaterer salgsmuligheten.' : 'Ansvarlig, status og neste steg registreres på salgsmuligheten.'}</p>}
         <div className="wi-skjema">{pitch.length > 0 && <Felt etikett="Fra pitchlisten" bred><select value={fraPitch} onChange={(e) => { const x = pitch.find((y) => y.id === e.target.value); setFraPitch(e.target.value); if (x) setF({ ...f, hvem: x.hvem, pakke: f.pakke || x.pakke || '', ansvarlig: f.ansvarlig || x.ansvarlig || '', status: fjernes ? 'Tilbud sendt' : f.status }); }}><option value="">Ikke valgt</option>{pitch.map((x) => <option key={x.id} value={x.id}>{x.hvem}</option>)}</select></Felt>}{felter.map((x) => { const p = { required: x.krav || (tid && x.n === 'pris' && f.status === 'Ledig') || (tid && x.n === 'hvem' && !fjernes), value: f[x.n], onChange: (e: { target: { value: string } }) => { if (x.n === 'hvem') setFraPitch(''); setF({ ...f, [x.n]: e.target.value }); } }; return (
-          <Felt key={x.n} etikett={x.navn} bred={x.bred}>
+          x.type === 'url' ? <Dokumentvalg key={x.n} etikett={x.navn} navn="Lenke" verdi={f[x.n]} sett={(v) => setF((y) => ({ ...y, [x.n]: v }))} /> : <Felt key={x.n} etikett={x.navn} bred={x.bred}>
             {x.type === 'person' ? <PersonValg som="navn" verdi={f[x.n]} sett={(v) => setF({ ...f, [x.n]: v })} />
               : x.valg ? <select {...p}>{!x.krav && <option value="">Ikke satt</option>}{[...x.valg, ...(f[x.n] && !x.valg.includes(f[x.n]) ? [f[x.n]] : [])].map((v) => <option key={v} value={v}>{x.navnPa?.[v] || v}</option>)}</select>
               : x.type === 'lang' ? <textarea rows={3} {...p} />
-              : <input {...p} type={x.type === 'dato' ? 'date' : x.type === 'url' ? 'url' : x.type === 'tall' ? 'number' : 'text'} min={x.type === 'tall' ? 0 : undefined} step={x.type === 'tall' ? 'any' : undefined} />}
+              : <input {...p} type={x.type === 'dato' ? 'date' : x.type === 'tall' ? 'number' : 'text'} min={x.type === 'tall' ? 0 : undefined} step={x.type === 'tall' ? 'any' : undefined} />}
           </Felt>); })}</div>
-        {!!id && !!r.rad.hvem && !r.rad.annetOmrade && (r.liste === 'tider' || r.liste === 'muligheter') && <p className="wi-radlenker">{m && v ? <><button type="button" className="lenkeknapp" onClick={() => { lukk(); salg({ v, m }); }}>Oppdater salget</button><a href={til('kunder', 'profil', v.id)}>Profil</a></> : !fjernes && <button type="button" className="lenkeknapp" onClick={() => { lukk(); koble({ liste: r.liste as 'tider' | 'muligheter', rad: r.rad as unknown as Tid }); }}>Legg i salgsprosessen</button>}{typeof r.rad.lenke === 'string' && <a href={r.rad.lenke} target="_blank" rel="noreferrer">Åpne lenken</a>}</p>}
+        {!!id && !!r.rad.hvem && !r.rad.annetOmrade && (r.liste === 'tider' || r.liste === 'muligheter') && <p className="wi-radlenker">{m && v ? <><button type="button" className="lenkeknapp" onClick={() => { lukk(); salg({ v, m }); }}>Oppdater salget</button><a href={til('kunder', 'profil', v.id)}>Profil</a></> : !fjernes && <button type="button" className="lenkeknapp" onClick={() => { lukk(); koble({ liste: r.liste as 'tider' | 'muligheter', rad: r.rad as unknown as Tid }); }}>Legg i salgsprosessen</button>}{typeof r.rad.lenke === 'string' && <a href={r.rad.lenke} target="_blank" rel="noreferrer">{erFil(r.rad.lenke) ? 'Åpne filen' : 'Åpne lenken'}</a>}</p>}
         <Handling>{!!r.rad.mulighet && <button type="button" className="lenkeknapp" onClick={async () => { if (confirm('Fjerne koblingen til salgsprosessen? Kunden og salgsmuligheten blir liggende i Kunder og salg.') && (await lagre({ type: 'arendalKobling', liste: r.liste, id, fjern: true })).ok) lukk(); }}>Fjern koblingen</button>}{id && r.liste !== 'tider' && <button type="button" className="lenkeknapp" onClick={async () => { if (confirm(`Slette «${r.rad.hvem && r.liste === 'muligheter' ? r.rad.hvem : r.rad.hva}»?`) && (await lagre({ type: 'dreiebokRad', liste: r.liste, id, slett: true })).ok) lukk(); }}>Slett</button>}</Handling>
       </form>
     </Panel>
@@ -205,8 +207,8 @@ function Dokumenter() {
   const l = d.ressurser.filter((x) => x.kategori === 'arendalsuka'), andre = l.filter((x) => !x.type);
   return (
     <nav className="wi-dokumenter" aria-label="Dokumenter">
-      {DOKUMENT.map((x) => { const treff = l.filter((y) => y.type === x.type); return treff.length ? treff.map((y) => <span key={y.id}><a href={y.url} target="_blank" rel="noreferrer"><Ikon navn="dokument" str={16} /> {y.tittel}</a><button className="lenkeknapp" aria-label={`Rediger lenken til ${y.tittel}`} onClick={() => setR(y)}>Rediger</button></span>)
-        : <span key={x.type} className="tom"><Ikon navn="dokument" str={16} /> {x.navn}<button className="lenkeknapp" aria-label={`Legg til lenke til ${x.navn.toLowerCase()}`} onClick={() => setR({ kategori: 'arendalsuka', type: x.type, tittel: x.navn })}>Legg til lenke</button></span>; })}
+      {DOKUMENT.map((x) => { const treff = l.filter((y) => y.type === x.type); return treff.length ? treff.map((y) => <span key={y.id}><a href={y.url} target="_blank" rel="noreferrer"><Ikon navn="dokument" str={16} /> {y.tittel}</a><button className="lenkeknapp" aria-label={`Rediger ${y.tittel}`} onClick={() => setR(y)}>Rediger</button></span>)
+        : <span key={x.type} className="tom"><Ikon navn="dokument" str={16} /> {x.navn}<button className="lenkeknapp" aria-label={`Legg til ${x.navn.toLowerCase()}`} onClick={() => setR({ kategori: 'arendalsuka', type: x.type, tittel: x.navn })}>Legg til</button></span>; })}
       {andre.map((y) => <span key={y.id}><a href={y.url} target="_blank" rel="noreferrer"><Ikon navn={y.mappe ? 'koffert' : 'dokument'} str={16} /> {y.tittel}</a></span>)}
       <a href={til('ressurser', 'arendalsuka')}>Alle dokumenter</a>
       {r && <RessursPanel r={r} lukk={() => setR(null)} />}
@@ -219,7 +221,7 @@ function Huset({ a }: { a: Dreiebok }) {
   const [r, setR] = useState<{ id: string; hva: string; dager: string[] } | null>(null);
   return (
     <>
-      <Seksjon tittel="Overnatting" hoyre={a.avreise && <span className="dempet">Avreise kl. {klokke(a.avreise)}</span>}>
+      <Seksjon tittel="Deltakelse og overnatting" hoyre={a.avreise && <span className="dempet">Avreise kl. {klokke(a.avreise)}</span>}>
         <div className="tabell-rull"><table className="pa-tabell wi-tabell wi-netter"><thead><tr><th>Hvem</th>{NETTER.map((n) => <th key={n}>{n}</th>)}</tr></thead>
           <tbody>{a.overnatting.map((o) => <tr key={o.id}><td><Person t={o.hvem} /></td>{NETTER.map((n) => <td key={n}><input type="checkbox" disabled={lagrer} aria-label={`${o.hvem}, ${n.toLowerCase()}`} checked={o.netter.includes(n)} onChange={(e) => lagre({ type: 'dreiebokRad', liste: 'overnatting', id: o.id, rad: { netter: e.target.checked ? [...o.netter, n] : o.netter.filter((x) => x !== n) } })} /></td>)}</tr>)}
             <tr><td><b>Antall</b></td>{NETTER.map((n) => <td key={n}><b>{a.overnatting.filter((o) => o.netter.includes(n)).length}</b></td>)}</tr></tbody></table></div>

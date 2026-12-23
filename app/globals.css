@@ -3364,10 +3364,10 @@ main.hoved.wi { padding-top: var(--space-5); }
 
 /* Arendalsuka: onsdagen, salgsstatus, dagsprogram og pitchliste */
 .wi-arendal > .wi-hode { margin-bottom: var(--space-4); }
-.wi-onsdag { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3) var(--space-6); flex-wrap: wrap; padding: 16px 20px; background: #0A0A0A; color: #fff; }
-.wi-onsdag h2 { font: var(--type-display-3); font-size: clamp(22px, 2vw, 30px); font-weight: 400; line-height: 1.15; margin: 0 0 4px; color: #fff; } .wi-onsdag p { margin: 0; font-size: 16px; color: #E4E1DA; max-width: none; }
-.wi-onsdag .wi-dokumenter { margin: 0; gap: 8px; } .wi-onsdag .wi-dokumenter > span { gap: 0; border: 1px solid #6B6860; } .wi-onsdag .wi-dokumenter a { color: #fff; border: 0; text-decoration: none; padding: 9px 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 7px; } .wi-onsdag .wi-dokumenter a:hover { text-decoration: underline; }
-.wi-onsdag .wi-dokumenter .tom { color: #E4E1DA; padding-left: 12px; } .wi-onsdag .wi-dokumenter .pol-ikon { color: #fff; opacity: 1; } .wi-onsdag .wi-dokumenter .lenkeknapp { color: #fff; padding: 9px 12px; }
+.wi-onsdag { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3) var(--space-6); flex-wrap: wrap; padding: 16px 20px; background: var(--wa-blue-wash); border: 1px solid var(--wa-blue-pale); border-left: 5px solid #2F6F99; color: var(--text-primary); }
+.wi-onsdag h2 { font: var(--type-display-3); font-size: clamp(22px, 2vw, 30px); font-weight: 400; line-height: 1.15; margin: 0 0 4px; } .wi-onsdag p { margin: 0; font-size: 16px; max-width: none; }
+.wi-onsdag .wi-dokumenter { margin: 0; gap: 8px; } .wi-onsdag .wi-dokumenter > span { gap: 0; background: var(--surface-card); border: 1px solid var(--wa-blue-pale); } .wi-onsdag .wi-dokumenter a { color: var(--text-primary); border: 0; text-decoration: none; padding: 9px 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 7px; } .wi-onsdag .wi-dokumenter a:hover { text-decoration: underline; }
+.wi-onsdag .wi-dokumenter .tom { color: var(--text-primary); padding-left: 12px; } .wi-onsdag .wi-dokumenter .pol-ikon { color: #2F6F99; opacity: 1; } .wi-onsdag .wi-dokumenter .lenkeknapp { padding: 9px 12px; }
 .wi-salgsstatus { display: flex; align-items: center; gap: var(--space-3) var(--space-6); flex-wrap: wrap; padding: 14px 20px; background: var(--surface-card); border: 1px solid var(--border-hairline); border-top: 0; }
 .wi-salgsstatus .maal { flex: 1 1 300px; } .wi-salgsstatus .maal p { margin: 0 0 8px; font-size: 16px; } .wi-salgsstatus .maal b { font-size: 20px; font-weight: 600; }
 .wi-salgsstatus .bar { display: flex; gap: 3px; } .wi-salgsstatus .bar i { flex: 1; height: 12px; background: #E3EFE8; border: 1px solid #1F7A52; } .wi-salgsstatus .bar i.t-booket { background: #14573A; border-color: #14573A; } .wi-salgsstatus .bar i.t-tilbud { background: #F0C465; border-color: #8A6100; }
@@ -3418,3 +3418,7 @@ main.hoved.wi { padding-top: var(--space-5); }
 @media (max-width: 420px) { .wi-dagsplan .logo { display: none; } .wi-dagsplan .wi-navn b { overflow-wrap: anywhere; } }
 @media (max-width: 380px) { .stats .stat .stat-tall.lang { font-size: 14px; } }
 @media (max-width: 420px) { .wi-salgsdag .wi-dagsplan th { font-size: 12px; } }
+
+/* Lenke eller opplastet fil */
+.wi-dokvalg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .wi-dokvalg > input[type=url] { flex: 1 1 200px; width: auto; min-width: 0; } .wi-lastopp { min-height: 40px; padding: 0 14px; border: 1px solid #2F6F99; background: var(--surface-card); color: #245a7d; font: var(--type-body-sm); font-weight: 500; white-space: nowrap; cursor: pointer; } .wi-lastopp:hover { background: var(--wa-blue-wash); } .wi-lastopp:disabled { cursor: default; opacity: .8; } .wi-dokvalg-alene { min-width: 0; } .wi-rader > div > .wi-dokvalg-alene { flex: 1 1 100%; grid-column: 1 / -1; }
+.wi-fil { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; background: var(--surface-card); border: 1px solid var(--border-hairline); min-width: 0; overflow-wrap: anywhere; }

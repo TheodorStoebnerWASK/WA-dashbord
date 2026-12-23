@@ -136,7 +136,10 @@ Salgsmålet teller tidene på dagtid (før `KVELD`) som er til salgs, reservert 
 
 En tid eller rad i Pitchliste Arendalsuka kan legges i salgsprosessen. Da lagres bare en kobling til virksomheten og salgsmuligheten, og ansvarlig, status
 og neste steg leses derfra. Når en koblet tid får tilbud eller blir booket, oppdateres salget. Den som mangler tilgang til fagområdet, ser ikke oppfølgingen.
-Tider uten pris og booking regnes som «Ikke til salgs». Lenker til salgspresentasjon og intern plan ligger i Ressurser.
+Tider uten pris og booking regnes som «Ikke til salgs». Salgspresentasjon og intern plan ligger i Ressurser.
+
+Dokumenter legges inn som lenke eller fil (`components/intern/Dokumentvalg.tsx`). Filer lastes opp i deler til `intern/filer/` i det private lageret
+(`app/api/intern/fil`) og kan bare åpnes av innloggede med tilgang til stedet dokumentet er lagt inn. Grensen er 100 MB. Filene er ikke med i sikkerhetskopien.
 
 ### Kunder og salg
 
