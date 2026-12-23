@@ -33,9 +33,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ jobb: st
       return NextResponse.json({ ok: true, startet: false, grunn: `${j.fil} kjører allerede` });
     }
   }
-  const start = { method: 'POST', body: JSON.stringify({ ref: 'main', ...('valg' in j && { inputs: j.valg }) }) };
-  let r = await gh('/dispatches', start);
-  if (r.status >= 500) { await new Promise((ok) => setTimeout(ok, 3000)); r = await gh('/dispatches', start); }
+  let r = await gh('/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
+  if (r.status >= 500) { await new Promise((ok) => setTimeout(ok, 3000)); r = await gh('/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main' }) }); }
   if (r.status !== 204) {
     const melding = (await r.text()).slice(0, 300);
     console.error(`cron ${jobb}: GitHub avviste start av ${j.fil} (${r.status}): ${melding}`);

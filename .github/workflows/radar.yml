@@ -5,7 +5,6 @@ name: Politisk radar
 on:
   # Tidene settes av Vercel Cron (vercel.json), som starter jobben med workflow_dispatch.
   # GitHubs egen planlegging startet jobbene timevis for sent, og er derfor tatt ut.
-  # Endringer i koden starter ikke jobben. Kjør den ved behov under Actions.
   workflow_dispatch:
     inputs:
       pa_nytt:
@@ -17,6 +16,9 @@ on:
         type: boolean
         required: false
         default: false
+  push:
+    branches: [main]
+    paths: ['scripts/radar.mjs', 'scripts/ki-agent.ts', 'lib/ki/**', 'scripts/lib/radar/**', 'config/pa/radar.json', 'config/pa/radar-taksonomi.json', '.github/workflows/radar.yml']
 
 permissions:
   contents: write

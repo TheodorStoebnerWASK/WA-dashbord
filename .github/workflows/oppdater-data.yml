@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       sektor:
-        description: 'Dashbord (fag = helse, maritim og kritisk)'
+        description: 'Dashbord'
         type: choice
-        options: [alle, fag, helse, maritim, kritisk, pa]
+        options: [alle, helse, maritim, kritisk, pa]
         default: alle
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
       max-parallel: 1
       fail-fast: false
       matrix:
-        sektor: ${{ fromJSON(inputs.sektor == 'fag' && '["helse","maritim","kritisk"]' || inputs.sektor && inputs.sektor != 'alle' && format('["{0}"]', inputs.sektor) || '["helse","maritim","kritisk","pa"]') }}
+        sektor: ${{ fromJSON(inputs.sektor && inputs.sektor != 'alle' && format('["{0}"]', inputs.sektor) || '["helse","maritim","kritisk","pa"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

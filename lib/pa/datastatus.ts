@@ -6,9 +6,9 @@ import { join } from 'node:path';
 export interface Datakilde { fil: string; navn: string; kilde: string; frekvens: string; maksTimer: number }
 
 export const DATAKILDER: Datakilde[] = [
-  { fil: 'dashboard.json', navn: 'Saker, høringer og regjeringsdokumenter', kilde: 'Stortinget, regjeringen.no', frekvens: 'Daglig', maksTimer: 30 },
-  { fil: 'stortinget.json', navn: 'Stortinget: representanter, komiteer og voteringer', kilde: 'data.stortinget.no', frekvens: 'Daglig', maksTimer: 30 },
-  { fil: 'malinger.json', navn: 'Partibarometre', kilde: 'Poll of polls', frekvens: 'Daglig', maksTimer: 30 },
+  { fil: 'dashboard.json', navn: 'Saker, høringer og regjeringsdokumenter', kilde: 'Stortinget, regjeringen.no', frekvens: 'Flere ganger daglig', maksTimer: 30 },
+  { fil: 'stortinget.json', navn: 'Stortinget: representanter, komiteer og voteringer', kilde: 'data.stortinget.no', frekvens: 'Flere ganger daglig', maksTimer: 30 },
+  { fil: 'malinger.json', navn: 'Partibarometre', kilde: 'Poll of polls', frekvens: 'Flere ganger daglig', maksTimer: 30 },
   { fil: 'lokal.json', navn: 'Lokalpolitikk og lokale målinger', kilde: 'Poll of polls, valgresultat.no, Wikidata', frekvens: 'Daglig', maksTimer: 30 },
   { fil: 'okonomi.json', navn: 'Norsk økonomi', kilde: 'SSB, Norges Bank', frekvens: 'Daglig', maksTimer: 30 },
   { fil: 'nokkeltall.json', navn: 'Nøkkeltall', kilde: 'SSB, Eurostat', frekvens: 'Daglig', maksTimer: 30 },

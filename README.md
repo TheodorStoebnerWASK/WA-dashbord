@@ -35,9 +35,9 @@ Nettleser ──► middleware (innlogging) ──► app/api/* ──► data/ 
 
 | Arbeidsflyt | Når (UTC) | Hva |
 |---|---|---|
-| `oppdater-data.yml` | 05:17 alle dager, 10:30 på hverdager uten WA Public Affairs | Dashbordene etter tur: Stortinget, regjeringen, høringsinnspill, nyheter, marked, tidlige signaler og anbud |
-| `pa-nyheter.yml` | Annenhver time 05–21 | Nyheter for WA Public Affairs |
-| `radar.yml` | 13:07 og 20:07 på hverdager | Politisk radar (signaler, saker, selskapskoblinger) |
+| `oppdater-data.yml` | 05:17 og 10:30 (bare 05:17 i helgene) | Alle fire dashbord etter tur: Stortinget, regjeringen, høringsinnspill, nyheter, marked, tidlige signaler og anbud |
+| `pa-nyheter.yml` | Hver time 05–22 (annenhver time i helgene) | Nyheter for WA Public Affairs |
+| `radar.yml` | 13:07 og 20:07 (bare 13:07 i helgene) | Politisk radar (signaler, saker, selskapskoblinger) |
 | `pa-selskaper.yml` | Mandag 04:23 | Markedsregisteret for WA Public Affairs |
 | `ki-test.yml`, `probe.yml` | Manuelt | KI-test på historiske caser og sjekk av kilder |
 
@@ -45,9 +45,8 @@ Tidene startes av Vercel Cron (`vercel.json`), som kaller `/api/cron/<jobb>/<ttm
 `workflow_dispatch`, med mindre den allerede kjører eller står i kø. GitHubs egen planlegging er tatt ut,
 fordi den startet jobbene timevis for sent. `GITHUB_DISPATCH_TOKEN` utløper 18.12.2027 og må fornyes før det. Tidene står i `lib/utlosere.ts` og må stemme med `vercel.json`.
 
-Endringer i koden starter ingen av jobbene. Kjør dem ved behov under Actions → Run workflow, og velg gjerne bare ett dashbord
-i Oppdater data. Et privat repo på GitHub Free har 2000 kjøreminutter i måneden, og hver jobb rundes opp til hele minutter.
-Kjøreplanen bruker anslagsvis 1700.
+Endringer i `scripts/` og `config/` starter ikke dataoppdateringen. Kjør den under Actions → Oppdater data → Run workflow,
+gjerne for bare ett dashbord. Et privat repo har en månedlig kvote med kjøreminutter hos GitHub, og hver jobb rundes opp til hele minutter.
 
 Hvert dashbord konfigureres i `config/` (`config/maritim/`, `config/kritisk/`, `config/pa/`, og roten for WA Helse).
 
