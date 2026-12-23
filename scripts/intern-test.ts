@@ -84,6 +84,8 @@ const dreiebokTest = async () => {
   const tider = [{ status: 'Ledig', pris: 5 }, { status: 'Ledig' }, { status: 'Tilbud sendt', pris: 7 }, { status: 'Bekreftet' }].map((x, i) => ({ id: String(i), start: '09:00', slutt: '10:00', ...x }));
   lik('dreiebok: ledig, ikke til salgs, tilbud og booket', tider.map(tidstype), ['ledig', 'ikke', 'tilbud', 'booket']);
   const v2 = summer({ ...d, tider, inntekter: [] }); lik('dreiebok: tilbud er ikke ledig tid', [v2.ledigVerdi, v2.tilbudVerdi, v2.utenPris, v2.bekreftet], [5, 7, 1, 0]);
+  const dag = [{ status: 'Ledig', pris: 5 }, { status: 'Ledig' }, { status: 'Tilbud sendt', pris: 5 }, { status: 'Bekreftet', pris: 5 }, { status: 'Ikke til salgs', pris: 5 }, { status: 'Bekreftet', start: '18:00', slutt: '19:00' }].map((x, i) => ({ id: String(i), start: '09:00', slutt: '10:00', ...x }));
+  const v3 = summer({ ...d, tider: dag, inntekter: [] }); lik('dreiebok: salgsmålet gjelder tidene på dagtid', [v3.mal, v3.malSolgt, v3.malReservert, v3.tiderUtenPris, v3.bekreftet, v3.altSolgt], [3, 1, 1, 1, 5, 15]);
   const ny = () => ({ ...d, muligheter: [{ id: 'mu1', hvem: 'Epsilon' }, { id: 'mu2', hvem: 'Delta AS', mulighet: 'fra-fil' }] });
   lik('dreiebok: koblingen følger navnet ved ny innhenting', beholdKoblinger(ny(), { ...d, muligheter: [{ id: 'mu1', hvem: 'Delta', virksomhet: '1', mulighet: 's-1' }] }).muligheter.map((x) => x.mulighet), [undefined, 's-1']);
   lik('dreiebok: rigg uten pris får ingen sum', riggSum({ id: '1', hva: 'x', antall: 2, dager: 1 }) === undefined, true);

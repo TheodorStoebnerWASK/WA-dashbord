@@ -224,7 +224,7 @@ function Profil({ id }: { id: string }) {
   if (!v) return /^\d{9}$/.test(id) ? <MarkedProfil orgnr={id} /> : <Tomt>Fant ikke virksomheten i fagområdene du er logget inn på. <a href={til('kunder')}>Til kundene</a></Tomt>;
   const prosjekter = d.prosjekter.filter((p) => hoererTil(v, p.kunde));
   const o = oppgaveFor(v, d.idag), neste = nesteFor(d, v), muligheter = muligheterFor(d, v);
-  const arendal = (d.arendalsuka?.tider || []).filter((t) => t.status !== 'Ledig' && hoererTil(v, t.virksomhet));
+  const arendal = (d.arendalsuka?.tider || []).filter((t) => !['Ledig', 'Ikke til salgs'].includes(t.status) && hoererTil(v, t.virksomhet));
   const fakta = (navn: string, verdi: ReactNode, tom: string, endre?: () => void, handling = 'Endre') => <div><span className="eyebrow">{navn}</span>{verdi || <span className="dempet">{tom}</span>}{endre && <button className="lenkeknapp" aria-label={`${handling} ${navn.toLowerCase()}`} onClick={endre}>{handling}</button>}</div>;
   const moter = x?.moter || v.moter;
   const kommende = moter.filter((m) => m.dato >= d.idag).reverse(), tidligere = moter.filter((m) => m.dato < d.idag);

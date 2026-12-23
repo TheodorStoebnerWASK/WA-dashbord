@@ -1,15 +1,19 @@
 // Dreieboken for Arendalsuka: typer, innlesing fra Excel, kontroll av det som lagres, og summene. Innholdet ligger bare i det private lageret.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export const PAKKER = ['Pakke 1 – Lokale og konsept', 'Pakke 2 – Konsept og publikum', 'Pakke 3 – Komplett arrangement'];
-export const TID_STATUS = ['Ledig', 'Tilbud sendt', 'Bekreftet', 'Kontrakt signert'];
+export const TID_STATUS = ['Ledig', 'Tilbud sendt', 'Bekreftet', 'Kontrakt signert', 'Ikke til salgs'];
+/** Statusene slik de vises i dagsplanen. Verdiene som lagres, er de samme som i Excel-filen. */
+export const TID_VALG: [string, string][] = [['Ledig', 'Til salgs'], ['Tilbud sendt', 'Reservert'], ['Bekreftet', 'Booket'], ['Kontrakt signert', 'Booket, kontrakt signert'], ['Ikke til salgs', 'Ikke til salgs']];
 export const MULIGHET_STATUSER = ['Ikke kontaktet', 'Kontaktet', 'Tilbud sendt', 'Bekreftet', 'Nei'];
 export const UTGIFT_STATUS = ['Bekreftet', 'Venter bekreftelse', 'Tidligfase'];
 export const NETTER = ['Mandag', 'Tirsdag', 'Onsdag', 'Torsdag'];
 export const DAGER = ['Mandag 16.', 'Tirsdag 17.', 'Onsdag 18.', 'Torsdag 19.', 'Fredag 20.'];
 export const START = '2027-08-16', SLUTT = '2027-08-20';
+/** Arrangementstidene ligger på dagtid. Fra dette klokkeslettet leies lokalet ut for kvelden. */
+export const KVELD = '17:00';
 
 /** Koblingen til kunderegisteret og salgsmuligheten. Status, ansvarlig og neste steg leses fra salgsmuligheten når den finnes. */
-export interface Kobling { virksomhet?: string; mulighet?: string; /** Satt når salgsmuligheten ligger i et fagområde brukeren ikke har tilgang til */ annetOmrade?: string }
+export interface Kobling { virksomhet?: string; mulighet?: string; /** Satt når salgsmuligheten ligger i et fagområde brukeren ikke har tilgang til */ annetOmrade?: string; /** Fra selskapsregistrene ved visning. Lagres ikke. */ logo?: string }
 export interface Tid extends Kobling { id: string; start: string; slutt: string; hvem?: string; ansvarlig?: string; pakke?: string; status: string; pris?: number; lenke?: string; notat?: string }
 export interface AMulighet extends Kobling { id: string; hvem: string; tema?: string; ansvarlig?: string; pakke?: string; status?: string; nesteSteg?: string }
 export interface Post { id: string; type?: string; hva: string; beskrivelse?: string; hvem?: string; ansvarlig?: string; status?: string; dato?: string; belop?: number }
@@ -64,21 +68,25 @@ export function beholdKoblinger(ny: Dreiebok, gammel?: Dreiebok) {
 }
 
 // ---------- Summer ----------
-/** Tider med pris er lagt ut for salg. En tid uten pris og uten booking er ikke til salgs ennå. */
+/** Tider med pris er lagt ut for salg. En tid uten pris og uten booking, eller som er tatt ut av salg, er ikke til salgs. */
 export type Tidstype = 'ledig' | 'ikke' | 'tilbud' | 'booket';
-export const tidstype = (t: Tid): Tidstype => (erSolgt(t.status) ? 'booket' : t.status === 'Tilbud sendt' ? 'tilbud' : t.pris != null ? 'ledig' : 'ikke');
+export const tidstype = (t: Tid): Tidstype => (erSolgt(t.status) ? 'booket' : t.status === 'Tilbud sendt' ? 'tilbud' : t.status !== 'Ikke til salgs' && t.pris != null ? 'ledig' : 'ikke');
 export const erSolgt = (s?: string) => s === 'Bekreftet' || s === 'Kontrakt signert';
 const sum = (l: (number | undefined)[]) => l.reduce<number>((a, x) => a + (x || 0), 0);
 export function summer(d: Dreiebok) {
   const av = (x: Tidstype) => d.tider.filter((t) => tidstype(t) === x);
   const ledige = av('ledig'), tilbud = av('tilbud'), booket = av('booket'), andreBooket = d.inntekter.filter((x) => erSolgt(x.status));
+  const salgbare = d.tider.filter((t) => t.start < KVELD && tidstype(t) !== 'ikke');
   const solgt = sum(booket.map((t) => t.pris)), andre = sum(andreBooket.map((x) => x.belop));
   return {
+    /** Arrangementstidene på dagtid: hvor mange som skal selges, og hvor mange som er solgt */
+    mal: salgbare.length, malSolgt: salgbare.filter((t) => erSolgt(t.status)).length, malReservert: salgbare.filter((t) => tidstype(t) === 'tilbud').length,
+    tiderUtenPris: booket.filter((t) => t.pris == null).length,
     ledige: ledige.length, ledigVerdi: sum(ledige.map((t) => t.pris)), ikkeTilSalgs: av('ikke').length,
     tilbud: tilbud.length, tilbudVerdi: sum(tilbud.map((t) => t.pris)), booket: booket.length, solgt,
     /** Bekreftet omsetning: bookede tider og andre bekreftede oppdrag der prisen er avklart */
     bekreftet: solgt + andre, utenPris: booket.filter((t) => t.pris == null).length + andreBooket.filter((x) => x.belop == null).length,
-    altSolgt: sum(d.tider.map((t) => t.pris)) + sum(d.inntekter.map((x) => x.belop)),
+    altSolgt: sum(d.tider.filter((t) => tidstype(t) !== 'ikke').map((t) => t.pris)) + sum(d.inntekter.map((x) => x.belop)),
     utgifter: sum(d.utgifter.map((x) => x.belop)), utenBelop: d.utgifter.filter((x) => x.belop == null).length,
   };
 }

@@ -43,8 +43,21 @@ function tjenester(l: InternLager, skjult = false): Tjeneste[] {
   return [...grunn, ...egne].filter((t) => !!t.skjult === skjult && t.navn).map((t) => ({ ...t, navn: t.navn!, beskrivelse: t.beskrivelse || '', referanser: t.referanser || [], lenker: t.lenker || [] }));
 }
 
+/** Logoen til en virksomhet i dreieboken, fra selskapsregistrene. Navnet må være likt, eller være første ord i navnet til bare ett selskap. */
+function logoOppslag(register: { navn: string; logo?: string }[]) {
+  const ord = (t: string) => t.toLowerCase().replace(/\b(as|asa|norge|norway)\b/g, '').split(/[^\p{L}\d]+/u).filter(Boolean);
+  const likt = new Map<string, string | undefined>(), forste = new Map<string, { n: number; logo?: string }>();
+  for (const r of register) {
+    const o = ord(r.navn), k = o.join(''); if (!k) continue;
+    likt.set(k, likt.get(k) || r.logo);
+    const f = forste.get(o[0]); forste.set(o[0], { n: (f?.n || 0) + 1, logo: r.logo });
+  }
+  return (navn?: string) => { const o = ord(navn || ''); if (!o.length) return undefined; const f = forste.get(o[0]); return likt.get(o.join('')) || (o.length === 1 && f?.n === 1 ? f.logo : undefined); };
+}
+
 /** Dreieboken slik brukeren skal se den. Ligger salgsmuligheten i et fagområde uten tilgang, vises raden uten oppfølgingen. */
-function dreiebokFor(a: Dreiebok, alle: Salgsmulighet[], synlige: Set<string>): Dreiebok {
+function dreiebokFor(a: Dreiebok, alle: Salgsmulighet[], synlige: Set<string>, register: { navn: string; logo?: string }[]): Dreiebok {
+  const logo = logoOppslag(register);
   const vis = <T extends Tid | AMulighet>(r: T): T => {
     if (!r.mulighet || synlige.has(r.mulighet)) return r;
     const m = alle.find((x) => x.id === r.mulighet), { virksomhet: _v, mulighet: _m, ansvarlig, ...rest } = r;
@@ -53,7 +66,8 @@ function dreiebokFor(a: Dreiebok, alle: Salgsmulighet[], synlige: Set<string>): 
     if (!('start' in rest)) delete (rest as AMulighet).status;
     return { ...rest, annetOmrade: sektorInfo(m.sektor)?.navn } as T;
   };
-  return { ...a, tider: a.tider.map(vis), muligheter: a.muligheter.map(vis) };
+  const medLogo = <T extends Tid | AMulighet>(r: T): T => ({ ...vis(r), logo: logo(r.hvem) });
+  return { ...a, tider: a.tider.map(medLogo), muligheter: a.muligheter.map(medLogo) };
 }
 /** Status og pris på bookede tider følger med til salgsmuligheten, så de registreres ett sted. */
 function tidTilSalg(d: InternLager, id: string, p: Tilgangsprofil, av: string) {
@@ -68,7 +82,7 @@ function tidTilSalg(d: InternLager, id: string, p: Tilgangsprofil, av: string) {
 
 async function hent(p: Tilgangsprofil): Promise<InternSvar> {
   const har = p.omrader, idag = idagNorge(), uker = ukerFra(idag);
-  const { lager: l, virksomheter, mangler, prosjekter, muligheter } = await samletFor(p);
+  const { lager: l, virksomheter, mangler, prosjekter, muligheter, katalog: register } = await samletFor(p);
   const synlige = new Set(virksomheter.map((v) => v.id));
   const rg = radgivere(l, INTERN_SEKTORER.every((s) => kanSeOmrade(p, s.id))), fra = plussDager(idag, -370); // møtestatistikken går tolv måneder tilbake
   return {
@@ -77,7 +91,7 @@ async function hent(p: Tilgangsprofil): Promise<InternSvar> {
     virksomheter: virksomheter.map((v) => ({ ...v, kontakter: [], kontakt: v.kontakter[0] && { navn: v.kontakter[0].navn, rolle: v.kontakter[0].rolle, antall: v.kontakter.length }, moter: v.moter.filter((m) => m.dato >= fra) })),
     tjenester: tjenester(l).map((t) => ({ ...t, referanser: t.referanser.filter((r) => synlige.has(r)), lenker: t.lenker.map((x) => (x.kunde && !synlige.has(x.kunde) ? { ...x, kunde: undefined } : x)) })), tjenesterBekreftet: l.tjenesterBekreftet,
     skjulteTjenester: tjenester(l, true).map(({ id, navn, beskrivelse }) => ({ id, navn, beskrivelse })),
-    ressurser: l.ressurser.filter((r) => !r.sektor || har.includes(r.sektor)), arendalsuka: l.arendalsuka && dreiebokFor(l.arendalsuka, l.muligheter, new Set(muligheter.map((m) => m.id))),
+    ressurser: l.ressurser.filter((r) => !r.sektor || har.includes(r.sektor)), arendalsuka: l.arendalsuka && dreiebokFor(l.arendalsuka, l.muligheter, new Set(muligheter.map((m) => m.id)), register.rader),
     kapasitet: kapasitet(rg, uker, l.prosjekter, (x) => (kanSeProsjekt(p, x) ? x.navn : `Oppdrag i ${sektorInfo(x.sektor)?.navn}`)),
   };
 }
@@ -419,7 +433,7 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
               if (finnes(pitch.mulighet) && !synlige.has(pitch.mulighet!)) throw new Feil('Virksomheten følges opp i et fagområde du ikke er logget inn på.', 403);
               kobling = finnes(pitch.mulighet) ? { virksomhet: pitch.virksomhet, mulighet: pitch.mulighet! } : undefined;
             }
-            if (ny.status === 'Ledig') kobling = undefined; // tiden er frigitt. Salgsmuligheten beholdes i salgsprosessen.
+            if (ny.status === 'Ledig' || ny.status === 'Ikke til salgs') kobling = undefined; // tiden er frigitt. Salgsmuligheten beholdes i salgsprosessen.
           }
           Object.assign(ny, kobling);
           (a[l] as unknown) = gammel ? rader.map((x) => (x.id === ny.id ? ny : x)) : [...rader, ny].slice(0, 300);

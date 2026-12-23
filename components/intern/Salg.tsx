@@ -8,7 +8,8 @@ import type { PitchFase } from '@/lib/types';
 import { MULIGHET_STATUS, sektorInfo, type InternSektor, type MulighetStatus, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';
 import type { Forslag, SakKort, Steg } from '@/lib/intern/politikk';
 import type { Kontroll as KontrollSvar } from '@/lib/intern/kontroll';
-import { datoKort, FlereFiltre, Kontakt, Felt, finnR, ga, Handling, kr, Merke, muligheterFor, Panel, Person, PersonValg, PIPELINE, SektorMerke, StatusMerke, til, Tomt, useIntern, useMeg } from './felles';
+import { mittNavn } from '../plattform/meg';
+import { datoKort, FlereFiltre, Kontakt, Felt, finnR, ga, Handling, kr, Merke, muligheterFor, Panel, Person, PersonValg, PIPELINE, SektorMerke, StatusMerke, til, Tomt, useIntern } from './felles';
 import { useFilter, VLogo } from './Kunder';
 
 // ---------- Politiske saker ----------
@@ -47,7 +48,7 @@ export function MulighetListe({ v }: { v: Virksomhet }) {
 
 export function MulighetPanel({ v, m, lukk }: { v: Virksomhet; m?: Salgsmulighet; lukk: () => void }) {
   const { d, lagre } = useIntern();
-  const meg = finnR(d.radgivere, useMeg());
+  const meg = finnR(d.radgivere, d.bruker?.navn || mittNavn());
   const [f, setF] = useState({ navn: m?.navn || '', sektor: m?.sektor || v.deler[0].sektor, status: m?.status || 'apen' as MulighetStatus, fase: m?.fase || 'aktuell' as PitchFase, ansvarlig: m ? m.ansvarlig || '' : meg?.navn || finnR(d.radgivere, v.ansvarlige[0])?.navn || '', verdi: m?.verdi != null ? String(m.verdi) : '', frist: m?.frist || '', nesteSteg: m?.nesteSteg || '', nesteDato: m?.nesteDato || '', behov: m?.behov || '', prosjekt: m?.prosjekt || '' });
   const [tj, setTj] = useState(m?.tjenester || []);
   const sett = (x: Partial<typeof f>) => setF({ ...f, ...x });

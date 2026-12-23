@@ -131,6 +131,9 @@ rådgiverprofilen. Oppdateringer om kundene ligger under Kunder og hentes med `/
 ligger i `lib/intern/arendalsuka.ts`, og innholdet lagres i `intern/data.json` i det private lageret. Excel-filen skal ikke ligge i repoet.
 Ny innhenting erstatter det som står der, og det tas sikkerhetskopi først. Koblingene til kunderegisteret beholdes.
 
+Dagsprogrammet viser statusene Til salgs, Reservert, Booket og Ikke til salgs. De lagrede verdiene er de samme som i Excel-filen (`TID_VALG`).
+Salgsmålet teller tidene på dagtid (før `KVELD`) som er til salgs, reservert eller booket. Logoer på pitchlisten hentes fra selskapsregistrene ved visning.
+
 En tid eller rad i Pitchliste Arendalsuka kan legges i salgsprosessen. Da lagres bare en kobling til virksomheten og salgsmuligheten, og ansvarlig, status
 og neste steg leses derfra. Når en koblet tid får tilbud eller blir booket, oppdateres salget. Den som mangler tilgang til fagområdet, ser ikke oppfølgingen.
 Tider uten pris og booking regnes som «Ikke til salgs». Lenker til salgspresentasjon og intern plan ligger i Ressurser.
