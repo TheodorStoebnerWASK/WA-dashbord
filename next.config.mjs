@@ -18,6 +18,6 @@ const nextConfig = {
       ],
     }];
   },
-  outputFileTracingIncludes: { '/api/pa/radar': ['./data/pa/radar/**/*', './data/pa/marked.json', './data/ki/**/*'], '/api/maritim/radar': ['./data/pa/radar/**/*', './data/pa/marked.json', './data/ki/**/*'], '/api/pa/marked': ['./data/pa/marked.json', './data/pa/radar/**/*'], '/api/data': ['./data/dashboard.json'], '/api/innspill': ['./data/innspill.json'], '/api/debatter': ['./data/debatter.json'] },
+  outputFileTracingIncludes: { '/api/intern/nyheter': ['./generert/nyheter/*.json'], '/api/sok': ['./generert/nyheter/*.json'], '/api/pa/radar': ['./data/pa/radar/**/*', './data/pa/marked.json', './data/ki/**/*'], '/api/maritim/radar': ['./data/pa/radar/**/*', './data/pa/marked.json', './data/ki/**/*'], '/api/pa/marked': ['./data/pa/marked.json', './data/pa/radar/**/*'], '/api/data': ['./data/dashboard.json'], '/api/innspill': ['./data/innspill.json'], '/api/debatter': ['./data/debatter.json'] },
 };
 export default nextConfig;

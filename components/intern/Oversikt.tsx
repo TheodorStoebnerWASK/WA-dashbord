@@ -2,7 +2,6 @@
 // Forsiden i WA Intern: fagdashbordene øverst, deretter byråets uke, egne oppgaver, salg og kapasitet. Alle sammendrag lenker til visningen de bygger på.
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Seksjon, Segment } from '../felles';
-import { omradeSti } from '../plattform/Topp';
 import { IkonFlis } from '../Ikon';
 import { Metode } from '../Metode';
 import { FASE_FARGE, FASE_NAVN } from '@/lib/salgsfaser';
@@ -28,12 +27,12 @@ export function FristListe({ liste, idag }: { liste: ReturnType<typeof frister>;
   );
 }
 
-/** De viktigste sidene i hvert fagområde, høyst fire. Resten står i innholdslisten på områdets forside. Bildene ligger i public/omrade/<id>.jpg. */
+/** De viktigste sidene i hvert fagområde, høyst fire. Resten står i områdets egen meny. Bildene ligger i public/omrade/<id>.jpg. */
 const DIREKTE: Record<InternSektor, { navn: string; hash: string }[]> = {
   helse: [{ navn: 'Salgsmuligheter', hash: 'kunder/salg' }, { navn: 'EMA', hash: 'marked/kommer' }, { navn: 'Nye metoder', hash: 'marked/beslutning' }, { navn: 'Markedsoversikt', hash: 'marked/markedsoversikt' }],
   maritim: [{ navn: 'Salgsmuligheter', hash: 'kunder/salg' }, { navn: 'Tidlige signaler', hash: 'kunder/signaler' }, { navn: 'Anbud', hash: 'anbud' }, { navn: 'Markedsoversikt', hash: 'marked/selskaper' }],
   kritisk: [{ navn: 'Salgsmuligheter', hash: 'kunder/salg' }, { navn: 'Pitchliste', hash: 'kunder/kontakter' }, { navn: 'Anbud', hash: 'anbud' }, { navn: 'Markedsoversikt', hash: 'marked/selskaper' }],
-  pa: [{ navn: 'Salgsmuligheter', hash: 'kunder/ovmuligheter' }, { navn: 'Politiske signaler', hash: 'kunder/ovsignaler' }, { navn: 'Min overvåking', hash: 'kunder/ovmin' }, { navn: 'Pitchliste', hash: 'kunder/pselskaper' }],
+  pa: [{ navn: 'Salgsmuligheter', hash: 'signaler/ovmuligheter' }, { navn: 'Politiske signaler', hash: 'signaler/ovsignaler' }, { navn: 'Min overvåking', hash: 'signaler/ovmin' }, { navn: 'Marked', hash: 'marked' }],
 };
 
 /** Hele kortet åpner fagdashbordet: lenken på knappen dekker kortet, og snarveiene ligger over den. */
@@ -46,7 +45,7 @@ function Fagdashbord() {
           <img src={`/omrade/${s.id}.jpg`} alt="" width={960} height={600} />
           <div className="wi-fagkort-tekst"><h2>{s.navn}</h2><span>{s.om}</span></div>
           {har && <ul>{DIREKTE[s.id].map((x) => <li key={x.hash}><a href={`${s.sti}#${x.hash}`}>{x.navn}</a></li>)}</ul>}
-          <a className="wi-fagkort-knapp" href={har ? omradeSti(s.id) : `/login?til=${s.id}`} aria-label={har ? `Åpne ${s.navn}` : `Logg inn på ${s.navn}`}>{har ? 'Åpne fagdashbord' : 'Logg inn'}<span aria-hidden="true">→</span></a>
+          <a className="wi-fagkort-knapp" href={har ? s.sti : `/login?til=${s.id}`} aria-label={har ? `Åpne ${s.navn}` : `Logg inn på ${s.navn}`}>{har ? 'Åpne fagdashbord' : 'Logg inn'}<span aria-hidden="true">→</span></a>
         </article>); })}
     </section>
   );
@@ -65,7 +64,7 @@ function Nokkeltall() {
   const registrert = d.kapasitet.filter((k) => k.registrert).length;
   const tall: { navn: string; tall?: string | number; hint?: string; href: string }[] = [
     { navn: 'Aktive kunder', tall: kunder, href: til('kunder', 'register', 'kunde') },
-    { navn: 'Åpne tilbud', tall: tilbud.length, hint: verdi ? `${kr(verdi)}${utenVerdi ? `, ${utenVerdi} uten verdi` : ''}` : undefined, href: til('prosjekter', 'tilbud') },
+    { navn: 'Åpne tilbud', tall: tilbud.length, hint: verdi ? `${kr(verdi)}${utenVerdi ? `, ${utenVerdi} uten verdi` : ''}` : undefined, href: til('kunder', 'salg', '~tilbudsliste') },
     { navn: 'Kundemøter', tall: moter, href: til('kunder', 'moter') },
     { navn: 'Planlagt kapasitet', tall: registrert ? pst(samlet(d.kapasitet, 0)) : undefined, hint: registrert ? `${registrert} av ${d.radgivere.length} rådgivere` : undefined, href: til('kapasitet') },
   ];
@@ -104,7 +103,7 @@ export function Oversikt() {
       </div>
       <Metode tittel="Om tallene">
         <p>Kunder, salg og møter hentes fra kunderegistrene i fagområdene du er logget inn på. En virksomhet telles én gang, også når den står i flere fagområder. I oversikten per fagområde telles den i hvert av dem.</p>
-        <p>Åpne tilbud er salgsmuligheter og virksomheter i fasen «Tilbud sendt» eller med kommende tilbudsfrist. Kapasitet er planlagte timer på oppdragene delt på tilgjengelig arbeidstid, uten helligdager og fravær. Rådgivere uten registrert arbeidstid eller oppdrag er ikke med i prosenten.</p>
+        <p>Åpne tilbud er salgsmuligheter og virksomheter i fasen «Tilbud sendt» eller med kommende tilbudsfrist. Kapasitet er planlagte timer på oppdragene delt på tilgjengelig arbeidstid, uten helligdager og fravær. Rådgivere uten registrerte timer er ikke med i prosenten.</p>
         <p>Frister gjelder de neste tre ukene. Leveranser og oppfølginger som er passert, blir stående i 30 dager.</p>
       </Metode>
     </div>
@@ -124,7 +123,7 @@ function Salgsarbeid() {
     return n ? `${n} ${n === 1 ? 'kunde' : 'kunder'}` : 'Ingen registrerte kunder';
   };
   return (
-    <Seksjon tittel="Salgsarbeid" hoyre={<a href={til('kunder', 'salg', ...(omrade ? [omrade] : []))}>Salgsprosessen</a>}>
+    <Seksjon tittel="Salgsarbeid" hoyre={<a href={til('kunder', 'salg', ...(omrade ? [omrade] : []))}>Salgsoppfølging</a>}>
       {d.sektorer.length > 1 && <Segment etikett="Fagområde" verdi={omrade} sett={setOmrade} valg={[{ id: '', navn: 'Alle' }, ...INTERN_SEKTORER.filter((s) => d.sektorer.includes(s.id)).map((s) => ({ id: s.id as string, navn: s.kort }))]} />}
       {antall.some(Boolean) ? <ul className="wi-trinn">
         {PIPELINE.map((f, i) => <li key={f}><a href={til('kunder', 'salg', `${omrade}~${f}`)}><span>{FASE_NAVN[f]}</span><span className="wi-spor"><span className="wi-fyll" style={{ width: `${(antall[i] / maks) * 100}%`, background: FASE_FARGE[f] }} /></span><b>{antall[i]}</b></a></li>)}
@@ -150,7 +149,7 @@ function Kapasitetsbilde() {
 function MineOppgaver({ r, fr }: { r?: Radgiver; fr: ReturnType<typeof frister> }) {
   const { d } = useIntern();
   const [alle, setAlle] = useState(false);
-  if (!r) return <Seksjon tittel="Mine oppgaver"><Tomt>Velg navnet ditt øverst på siden for å se oppgavene dine.</Tomt></Seksjon>;
+  if (!r) return <Seksjon tittel="Mine oppgaver"><Tomt>Velg navnet ditt i brukermenyen øverst til høyre for å se oppgavene dine.</Tomt></Seksjon>;
   const erMin = (t?: string) => finnR(d.radgivere, t)?.id === r.id;
   const egne = fr.filter((f) => erMin(f.hvem));
   const uten = d.virksomheter.filter((v) => v.ansvarlige.some(erMin) && !egne.some((f) => f.href === til('kunder', 'profil', v.id)))

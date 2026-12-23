@@ -5,13 +5,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import type { Data } from '@/lib/types';
 import { sok, sesjonKort, datoTid, sesjonerI, settMndStart } from '@/lib/analyse';
 import { Ikon, FANE_IKON } from './Ikon';
-import { FANER_FOR, innholdI, PA_POLITIKK, type Fane, type Gruppe, type Hoved, type Visning } from '@/lib/faner';
-import { Innholdsliste } from './Innholdsliste';
+import { FANER_FOR, nyPaAdresse, type Fane, type Gruppe, type Hoved, type Visning } from '@/lib/faner';
 import { sektorInfo } from '@/lib/intern/typer';
 import { DataCtx, Chips, Segment, type Filtre } from './felles';
 import { SamlingProvider, SamlingKnapp } from './Samling';
-import { loggUt, PlattformTopp, visAktiv } from './plattform/Topp';
+import { BrukerMeny, PlattformTopp, visAktiv } from './plattform/Topp';
 import { Bokvilkar } from './Bokvilkar';
+import { useMeg } from './visninger/ks/felles';
 import { PersonPanel } from './PersonPanel';
 import { Oversikt } from './visninger/Oversikt';
 import { Access, type AccessVisning } from './visninger/Access';
@@ -20,7 +20,6 @@ import { Salgsforside } from './visninger/Salgsforside';
 import { GlobalSok, type SokSide } from './GlobalSok';
 import { team } from '@/lib/team';
 import { S, settSektor, type SektorId } from '@/lib/sektor';
-import { INTERN_SEKTORER } from '@/lib/intern/typer';
 import { LokaltFilter } from './visninger/pa/stortinget/felles';
 import { PaSammendrag } from './visninger/pa/oversikt/Sammendrag';
 import { ProfilMeny } from './visninger/pa/overvaking/felles';
@@ -93,7 +92,6 @@ const PaStatistikk = dynamic(() => import('./visninger/pa/Statistikk').then((m) 
 const Saksmalinger = dynamic(() => import('./visninger/pa/velgere/Saksmalinger').then((m) => m.Saksmalinger), { loading: Laster });
 const Velgerne = dynamic(() => import('./visninger/pa/velgere/Seksjoner').then((m) => m.Velgerne), { loading: Laster });
 const Departementer = dynamic(() => import('./visninger/pa/Departementer').then((m) => m.Departementer), { loading: Laster });
-const KsSammendrag = dynamic(() => import('./visninger/pa/kunder/KunderSalg').then((m) => m.KsSammendrag), { loading: Laster });
 const KsSignaler = dynamic(() => import('./visninger/pa/kunder/KunderSalg').then((m) => m.KsSignaler), { loading: Laster });
 const KsSalgsmuligheter = dynamic(() => import('./visninger/pa/kunder/KunderSalg').then((m) => m.KsSalgsmuligheter), { loading: Laster });
 const KsKundeoppfolging = dynamic(() => import('./visninger/pa/kunder/KunderSalg').then((m) => m.KsKundeoppfolging), { loading: Laster });
@@ -103,7 +101,6 @@ const LagredeSok = dynamic(() => import('./visninger/pa/overvaking/LagredeSok').
 const FellesOvervaking = dynamic(() => import('./visninger/pa/overvaking/FellesOvervaking').then((m) => m.FellesOvervaking), { loading: Laster });
 const PaMarkedsoversikt = dynamic(() => import('./visninger/pa/marked/Marked').then((m) => m.PaMarkedsoversikt), { loading: Laster });
 const PaSelskaper = dynamic(() => import('./visninger/pa/marked/Marked').then((m) => m.PaSelskaper), { loading: Laster });
-const PaSammenlign = dynamic(() => import('./visninger/pa/marked/Marked').then((m) => m.PaSammenlign), { loading: Laster });
 const PaSelskapsprofil = dynamic(() => import('./visninger/pa/marked/Marked').then((m) => m.PaSelskapsprofil), { loading: Laster });
 const PaTeamOversikt = dynamic(() => import('./visninger/pa/marked/Marked').then((m) => m.PaTeamOversikt), { loading: Laster });
 const Selskapsprofiler = dynamic(() => import('./visninger/pa/overvaking/radar/Muligheter').then((m) => m.Selskapsprofiler), { loading: Laster });
@@ -214,6 +211,19 @@ async function hentGrunnlag(url: string): Promise<Data | null> {
   }
 }
 
+/** Siden hver hovedfane åpner på. */
+const FELLES_START = { oversikt: 'sammendrag', politikk: 'polsammendrag', kunder: 'salg' };
+const START: Record<'helse' | 'pa' | 'sektor', Record<string, string>> = {
+  helse: { ...FELLES_START, marked: 'markedsoversikt' },
+  sektor: { ...FELLES_START, marked: 'selskaper' },
+  pa: { oversikt: 'sammendrag', marked: 'pmarked', signaler: 'ovsignaler', stortinget: 'ssammendrag', regjering: 'rsammendrag', okonomi: 'osammendrag', opinion: 'msammendrag', lokal: 'kommuner' },
+};
+
+function MinOversiktLenke({ lukk }: { lukk: () => void }) {
+  const [meg] = useMeg();
+  return <a href={meg ? `#kunder/mitt/${meg.id}` : '#kunder/mitt'} onClick={lukk}>Min oversikt</a>;
+}
+
 export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
   settSektor(sektor);
   const { faner: FANER_AKTIV, FORELDER, GRUPPE, SIDER } = KART[sektor];
@@ -221,7 +231,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
   const [data, setData] = useState<Data | null>(null);
   const [feil, setFeil] = useState('');
   const [hoved, setHoved] = useState<Hoved>('oversikt');
-  const [under, setUnder] = useState<Record<string, string>>({ oversikt: 'sammendrag', politikk: sektor !== 'pa' ? 'polsammendrag' : 'sporsmal', marked: sektor === 'helse' ? 'markedsoversikt' : 'selskaper', kunder: 'salg', stortinget: sektor === 'pa' ? 'ssammendrag' : 'komiteer', regjering: sektor === 'pa' ? 'rsammendrag' : 'regjeringen', lokal: 'kommuner', ...(sektor === 'pa' ? { kunder: 'ovsammendrag' } : {}) });
+  const [under, setUnder] = useState<Record<string, string>>(START[sektor === 'pa' ? 'pa' : sektor === 'helse' ? 'helse' : 'sektor']);
   const [filtre, setF] = useState<Filtre>(FILTRE_START);
   const [person, setPerson] = useState<string | null>(null);
   const [visFiltre, setVisFiltre] = useState(false);
@@ -256,9 +266,10 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
       // Gamle adresser til Statistikk i Public Affairs peker til Politisk analyse
       const GAMMEL: Record<string, string> = { vsammendrag: 'msammendrag', velg25: 'msammendrag', velg23: 'vvandring', velgtid: 'vvandring', pastat: 'adagsorden', spstat: 'adagsorden', sakstat: 'aaktivitet', voteringer: 'avoteringer', regjeringen: 'rpubliseringer', kundeoversikt: 'pitch', kundekort: 'kontakter', radar: 'kontakter', pitch: 'pitch', lopet: 'beslutning' };
       const [a0, b0] = location.hash.slice(1).split('/');
-      // Målinger og Velgerne er slått sammen til Opinion; gamle lenker (#malinger/…, #velgere/…) virker fortsatt
-      // Marked og Overvåking er slått sammen til Kunder og salg; gamle lenker (#kunder/…, #kunder/…) virker fortsatt
-      const a = sektor === 'pa' && (a0 === 'malinger' || a0 === 'velgere') ? 'opinion' : sektor === 'pa' && (a0 === 'pamarked' || a0 === 'overvak') ? 'kunder' : a0;
+      // WA Public Affairs: gamle adresser (#kunder/…, #malinger/…) får den nye hovedfanen, med saken eller profilen i behold
+      const ny = sektor === 'pa' ? nyPaAdresse(a0, b0 && !FORELDER[b0] && GAMMEL[b0] ? GAMMEL[b0] : b0, location.hash.split('/').slice(2).join('/')) : undefined;
+      if (ny) { history.replaceState(null, '', `#${ny}`); lesHash(); return; }
+      const a = a0;
       // WA Helse › Politikk: de gamle undervisningene ligger nå inne i de fem fanene
       const gh = sektor !== 'pa' && b0 && !FORELDER[b0] ? GAMMEL_HELSE[b0] : undefined;
       if (gh) { history.replaceState(null, '', `#politikk/${gh[0]}${gh[1] ? '/' + gh[1] : ''}`); setHoved('politikk'); setUnder((x) => ({ ...x, politikk: gh[0] })); return; }
@@ -300,6 +311,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
   }, [hoved, under]);
 
   const aktivFane = FANER_AKTIV.find((f) => f.id === hoved) || FANER_AKTIV[0];
+  const synligeUnder = aktivFane.under.filter((u) => !u.skjult);
   const aktivUnder: string = aktivFane.under.length ? under[hoved] || aktivFane.under[0].id : '';
   // Filterlinjen øverst vises bare på noen faner. Der den er skjult, gjelder standardfiltrene, slik at et filter
   // valgt på én fane aldri skjuler innhold på en annen fane der du ikke ser eller kan endre det.
@@ -354,58 +366,36 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
   }, [hoved, aktivUnder, data === null]); // eslint-disable-line react-hooks/exhaustive-deps
   if (feil) return <div className="laster lastefeil">{feil}<button className="knapp knapp-lys" onClick={() => location.reload()}>Prøv igjen</button></div>;
   const info = sektorInfo(sektor)!;
-  const iPolitikk = sektor === 'pa' && PA_POLITIKK.has(hoved);
-  const synligeFaner = sektor === 'pa' ? FANER_AKTIV.filter((f) => PA_POLITIKK.has(f.id) === iPolitikk) : FANER_AKTIV;
-  const faneknapper = synligeFaner.map((f) => (
-    <button key={f.id} className={hoved === f.id ? 'på' : undefined} aria-current={hoved === f.id ? 'page' : undefined} onClick={() => byttFane(f.id)}>
-      <Ikon navn={FANE_IKON[f.id]} str={14} />{f.navn}
-    </button>));
-  // Politikk har den nasjonale kunnskapsbasen først. Fagområdenes egne politikksider ligger ett trykk unna.
-  const omraderad = iPolitikk ? (
-    <nav className="underfaner omraderad" aria-label="Politikk"><div className="underfaner-indre">
-      {faneknapper}
-      <a href="/pa#kunder/ovsignaler">Signaler</a><a href="/pa#kunder/ovmin">Overvåking</a>
-      <span className="omradevalg sist"><span className="dempet">Per fagområde</span>
-        {INTERN_SEKTORER.filter((x) => x.id !== 'pa').map((x) => <a key={x.id} href={`${x.sti}#politikk`}>{x.navn.replace('WA ', '')}</a>)}</span>
-    </div></nav>
-  ) : (
-    <nav className="underfaner omraderad fag" aria-label={`Sider i ${S().navn}`} style={{ '--omr': info.farge } as CSSProperties}><div className="underfaner-indre">
-      <span className="fag-navn"><Ikon navn={info.ikon} str={20} />{S().navn}</span>
-      {faneknapper}
-      {sektor === 'pa' && <a href="#oversikt"><Ikon navn="storting" str={14} />Politikk</a>}
+  const start = START[sektor === 'pa' ? 'pa' : sektor === 'helse' ? 'helse' : 'sektor'];
+  // Et klikk på en hovedfane går alltid til forsiden av fanen
+  const fagmeny = (
+    <nav className="underfaner fagmeny" aria-label={`Sider i ${S().navn}`} style={{ '--omr': info.farge } as CSSProperties}><div className="underfaner-indre">
+      {FANER_AKTIV.map((f) => (
+        <a key={f.id} href={`#${f.id}${f.under.length ? `/${start[f.id] || f.under[0].id}` : ''}`} className={hoved === f.id ? 'på' : undefined} aria-current={hoved === f.id ? 'page' : undefined} onClick={() => { setTema(null); window.scrollTo({ top: 0 }); }}>
+          <Ikon navn={FANE_IKON[f.id]} str={14} />{f.navn}
+        </a>))}
     </div></nav>
   );
-  const omrade = iPolitikk ? undefined : sektor;
-  const hovedvalg = iPolitikk ? 'politikk' as const : 'fagomrader' as const;
-  if (!data || !ctx) return <><PlattformTopp aktiv={hovedvalg} omrade={omrade}>{omraderad}</PlattformTopp><div className="laster under-topp"><span className="spinner" /> Laster {iPolitikk ? 'politikken' : S().navn} …</div></>;
+  if (!data || !ctx) return <><PlattformTopp omrade={sektor}>{fagmeny}</PlattformTopp><div className="laster under-topp"><span className="spinner" /> Laster {S().navn} …</div></>;
 
   return (
     <DataCtx.Provider value={ctx}>
       <SamlingProvider>
         {sektor === 'pa' && <Bokvilkar />}
-        <PlattformTopp aktiv={hovedvalg} omrade={omrade}
+        <PlattformTopp omrade={sektor}
           sok={<GlobalSok sider={SIDER} gaTil={(id) => byttFane(id as Visning)} />}
-          hoyre={<>
-            {sektor !== 'pa' && <Snarveier />}
-            {sektor === 'pa' ? <><SamlingKnapp kompakt /><ProfilMeny /></> : <>
-              <SamlingKnapp />
-              <button className="knapp knapp--naken" onClick={loggUt}>Logg ut</button>
-            </>}
-          </>}>
-          {omraderad}
-          {aktivFane.under.length > 0 && !(hoved === 'oversikt' && aktivFane.under.length === 1) && (
+          hoyre={<>{sektor !== 'pa' && <Snarveier />}<SamlingKnapp kompakt /></>}
+          profil={sektor === 'pa' ? <ProfilMeny /> : <BrukerMeny>{(lukk) => <MinOversiktLenke lukk={lukk} />}</BrukerMeny>}>
+          {fagmeny}
+          {synligeUnder.length > 1 && (
             <nav className="underfaner" aria-label={`Visninger i ${aktivFane.navn}`}>
               <div className="underfaner-indre">
-                {aktivFane.under.filter((u) => !u.skjult).map((u) => {
+                {synligeUnder.map((u) => {
                   const g = GRUPPE[aktivUnder];
                   const aktiv = g === u || (g?.fane === u.id);
-                  return (
-                  <button key={u.id} className={aktiv ? 'på' : ''} aria-current={aktiv ? 'page' : undefined} onClick={() => byttFane(u.id as Visning)}>
-                    {u.navn}
-                  </button>
-                  );
+                  return <a key={u.id} href={`#${hoved}/${u.id}`} className={aktiv ? 'på' : undefined} aria-current={aktiv ? 'page' : undefined} onClick={() => { setTema(null); window.scrollTo({ top: 0 }); }}>{u.navn}</a>;
                 })}
-                {hoved === 'kunder' && <a className="til-felles" href={`/intern#kunder/register/${sektor}`}>Felles kunderegister<span aria-hidden="true"> →</span></a>}
+                {(hoved === 'kunder' || hoved === 'signaler') && <a className="til-felles" href={sektor === 'pa' ? '/intern#kunder/salg/pa' : `/intern#kunder/register/${sektor}`}>{sektor === 'pa' ? 'Salgsoppfølging' : 'Felles kunderegister'}<span aria-hidden="true"> →</span></a>}
               </div>
             </nav>
           )}
@@ -485,7 +475,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
             />
           </div>
         </div>}
-        <main className={`innhold hoved${sektor !== 'pa' ? ' helse' : ''}${sektor === 'pa' && (hoved === 'oversikt' || hoved === 'kunder' || hoved === 'nyheter' || hoved === 'regjering' || hoved === 'okonomi' || hoved === 'stortinget') ? ' pa-fane' : ''}`}>
+        <main className={`innhold hoved${sektor !== 'pa' ? ' helse' : ''}${sektor === 'pa' && (hoved === 'oversikt' || hoved === 'marked' || hoved === 'signaler' || hoved === 'nyheter' || hoved === 'regjering' || hoved === 'okonomi' || hoved === 'stortinget') ? ' pa-fane' : ''}`}>
           {GRUPPE[aktivUnder]?.deler && (() => {
             const deler = GRUPPE[aktivUnder].deler!;
             const denne = deler.find((d) => d.id === aktivUnder);
@@ -512,7 +502,6 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
             return m ? <Metode tittel="Om visningen">{m}</Metode> : null;
           })()}
           {sektor !== 'pa' && <MoteImport />}
-          {((sektor !== 'pa' && vis('sammendrag')) || (vis('ovsammendrag') && !tredje)) && <Innholdsliste navn={S().navn} farge={info.farge} grupper={innholdI(sektor)} sti="" />}
           {vis('sammendrag') && (sektor !== 'pa' ? <Salgsforside /> : <PaSammendrag />)}
           {vis('polsammendrag') && (sektor !== 'pa' ? <PolOversikt /> : <Oversikt gaTil={byttFane} />)}
           {vis('kalender') && (sektor !== 'pa' ? <PolKalender /> : <PaKalender />)}
@@ -546,7 +535,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
           {vis('vholdning') && <Velgerne fane="holdning" />}
           {vis('vhistorikk') && <Velgerne fane="historikk" />}
           {vis('vkilder') && <Velgerne fane="kilder" />}
-          {sektor !== 'helse' && hoved === 'marked' && <MarkedSektor visning={aktivUnder === 'sammenlign' ? 'sammenlign' : 'selskaper'} />}
+          {(sektor === 'maritim' || sektor === 'kritisk') && hoved === 'marked' && <MarkedSektor visning={aktivUnder === 'sammenlign' ? 'sammenlign' : 'selskaper'} />}
           {hoved === 'anbud' && <Anbud />}
           {vis('signaler') && sektor === 'maritim' && <><MaritimRadar2027 /><TidligeSignaler /></>}
           {(hoved === 'marked' && ['beslutning', 'bestilling', 'metode', 'ema', 'blaresept'].includes(aktivUnder)) && <Access visning={aktivUnder as AccessVisning} gaTil={byttFane} />}
@@ -554,14 +543,12 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
           {vis('nyheter') && (sektor === 'pa' ? <PaNyheter /> : <Nyheter />)}
           {vis('pmarked') && <PaMarkedsoversikt />}
           {vis('pselskaper') && <PaSelskaper />}
-          {vis('psammenlign') && <PaSammenlign />}
           {vis('pprofil') && <PaSelskapsprofil />}
           {vis('pteam') && <PaTeamOversikt />}
           {vis('ovmin') && <MinOvervaking />}
           {vis('ovsaker') && <SakerJegFolger />}
           {vis('ovsok') && <LagredeSok />}
           {vis('ovfelles') && <FellesOvervaking />}
-          {vis('ovsammendrag') && <KsSammendrag />}
           {vis('ovsignaler') && <KsSignaler />}
           {vis('ovalle') && <KsSignaler alle />}
           {vis('ovmuligheter') && <KsSalgsmuligheter />}

@@ -92,7 +92,7 @@ function Salgskort({ nr, liste, r, perId }: { nr: number; liste: RMulighet[]; r:
         <span className="salgskort-nr">{nr}</span>
         {info?.logo ? <img className="logo" src={info.logo} alt="" width={36} height={36} /> : <span className="logo logo-init" style={{ width: 36, height: 36 }} aria-hidden>{m.navn.slice(0, 2).toUpperCase()}</span>}
         <div className="salgskort-navn">
-          <a className="navnlenke" href={`#kunder/pprofil/${m.orgnr}`}><b>{m.navn}</b></a>
+          <a className="navnlenke" href={`#marked/pprofil/${m.orgnr}`}><b>{m.navn}</b></a>
           <span className="salgskort-meta">
             {sektorer.length > 0 && <span>{sektorer.join(', ')}</span>}
             <span className={`rd-status rd-status-${t?.status || 'ny'}`}>{vurdert ? MULIGHETNAVN[t!.status] : ki || s?.analysert ? 'Kandidat, KI-vurdert' : 'Til vurdering, ikke analysert'}</span>
@@ -130,7 +130,7 @@ function Salgskort({ nr, liste, r, perId }: { nr: number; liste: RMulighet[]; r:
       <div className="salgskort-steg">
         <div className="ov-knapper">
           <select value={t?.ansvarlig || ''} onChange={(e) => kjor('mulighet', { ansvarlig: e.target.value })} aria-label="Tildel rådgiver"><option value="">Tildel rådgiver</option>{r.radgivere.map((p) => <option key={p.id} value={p.id}>{p.fullt}</option>)}</select>
-          <a className="knapp knapp--stille" href={`#kunder/pprofil/${m.orgnr}`}>Åpne profil</a>
+          <a className="knapp knapp--stille" href={`#marked/pprofil/${m.orgnr}`}>Åpne profil</a>
           {t?.status !== 'lagret' && t?.status !== 'overfort' && <button className="knapp knapp--stille" disabled={!!jobber} onClick={() => kjor('mulighet', { status: 'lagret' })}>Følg sak</button>}
           {t?.status !== 'vurdert' && t?.status !== 'overfort' && <button className="knapp knapp--stille" disabled={!!jobber} onClick={() => kjor('mulighet', { status: 'vurdert' })}>Marker som vurdert</button>}
           <button className="knapp knapp--stille" disabled={!!jobber} onClick={() => kjor('kianalyse')}>{jobber === 'kianalyse' ? 'Analyserer …' : ki ? 'Ny KI-analyse' : 'KI-analyse'}</button>
@@ -274,7 +274,7 @@ function KundeHandlinger({ orgnr, navn, rader, r, perId }: { orgnr: string; navn
       <div className="ov-knapper">
         <select value={tilstand?.ansvarlig || ''} onChange={(e) => lagre({ ansvarlig: e.target.value })} aria-label="Tildel rådgiver"><option value="">Tildel rådgiver</option>{r.radgivere.map((p) => <option key={p.id} value={p.id}>{p.fullt}</option>)}</select>
         <button className={`knapp knapp--stille${tilstand?.status === 'lagret' ? ' aktiv' : ''}`} onClick={() => lagre({ status: tilstand?.status === 'lagret' ? 'ny' : 'lagret' })}>{tilstand?.status === 'lagret' ? '✓ Følges' : 'Følg'}</button>
-        <a className="knapp knapp--stille" href={`#kunder/pprofil/${orgnr}`}>Åpne profil</a>
+        <a className="knapp knapp--stille" href={`#marked/pprofil/${orgnr}`}>Åpne profil</a>
         <button className="knapp knapp--stille" onClick={lagNotat}>Lag kort kundenotat</button>
       </div>
       {feil && <p className="advarsel liten-tekst">{feil}</p>}
@@ -519,7 +519,7 @@ function SakKort({ s, liste: l, r, kunder, vis }: { s?: RSignal; liste: RMulighe
         <ul className="sakkort-selskaper">{sortert.map((m) => (
           <li key={m.id}>
             <Logoboks orgnr={m.orgnr} navn={m.navn} r={r} />
-            <span className="sakkort-sel-navn"><a href={`#kunder/pprofil/${m.orgnr}`}>{m.navn}</a><span className="sakkort-dempet">{m.niva === 'dokumentert' ? 'Nevnt i kilden' : m.niva === 'sannsynlig' ? 'Begrunnet kobling' : 'Lagt til manuelt'} · {MULIGHETNAVN[m.tilstand?.status || 'ny']}{m.tilstand?.ansvarlig ? ` · ${navnPaa(r, m.tilstand.ansvarlig)}` : ''}</span></span>
+            <span className="sakkort-sel-navn"><a href={`#marked/pprofil/${m.orgnr}`}>{m.navn}</a><span className="sakkort-dempet">{m.niva === 'dokumentert' ? 'Nevnt i kilden' : m.niva === 'sannsynlig' ? 'Begrunnet kobling' : 'Lagt til manuelt'} · {MULIGHETNAVN[m.tilstand?.status || 'ny']}{m.tilstand?.ansvarlig ? ` · ${navnPaa(r, m.tilstand.ansvarlig)}` : ''}</span></span>
             <span className="sakkort-sel-knapper">
               <button className="lenkeknapp" onClick={() => vis(m.id)}>Detaljer</button>
               {!['overfort'].includes(m.tilstand?.status || '') && <button className="lenkeknapp" disabled={!!jobber} onClick={() => confirm(`Overføre ${m.navn} til salgsoppfølging? Selskapet legges inn som prospekt med kilde og begrunnelse. Ingen kontaktes.`) && alle('overfor', {}, [m], `${m.navn} er overført til salgsoppfølging. Ingen er kontaktet.`)}>Overfør</button>}

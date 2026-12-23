@@ -7,22 +7,15 @@ import type { KundeInfo, KundeStatus, PitchFase } from '@/lib/types';
 import { niva, NIVA_NAVN, plussDager } from '@/lib/intern/kapasitet';
 import { hoererTil, sektorInfo, type InternSektor, type Salgsmulighet, type InternSvar, type Radgiver, type Virksomhet } from '@/lib/intern/typer';
 import { oppgave } from '../visninger/ks/felles';
+import { mittNavn, useValgtNavn } from '../plattform/meg';
 
-const NAVN = 'wa-helse-navn'; // samme valg som i dashbordene
-export const mittNavn = () => { try { return localStorage.getItem(NAVN) || ''; } catch { return ''; } };
-export const settMittNavn = (n: string) => { try { localStorage.setItem(NAVN, n); } catch { /* ok */ } window.dispatchEvent(new Event('wa-meg')); };
+export { mittNavn, settMittNavn, useValgtNavn } from '../plattform/meg';
 /** Rådgiveren som arbeider: den innloggede når identiteten er kjent, ellers navnet valgt i «Du er». */
 export function useMeg() {
   const bruker = useContext(InternCtx)?.d.bruker;
   const valgt = useValgtNavn();
   return bruker?.navn || valgt;
 }
-export function useValgtNavn() {
-  const [navn, sett] = useState('');
-  useEffect(() => { const f = () => sett(mittNavn()); f(); window.addEventListener('wa-meg', f); return () => window.removeEventListener('wa-meg', f); }, []);
-  return navn;
-}
-
 export type Lagre = (b: Record<string, unknown>) => Promise<{ ok: boolean; id?: string; fantes?: boolean; mulighet?: string }>;
 interface Ctx { d: InternSvar; lagre: Lagre; feil: string; settFeil: (t: string) => void; lagrer: boolean }
 const InternCtx = createContext<Ctx | null>(null);
@@ -60,7 +53,7 @@ export function InternProvider({ topp, children }: { topp: (d: InternSvar | null
   }, []);
   const melding = !d
     ? feil ? <div className="laster lastefeil under-topp">{feil}<button className="knapp knapp-lys" onClick={() => location.reload()}>Prøv igjen</button></div> : <div className="laster under-topp"><span className="spinner" /> Laster …</div>
-    : !d.aktivert ? <div className="laster lastefeil under-topp">Lagringen i Vercel er ikke koblet til. Kundedata, kapasitet og prosjekter vises når den er på plass.</div> : null;
+    : !d.aktivert ? <div className="laster lastefeil under-topp">Lagringen i Vercel er ikke koblet til. Kundedata, kapasitet og oppdrag vises når den er på plass.</div> : null;
   return <>{topp(d?.aktivert ? d : null)}{melding || <InternCtx.Provider value={{ d: d!, lagre, feil, settFeil, lagrer }}>{children}</InternCtx.Provider>}</>;
 }
 
@@ -70,7 +63,7 @@ export const til = (...ledd: string[]) => '#' + ledd.map(encodeURIComponent).joi
 export const ga = (...ledd: string[]) => { location.hash = til(...ledd).slice(1); window.scrollTo({ top: 0 }); };
 
 /** Virksomhetsprofilen i et fagområde. */
-export const lenkeI = (s: InternSektor, nokkel: string, orgnr?: string) => (s === 'pa' ? `/pa#kunder/pprofil/${orgnr || nokkel}` : `${sektorInfo(s)!.sti}#kunder/profil/${encodeURIComponent(nokkel)}`);
+export const lenkeI = (s: InternSektor, nokkel: string, orgnr?: string) => (s === 'pa' ? `/pa#marked/pprofil/${orgnr || nokkel}` : `${sektorInfo(s)!.sti}#kunder/profil/${encodeURIComponent(nokkel)}`);
 
 // ---------- Tekst og tall ----------
 export const datoKort = (s?: string) => (s ? new Date(s.slice(0, 10) + 'T12:00').toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', ...(s.slice(0, 4) !== String(new Date().getFullYear()) ? { year: 'numeric' } : {}) }) : '');
@@ -88,6 +81,12 @@ export const PIPELINE: PitchFase[] = ['aktuell', 'kontaktet', 'mote', 'avholdt',
 export const oppgaveFor = (v: Virksomhet, idag: string) => oppgave({ status: v.status, fase: v.fase, ansvarlig: v.ansvarlige[0], moter: v.moter as unknown as KundeInfo['moter'], sistKontakt: v.sistKontakt, avtaltMote: v.avtaltMote, nesteSteg: v.nesteSteg, nesteDato: v.nesteDato, endret: v.endret, notater: [] }, idag);
 
 // ---------- Byggeklosser ----------
+/** Kontaktpersonen hos virksomheten: den første som er registrert, og hvor mange det er ellers. */
+export const Kontakt = ({ v }: { v: Virksomhet }) => (v.kontakt ? <span>{v.kontakt.navn}{v.kontakt.rolle && <span className="dempet liten-tekst wi-linje">{v.kontakt.rolle}</span>}{v.kontakt.antall > 1 && <span className="dempet liten-tekst"> +{v.kontakt.antall - 1}</span>}</span> : <span className="dempet">Ikke registrert</span>);
+/** Sjeldnere brukte filtre. Åpnes av brukeren, eller når et av filtrene er i bruk. */
+export function FlereFiltre({ aktive, children }: { aktive: number; children: ReactNode }) {
+  return <details className="wi-flere" open={aktive > 0 || undefined}><summary>Flere filtre{aktive > 0 && ` (${aktive})`}</summary><div className="wi-filtre">{children}</div></details>;
+}
 export const Merke = ({ tekst, farge }: { tekst: string; farge: string }) => <span className="wi-merke" style={{ color: farge, borderColor: farge }}>{tekst}</span>;
 export function StatusMerke({ v }: { v: Pick<Virksomhet, 'status' | 'fase'> }) {
   const vis = v.fase && v.fase !== 'vunnet';
@@ -201,6 +200,6 @@ export function frister(d: InternSvar, dager = 21): Frist[] {
 }
 /** Kundemøter i en periode, også avtalte møter uten egen møteregistrering. */
 export const moterI = (d: InternSvar, fra: string, tilOgMed: string) => d.virksomheter.flatMap((v) => {
-  const m = v.moter.filter((x) => x.dato >= fra && x.dato <= tilOgMed).map((x) => ({ v, m: x as { dato: string; tid?: string; tema: string; deltakere?: string; ansvarlig?: string; sted?: string } }));
+  const m = v.moter.filter((x) => x.dato >= fra && x.dato <= tilOgMed).map((x) => ({ v, m: x as { dato: string; tid?: string; tema: string; deltakere?: string; eksterne?: string; ansvarlig?: string; sted?: string } }));
   return v.avtaltMote && v.avtaltMote >= fra && v.avtaltMote <= tilOgMed && !m.some((x) => x.m.dato === v.avtaltMote) ? [...m, { v, m: { dato: v.avtaltMote, tema: 'Avtalt møte', ansvarlig: v.ansvarlige[0] } }] : m;
 }).sort((a, b) => (a.m.dato + (a.m.tid || '')).localeCompare(b.m.dato + (b.m.tid || '')));

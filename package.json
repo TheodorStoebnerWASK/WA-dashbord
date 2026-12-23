@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "tsx scripts/nyheter-bygg.ts",
     "build": "next build",
     "start": "next start",
     "data": "node scripts/update-data.mjs"

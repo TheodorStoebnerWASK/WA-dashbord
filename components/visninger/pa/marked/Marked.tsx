@@ -1,5 +1,5 @@
 'use client';
-// WA Public Affairs › Marked: markedsoversikt per hovedsektor, selskapsregister, sammenligning og selskapsprofil.
+// WA Public Affairs › Marked: markedsoversikt per hovedsektor, selskapsregister og selskapsprofil.
 // Bygger på selskapsuniverset fra Brønnøysundregistrene. Registeret er et markedsregister og ikke en salgsliste:
 // ingen selskaper blir prospekter fordi de står her. Kunderelasjon hentes fra de eksisterende CRM-ene (org.nr.).
 import { api } from '@/lib/sektor';
@@ -29,7 +29,7 @@ const tall = (n?: number | null) => (n == null ? '–' : n.toLocaleString('nb-NO
 const pst = (x?: number | null) => (x == null ? '–' : `${x >= 0 ? '+' : ''}${(x * 100).toLocaleString('nb-NO', { maximumFractionDigits: 1 })} %`);
 const REL_NAVN: Record<string, string> = { kunde: 'Kunde', prospekt: 'Prospekt', tidligere: 'Tidligere kunde', ingen: '' };
 const REL_FARGE: Record<string, string> = { kunde: '#2E9E6E', prospekt: '#2F86B8', tidligere: '#8A877F' };
-export const profilLenkePa = (orgnr: string) => `#kunder/pprofil/${orgnr}`;
+export const profilLenkePa = (orgnr: string) => `#marked/pprofil/${orgnr}`;
 const tilProfil = (orgnr: string) => { location.hash = profilLenkePa(orgnr).slice(1); window.scrollTo({ top: 0 }); };
 
 function useJson<T>(url: string | null) {
@@ -72,12 +72,6 @@ interface Rad {
   orgnr: string; navn: string; logo?: string; hoved: string[]; under: string[]; fylke?: string; kommune?: string; ansatte: number | null; omsetning: number | null; aar?: number;
   driftsresultat: number | null; resultat: number | null; vekst?: number | null; valuta?: string; konsern: boolean; medlemAv?: string; medlemAvNavn?: string; muligDelAvNavn?: string; salgsinngangNavn?: string; medlemmer?: number; signaler: number; dokumentert: number; relasjon: string; kunde?: { sektor: string; status?: string; ansvarlig?: string }[];
 }
-const SelskapNavn = ({ r }: { r: Pick<Rad, 'orgnr' | 'navn' | 'logo'> }) => (
-  <span className="selskap-navn firmanavn liten">
-    <Logo s={{ navn: r.navn, logo: r.logo } as Selskap} str={18} />
-    <a className="navnlenke" href={profilLenkePa(r.orgnr)} onClick={(e) => e.stopPropagation()}>{r.navn}</a>
-  </span>
-);
 const Relasjon = ({ r }: { r: Pick<Rad, 'relasjon' | 'kunde'> }) => (r.relasjon === 'ingen' ? null
   : <span className="status-merke" style={{ ['--sf' as string]: REL_FARGE[r.relasjon] }} title={r.kunde?.map((k) => `${k.sektor}${k.ansvarlig ? `: ${k.ansvarlig}` : ''}`).join(', ')}>{REL_NAVN[r.relasjon]}</span>);
 const KategoriMerke = KatMerke;
@@ -232,7 +226,7 @@ function SignalListe({ liste, tom, ekstra }: { liste: SektorData['signaler']; to
 
 // Selskapsliste i samme stil som markedsoversikten i WA Helse: rangering, logo, navn og nøkkeltall i kolonner.
 // Hele raden åpner selskapsprofilen. «Signaler» står der Helse viser fase 3-studier.
-function SelskapListe({ rader, start = 0, valgt, velg, folg }: { rader: Rad[]; start?: number; valgt?: Set<string>; velg?: (orgnr: string) => void; folg?: { fulgt: Set<string>; sett: (r: Rad) => void } }) {
+function SelskapListe({ rader, start = 0, folg }: { rader: Rad[]; start?: number; folg?: { fulgt: Set<string>; sett: (r: Rad) => void } }) {
   return (
     <ul className="selskaper pa-selskaper">
       {rader.map((r, i) => {
@@ -240,7 +234,7 @@ function SelskapListe({ rader, start = 0, valgt, velg, folg }: { rader: Rad[]; s
         const konsern = r.medlemAvNavn ? `del av ${r.medlemAvNavn}${r.salgsinngangNavn ? `, salgsinngang ${r.salgsinngangNavn}` : ''}` : r.medlemmer ? `konsern, ${r.medlemmer} selskap${r.medlemmer === 1 ? '' : 'er'} til` : r.muligDelAvNavn ? `trolig del av ${r.muligDelAvNavn} (ikke bekreftet)` : '';
         return (
           <li key={r.orgnr}>
-            <div className={`selskap-rad pa-sel-rad${velg || folg ? ' med-valg' : ''}`} onClick={() => tilProfil(r.orgnr)}>
+            <div className={`selskap-rad pa-sel-rad${folg ? ' med-valg' : ''}`} onClick={() => tilProfil(r.orgnr)}>
               <span className="nr">{start + i + 1}</span>
               <Logo s={{ navn: r.navn, logo: r.logo } as Selskap} />
               <span className="selskap-navn">
@@ -252,10 +246,9 @@ function SelskapListe({ rader, start = 0, valgt, velg, folg }: { rader: Rad[]; s
               <span className="tall t-oms"><b>{kr(r.omsetning)}</b><span>omsetning {r.aar || ''}{r.vekst != null && <em className={r.vekst >= 0 ? 'opp' : 'ned'}> {pst(r.vekst).replace(/,\d/, '')}</em>}</span></span>
               <span className="tall t-res"><b>{kr(r.driftsresultat)}</b><span>driftsresultat</span></span>
               <span className="tall t-sig" title="Dokumenterte og sannsynlige koblinger til signaler fra myndighetene">{r.signaler ? <><b>{r.signaler}</b><span>politiske signaler</span></> : null}</span>
-              {(velg || folg) && (
+              {folg && (
                 <span className="pa-sel-valg" onClick={(e) => e.stopPropagation()}>
-                  {velg && <label className="liten-tekst"><input type="checkbox" checked={!!valgt?.has(r.orgnr)} onChange={() => velg(r.orgnr)} /> Sammenlign</label>}
-                  {folg && (folg.fulgt.has(r.navn.toLowerCase()) ? <span className="dempet liten-tekst">Følger</span> : <button className="lenkeknapp liten-tekst" onClick={() => folg.sett(r)} title="Opprett et personlig overvåkingssøk på selskapsnavnet">Følg</button>)}
+                  {(folg.fulgt.has(r.navn.toLowerCase()) ? <span className="dempet liten-tekst">Følger</span> : <button className="lenkeknapp liten-tekst" onClick={() => folg.sett(r)} title="Opprett et personlig overvåkingssøk på selskapsnavnet">Følg</button>)}
                 </span>
               )}
             </div>
@@ -273,9 +266,6 @@ interface Register {
   totalt: number; skjulteDatter?: number; side: number; per: number; rader: Rad[]; perAnsvarlig?: Record<string, { kunde: number; prospekt: number }>;
   valg: { sektorer: { id: string; navn: string; antall: number; under: { id: string; navn: string; antall: number }[] }[]; fylker: string[]; ansvarlige: string[]; storrelser: string[]; omsetning: string[]; relasjoner: Record<string, string> };
 }
-const SAMMENLIGN = 'wa-pa-sammenlign';
-const lesValgte = (): string[] => { try { return JSON.parse(sessionStorage.getItem(SAMMENLIGN) || '[]'); } catch { return []; } };
-const lagreValgte = (v: string[]) => { try { sessionStorage.setItem(SAMMENLIGN, JSON.stringify(v)); } catch { /* ok */ } };
 
 export function PaSelskaper() { return <Selskapsregister />; }
 
@@ -306,7 +296,7 @@ const STANDARD = { q: '', sektor: '', under: '', fylke: '', storrelse: '', omset
 // Svar fra registeret huskes i økten (samme adresse gir samme svar), så tilbake fra en profil ikke henter på nytt
 const SVAR = new Map<string, Register>();
 
-/** Pitchlisten: hele selskapsregisteret i én kompakt tabell, med kunderelasjon fra salgsoppfølgingen.
+/** Hele selskapsregisteret i én kompakt tabell, med kunderelasjon fra salgsoppfølgingen.
  *  Søk, filtrering, sortering og sideinndeling skjer på serveren (50 rader per side). */
 function Selskapsregister({ fast }: { fast?: { sektor?: string } }) {
   // Søk, filtre og side huskes i økten, slik at de er der når man går tilbake fra en selskapsprofil
@@ -318,8 +308,6 @@ function Selskapsregister({ fast }: { fast?: { sektor?: string } }) {
   const [flere, setFlere] = useState(!!lagret?.flere);
   const [ny, setNy] = useState<string | null>(null);
   useEffect(() => { lagreTilstand(fast?.sektor, { f, side, flere }); }, [f, side, flere, fast?.sektor]);
-  const [valgte, setValgte] = useState<string[]>([]);
-  useEffect(() => { setValgte(lesValgte()); }, []);
   useEffect(() => { if (q === f.q) return; const t = setTimeout(() => { setF((x) => ({ ...x, q })); setSide(1); }, 300); return () => clearTimeout(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   const url = `/api/pa/marked?del=selskaper&${new URLSearchParams({ ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)), side: String(side), per: '50' })}`;
   const [d, setD] = useState<Register | null>(SVAR.get(url) || null);
@@ -336,7 +324,6 @@ function Selskapsregister({ fast }: { fast?: { sektor?: string } }) {
   }, [url, teller]);
   if (d) for (const s of d.valg.sektorer) for (const u of s.under) UNDERNAVN[u.id] = u.navn;
   const sett = (n: keyof typeof f, v: string) => { setF((x) => ({ ...x, [n]: v, ...(n === 'sektor' ? { under: '' } : {}) })); setSide(1); };
-  const velg = (o: string) => { const nyV = valgte.includes(o) ? valgte.filter((x) => x !== o) : [...valgte, o].slice(-6); setValgte(nyV); lagreValgte(nyV); };
   const aktivSektor = d?.valg.sektorer.find((s) => s.id === f.sektor);
   const antallFiltre = ['fylke', 'storrelse', 'omsetning', 'okonomi', 'ansvarlig', 'eksponering', 'konsern'].filter((n) => f[n as keyof typeof f]).length;
   const sider = d ? Math.ceil(d.totalt / d.per) : 1;
@@ -354,7 +341,7 @@ function Selskapsregister({ fast }: { fast?: { sektor?: string } }) {
       <Teamkort per={d?.perAnsvarlig} />
       <div className="lokale-filtre"><Segment etikett="Kunderelasjon" verdi={f.relasjon} sett={(v) => sett('relasjon', v)} valg={RELASJONER} /></div>
       <div className="lokale-filtre">
-        <input className="sokefelt" type="search" placeholder="Søk på navn eller org.nr." value={q} onChange={(e) => setQ(e.target.value)} aria-label="Søk i pitchlisten" />
+        <input className="sokefelt" type="search" placeholder="Søk på navn eller org.nr." value={q} onChange={(e) => setQ(e.target.value)} aria-label="Søk i selskapene" />
         {d && !fast?.sektor && <Velger etikett="Hovedsektor" verdi={f.sektor} sett={(v) => sett('sektor', v)} valg={[['', 'Alle sektorer'], ...d.valg.sektorer.filter((x) => x.antall > 0).map((x) => [x.id, x.navn] as [string, string])]} />}
         {d && (aktivSektor?.under.filter((u) => u.antall > 0).length || 0) > 1 && <Velger etikett="Undersektor" verdi={f.under} sett={(v) => sett('under', v)} valg={[['', 'Alle undersektorer'], ...aktivSektor!.under.filter((u) => u.antall > 0).map((u) => [u.id, u.navn] as [string, string])]} />}
         <Velger etikett="Sorter" verdi={f.sorter} sett={(v) => sett('sorter', v)} valg={[['signaler', 'Politiske signaler'], ['omsetning', 'Omsetning'], ['vekst', 'Vekst'], ['ansatte', 'Ansatte'], ['navn', 'Navn']]} />
@@ -382,10 +369,9 @@ function Selskapsregister({ fast }: { fast?: { sektor?: string } }) {
       {feil && <p className="advarsel liten-tekst">{feil}</p>}
       <div className="pa-pitch-hode">
         <span className="dempet liten-tekst">{d ? `${tall(d.totalt)} selskaper${d.skjulteDatter ? ` · ${tall(d.skjulteDatter)} datterselskaper samlet under morselskapet` : ''}` : ''}</span>
-        {valgte.length > 0 && <a className="lenkeknapp" href="#kunder/psammenlign">Sammenlign {valgte.length} valgte</a>}
       </div>
       {!d ? <Laster feil={feil} /> : d.rader.length === 0 ? <p className="tomt">Ingen selskaper med dette utvalget.</p> : <>
-        <div style={{ opacity: laster ? 0.6 : 1 }}><Pitchtabell rader={d.rader} valgt={new Set(valgte)} velg={velg} folg={folg} /></div>
+        <div style={{ opacity: laster ? 0.6 : 1 }}><Pitchtabell rader={d.rader} folg={folg} /></div>
         {sider > 1 && (
           <div className="sidevelger">
             <button className="knapp knapp--stille" disabled={side <= 1} onClick={() => { setSide(side - 1); window.scrollTo({ top: 0 }); }}>Forrige</button>
@@ -404,7 +390,7 @@ function Teamkort({ per, valgt }: { per?: Record<string, { kunde: number; prospe
     <div className="team-oversikt">{TEAMS.pa.map((p) => {
       const n = per?.[p.id];
       return (
-        <a key={p.id} className={`team-kort${valgt === p.id ? ' valgt' : ''}`} href={`#kunder/pteam/${p.id}`} title={`Oversikt for ${p.fullt}`}>
+        <a key={p.id} className={`team-kort${valgt === p.id ? ' valgt' : ''}`} href={`#marked/pteam/${p.id}`} title={`Oversikt for ${p.fullt}`}>
           <img src={`/team/${p.id}.jpg`} alt="" width={44} height={44} />
           <span><b>{p.navn}</b><span className="dempet liten-tekst">{n ? `${n.kunde} kunde${n.kunde === 1 ? '' : 'r'} · ${n.prospekt} prospekt${n.prospekt === 1 ? '' : 'er'}` : 'Ingen ansvarlig'}</span></span>
         </a>
@@ -427,7 +413,7 @@ export function PaTeamOversikt() {
   const prospekter = d?.rader.filter((x) => !kunder.includes(x)) || [];
   return (
     <div className="pa-marked pa-pitch">
-      <p className="tilbake"><a className="lenkeknapp" href="#kunder/pselskaper">← Pitchlisten</a></p>
+      <p className="tilbake"><a className="lenkeknapp" href="#marked/pselskaper">← Selskaper</a></p>
       <Teamkort per={alle?.perAnsvarlig} valgt={p.id} />
       <h2 className="sidetittel">{p.fullt}</h2>
       <Seksjon tittel={`Kunder (${kunder.length})`}>
@@ -453,16 +439,16 @@ export function PaTeamOversikt() {
 
 /** Pitchlisten som i WA Helse: status, ansvarlig og kontaktperson kan settes rett i tabellen, med fase, siste kontakt og neste møte
  *  fra Kunder og salg. Politiske signaler og omsetning er det som skiller PA-listen. */
-function Pitchtabell({ rader, valgt, velg, folg }: { rader: Rad[]; valgt?: Set<string>; velg?: (orgnr: string) => void; folg?: ReturnType<typeof useFolgSelskap> }) {
+function Pitchtabell({ rader, folg }: { rader: Rad[]; folg?: ReturnType<typeof useFolgSelskap> }) {
   const { data: kd, lagre } = useKunder();
   const [apen, setApen] = useState<string | null>(null);
   const idag = new Date().toISOString().slice(0, 10);
   const kan = !!kd?.aktivert;
-  const kol = 9 + (velg ? 1 : 0);
+  const kol = 9 + (folg ? 1 : 0);
   return (
     <div className="pitch-rull">
       <table className="tabell bred register pa-pitch-tabell">
-        <thead><tr><th>Selskap</th><th>Sektor</th><th>Status</th><th>Ansvarlig</th><th>Kontaktperson</th><th>Fase</th><th>Siste kontakt</th><th>Neste møte</th><th className="tall-k" title="Politiske signaler koblet til selskapet">Signaler</th>{velg && <th aria-label="Valg" />}</tr></thead>
+        <thead><tr><th>Selskap</th><th>Sektor</th><th>Status</th><th>Ansvarlig</th><th>Kontaktperson</th><th>Fase</th><th>Siste kontakt</th><th>Neste møte</th><th className="tall-k" title="Politiske signaler koblet til selskapet">Signaler</th>{folg && <th aria-label="Følg" />}</tr></thead>
         <tbody>
           {rader.map((r) => {
             const under = r.under.map((u) => UNDERNAVN[u] || '').filter(Boolean)[0];
@@ -486,10 +472,9 @@ function Pitchtabell({ rader, valgt, velg, folg }: { rader: Rad[]; valgt?: Set<s
                 <td className="nowrap">{sist ? datoKort(sist) : ''}</td>
                 <td className="nowrap">{neste ? datoKort(neste) : ''}</td>
                 <td className="tall-k">{r.signaler ? <b>{r.signaler}</b> : <span className="dempet">0</span>}</td>
-                {velg && <td onClick={(e) => e.stopPropagation()}>{folg && valgt && <span className="pa-pitch-valg">
-                  <label className="liten-tekst" title="Sammenlign (inntil 6)"><input type="checkbox" checked={valgt.has(r.orgnr)} onChange={() => velg(r.orgnr)} aria-label={`Sammenlign ${r.navn}`} /></label>
+                {folg && <td onClick={(e) => e.stopPropagation()}><span className="pa-pitch-valg">
                   {folg.fulgt.has(r.navn.toLowerCase()) ? <span className="dempet liten-tekst">Følger</span> : <button className="lenkeknapp liten-tekst" onClick={() => folg.sett(r)} title="Opprett et personlig overvåkingssøk på selskapsnavnet">Følg</button>}
-                </span>}</td>}
+                </span></td>}
               </tr>
               {erApen && <tr className="kontakt-utvidet"><td colSpan={kol}><KontaktListe s={{ nokkel: r.orgnr, navn: r.navn, orgnr: r.orgnr } as unknown as Selskap} kompakt /></td></tr>}
               </Fragment>
@@ -504,58 +489,8 @@ function Velger({ etikett, verdi, sett, valg }: { etikett: string; verdi: string
   return <label className="velger"><span className="eyebrow">{etikett}</span><select value={verdi} onChange={(e) => sett(e.target.value)}>{valg.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select></label>;
 }
 
-// ---------- Sammenlign ----------
-interface Aar { aar: number; valuta: string; omsetning: number | null; driftsresultat: number | null; resultat: number | null }
-export function PaSammenlign() {
-  const [valgte, setValgte] = useState<string[]>([]);
-  const [q, setQ] = useState('');
-  useEffect(() => { setValgte(lesValgte()); }, []);
-  const { d: sok } = useJson<Register>(q.trim().length >= 2 ? `/api/pa/marked?del=selskaper&per=10&q=${encodeURIComponent(q.trim())}` : null);
-  const { d, feil } = useJson<{ selskaper: (Rad & { regnskap: Aar[]; konsernRegnskap: Aar[] })[] }>(valgte.length ? `/api/pa/marked?del=sammenlign&orgnr=${valgte.join(',')}` : null);
-  const oppdater = (v: string[]) => { setValgte(v); lagreValgte(v); };
-  const spec: GrafSpec | null = useMemo(() => {
-    if (!d?.selskaper.length) return null;
-    const aar = [...new Set(d.selskaper.flatMap((s) => s.regnskap.map((r) => r.aar)))].sort();
-    return { id: 'pa-sammenlign', tittel: 'Omsetning over tid', undertittel: 'Driftsinntekter, millioner kroner', form: 'linje', enhet: 'mill. kr', kilde: KILDE, kobleHull: true,
-      kategorier: aar.map(String), serier: d.selskaper.map((s) => ({ navn: s.navn, data: aar.map((a) => { const r = s.regnskap.find((x) => x.aar === a); return r?.omsetning != null ? Math.round(r.omsetning / 1e6) : null; }) })) };
-  }, [d]);
-  return (
-    <div className="pa-marked">
-      <Seksjon tittel="Sammenlign selskaper">
-        <div className="lokale-filtre">
-          <input className="sokefelt" type="search" placeholder="Legg til selskap: søk på navn eller org.nr." value={q} onChange={(e) => setQ(e.target.value)} aria-label="Legg til selskap" />
-        </div>
-        {sok && q.trim().length >= 2 && (
-          <ul className="sok-forslag">
-            {sok.rader.map((r) => <li key={r.orgnr}><button className="lenkeknapp" disabled={valgte.includes(r.orgnr)} onClick={() => { oppdater([...valgte, r.orgnr].slice(-6)); setQ(''); }}>{r.navn}</button> <span className="dempet liten-tekst">{r.kommune} · {kr(r.omsetning)}</span></li>)}
-          </ul>
-        )}
-        {!valgte.length ? <p className="tomt">Velg selskaper i registeret (huk av) eller søk over.</p> : !d ? <Laster feil={feil} /> : (
-          <div className="pitch-rull">
-            <table className="tabell bred">
-              <thead><tr><th /><th className="tall-k">Omsetning</th><th className="tall-k">Driftsresultat</th><th className="tall-k">Årsresultat</th><th className="tall-k">Driftsmargin</th><th className="tall-k">Ansatte</th><th className="tall-k">Signaler</th><th>Kunderelasjon</th><th /></tr></thead>
-              <tbody>
-                {d.selskaper.map((s) => (
-                  <tr key={s.orgnr}>
-                    <td><SelskapNavn r={s} /></td>
-                    <td className="tall-k">{kr(s.omsetning)}{s.aar ? <span className="dempet liten-tekst"> ({s.aar})</span> : null}</td>
-                    <td className="tall-k">{kr(s.driftsresultat)}</td><td className="tall-k">{kr(s.resultat)}</td>
-                    <td className="tall-k">{s.omsetning && s.driftsresultat != null ? `${((s.driftsresultat / s.omsetning) * 100).toLocaleString('nb-NO', { maximumFractionDigits: 1 })} %` : '–'}</td>
-                    <td className="tall-k">{tall(s.ansatte)}</td><td className="tall-k">{s.signaler || ''}</td><td><Relasjon r={s} /></td>
-                    <td><button className="lenkeknapp liten" onClick={() => oppdater(valgte.filter((x) => x !== s.orgnr))}>Fjern</button></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Seksjon>
-      {spec && <Graf spec={spec} />}
-    </div>
-  );
-}
-
 // ---------- Selskapsprofil ----------
+interface Aar { aar: number; valuta: string; omsetning: number | null; driftsresultat: number | null; resultat: number | null }
 interface ProfilData {
   selskap: Rad & { form?: string; nace?: string; naceTekst?: string; instsektor?: string; hjemmeside?: string; stiftet?: string; formaal?: string; hovedNavn: string[]; underNavn: string[]; regnskap?: Aar[]; konsernRegnskap?: Aar[]; regnskapUstottet?: string; omsetningNok: number | null; alias?: string[]; konsernGrunnlag?: string; juridiskMorNavn?: string; sektorregistre?: string[] };
   rad: Rad; registre: string[];
@@ -573,12 +508,12 @@ export function PaSelskapsprofil() {
   const { d, feil } = useJson<ProfilData>(orgnr ? `/api/pa/marked?del=profil&orgnr=${orgnr}` : null);
   const [fane, setFane] = useState<ProfilFane>('oversikt');
   useEffect(() => { setFane('oversikt'); window.scrollTo({ top: 0 }); }, [orgnr]);
-  if (!orgnr) return <p className="tomt">Velg et selskap i <a href="#kunder/pselskaper">pitchlisten</a>.</p>;
+  if (!orgnr) return <p className="tomt">Velg et selskap i <a href="#marked/pselskaper">Selskaper</a>.</p>;
   if (!d) return <Laster feil={feil} />;
   const s = d.selskap;
   return (
     <div className="pa-marked pa-profil">
-      <p className="tilbake"><a className="lenkeknapp" href="#kunder/pselskaper">← Pitchlisten</a></p>
+      <p className="tilbake"><a className="lenkeknapp" href="#marked/pselskaper">← Selskaper</a></p>
       <div className="profil-topp">
         <Logo s={{ navn: s.navn, logo: s.logo } as Selskap} str={48} />
         <div>

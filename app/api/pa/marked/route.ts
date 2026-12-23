@@ -268,10 +268,5 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  if (del === 'sammenlign') {
-    const ider = (q.get('orgnr') || '').split(',').filter((x) => /^\d{9}$/.test(x)).slice(0, 6);
-    return Response.json({ selskaper: ider.map((o) => U.per.get(o)).filter(Boolean).map((s) => ({ ...rad(s!, g), regnskap: s!.regnskap || [], konsernRegnskap: s!.konsernRegnskap || [] })) });
-  }
-
   return Response.json({ feil: 'Ukjent del' }, { status: 400 });
 }

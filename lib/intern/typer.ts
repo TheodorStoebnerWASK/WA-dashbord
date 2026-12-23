@@ -27,6 +27,8 @@ export interface Virksomhet {
   status?: KundeStatus; fase?: PitchFase; ansvarlige: string[];
   sistKontakt?: string; nesteMote?: string; avtaltMote?: string; nesteSteg?: string; nesteDato?: string; endret?: string;
   kontakter: (KundeKontakt & { sektor: InternSektor })[]; moter: InternMote[];
+  /** Første registrerte kontaktperson, for tabellene. Telefon og e-post hentes bare i profilen. */
+  kontakt?: { navn: string; rolle?: string; antall: number };
   tilbudsverdi?: number; tilbudsfrist?: string; tjenester: string[]; aktuelle: string[];
 }
 export type MulighetStatus = 'apen' | 'vunnet' | 'tapt' | 'avvist';

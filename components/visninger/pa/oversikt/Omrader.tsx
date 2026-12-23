@@ -186,7 +186,7 @@ function OmradeSignaler({ urler }: { urler: Set<string> }) {
       .filter((s) => { const k = s.prosess || s.dok; if (sett.has(k)) return false; sett.add(k); return true; }).slice(0, 5);
   }, [r, urler]);
   return (
-    <Seksjon tittel="Politiske signaler" hoyre={<a className="lenkeknapp" href="#kunder/ovsignaler">Overvåking</a>}>
+    <Seksjon tittel="Politiske signaler" hoyre={<a className="lenkeknapp" href="#signaler/ovsignaler">Overvåking</a>}>
       {!r ? <p className="tomt"><span className="spinner" /> Henter …</p> : liste.length === 0 ? <p className="tomt">Ingen registrerte signaler på området.</p> : (
         <ul className="pa-funn">{liste.map((s) => (
           <li key={s.id}><span className="pa-dato">{s.dato ? new Date(s.dato).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' }) : ''}</span>

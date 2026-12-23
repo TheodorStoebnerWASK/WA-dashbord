@@ -8,7 +8,6 @@ import { api } from '@/lib/sektor';
 import { Metode } from '@/components/Metode';
 import { useEffect, useMemo, useState } from 'react';
 import { Seksjon, Segment, useUnderside } from '../../../felles';
-import { IkonFlis, etikettStil } from '../../../Ikon';
 import { KATEGORINAVN, type Referansecase, type SakKorreksjon, type SelskapKategori } from '@/lib/radar/typer';
 import { MedRadar, SignalDetalj, gjorRadar, lastRadar, tilRadar, tilSak, navnPaa, type RKundeRad, type RSak, type RTilstand } from '../overvaking/radar/felles';
 import { MulighetRad, ProfilDetalj, RadarMuligheter } from '../overvaking/radar/Muligheter';
@@ -21,7 +20,7 @@ const STATUS: Record<string, string> = { bekreftet: 'Dokumentert kobling', sanns
 /** Tre synlige prioritetsnivåer */
 const PRIO: Record<string, string> = { høy: 'Høy prioritet', middels: 'Relevant for oppfølging', lav: 'Til orientering' };
 // Selskapsprofilen: PA bruker organisasjonsnummer; WA Maritim setter sin egen adresse (registerets nøkkel)
-let profilAdresse: (orgnr: string) => string | undefined = (orgnr) => `#kunder/pprofil/${orgnr}`;
+let profilAdresse: (orgnr: string) => string | undefined = (orgnr) => `#marked/pprofil/${orgnr}`;
 export const settProfilAdresse = (f: (orgnr: string) => string | undefined) => { profilAdresse = f; };
 const profil = (orgnr: string) => profilAdresse(orgnr);
 const kortNavn = (n: string) => n.replace(/\s+(?:AS|ASA|SA|ANS|DA|BA|SF|KF|IKS)$/u, '');
@@ -418,86 +417,6 @@ export function SaksProfil({ id, r, side, foran }: { id: string; r: RTilstand; s
   );
 }
 
-// ---------- Sammendrag ----------
-export function KsSammendrag() {
-  return <MedRadar>{(r) => <Sammendrag r={r} />}</MedRadar>;
-}
-function Sammendrag({ r }: { r: RTilstand }) {
-  const [id] = useUnderside();
-  const m = useMemo(() => {
-    const salg = r.saker.filter((s) => s.salg && s.tittelGod);
-    const nye = r.saker.filter((s) => nylig(s, 14) && s.prioritert);
-    // Tidlige signaler først blant de nye
-    const nyeSortert = [...nye].sort((a, b) => b.vekt - a.vekt);
-    const kundeSaker = new Map<string, RSak[]>();
-    for (const s of r.saker) if (nylig(s, 14)) for (const x of s.selskaper) if (x.kunde && x.status !== 'uavklart') kundeSaker.set(x.orgnr, [...(kundeSaker.get(x.orgnr) || []), s]);
-    const kunder = r.kundeliste.filter((k) => kundeSaker.has(k.orgnr)).sort((a, b) => kundeSaker.get(b.orgnr)![0].vekt - kundeSaker.get(a.orgnr)![0].vekt);
-    const frister = r.saker.filter((s) => s.frist?.dager != null && s.frist.dager >= 0 && s.frist.dager <= 60 && s.tittelGod && s.prioritet !== 'lav').sort((a, b) => a.frist!.dager! - b.frist!.dager!);
-    return { salg, nye: nyeSortert, kunder, kundeSaker, frister };
-  }, [r]);
-  if (id) return <SaksProfil id={id} r={r} side="ovsammendrag" />;
-  // Ingen gjentakelse: en sak vises bare i den første delen den hører til
-  const brukt = new Set<string>();
-  const ta = (l: RSak[], n: number) => { const ut = l.filter((s) => !brukt.has(s.id)).slice(0, n); ut.forEach((s) => brukt.add(s.id)); return ut; };
-  const salg = ta(m.salg, 5), nye = ta(m.nye, 5), frister = m.frister.filter((s) => !brukt.has(s.id)).slice(0, 5);
-  return (
-    <div className="ks">
-      <Begreper n={{ signaler: m.nye.length, salg: m.salg.length, kunder: r.meg ? m.kunder.length : null, frister: m.frister.filter((s) => s.frist!.dager! <= 30).length }} />
-      <Seksjon tittel="Aktuelle salgsmuligheter" hoyre={<a className="lenkeknapp" href="#kunder/ovmuligheter">Alle</a>}>
-        {salg.length ? <ul className="ks-saker">{salg.map((s) => <SakKort key={s.id} s={s} side="ovsammendrag" bareSalg r={r} />)}</ul> : <p className="tomt">Ingen åpne salgsmuligheter.</p>}
-      </Seksjon>
-      <Seksjon tittel="Nye politiske signaler" hoyre={<a className="lenkeknapp" href="#kunder/ovsignaler">Alle</a>}>
-        {nye.length ? <ul className="ks-saker">{nye.map((s) => <SakKort key={s.id} s={s} side="ovsammendrag" r={r} />)}</ul> : <p className="tomt">Ingen nye signaler de siste 14 dagene.</p>}
-      </Seksjon>
-      {r.meg && (
-        <Seksjon tittel="Nytt for kundene" hoyre={<a className="lenkeknapp" href="#kunder/ovkunder">Kundeoppfølging</a>}>
-          {m.kunder.length ? (
-            <ul className="ks-kunder">{m.kunder.slice(0, 5).map((k) => { const l = m.kundeSaker.get(k.orgnr)!; return (
-              <li key={k.orgnr}>
-                <a href={profil(k.orgnr)}><PaLogo navn={k.navn} logo={k.logo} /></a>
-                <span><a href={profil(k.orgnr)}><b>{k.navn}</b></a> <span className="dempet liten-tekst">{k.ansvarlig ? `ansvarlig ${k.ansvarlig}` : 'ingen ansvarlig'}</span><br />
-                  <button className="lenkeknapp" onClick={() => tilSak(l[0].id, 'ovsammendrag')}>{l[0].tittel}</button>{l.length > 1 && <span className="dempet liten-tekst"> og {l.length - 1} til</span>}</span>
-              </li>); })}</ul>
-          ) : <p className="tomt">Ingen nye kundesaker registrert.</p>}
-        </Seksjon>
-      )}
-      <Seksjon tittel="Kommende frister">
-        {frister.length ? (
-          <ul className="pa-funn">{frister.map((s) => (
-            <li key={s.id}><span className="pa-dato">{s.frist!.dato ? dato(s.frist!.dato) : `${s.frist!.dager} d`}</span>
-              <span><button className="lenkeknapp pa-funn-tittel" onClick={() => tilSak(s.id, 'ovsammendrag')}>{s.tittel}</button><span className="dempet liten-tekst pa-funn-meta">{s.frist!.tekst}</span></span></li>
-          ))}</ul>
-        ) : <p className="tomt">Ingen kjente frister de neste 60 dagene.</p>}
-      </Seksjon>
-      <p className="ks-diskret"><button className="lenkeknapp" onClick={() => tilRadar('ovrapporter')}>Lag ukesrapport</button> · <button className="lenkeknapp" onClick={() => tilRadar('ovvarsling')}>Varsling</button></p>
-    </div>
-  );
-}
-
-/** Kort forklaring av begrepene i Kunder og salg, med lenke til fanen og hvor mange som er aktuelle nå */
-function Begreper({ n }: { n: { signaler: number; salg: number; kunder: number | null; frister: number } }) {
-  const B = [
-    { t: 'Politiske signaler', fane: 'ovsignaler', tall: n.signaler, enhet: 'nye siste 14 dager' },
-    { t: 'Salgsmuligheter', fane: 'ovmuligheter', tall: n.salg, enhet: 'åpne nå' },
-    { t: 'Kundeoppfølging', fane: 'ovkunder', tall: n.kunder, enhet: 'kunder med nye saker' },
-    { t: 'Pitchliste', fane: 'pselskaper', tall: null, enhet: '' },
-  ];
-  return (
-    <section className="ks-begreper" aria-label="Kunder og salg">
-      {B.map((b) => (
-        <a key={b.t} className="ks-begrep" style={{ borderTopColor: etikettStil(b.t).farge }} href={`#kunder/${b.fane}`}>
-          <span className="ks-begrep-hode"><b className="med-ikon"><IkonFlis {...etikettStil(b.t)} str={32} />{b.t}</b>{b.tall != null && <span className="ks-begrep-tall">{b.tall} <span className="dempet">{b.enhet}</span></span>}</span>
-        </a>
-      ))}
-      {n.frister > 0 && <p className="ks-begrep-fase liten-tekst dempet">{n.frister} frister de neste 30 dagene.</p>}
-      <Metode tittel="Status og selskapskobling">
-        <p><b>Status:</b> Under utredning, på høring, til behandling i Stortinget og vedtatt er ulike statuser. Fasen <i>Tidlig signal</i> omfatter utredning og høring, <i>Til behandling</i> et forslag som er lagt fram for Stortinget, og <i>Vedtatt</i> en besluttet endring.</p>
-        <p><b>Selskapskobling:</b> <i>Direkte berørt</i> betyr dokumentert kobling: kilden gjelder selskapets egne produkter, konsesjoner eller ordninger, eller en rådgiver har bekreftet koblingen. <i>Mulig berørt</i> betyr sannsynlig berørt: selskapet eller et smalt bransjebegrep er nevnt i kilden. <i>Bransjetreff</i> bygger bare på bransje eller næringskode og er ikke vurdert per selskap. En KI-vurdering eller høringsdeltakelse dokumenterer ikke alene at et selskap omfattes.</p>
-      </Metode>
-    </section>
-  );
-}
-
 // ---------- Politiske signaler ----------
 // Prioriterte saker: de mest relevante endringene i perioden (7, 30 eller 90 dager etter siste reelle utvikling), og
 // eldre saker som fortsatt er aktuelle fordi de har en kommende frist. Alle saker: hele databasen med filtre.
@@ -542,7 +461,7 @@ function Signaler({ r, alle }: { r: RTilstand; alle?: boolean }) {
         <input className="sokefelt" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Søk i sakene" aria-label="Søk i sakene" />
         <select value={sektor} onChange={(e) => setSektor(e.target.value)} aria-label="Sektor"><option value="">Alle sektorer</option>{r.hovedsektorer.map((x) => <option key={x.id} value={x.id}>{x.navn}</option>)}</select>
         <button className={`knapp knapp--stille${flere ? ' aktiv' : ''}`} onClick={() => setFlere(!flere)} aria-expanded={flere}>{flere ? 'Skjul filtre' : `Flere filtre${antallFiltre ? ` (${antallFiltre})` : ''}`}</button>
-        <a className="knapp knapp--stille" href="#kunder/ovsok">+ Ny overvåking</a>
+        <a className="knapp knapp--stille" href="#signaler/ovsok">+ Ny overvåking</a>
       </div>
       {flere && (
         <div className="filterrad-kompakt">
@@ -562,7 +481,11 @@ function Signaler({ r, alle }: { r: RTilstand; alle?: boolean }) {
           <ul className="ks-saker">{eldre.map((s) => <SakKort key={s.id} s={s} side={side} r={r} />)}</ul>
         </Seksjon>
       )}
-      {!alle && <p className="ks-diskret">Hele databasen ligger under <a href="#kunder/ovalle">Alle saker</a>.</p>}
+      <Metode tittel="Status og selskapskobling">
+        <p><b>Status:</b> Under utredning, på høring, til behandling i Stortinget og vedtatt er ulike statuser. Fasen <i>Tidlig signal</i> omfatter utredning og høring, <i>Til behandling</i> et forslag som er lagt fram for Stortinget, og <i>Vedtatt</i> en besluttet endring.</p>
+        <p><b>Selskapskobling:</b> <i>Direkte berørt</i> betyr dokumentert kobling: kilden gjelder selskapets egne produkter, konsesjoner eller ordninger, eller en rådgiver har bekreftet koblingen. <i>Mulig berørt</i> betyr sannsynlig berørt: selskapet eller et smalt bransjebegrep er nevnt i kilden. <i>Bransjetreff</i> bygger bare på bransje eller næringskode og er ikke vurdert per selskap. En KI-vurdering eller høringsdeltakelse dokumenterer ikke alene at et selskap omfattes.</p>
+      </Metode>
+      {!alle && <p className="ks-diskret">Hele databasen ligger under <a href="#signaler/ovalle">Alle saker</a>.</p>}
     </div>
   );
 }

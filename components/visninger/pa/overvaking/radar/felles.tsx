@@ -85,14 +85,16 @@ export function MedRadar({ children }: { children: (r: RTilstand) => ReactNode }
 
 // ---------- Navigasjon ----------
 const START = 'wa-radar-start';
+/** Sakene ligger under Politiske signaler i WA Public Affairs og under Kunder og salg i WA Maritim. */
+const fane = (side: string) => (side.startsWith('ov') ? 'signaler' : 'kunder');
 export function tilRadar(side: string, valg?: Record<string, string>) {
   try { sessionStorage.setItem(START, JSON.stringify({ side, valg: valg || {} })); } catch { /* ok */ }
-  location.hash = `kunder/${side}`;
+  location.hash = `${fane(side)}/${side}`;
   window.scrollTo({ top: 0 });
 }
-/** Åpner saksprofilen (felles for Sammendrag, Politiske signaler, Salgsmuligheter og Kundeoppfølging) */
+/** Åpner saksprofilen (felles for Politiske signaler, Salgsmuligheter og Kundesaker) */
 export function tilSak(id: string, side = 'ovsignaler') {
-  location.hash = `kunder/${side}/${encodeURIComponent(id)}`;
+  location.hash = `${fane(side)}/${side}/${encodeURIComponent(id)}`;
   window.scrollTo({ top: 0 });
 }
 export function useRadarStart(side: string) {

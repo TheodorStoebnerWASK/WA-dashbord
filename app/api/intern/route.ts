@@ -47,8 +47,8 @@ async function hent(p: Tilgangsprofil): Promise<InternSvar> {
   const rg = radgivere(l), fra = plussDager(idag, -120);
   return {
     aktivert: true, bruker: p.bruker && { id: p.bruker.id, navn: p.bruker.navn, fullt: p.bruker.fullt }, sektorer: har, idag, uker, radgivere: rg, mangler, prosjekter, muligheter,
-    // Kontaktpersoner, notater og eldre møter hentes når profilen åpnes
-    virksomheter: virksomheter.map((v) => ({ ...v, kontakter: [], moter: v.moter.filter((m) => m.dato >= fra) })),
+    // Notater, eldre møter og kontaktpersonene hentes når profilen åpnes. Listen får bare navn og rolle på den første.
+    virksomheter: virksomheter.map((v) => ({ ...v, kontakter: [], kontakt: v.kontakter[0] && { navn: v.kontakter[0].navn, rolle: v.kontakter[0].rolle, antall: v.kontakter.length }, moter: v.moter.filter((m) => m.dato >= fra) })),
     tjenester: tjenester(l).map((t) => ({ ...t, referanser: t.referanser.filter((r) => synlige.has(r)) })), tjenesterBekreftet: l.tjenesterBekreftet,
     skjulteTjenester: tjenester(l, true).map(({ id, navn, beskrivelse }) => ({ id, navn, beskrivelse })),
     ressurser: l.ressurser.filter((r) => !r.sektor || har.includes(r.sektor)), arendalsuka: l.arendalsuka,
@@ -110,7 +110,7 @@ const lenker = (v: unknown): Lenke[] => (Array.isArray(v) ? v.slice(0, 40).map((
 
 function lagProsjekt(b: any, har: InternSektor[], gammelt: Prosjekt | undefined, av: string): Prosjekt {
   const navn = tekst(b.navn), sektor = b.sektor as InternSektor;
-  if (!navn) throw new Feil('Prosjektet mangler navn');
+  if (!navn) throw new Feil('Oppdraget mangler navn');
   if (!har.includes(sektor)) throw new Feil('Velg fagområde', 400);
   const start = dato(b.start), slutt = dato(b.slutt);
   if (start && slutt && slutt < start) throw new Feil('Sluttdatoen er før startdatoen');
@@ -282,17 +282,25 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       return endreIntern((d) => { if (!(rad in d.koblinger)) throw new Feil('Fant ikke koblingen', 404); delete d.koblinger[rad]; return {}; });
     }
     case 'prosjekt': {
-      const id = tekst(b.prosjekt?.id, 20);
+      const id = tekst(b.prosjekt?.id, 20), fraSalg = tekst(b.mulighet, 20);
+      const kunde = fraSalg ? await finn(b.prosjekt?.kunde) : undefined;
       return { id: await endreIntern((d) => {
         const gammelt = id ? d.prosjekter.find((p) => p.id === id) : undefined;
-        if (id && (!gammelt || !kanSeProsjekt(p, gammelt))) throw new Feil('Fant ikke prosjektet', 404);
+        if (id && (!gammelt || !kanSeProsjekt(p, gammelt))) throw new Feil('Fant ikke oppdraget', 404);
         const ny = lagProsjekt(b.prosjekt || {}, har, gammelt, av);
+        if (fraSalg) { // oppdraget opprettes fra en vunnet salgsmulighet hos samme kunde, og knyttes til den
+          const m = d.muligheter.find((x) => x.id === fraSalg);
+          if (!m || !kanSeOmrade(p, m.sektor) || !hoererTil(kunde!, m.virksomhet)) throw new Feil('Fant ikke salgsmuligheten', 404);
+          if (m.status !== 'vunnet') throw new Feil('Salgsmuligheten er ikke vunnet');
+          if (m.prosjekt && d.prosjekter.some((x) => x.id === m.prosjekt)) throw new Feil('Salgsmuligheten har allerede et oppdrag');
+          Object.assign(m, { prosjekt: ny.id, ...stempel, historikk: [...m.historikk, { dato: stempel.endret, av, hva: `Oppdrag opprettet: ${ny.navn}` }].slice(-200) });
+        }
         d.prosjekter = gammelt ? d.prosjekter.map((x) => (x.id === ny.id ? ny : x)) : [...d.prosjekter, ny];
         return ny.id;
       }) };
     }
     case 'slettProsjekt': return endreIntern((d) => {
-      if (!d.prosjekter.some((x) => x.id === b.id && kanSeProsjekt(p, x))) throw new Feil('Fant ikke prosjektet', 404);
+      if (!d.prosjekter.some((x) => x.id === b.id && kanSeProsjekt(p, x))) throw new Feil('Fant ikke oppdraget', 404);
       d.prosjekter = d.prosjekter.filter((x) => x.id !== b.id); return {};
     });
     case 'radgiver': return endreIntern((d) => {

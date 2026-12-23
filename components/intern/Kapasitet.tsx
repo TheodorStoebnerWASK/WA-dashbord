@@ -31,7 +31,7 @@ function Uker() {
             <Fragment key={r.id}>
               <tr>
                 <td><span className="wi-navn"><Person t={r.id} lenke />{k.uker.some((u) => u.oppdrag.length) && <button className="lenkeknapp" aria-expanded={vis} onClick={() => setApen(vis ? '' : r.id)}>{vis ? 'Skjul' : 'Oppdrag'}</button>}</span></td>
-                {k.registrert ? k.uker.map((u) => <td key={u.uke}><Soyle andel={u.andel} etikett={r.navn} /></td>) : <td colSpan={d.uker.length} className="dempet">Ikke registrert. <a href={til('kapasitet', 'radgivere', r.id)}>Legg inn arbeidstid</a></td>}
+                {k.registrert ? k.uker.map((u) => <td key={u.uke}><Soyle andel={u.andel} etikett={r.navn} /></td>) : <td colSpan={d.uker.length} className="dempet">Ingen timer registrert</td>}
               </tr>
               {vis && <tr className="wi-detalj"><td className="dempet">Planlagt av tilgjengelig</td>{k.uker.map((u) => <td key={u.uke}><b>{timer(u.planlagt)} av {timer(u.tilgjengelig)}</b>{u.oppdrag.map((o, i) => <span key={i}>{o.navn}: {timer(o.timer)}</span>)}</td>)}</tr>}
             </Fragment>); })}
@@ -40,7 +40,7 @@ function Uker() {
       </table></div>
       <Metode tittel="Slik beregnes kapasiteten">
         <p>Planlagte timer på oppdragene deles på tilgjengelig arbeidstid. Arbeidstiden er {STANDARD_TIMER.toLocaleString('nb-NO')} timer per uke når annet ikke er registrert, og reduseres for helligdager og registrert fravær. Oppdrag på pause og avsluttede oppdrag er ikke med.</p>
-        <p>Høy belastning er fra 80 prosent, overbooket er over 100 prosent. Tallene viser planlagt arbeid og skal ikke brukes til å måle prestasjoner. Oppdrag i fagområder du ikke er logget inn på, vises uten navn.</p>
+        <p>Høy belastning er fra 80 prosent, overbooket er over 100 prosent. Rådgivere uten registrerte timer de neste fire ukene er ikke med, og regnes ikke som ledige. Tallene viser planlagt arbeid og skal ikke brukes til å måle prestasjoner. Oppdrag i fagområder du ikke er logget inn på, vises uten navn.</p>
       </Metode>
     </>
   );
@@ -55,15 +55,17 @@ function Radgivere() {
     <>
       <div className="wi-hode"><h1>Rådgivere</h1><button className="knapp" onClick={() => setNy(true)}>Legg til rådgiver</button></div>
       <div className="wi-filtre">
-        <label className="wi-filter"><span>Kompetanse</span><select value={kompetanse} onChange={(e) => setKompetanse(e.target.value)}><option value="">Alle</option>{d.tjenester.map((t) => <option key={t.id} value={t.id}>{t.navn}</option>)}</select></label>
         <label className="wi-filter"><span>Fagområde</span><select value={sektor} onChange={(e) => setSektor(e.target.value)}><option value="">Alle</option>{INTERN_SEKTORER.map((s) => <option key={s.id} value={s.id}>{s.navn}</option>)}</select></label>
+        <label className="wi-filter"><span>Kompetanse</span><select value={kompetanse} onChange={(e) => setKompetanse(e.target.value)}><option value="">Alle</option>{d.tjenester.map((t) => <option key={t.id} value={t.id}>{t.navn}</option>)}</select></label>
       </div>
       {!vist.length && <Tomt>Ingen rådgivere er registrert med dette.</Tomt>}
-      <div className="wi-kortnett">{vist.map((r) => { const k = d.kapasitet.find((x) => x.r === r.id)!; const s = [...new Set([...r.team, ...(r.sektorer || [])])]; return (
+      <div className="wi-radgivere">{vist.map((r) => { const k = d.kapasitet.find((x) => x.r === r.id)!; const s = [...new Set([...r.team, ...(r.sektorer || [])])]; return (
         <a key={r.id} className="wi-radgiver" href={til('kapasitet', 'radgivere', r.id)}>
-          <Person t={r.id} str={52} navn={false} />
-          <span><b>{r.fullt}</b>{r.tittel && <span className="dempet">{r.tittel}</span>}<span className="wi-merker">{s.map((x) => <SektorMerke key={x} s={x} />)}</span></span>
-          <span className="wi-radgiver-kap"><span className="dempet liten-tekst">{k.registrert ? `Ledig neste fire uker: ${timer(ledig(k.uker))}` : 'Planlagt tilgjengelighet'}</span>{k.registrert ? <Soyle andel={k.uker[0].andel} etikett="Denne uken" /> : <span className="dempet liten-tekst">Ikke registrert</span>}</span>
+          <Person t={r.id} str={112} navn={false} />
+          <span className="wi-radgiver-navn"><b>{r.fullt}</b>{r.tittel && <span className="dempet">{r.tittel}</span>}</span>
+          {s.length > 0 && <span className="wi-merker">{s.map((x) => <SektorMerke key={x} s={x} />)}</span>}
+          {!!r.kompetanse?.length && <span className="liten-tekst dempet">{r.kompetanse.map((t) => d.tjenester.find((y) => y.id === t)?.navn).filter(Boolean).slice(0, 4).join(', ')}</span>}
+          <span className="wi-radgiver-kap">{k.registrert ? <><Soyle andel={k.uker[0].andel} etikett="Denne uken" /><span className="dempet liten-tekst">Ledig neste fire uker: {timer(ledig(k.uker))}</span></> : <span className="dempet liten-tekst">Ingen timer registrert</span>}</span>
         </a>); })}</div>
       {ny && <RadgiverPanel lukk={() => setNy(false)} />}
     </>
@@ -95,7 +97,7 @@ function RadgiverProfil({ id }: { id: string }) {
           {(r.referanser?.length || ferdige.length) ? <><h3>Referanseprosjekter</h3><ul className="wi-liste">{r.referanser?.map((x) => <li key={x}>{x}</li>)}{ferdige.map((p) => <li key={p.id}><a href={til('prosjekter', 'oppdrag', p.id)}>{p.navn}</a>{p.kundeNavn && <span className="dempet liten-tekst">{p.kundeNavn}</span>}</li>)}</ul></> : null}
         </Seksjon>
         <Seksjon tittel="Planlagt kapasitet" stil={{ ikon: 'graf', farge: '#22709E' }}>
-          {k.registrert ? <ul className="wi-trinn">{k.uker.map((u) => <li key={u.uke}><div><span>Uke {ukenr(u.uke)}</span><Soyle andel={u.andel} /></div></li>)}</ul> : <Tomt>Arbeidstid og oppdrag er ikke registrert.</Tomt>}
+          {k.registrert ? <ul className="wi-trinn">{k.uker.map((u) => <li key={u.uke}><div><span>Uke {ukenr(u.uke)}</span><Soyle andel={u.andel} /></div></li>)}</ul> : <Tomt>Ingen timer er registrert de neste fire ukene.</Tomt>}
           <p className="dempet liten-tekst">Arbeidstid {timer(r.timerUke ?? STANDARD_TIMER)} per uke{r.timerUke == null ? ' (standard)' : ''}.{fravaer.length > 0 && ` Fravær: ${fravaer.map((f) => (f.fra === f.til ? datoKort(f.fra) : `${datoKort(f.fra)}–${datoKort(f.til)}`)).join(', ')}.`}</p>
         </Seksjon>
       </div>

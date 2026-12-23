@@ -1,6 +1,7 @@
 'use client';
 // Overvåking i WA Public Affairs: felles tilstand (hentes én gang og deles av fanen, forsiden og varslene),
 // personlig innlogging, knappene «Følg sak» og «Fest nøkkelord», og kompakte treffrader.
+import { BrukerMeny } from '../../../plattform/Topp';
 import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { ALLE_PERSONER, TEAMS } from '@/lib/team';
 import type { SektorId } from '@/lib/sektor';
@@ -54,7 +55,7 @@ export function telling(t: Tilstand | null) {
 const START = 'wa-ov-start';
 export function tilOvervaking(side: 'ovmin' | 'ovsaker' | 'ovsok' | 'ovfelles', valg?: Record<string, string>) {
   try { sessionStorage.setItem(START, JSON.stringify({ side, valg: valg || {} })); } catch { /* ok */ }
-  location.hash = `kunder/${side}`;
+  location.hash = `signaler/${side}`;
   window.scrollTo({ top: 0 });
 }
 export function useStartValg(side: string): Record<string, string> | null {
@@ -298,40 +299,17 @@ export function Varsler() {
   );
 }
 
-// ---------- Profilmeny i toppen (WA Public Affairs) ----------
-/** Profilikon med nytt i overvåkingen, personlige innstillinger og utlogging. Erstatter egen Overvåking-knapp. */
+// ---------- Brukermenyen i toppen (WA Public Affairs) ----------
+/** Felles brukermeny med overvåkingen: nytt, egne saker, rapporter og innstillinger. */
 export function ProfilMeny() {
   const { t } = useOvervaking();
-  const [apen, setApen] = useState(false);
-  const boks = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const lukk = (e: MouseEvent) => { if (boks.current && !boks.current.contains(e.target as Node)) setApen(false); };
-    document.addEventListener('mousedown', lukk);
-    return () => document.removeEventListener('mousedown', lukk);
-  }, []);
   const n = telling(t);
   const sum = n.treff + n.saker;
   const meg = t?.brukere.find((b) => b.id === t.meg);
-  const init = meg ? meg.fullt.split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase() : '';
-  const gaa = (side: string) => { setApen(false); location.hash = `kunder/${side}`; window.scrollTo({ top: 0 }); };
+  const valg: [string, string, boolean][] = [['ovmin', meg ? 'Min overvåking' : 'Logg inn i Overvåking', true], ['ovsaker', 'Saker jeg følger', !!meg], ['ovrapporter', 'Ukesrapport', true], ['ovvarsling', 'Varsling', !!meg], ['ovkilder', 'Kilder og kjøringer', true], ['ovki', 'KI-agent', true]];
   return (
-    <div className="profilmeny" ref={boks}>
-      <button className="profil-ikon" aria-expanded={apen} aria-haspopup="menu" onClick={() => setApen(!apen)} title={meg ? meg.fullt : 'Profil'}>
-        {init || <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden><circle cx="8" cy="5.5" r="3" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M2.5 14c.8-3 3-4.3 5.5-4.3s4.7 1.3 5.5 4.3" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg>}
-        {sum > 0 && <span className="profil-prikk" aria-label={`${sum} nye i overvåkingen`} />}
-      </button>
-      {apen && (
-        <div className="profilmeny-panel" role="menu">
-          <p className="profilmeny-navn">{meg ? meg.fullt : 'Ikke innlogget i Overvåking'}</p>
-          <button role="menuitem" onClick={() => gaa('ovmin')}>{meg ? 'Min overvåking' : 'Logg inn i Overvåking'}{sum > 0 && <span className="teller">{sum > 99 ? '99+' : sum}</span>}</button>
-          {meg && <button role="menuitem" onClick={() => gaa('ovsaker')}>Saker jeg følger</button>}
-          <button role="menuitem" onClick={() => gaa('ovrapporter')}>Ukesrapport</button>
-          {meg && <button role="menuitem" onClick={() => gaa('ovvarsling')}>Varsling</button>}
-          <button role="menuitem" onClick={() => gaa('ovkilder')}>Innstillinger: kilder og kjøringer</button>
-          <button role="menuitem" onClick={() => gaa('ovki')}>Innstillinger: KI-agent</button>
-          <button role="menuitem" className="profilmeny-ut" onClick={async () => { await fetch('/api/logout', { method: 'POST' }); location.href = '/login'; }}>Logg ut</button>
-        </div>
-      )}
-    </div>
+    <BrukerMeny nytt={sum}>{(lukk) => valg.filter((v) => v[2]).map(([side, navn]) => (
+      <a key={side} href={`#signaler/${side}`} onClick={() => { lukk(); window.scrollTo({ top: 0 }); }}>{navn}{side === 'ovmin' && sum > 0 && <span className="teller">{sum > 99 ? '99+' : sum}</span>}</a>
+    ))}</BrukerMeny>
   );
 }

@@ -364,13 +364,11 @@ export function Registreringer() {
 
 /** Snarveiene øverst til høyre: + Nytt møte, + Legg til selskap og Min oversikt. */
 export function Snarveier() {
-  const [meg] = useMeg();
   const ap = (t: RegValg['type']) => () => window.dispatchEvent(new CustomEvent<RegValg>('ks-registrer', { detail: { type: t } }));
   return (
     <div className="snarveier" aria-label="Snarveier">
       <button className="snarvei hoved" onClick={ap('mote')}>+ Nytt møte</button>
       <button className="snarvei" onClick={ap('selskap')}>+ Legg til selskap</button>
-      <a className="snarvei" href={meg ? `#kunder/mitt/${meg.id}` : '#kunder/mitt'}>Min oversikt</a>
     </div>
   );
 }

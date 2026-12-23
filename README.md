@@ -90,9 +90,17 @@ Bare kontoer på wask.no slipper inn. Adressen kobles til rådgiveren på navn, 
 Avvik settes i `SSO_BRUKERE`, for eksempel `geiro=geiro:helse,pa;karen.g=karen:alle`. Personen etter likhetstegnet må finnes i `lib/team.ts`. Tom liste etter kolon sperrer kontoen
 når endringen er publisert. Økten varer i ett døgn.
 
-### Faner og innholdslister
+### Menyer
 
-Fanene i de fire fagområdene ligger i `lib/faner.ts`. Menyen, søket, «Innhold i …» på områdets forside og `/intern#fagomrader` bruker samme liste. En ny side legges inn der og blir synlig alle steder. Sider med `skjult` har ingen egen fane, men står i innholdslisten.
+Alle sidene bruker toppen i `components/plattform/Topp.tsx`: søk, bruker, hovedmenyen (Oversikt, Kunder og salg, Oppdrag, Arendalsuka, Byrået)
+og de fire fagområdene. Undermenyene i WA Intern står i `components/intern/Intern.tsx`, og fanene i fagområdene i `lib/faner.ts`. En side med `skjult`
+har ingen egen fane, men adressen virker. Gamle adresser sendes videre av `nyAdresse` i `Intern.tsx` og `nyPaAdresse` i `lib/faner.ts`.
+Duplikat- og konfliktkontrollen ligger på `/intern#administrasjon`.
+
+### Nyheter
+
+Artiklene lagres per fagområde. `npm run build` slår dem sammen én gang (`scripts/nyheter-bygg.ts`) og skriver `generert/nyheter/`, delt etter hvilke
+fagområder artiklene gjelder. `/api/intern/nyheter` og søket leser bare delene som trengs (`lib/nyheter/les.ts`). Uten filene beregnes listen ved første kall.
 
 ### Forsiden
 
@@ -107,8 +115,12 @@ Ny innhenting erstatter det som står der, og det tas sikkerhetskopi først.
 ### Kunder og salg
 
 Registreringene ligger fortsatt i kunderegisteret til hvert fagområde. Plattformen samler dem på organisasjonsnummer når de leses.
-Salgsmuligheter, koblinger til org.nr., prosjekter og ressurser ligger i `intern/data.json` i det private lageret. En bekreftet sammenslåing
+Salgsmuligheter, koblinger til org.nr., oppdrag og ressurser ligger i `intern/data.json` i det private lageret. En bekreftet sammenslåing
 lagrer bare koblingen, tar sikkerhetskopi først og kan oppheves. Forslag fra politisk overvåking bruker sakene i `lib/radar/saker.ts`.
+
+Kunder er virksomheter med status «Kunde» eller «Tidligere kunde». Pitchlisten er de andre registrerte virksomhetene. Markedsregisteret ligger på egen side.
+Salgsoppfølging samler salgsprosess, tilbud og oppfølging. Et vunnet salg kan bli et oppdrag, og salget og oppdraget knyttes sammen på serveren.
+Oppdrag heter fortsatt `prosjekter` i adresser og lagring.
 
 ## Miljøvariabler
 
@@ -153,7 +165,7 @@ npx tsc --noEmit                       # typekontroll
 npx tsx scripts/radar-kvalitetstest.ts # signaler, saksmodell og selskapskoblinger mot historiske caser
 npx tsx scripts/access-test.ts         # Access-modellen i WA Helse
 npx tsx scripts/ki-budsjett-test.ts    # KI-budsjettet
-npx tsx scripts/intern-test.ts         # kapasitet, sammenslåing og tilgang på plattformen
+npx tsx scripts/intern-test.ts         # kapasitet, sammenslåing, tilgang og nyhetsfilene på plattformen
 ```
 
 ## Design

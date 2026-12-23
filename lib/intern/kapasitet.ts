@@ -50,11 +50,11 @@ export function ukeFor(r: Pick<Radgiver, 'id' | 'timerUke' | 'fravaer'>, uke: st
   const planlagt = oppdrag.reduce((a, x) => a + x.timer, 0);
   return { uke, planlagt: rund(planlagt), tilgjengelig: rund(tilgjengelig), andel: tilgjengelig > 0 ? planlagt / tilgjengelig : null, oppdrag };
 }
-/** En rådgiver uten arbeidstid og oppdrag er «ikke registrert», ikke 0 prosent belagt. */
+/** En rådgiver uten planlagte timer i perioden er «ikke registrert». Manglende registrering er ikke ledig kapasitet, heller ikke når arbeidstiden er kjent. */
 export function kapasitet(radgivere: Radgiver[], uker: string[], prosjekter: Prosjekt[], navn?: (p: Prosjekt) => string): KapasitetRad[] {
   return radgivere.map((r) => {
     const rader = uker.map((u) => ukeFor(r, u, prosjekter, navn));
-    return { r: r.id, registrert: r.timerUke != null || rader.some((x) => x.planlagt > 0), uker: rader };
+    return { r: r.id, registrert: rader.some((x) => x.planlagt > 0), uker: rader };
   });
 }
 /** Samlet andel for én uke, bare for rådgivere som er registrert. */

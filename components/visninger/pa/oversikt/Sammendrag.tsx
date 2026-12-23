@@ -383,12 +383,12 @@ function OvervakingFunn() {
   const tom = (t: string) => <p className="tomt">{feil || (!r ? <><span className="spinner" /> Henter …</> : t)}</p>;
   return (
     <div className="pa-to-kolonner">
-      <Seksjon tittel="Nye salgsmuligheter" hoyre={<a className="lenkeknapp" href="#kunder/ovmuligheter">Salgsmuligheter</a>}>
+      <Seksjon tittel="Nye salgsmuligheter" hoyre={<a className="lenkeknapp" href="#signaler/ovmuligheter">Salgsmuligheter</a>}>
         {!salg.length ? tom('Ingen nye salgsmuligheter siste 30 dager.') : <ul className="pa-funn">{salg.map((s) => rad(s, 'ovmuligheter', s.selskaper.filter((x) => !x.kunde && x.status !== 'uavklart')))}</ul>}
       </Seksjon>
       {/* Kundeopplysninger bare for innloggede rådgivere, som i Kunder og salg */}
       {r?.meg ? (
-        <Seksjon tittel="Saker som berører kundene" hoyre={<a className="lenkeknapp" href="#kunder/ovkunder">Kundeoppfølging</a>}>
+        <Seksjon tittel="Saker som berører kundene" hoyre={<a className="lenkeknapp" href="#signaler/ovkunder">Kundeoppfølging</a>}>
           {!kunder.length ? tom('Ingen nye saker som berører kundene siste to uker.') : <ul className="pa-funn">{kunder.map((s) => rad(s, 'ovkunder', s.selskaper.filter((x) => x.kunde && x.status !== 'uavklart')))}</ul>}
         </Seksjon>
       ) : <div />}

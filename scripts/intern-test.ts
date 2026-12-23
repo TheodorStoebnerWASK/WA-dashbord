@@ -3,7 +3,9 @@ import { arbeidsdager, helligdager, kapasitet, mandag, niva, samlet, ukeFor, uke
 import { kjernenavn, kontroller } from '../lib/intern/kontroll';
 import { samle } from '../lib/intern/samle';
 import { kanSeOmrade, kanSeProsjekt, passordprofil } from '../lib/tilgang/modell';
-import type { Prosjekt, Radgiver } from '../lib/intern/typer';
+import type { InternSektor, Prosjekt, Radgiver } from '../lib/intern/typer';
+import { fellesNyheter, type FellesNyhet } from '../lib/nyheter/felles';
+import { lesNyeste, lesNyheter } from '../lib/nyheter/les';
 import type { KundeInfo } from '../lib/types';
 import { lesDreiebok, riggSum, summer, vaskRad } from '../lib/intern/arendalsuka';
 
@@ -27,8 +29,8 @@ lik('borte hele uken', ukeFor(r({ fravaer: [{ id: '1', fra: '2027-01-11', til: '
 lik('prosjekt som slutter tirsdag', ukeFor(r(), '2027-01-11', [p({ slutt: '2027-01-12' })]).planlagt, 12);
 lik('pause og avsluttet teller ikke', ukeFor(r(), '2027-01-11', [p({ status: 'pause' }), p({ status: 'ferdig' })]).planlagt, 0);
 const k = kapasitet([r(), r({ id: 'b' }), r({ id: 'c', timerUke: 37.5 })], ['2027-01-11'], [p()]);
-lik('uten arbeidstid og oppdrag er ikke registrert', k.map((x) => x.registrert), [true, false, true]);
-lik('samlet bare for registrerte', samlet(k, 0), 0.4);
+lik('uten planlagte timer er ikke registrert, selv med kjent arbeidstid', k.map((x) => x.registrert), [true, false, false]);
+lik('samlet bare for registrerte', samlet(k, 0), 0.8);
 lik('ingen registrert gir ikke 0 prosent', samlet(kapasitet([r()], ['2027-01-11'], []), 0), null);
 lik('grenser', [0.79, 0.8, 1, 1.01].map(niva), ['ledig', 'hoy', 'hoy', 'over']);
 
@@ -79,6 +81,16 @@ const dreiebokTest = async () => {
   lik('dreiebok: rigg uten pris får ingen sum', riggSum({ id: '1', hva: 'x', antall: 2, dager: 1 }) === undefined, true);
   lik('dreiebok: usikker lenke fjernes', (vaskRad('tider', { start: '09:00', slutt: '10:00', lenke: 'javascript:alert(1)' }, '1') as { lenke?: string }).lenke === undefined, true);
 };
-dreiebokTest().then(() => {
+// Nyhetsfilene: samme artikler i samme rekkefølge som den fulle sammenslåingen, for alle utvalg av fagområder
+async function nyhetTest() {
+  const alle = fellesNyheter(), uten = (l: (FellesNyhet & { nr?: number })[]) => l.map(({ nr: _, ...n }) => n);
+  const O: InternSektor[] = ['helse', 'maritim', 'kritisk', 'pa'];
+  for (const omr of [['helse'], ['maritim'], ['kritisk', 'pa'], O] as InternSektor[][]) {
+    const fasit = alle.filter((n) => n.omrader.some((o) => omr.includes(o)));
+    const s = await lesNyeste(omr, 0, 40), langt = await lesNyeste(omr, 600, 640);
+    lik(`nyheter ${omr.join('+')}`, [JSON.stringify(uten(await lesNyheter(omr))) === JSON.stringify(fasit), s.antall, JSON.stringify(uten(s.liste)) === JSON.stringify(fasit.slice(0, 40)), JSON.stringify(uten(langt.liste)) === JSON.stringify(fasit.slice(600, 640))], [true, fasit.length, true, true]);
+  }
+}
+dreiebokTest().then(nyhetTest).then(() => {
 console.log(feil ? `${feil} feil` : 'Alle kontroller bestått'); process.exit(feil ? 1 : 0);
 });

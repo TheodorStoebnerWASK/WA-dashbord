@@ -8,13 +8,13 @@ import type { PitchFase } from '@/lib/types';
 import { MULIGHET_STATUS, sektorInfo, type InternSektor, type MulighetStatus, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';
 import type { Forslag, SakKort, Steg } from '@/lib/intern/politikk';
 import type { Kontroll as KontrollSvar } from '@/lib/intern/kontroll';
-import { datoKort, Felt, finnR, ga, Handling, kr, Merke, muligheterFor, Panel, Person, PersonValg, PIPELINE, SektorMerke, StatusMerke, til, Tomt, useIntern, useMeg } from './felles';
+import { datoKort, FlereFiltre, Kontakt, Felt, finnR, ga, Handling, kr, Merke, muligheterFor, Panel, Person, PersonValg, PIPELINE, SektorMerke, StatusMerke, til, Tomt, useIntern, useMeg } from './felles';
 import { useFilter, VLogo } from './Kunder';
 
 // ---------- Politiske saker ----------
 const STEG: Record<Steg, { navn: string; farge: string }> = { tidlig: { navn: 'Tidlig signal', farge: '#C2410C' }, forslag: { navn: 'Formelt forslag', farge: '#22709E' }, vedtatt: { navn: 'Vedtak', farge: '#1F7A52' }, gjennomforing: { navn: 'Gjennomføring', farge: '#5B4B8A' } };
 const KOBLING: Record<string, string> = { bekreftet: 'Dokumentert kobling', sannsynlig: 'Sannsynlig kobling', uavklart: 'Uavklart kobling' };
-export const sakSti = (har: InternSektor[], id: string) => (har.includes('pa') ? `/pa#kunder/ovsignaler/${encodeURIComponent(id)}` : `/maritim#kunder/signaler/${encodeURIComponent(id)}`);
+export const sakSti = (har: InternSektor[], id: string) => (har.includes('pa') ? `/pa#signaler/ovsignaler/${encodeURIComponent(id)}` : `/maritim#kunder/signaler/${encodeURIComponent(id)}`);
 
 const punktum = (t?: string) => (t ? t.replace(/\.*\s*$/, '.') : undefined);
 const perSak = (l: Forslag[]) => { const m = new Map<string, Forslag[]>(); for (const f of l) m.set(f.sak.id, [...(m.get(f.sak.id) || []), f]); return [...m.values()]; };
@@ -57,15 +57,15 @@ function Egne({ start }: { start: string }) {
   return (
     <>
       <div className="wi-filtre">{f.ui}
-        <label className="wi-filter"><span>Salgsfase</span><select value={fase} onChange={(e) => setFase(e.target.value)}><option value="">Alle</option>{PIPELINE.map((x) => <option key={x} value={x}>{FASE_NAVN[x]}</option>)}</select></label>
         <label className="wi-filter"><span>Status</span><select value={status} onChange={(e) => setStatus(e.target.value as MulighetStatus | '')}><option value="">Alle</option>{Object.entries(MULIGHET_STATUS).map(([i, n]) => <option key={i} value={i}>{n}</option>)}</select></label>
       </div>
+      <FlereFiltre aktive={f.flere + (fase ? 1 : 0)}>{f.bransjeUi}<label className="wi-filter"><span>Salgsfase</span><select value={fase} onChange={(e) => setFase(e.target.value)}><option value="">Alle</option>{PIPELINE.map((x) => <option key={x} value={x}>{FASE_NAVN[x]}</option>)}</select></label></FlereFiltre>
       {liste.length ? <div className="tabell-rull"><table className="pa-tabell klikkbar wi-tabell">
-        <thead><tr><th>Salgsmulighet</th><th className="k-omrade">Fagområde</th><th>Ansvarlig</th><th>Fase</th><th className="k-bred">Neste steg</th><th className="k-bred">Frist</th><th className="k-bred">Verdi</th></tr></thead>
+        <thead><tr><th>Salgsmulighet</th><th className="k-omrade">Fagområde</th><th className="k-bred">Kontaktperson</th><th>Ansvarlig</th><th>Fase</th><th className="k-bred">Neste steg</th><th className="k-bred">Frist</th><th className="k-bred">Verdi</th></tr></thead>
         <tbody>{liste.map(({ v, m }) => (
           <tr key={m.id} className="klikkbar" onClick={() => setApen({ v, m })}>
             <td className="bryt"><span className="wi-navn"><VLogo v={v} /><span><button className="lenkeknapp" onClick={(e) => { e.stopPropagation(); setApen({ v, m }); }}>{m.navn}</button><a className="dempet liten-tekst wi-linje" href={til('kunder', 'profil', v.id)} onClick={(e) => e.stopPropagation()}>{v.navn}</a></span></span></td>
-            <td className="k-omrade"><SektorMerke s={m.sektor} /></td><td><Person t={m.ansvarlig} /></td>
+            <td className="k-omrade"><SektorMerke s={m.sektor} /></td><td className="k-bred"><Kontakt v={v} /></td><td><Person t={m.ansvarlig} /></td>
             <td>{m.status === 'apen' ? <Merke tekst={FASE_NAVN[m.fase]} farge={FASE_FARGE[m.fase]} /> : <Merke tekst={MULIGHET_STATUS[m.status]} farge={STATUSFARGE[m.status]} />}</td>
             <td className="k-bred bryt">{m.nesteSteg}{m.nesteDato && <span className="dempet liten-tekst wi-linje">{datoKort(m.nesteDato)}</span>}</td><td className="k-bred">{datoKort(m.frist)}</td><td className="k-bred tall">{kr(m.verdi)}</td>
           </tr>))}</tbody></table></div> : <Tomt>Ingen salgsmuligheter passer med filtrene. Nye opprettes fra virksomhetsprofilen eller fra <a href={til('kunder', 'muligheter', 'nye')}>Nye forslag</a>.</Tomt>}
@@ -94,9 +94,15 @@ export function MulighetPanel({ v, m, lukk }: { v: Virksomhet; m?: Salgsmulighet
   const [tj, setTj] = useState(m?.tjenester || []);
   const sett = (x: Partial<typeof f>) => setF({ ...f, ...x });
   const prosjekter = d.prosjekter.filter((p) => p.kunde === v.id || v.tidligere?.includes(p.kunde || ''));
+  const send = async (opprett = false) => {
+    const r = await lagre({ type: 'mulighet', mulighet: { id: m?.id, virksomhet: v.id, ...f, verdi: f.verdi.replace(/\s/g, ''), tjenester: tj } });
+    if (!r.ok) return;
+    lukk();
+    if (opprett && r.id) ga('prosjekter', 'oppdrag', `ny:${v.id}:${r.id}`);
+  };
   return (
     <Panel tittel={m ? m.navn : `Ny salgsmulighet for ${v.navn}`} lukk={lukk}>
-      <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'mulighet', mulighet: { id: m?.id, virksomhet: v.id, ...f, verdi: f.verdi.replace(/\s/g, ''), tjenester: tj } })).ok) lukk(); }}>
+      <form className="reg-skjema" onSubmit={(e) => { e.preventDefault(); send(); }}>
         {m && <p><a href={til('kunder', 'profil', v.id)} onClick={lukk}>{v.navn}</a></p>}
         <div className="wi-skjema">
           <Felt etikett="Tjeneste eller oppdrag" bred><input required autoFocus={!m} value={f.navn} onChange={(e) => sett({ navn: e.target.value })} /></Felt>
@@ -109,10 +115,10 @@ export function MulighetPanel({ v, m, lukk }: { v: Virksomhet; m?: Salgsmulighet
           <Felt etikett="Neste steg"><input value={f.nesteSteg} onChange={(e) => sett({ nesteSteg: e.target.value })} /></Felt>
           <Felt etikett="Følges opp"><input type="date" value={f.nesteDato} onChange={(e) => sett({ nesteDato: e.target.value })} /></Felt>
           <Felt etikett="Rådgivningsbehov" bred><textarea rows={2} value={f.behov} onChange={(e) => sett({ behov: e.target.value })} /></Felt>
-          {(prosjekter.length > 0 || f.prosjekt) && <Felt etikett="Prosjekt" bred><select value={f.prosjekt} onChange={(e) => sett({ prosjekt: e.target.value })}><option value="">Ikke koblet</option>{prosjekter.map((p) => <option key={p.id} value={p.id}>{p.navn}</option>)}</select></Felt>}
+          {(prosjekter.length > 0 || f.prosjekt) && <Felt etikett="Oppdrag" bred><select value={f.prosjekt} onChange={(e) => sett({ prosjekt: e.target.value })}><option value="">Ikke koblet</option>{prosjekter.map((p) => <option key={p.id} value={p.id}>{p.navn}</option>)}</select></Felt>}
         </div>
         <fieldset className="wi-valg"><legend>Tjenester</legend>{d.tjenester.map((t) => <label key={t.id} className="bryter"><input type="checkbox" checked={tj.includes(t.id)} onChange={(e) => setTj(e.target.checked ? [...tj, t.id] : tj.filter((x) => x !== t.id))} /> {t.navn}</label>)}</fieldset>
-        <Handling>{m?.status === 'vunnet' && !m.prosjekt && <a href={til('prosjekter', 'oppdrag', `ny:${v.id}`)}>Opprett prosjekt</a>}</Handling>
+        <Handling>{f.status === 'vunnet' && !f.prosjekt && <button type="button" className="knapp knapp--sekundar" disabled={!f.navn.trim()} onClick={() => send(true)}>Lagre og opprett oppdrag</button>}</Handling>
         {m?.kilde && <p className="liten-tekst">Kilde: {m.kilde.url ? <a href={m.kilde.url} target="_blank" rel="noreferrer">{m.kilde.tittel}</a> : m.kilde.tittel}{m.kilde.id && <> · <a href={sakSti(d.sektorer, m.kilde.id)}>Åpne saken</a></>}</p>}
         {m && m.historikk.length > 0 && <><h3>Historikk</h3><ul className="wi-liste">{[...m.historikk].reverse().map((h, i) => <li key={i}><b>{datoKort(h.dato)}</b> {h.hva}<span className="dempet liten-tekst">{h.av}</span></li>)}</ul></>}
       </form>
@@ -148,10 +154,10 @@ function Nye() {
     <>
       <div className="wi-filtre">
         <Segment<InternSektor | ''> etikett="Fagområde" verdi={omrade} sett={setOmrade} valg={[{ id: '', navn: 'Alle' }, ...d.sektorer.map((s) => ({ id: s, navn: sektorInfo(s)!.kort }))]} />
-        <label className="wi-filter"><span>Fase i saken</span><select value={steg} onChange={(e) => setSteg(e.target.value as Steg | '')}><option value="">Alle</option>{Object.entries(STEG).map(([i, x]) => <option key={i} value={i}>{x.navn}</option>)}</select></label>
         <label className="wi-filter"><span>Ansvarlig</span><select value={ansvarlig} onChange={(e) => setAnsvarlig(e.target.value)}><option value="">Alle</option><option value="uten">Ikke tildelt</option>{d.radgivere.filter((r) => !r.egen).map((r) => <option key={r.id} value={r.id}>{r.fullt}</option>)}</select></label>
-        <label className="bryter"><input type="checkbox" checked={avviste} onChange={(e) => setAvviste(e.target.checked)} />Vis avviste</label>
+        <label className="wi-filter"><span>Status</span><select value={avviste ? 'avvist' : ''} onChange={(e) => setAvviste(e.target.value === 'avvist')}><option value="">Nye</option><option value="avvist">Avviste</option></select></label>
       </div>
+      <FlereFiltre aktive={steg ? 1 : 0}><label className="wi-filter"><span>Fase i saken</span><select value={steg} onChange={(e) => setSteg(e.target.value as Steg | '')}><option value="">Alle</option>{Object.entries(STEG).map(([i, x]) => <option key={i} value={i}>{x.navn}</option>)}</select></label></FlereFiltre>
       {feil ? <p className="feilmelding" role="alert">Kunne ikke hente forslagene. Last siden på nytt.</p> : !svar ? <p className="dempet"><span className="spinner" /> Henter forslag …</p>
         : !svar.tilgang ? <Tomt>Forslag fra politisk overvåking vises når du er logget inn på WA Public Affairs eller WA Maritim.</Tomt> : <>
           <p className="dempet liten-tekst" role="status">{svar.antall} forslag</p>
@@ -222,12 +228,10 @@ export function Kontroll() {
   const { d, lagre, lagrer } = useIntern();
   const [k, setK] = useState<KontrollSvar | null>(null), [feil, setFeil] = useState(false);
   useEffect(() => { let av = false; fetch('/api/intern?kontroll=1', { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then((x) => { if (!av) setK(x); }).catch(() => { if (!av) setFeil(true); }); return () => { av = true; }; }, [d]);
-  const tilbake = <p className="wi-tilbake"><a href={til('kunder')}>Alle virksomheter</a></p>;
-  if (!k) return <>{tilbake}{feil ? <p className="feilmelding" role="alert">Kunne ikke kontrollere registrene. Last siden på nytt.</p> : <p className="dempet"><span className="spinner" /> Kontrollerer registrene …</p>}</>;
+  if (!k) return <>{feil ? <p className="feilmelding" role="alert">Kunne ikke kontrollere registrene. Last siden på nytt.</p> : <p className="dempet"><span className="spinner" /> Kontrollerer registrene …</p>}</>;
   const v = (id: string, navn: string) => <a href={til('kunder', 'profil', id)}>{navn}</a>;
   return (
     <>
-      {tilbake}
       <div className="wi-hode"><h1>Duplikater og konflikter</h1></div>
       <p>{k.registreringer} registreringer i fagområdene gjelder {k.virksomheter} virksomheter. {k.medOrgnr} har organisasjonsnummer, og {k.iFlere} står i flere fagområder.</p>
       <Seksjon tittel="Foreslåtte sammenslåinger" stil={{ ikon: 'lag', farge: '#5B4B8A' }}>
