@@ -4940,5 +4940,22 @@
   "dato": "2026-12-23T09:23:01.000Z",
   "type": "Nyhet",
   "feed": "Nyhet"
+ },
+ "3198512": {
+  "dep": 463,
+  "tittel": "Veiledning om kommunenes håndtering av innsynskrav",
+  "beskrivelse": "Et høyt antall kommuner har fått uvanlig mange likeartede innsynskrav som gjelder vannverkenes infrastruktur. Justis- og beredskapsdepartementet sender derfor ut veiledning til landets kommuner om hvordan de kan håndteres.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/veiledning-om-kommunenes-handtering-av-innsynskrav/id3198512/",
+  "dato": "2026-12-23T11:46:28.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198513": {
+  "dep": 463,
+  "tittel": "Veiledning til kommunene om håndtering av innsynskrav i opplysninger om kritisk infrastruktur – vannverk mv.",
+  "lenke": "https://www.regjeringen.no/no/dokumenter/veiledning-til-kommunene-om-handtering-av-innsynskrav-i-opplysninger-om-kritisk-infrastruktur-vannverk-mv/id3198513/",
+  "dato": "2026-12-23T11:41:14.000Z",
+  "type": "Dokument",
+  "feed": "Dokument"
  }
 }
