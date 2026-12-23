@@ -5,11 +5,11 @@ Felles arbeidsplattform for Wergeland Apenes, med fire fagområder i én kodebas
 
 | Del | Adresse | Passord (miljøvariabel) |
 |---|---|---|
-| Plattformen (oversikt, kunder og salg, prosjekter, nyheter, byrået) | `/intern` | `DASHBOARD_PASSWORD_INTERN` (valgfri) |
+| Plattformen (oversikt, kunder og salg, prosjekter, nyheter, byrået) | `/intern` | `DASHBOARD_PASSWORD` |
 | WA Helse | `/helse` (gamle lenker til `/#…` sendes hit) | `DASHBOARD_PASSWORD` |
-| WA Maritim | `/maritim` | `DASHBOARD_PASSWORD_MARITIM` |
-| WA Kritisk infrastruktur | `/kritisk` | `DASHBOARD_PASSWORD_KRITISK` |
-| WA Public Affairs | `/pa` | `DASHBOARD_PASSWORD_PA` |
+| WA Maritim | `/maritim` | `DASHBOARD_PASSWORD` |
+| WA Kritisk infrastruktur | `/kritisk` | `DASHBOARD_PASSWORD` |
+| WA Public Affairs | `/pa` | `DASHBOARD_PASSWORD` |
 
 Produksjon: https://helsedashbord.vercel.app (Vercel-prosjektet «wergelandapenes», team WergelandApenes).
 
@@ -64,8 +64,8 @@ fra tidligere perioder hentes etterpå fra `…/data/voteringer` og `…/data/el
 
 ## Sikkerhet
 
-- **Innlogging:** et passord per dashbord, satt som miljøvariabel. Passordet gir en signert informasjonskapsel
-  som bare serveren kan lese (httpOnly) og som utløper etter 30 dager. Nytt passord logger alle ut. Mangler variabelen, slipper ingen inn på det dashbordet.
+- **Innlogging:** ett felles passord for alle dashbordene (`DASHBOARD_PASSWORD`), satt som miljøvariabel. Passordet gir en signert informasjonskapsel
+  som bare serveren kan lese (httpOnly) og som utløper etter 30 dager. Nytt passord logger alle ut. Mangler variabelen, slipper ingen inn.
 - **Middleware** (`middleware.ts`) stenger alle sider og API-ruter for dem som ikke er innlogget på riktig dashbord.
   API-ruter svarer 401.
 - **Sperre mot gjetting** (`lib/innloggingsvern.ts`): etter 10 feil forsøk fra samme nett på 15 minutter
@@ -80,8 +80,8 @@ fra tidligere perioder hentes etterpå fra `…/data/voteringer` og `…/data/el
 
 `lib/tilgang/modell.ts` skiller mellom bruker, rolle, fagområder og tilgang til kunder og prosjekter. `lib/tilgangServer.ts` lager profilen
 på serveren, og alle rutene under `/api/intern` og `/api/sok` bruker den. Med Microsoft-innlogging
-kommer både identiteten og fagområdene fra kontoen, «Du er» forsvinner, og navnet på endringer settes av serveren. Med passord kommer
-fagområdene fra passordene, og navnet fra «Du er» eller den personlige koden i WA Public Affairs.
+kommer både identiteten og fagområdene fra kontoen, «Du er» forsvinner, og navnet på endringer settes av serveren. Med det felles passordet ser
+man alle fagområdene, og navnet kommer fra «Du er» eller den personlige koden i WA Public Affairs.
 
 ### Innlogging med Microsoft (`lib/sso.ts`)
 
@@ -179,8 +179,9 @@ Settes i Vercel (Settings → Environment Variables). Skriptene i Actions bruker
 
 | Variabel | Brukes til |
 |---|---|
-| `DASHBOARD_PASSWORD_INTERN` | Valgfritt eget passord for fellessidene. Uten den har alle som er logget inn på minst ett dashbord tilgang, men de ser bare kunder og prosjekter fra dashbordene de er logget inn på |
-| `DASHBOARD_PASSWORD`, `…_MARITIM`, `…_KRITISK`, `…_PA` | Passord per dashbord |
+| `DASHBOARD_PASSWORD` | Felles passord for hele plattformen |
+| `DASHBOARD_PASSWORD_PA` | Inngår i nøkkelen til de personlige kodene i WA Public Affairs. Skal ikke slettes eller endres, for da slutter innloggingen med kodene å virke |
+| `DASHBOARD_EGNE_PASSORD`, `DASHBOARD_PASSWORD_MARITIM`, `…_KRITISK`, `…_INTERN` | Valgfritt: med `DASHBOARD_EGNE_PASSORD=1` får hvert dashbord sitt eget passord, og man ser bare innhold fra dashbordene man er logget inn på |
 | `AUTH_SECRET` | Salt for innloggingen. Byttes den, logges alle ut |
 | `SSO_TENANT_ID`, `SSO_KLIENT_ID`, `SSO_KLIENT_HEMMELIGHET` | Innlogging med Microsoft |
 | `SSO_BRUKERE`, `SSO_DOMENE`, `SSO_ADRESSE`, `PASSORD_AV` | Valgfritt: avvik i tilgang, domene (wask.no), fast adresse, og sperre for passord |

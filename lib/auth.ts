@@ -1,9 +1,7 @@
 // Innlogging med Microsoft ligger i lib/sso.ts. Her er det felles oppslaget og passordene, som virker ved siden av.
-// Enkel passordbeskyttelse som fungerer på alle Vercel-planer. Hvert dashbord har sitt eget passord:
-//   WA Helse: DASHBOARD_PASSWORD · WA Maritim: DASHBOARD_PASSWORD_MARITIM · WA Kritisk infrastruktur: DASHBOARD_PASSWORD_KRITISK
-//   WA Public Affairs: DASHBOARD_PASSWORD_PA
-//   WA Intern: åpen for alle som er logget inn på minst ett dashbord. Er DASHBOARD_PASSWORD_INTERN satt, kreves det passordet.
-//   Innholdet i WA Intern begrenses uansett til dashbordene man er logget inn på (app/api/intern).
+// Enkel passordbeskyttelse som fungerer på alle Vercel-planer. Ett felles passord, DASHBOARD_PASSWORD, gir tilgang til WA Intern
+// og alle fire fagdashbordene. Settes DASHBOARD_EGNE_PASSORD=1, får hvert dashbord sitt eget passord i stedet:
+//   DASHBOARD_PASSWORD (WA Helse), _MARITIM, _KRITISK, _PA og _INTERN (valgfritt). Da ser man bare innhold fra dashbordene man er logget inn på.
 // Passordene settes KUN som miljøvariabler (i Vercel, eller i .env.local lokalt). De står bevisst ikke i koden,
 // siden repoet kan være offentlig. Mangler variabelen, slipper ingen inn på det dashbordet.
 import { COOKIE_OKT, lesOkt, passordAv } from './sso';
@@ -17,8 +15,9 @@ export const COOKIE = 'wa_helse_tilgang';
 export const cookieFor = (s: Tilgang) => (s === 'helse' ? COOKIE : `wa_${s}_tilgang`);
 
 // Skrevet ut for hver variabel, så de også leses riktig i middleware
+const egnePassord = () => process.env.DASHBOARD_EGNE_PASSORD === '1';
 export const passord = (s: Tilgang = 'helse') =>
-  (s === 'intern' ? process.env.DASHBOARD_PASSWORD_INTERN : s === 'maritim' ? process.env.DASHBOARD_PASSWORD_MARITIM : s === 'kritisk' ? process.env.DASHBOARD_PASSWORD_KRITISK : s === 'pa' ? process.env.DASHBOARD_PASSWORD_PA : process.env.DASHBOARD_PASSWORD) || '';
+  (!egnePassord() ? process.env.DASHBOARD_PASSWORD : s === 'intern' ? process.env.DASHBOARD_PASSWORD_INTERN : s === 'maritim' ? process.env.DASHBOARD_PASSWORD_MARITIM : s === 'kritisk' ? process.env.DASHBOARD_PASSWORD_KRITISK : s === 'pa' ? process.env.DASHBOARD_PASSWORD_PA : process.env.DASHBOARD_PASSWORD) || '';
 
 const tekst = (s: string) => new TextEncoder().encode(s);
 /** Kapselen er «utløpstid.signatur». Signaturen dekker dashbordet og passordet, så nytt passord logger alle ut. */
@@ -44,6 +43,8 @@ export const tilgangFor = (sti: string): Tilgang | null =>
 /** Dashbordene den innloggede har tilgang til, ut fra informasjonskapslene. */
 export async function tilganger(hent: (navn: string) => string | undefined): Promise<Tilgang[]> {
   const ut: Tilgang[] = [];
+  // Med felles passord gjelder innloggingen alle dashbordene, også når kapselen er fra den gang passordene var ulike
+  if (!egnePassord() && !passordAv() && passord() && (await gyldigToken(hent(COOKIE), passord(), 'helse'))) return [...TILGANGER];
   const okt = await lesOkt(hent(COOKIE_OKT)); // personlig innlogging med Microsoft
   for (const s of TILGANGER) {
     if (okt && (s === 'intern' || okt.omrader.includes(s))) { ut.push(s); continue; }

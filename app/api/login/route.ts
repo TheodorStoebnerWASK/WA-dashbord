@@ -4,8 +4,7 @@ import { passordAv } from '@/lib/sso';
 import { hemmelighet } from '@/lib/hemmelighet';
 import { forsok, klientAdresse, likeTekster, nullstill, registrerFeil } from '@/lib/innloggingsvern';
 
-// Passordet avgjør hvilke dashbord man logges inn på. Har flere dashbord samme passord, logges man inn på alle,
-// og sendes til det man kom fra («til»). Tidligere innlogginger beholdes, så man kan bytte mellom dashbordene.
+// Det felles passordet logger inn på alle dashbordene (se lib/auth.ts), og man sendes til det man kom fra («til»). Tidligere innlogginger beholdes, så man kan bytte mellom dashbordene.
 export async function POST(req: Request) {
   if (!hemmelighet() || !TILGANGER.some((s) => passord(s))) return NextResponse.json({ ok: false, mangler: true }, { status: 503 });
   if (passordAv()) return NextResponse.json({ ok: false }, { status: 403 });

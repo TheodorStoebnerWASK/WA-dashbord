@@ -1,5 +1,5 @@
 // Kontrollerer innloggingen: signatur, utløpstid, nytt passord, sperre og adresser. Kjør: npx tsx scripts/sikkerhet-test.ts
-process.env.AUTH_SECRET = 'x'.repeat(32); process.env.DASHBOARD_PASSWORD = 'helse-passord'; process.env.DASHBOARD_PASSWORD_PA = 'pa-passord';
+process.env.AUTH_SECRET = 'x'.repeat(32); process.env.DASHBOARD_PASSWORD = 'helse-passord'; process.env.DASHBOARD_PASSWORD_PA = 'pa-passord'; process.env.DASHBOARD_EGNE_PASSORD = '1';
 import { cookieFor, lagToken, tilganger, type Tilgang } from '../lib/auth';
 import { forsok, nett, registrerFeil, sperretI } from '../lib/innloggingsvern';
 let feil = 0; const ok = (n: string, x: boolean) => { if (!x) feil++; console.log(x ? 'ok  ' : 'FEIL', n); };
@@ -10,6 +10,8 @@ const med = (s: Tilgang, v: string) => tilganger((n) => (n === cookieFor(s) ? v 
   ok('gir ikke andre dashbord', !(await med('helse', t)).includes('pa') && !(await med('pa', t)).length);
   ok('endret utløpstid avvises', !(await med('helse', `${Number(ut) + 1}.${sig}`)).length);
   const na = Date.now; Date.now = () => na() + 31 * 864e5; ok('utløpt kapsel avvises', !(await med('helse', t)).length); Date.now = na;
+  delete process.env.DASHBOARD_EGNE_PASSORD; ok('felles passord: én innlogging gjelder alle dashbordene', (await med('helse', t)).join() === 'intern,helse,maritim,kritisk,pa');
+  ok('felles passord: gammel innlogging med annet passord gjelder ikke', !(await med('pa', await lagToken('pa-passord', 'pa'))).length); ok('felles passord: passordet til PA virker ikke for helse', !(await med('helse', await lagToken('pa-passord', 'helse'))).length); process.env.DASHBOARD_EGNE_PASSORD = '1';
   process.env.DASHBOARD_PASSWORD = 'nytt'; ok('nytt passord logger ut', !(await med('helse', t)).length); process.env.DASHBOARD_PASSWORD = 'helse-passord';
   const gammel = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${process.env.AUTH_SECRET}:helse-passord`))).toString('hex');
   ok('gammel kapsel uten utløp avvises', !(await med('helse', gammel)).length);
