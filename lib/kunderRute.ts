@@ -70,8 +70,14 @@ export function endre(k: KundeInfo, b: Record<string, any>, av: string, nokkel: 
     const dato = tekst(m.dato, 10), tid = tekst(m.tid, 5), tema = tekst(m.tema, 300) || 'Møte';
     if (!dato || !/^\d{4}-\d{2}-\d{2}$/.test(dato)) return 'Velg en dato for møtet';
     const ansvarlig = tekst(m.ansvarlig, 60);
-    const nytt = !m.id;
-    const ny = { id: tekst(m.id, 12) || crypto.randomUUID().slice(0, 8), dato, tid: tid && /^\d{2}:\d{2}$/.test(tid) ? tid : undefined, tema, deltakere: tekst(m.deltakere, 200) || undefined, ansvarlig: ansvarlig || undefined, sted: tekst(m.sted, 200) || undefined, eksterne: tekst(m.eksterne, 300) || undefined, nesteSteg: tekst(m.nesteSteg, 1000) || undefined, av, opprettet: (k.moter || []).find((x) => x.id === m.id)?.opprettet || new Date().toISOString() };
+    const nytt = !m.id, gammel = (k.moter || []).find((x) => x.id === m.id), dagens = new Date(Date.now() + 36e5).toISOString().slice(0, 10);
+    // Felt som ikke er med i endringen, beholdes. Et møte frem i tid kan ikke være gjennomført.
+    const booketDato = tekst(m.booketDato, 10) || '';
+    const ny = { id: tekst(m.id, 12) || crypto.randomUUID().slice(0, 8), dato, tid: tid && /^\d{2}:\d{2}$/.test(tid) ? tid : undefined, tema, deltakere: tekst(m.deltakere, 200) || undefined, ansvarlig: ansvarlig || undefined, sted: tekst(m.sted, 200) || undefined, eksterne: tekst(m.eksterne, 300) || undefined, nesteSteg: tekst(m.nesteSteg, 1000) || undefined,
+      booketAv: m.booketAv === undefined ? gammel?.booketAv : tekst(m.booketAv, 60) || undefined,
+      booketDato: m.booketDato === undefined ? gammel?.booketDato : /^\d{4}-\d{2}-\d{2}$/.test(booketDato) && booketDato <= dagens ? booketDato : undefined,
+      gjennomfort: dato > dagens ? undefined : m.gjennomfort === undefined ? gammel?.gjennomfort : typeof m.gjennomfort === 'boolean' ? m.gjennomfort : undefined,
+      av: gammel?.av || av, opprettet: gammel?.opprettet || new Date().toISOString() };
     k.moter = [...(k.moter || []).filter((x) => x.id !== ny.id), ny].sort((a, c) => (a.dato + (a.tid || '')).localeCompare(c.dato + (c.tid || ''))).slice(-300);
     // Et nytt møte oppdaterer Pitch: prospekt, fase «Møte avtalt», dato og ansvarlig
     if (nytt) {

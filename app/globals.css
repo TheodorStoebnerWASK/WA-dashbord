@@ -3273,9 +3273,6 @@ table > caption.bok-merknad { caption-side: bottom; padding-top: 6px; }
 .wi-nokkel b { font: var(--type-display-3); font-size: 38px; font-weight: 500; line-height: 1; white-space: nowrap; } .wi-nokkel b.mangler { font: var(--type-body-sm); font-weight: 400; color: var(--text-secondary); order: 1; margin-left: auto; }
 .wi-nokkel span { font-size: 18px; line-height: 1.25; } .wi-nokkel small { display: block; font-size: 14.5px; color: var(--text-secondary); }
 .wi-forside .wi-frister a { grid-template-columns: 32px minmax(0, 1fr) minmax(0, auto) 96px; } .wi-forside .segment { margin-bottom: var(--space-2); }
-.wi-omradetall { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px var(--space-5); font-size: 14.5px; } .wi-omradetall b { margin-right: 6px; }
-.wi-siste:not(:has(.seksjon)) { display: none; } .wi-siste > :only-child { grid-column: 1 / -1; }
-.wi-snarveier { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-3); } .wi-snarveier a { display: flex; align-items: center; min-height: 48px; padding: 8px 14px; background: var(--surface-card); border: 1px solid var(--border-hairline); color: var(--text-primary); font-size: 16px; line-height: 1.25; text-decoration: none; } .wi-snarveier a:hover { border-color: var(--border-strong); }
 @media (max-width: 1180px) { .wi-fagkort { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 960px) { .wi-nokkel { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wi-nokkel a:nth-child(3) { border-left: 0; } .wi-nokkel a:nth-child(n+3) { border-top: 1px solid var(--border-hairline); } }
 @media (max-width: 720px) {
@@ -3311,8 +3308,7 @@ table > caption.bok-merknad { caption-side: bottom; padding-top: 6px; }
 .wi-fagkort-knapp::after { content: ''; position: absolute; inset: 0; } .wi-fagkort-knapp:focus-visible { outline: none; } .wi-fagkort > article:has(.wi-fagkort-knapp:focus-visible) { outline: 3px solid var(--omr); outline-offset: 2px; }
 .wi-fagkort li a { position: relative; z-index: 1; }
 @media (min-width: 1181px) { .globalsok { flex-basis: 420px; max-width: 580px; } .globalsok input { font-size: 15px; padding: 8px 14px; } }
-@media (max-width: 1180px) { .wi-snarveier { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 720px) { .wi-snarveier { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); } .wi-snarveier a { font-size: 15px; padding: 8px 12px; } .faner a { font-size: 13.5px; } }
+@media (max-width: 720px) { .faner a { font-size: 13.5px; } }
 .wi-meg > span { white-space: nowrap; }
 @media (min-width: 900px) { .wi-forside .rutenett-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .wi-fagkort-knapp { font-size: 12.5px; padding: 0 8px; letter-spacing: 0; } }
@@ -3347,7 +3343,7 @@ main.hoved.wi { padding-top: var(--space-5); }
 .wi-frister li.med-handling { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
 .wi-neste { border: 1px solid var(--border-strong); background: var(--surface-card); padding: 6px 12px; font: var(--type-body-sm); color: var(--text-primary); white-space: nowrap; cursor: pointer; } .wi-neste:hover { border-color: var(--wa-black); background: var(--wa-black); color: #fff; }
 .wi-forside .wi-frister .med-handling a { grid-template-columns: 32px minmax(0, 1fr) auto; } .med-handling .wi-frist-hvem { display: none; } .wi-forside h3.wi-rod { color: #B23A2A; }
-.wi-saksrad { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: start; } .wi-antall { font: var(--type-display-3); font-size: 28px; line-height: 1; } .wi-antall small { display: block; margin-top: 4px; font: var(--type-body-sm); font-size: 13px; color: var(--text-secondary); } .wi-saksrad > div > .wi-merker { display: flex; margin-top: 4px; } .wi-forside .wi-liste li > .liten-tekst > .wi-navn { margin-left: 12px; }
+.wi-forside .wi-liste li > .liten-tekst > .wi-navn { margin-left: 12px; }
 .wi-liste .lenkeknapp > b, .wi-tabell td.bryt .wi-navn .lenkeknapp { font: var(--type-body-sm); font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--text-primary); }
 
 /* Kunder og salg: det viktigste om kunden, og det som mangler */
@@ -3360,5 +3356,21 @@ main.hoved.wi { padding-top: var(--space-5); }
 .wi-rader.case > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border-hairline); } .wi-rader.case textarea { grid-column: 1 / -1; } .wi-rader.case .lenkeknapp { justify-self: end; }
 @media (max-width: 720px) {
   .wi-tider { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); } .wi-tider li { min-height: 140px; } .wi-tider .flate { padding: 12px; } .wi-tider .mer { padding: 0 12px 12px; } .wi-tider .kl { font-size: 18px; } .wi-tider .hva { font-size: 16px; }
-  .wi-nokkel-kr b { font-size: 22px; } .wi-frister li.med-handling { grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: 10px; } .wi-neste { justify-self: start; margin-left: 42px; } .wi-caser { grid-template-columns: minmax(0, 1fr); } .wi-saksrad { grid-template-columns: 88px minmax(0, 1fr); gap: 10px; }
+  .wi-nokkel-kr b { font-size: 22px; } .wi-frister li.med-handling { grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: 10px; } .wi-neste { justify-self: start; margin-left: 42px; } .wi-caser { grid-template-columns: minmax(0, 1fr); }
 }
+/* Forsiden: skal få plass på én PC-skjerm */
+.wi-identitet { margin: var(--space-4) 0 var(--space-3); align-items: center; } .wi-identitet h1 { font-size: clamp(34px, 3vw, 46px); } .wi-identitet p { margin-top: 4px; }
+.wi-byra { display: flex; align-items: center; flex-wrap: wrap; gap: 0; margin: var(--space-4) 0; background: var(--surface-card); border: 1px solid var(--border-hairline); }
+.wi-byra > a { display: flex; align-items: center; gap: 12px; padding: 10px var(--space-5) 10px var(--space-4); color: var(--text-primary); text-decoration: none; border: 0; border-right: 1px solid var(--border-hairline); } .wi-byra > a:hover { background: var(--surface-page); }
+.wi-byra b { font: var(--type-display-3); font-size: 32px; font-weight: 500; line-height: 1; } .wi-byra span { font-size: 16px; line-height: 1.2; } .wi-byra small { display: block; font-size: 13.5px; color: var(--text-secondary); }
+.wi-forside .wi-byra .segment { margin: 8px var(--space-4) 8px auto; } .wi-forside .rutenett-2 .seksjon { margin: 0; } .wi-forside .rutenett-2 .seksjon-hode { align-items: center; padding-bottom: 6px; margin-bottom: 8px; } .wi-forside .rutenett-2 .segment { margin: 0; }
+.wi-motetall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-5); } .wi-motetall table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.wi-motetall thead th { font-size: 13.5px; font-weight: 500; color: var(--text-secondary); padding: 0 0 6px; } .wi-motetall th { text-align: left; font-weight: 400; } .wi-motetall td, .wi-motetall thead th:not(:first-child) { text-align: right; width: 62px; font-variant-numeric: tabular-nums; }
+.wi-motetall tbody th, .wi-motetall td { padding: 3px 0; border-top: 1px solid var(--border-hairline); } .wi-motetall tbody a { color: var(--text-primary); text-decoration: none; border: 0; } .wi-mangler { margin: 8px 0 0; }
+.wi-moteliste { list-style: none; margin: 0; padding: 0; } .wi-moteliste li { display: grid; grid-template-columns: 34px minmax(0, 1.5fr) minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 5px 0; border-top: 1px solid var(--border-hairline); font-size: 15px; line-height: 1.3; }
+.wi-mote-hva > *, .wi-mote-naar > * { display: block; } .wi-mote-hva a { width: fit-content; max-width: 100%; border: 0; text-decoration: none; color: var(--text-primary); } .wi-mote-hvem { font-size: 14px; color: var(--text-secondary); } .wi-mote-naar { text-align: right; } .wi-moteliste .dempet, .wi-moteliste .lenkeknapp { font-size: 14px; }
+.wi-mote-naar .lenkeknapp { margin-left: auto; text-transform: none; letter-spacing: 0; text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 1181px) { .wi-forside { margin-top: calc(-1 * var(--space-5)); margin-bottom: calc(-1 * var(--space-6)); } .wi-identitet p { font-size: 15px; } .wi-fagkort img { aspect-ratio: 16 / 6; } .wi-fagkort-tekst { padding: 10px var(--space-4) 8px; font-size: 15px; } .wi-fagkort-tekst h2 { font-size: 21px; margin-bottom: 2px; } .wi-fagkort ul { margin-bottom: 10px; } .wi-fagkort li a { padding: 3px 0; font-size: 14.5px; } .wi-fagkort-knapp { min-height: 36px; margin-bottom: 12px; font-size: 15px; } }
+@media (max-width: 1180px) { .wi-motetall { grid-template-columns: minmax(0, 1fr); } .wi-motetall table + table thead { display: none; } }
+@media (max-width: 720px) { .wi-byra { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .wi-byra > a { flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px; height: 100%; box-sizing: border-box; } .wi-byra > a:nth-child(3) { border-right: 0; } .wi-byra b { font-size: 28px; } .wi-byra span { font-size: 14.5px; } .wi-forside .wi-byra .segment { grid-column: 1 / -1; margin: 0; flex-wrap: nowrap; border-width: 1px 0 0; } .wi-byra .segment button { flex: 1; padding: 8px 4px; } .wi-forside .rutenett-2 .seksjon + .seksjon, .wi-forside .rutenett-2 { margin-top: var(--space-5); }
+  .wi-moteliste li { grid-template-columns: 34px minmax(0, 1fr) auto; } .wi-mote-hvem { grid-column: 2 / -1; grid-row: 2; } .wi-mote-hvem:empty { display: none; } }

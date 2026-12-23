@@ -3,7 +3,7 @@
 // Adressene og lagringen heter fortsatt «prosjekter».
 import { useState } from 'react';
 import { Seksjon, Segment } from '../felles';
-import { FristListe } from './Oversikt';
+import { FristListe } from './Oppgaver';
 import { VLogo } from './Kunder';
 import { LenkeRader } from './Tjenester';
 import { hoererTil, INTERN_SEKTORER, PROSJEKT_FARGE, PROSJEKT_STATUS, sektorInfo, type InternSektor, type Lenke, type Leveranse, type Prosjekt, type ProsjektStatus, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';

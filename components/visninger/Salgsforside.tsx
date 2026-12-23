@@ -45,7 +45,7 @@ export function Salgsforside() {
   // Deltakelse telles for seg: alle fra WA som var med, også den som booket.
   const t = team();
   const treff = (p: (typeof t)[number], f?: string) => ord(f).includes(p.navn.toLowerCase()) || ord(f).includes(p.fullt.toLowerCase());
-  const booketAv = (m: Mote) => t.find((p) => treff(p, m.ansvarlig)) || (!m.ansvarlig ? t.find((p) => treff(p, m.av)) : undefined);
+  const booketAv = (m: Mote) => t.find((p) => treff(p, m.booketAv || m.ansvarlig)) || (!m.booketAv && !m.ansvarlig ? t.find((p) => treff(p, m.av)) : undefined);
   const deltok = (m: Mote, p: (typeof t)[number]) => treff(p, m.deltakere) || treff(p, m.ansvarlig);
 
   if (!marked || !kunder) return <p className="laster"><span className="spinner" /> Laster …</p>;

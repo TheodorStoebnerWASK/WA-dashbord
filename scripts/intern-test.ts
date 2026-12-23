@@ -8,6 +8,7 @@ import { fellesNyheter, type FellesNyhet } from '../lib/nyheter/felles';
 import { lesNyeste, lesNyheter } from '../lib/nyheter/les';
 import type { KundeInfo } from '../lib/types';
 import { gjeldendeFase, iUtvalg, kundestatus, lesUtvalg } from '../lib/salgsregler';
+import { bookerAv, bookingdato, erGjennomfort, motestatistikk, periodeFra, slaSammen } from '../lib/intern/moter';
 import { lesCvbank, tolkCv, utenKontakt } from '../lib/intern/cvbank';
 import { beholdKoblinger, lesDreiebok, riggSum, summer, tidstype, vaskRad } from '../lib/intern/arendalsuka';
 
@@ -122,6 +123,21 @@ async function cvTest() {
   const filer: Record<string, string> = { 'ppt/slides/slide1.xml': sp('Title 1', 'CV-bank'), 'ppt/slides/slide2.xml': sp('Title 2', 'Ola Fiktiv') + sp('Content Placeholder 3', 'Ola |er| rådgiver.', 'KJERNEKOMPETANSE', 'A &amp; B · C') + sp('Subtitle 4', 'RÅDGIVER'), 'ppt/slides/_rels/slide2.xml.rels': '<Relationship Target="https://eksempel.no/ansatte/ola-fiktiv/" />' };
   const l = await lesCvbank({ file: (n) => (filer[n] ? { async: async () => filer[n] } : null) });
   lik('cv: lysbildet leses', l.map((x) => [x.navn, x.tittel, x.omtale, x.fag, x.cv, x.bekreft]), [['Ola Fiktiv', 'Rådgiver', 'Ola er rådgiver.', ['A & B', 'C'], 'https://eksempel.no/ansatte/ola-fiktiv/', []]]);
+}
+{ // Møtestatistikken
+  const gammel = { dato: '2026-12-15', ansvarlig: 'Ola', opprettet: '2026-12-10T10:00:00Z' };
+  lik('møter: «Booket av» i eldre registreringer', bookerAv(gammel), 'Ola');
+  lik('møter: kundeansvarlig regnes ikke som booker', [bookerAv({ ...gammel, opprettet: '2026-12-22T20:00:00Z' }), bookerAv({ ...gammel, opprettet: '2026-12-04T10:00:00Z' }), bookerAv({ dato: '2026-12-15', ansvarlig: 'Ola' })], [undefined, undefined, undefined]);
+  lik('møter: bookingdato', [bookingdato(gammel), bookingdato({ ...gammel, dato: '2026-12-09' }), bookingdato({ ...gammel, booketDato: '2026-12-01' })], ['2026-12-10', undefined, '2026-12-01']);
+  lik('møter: passert dato er ikke gjennomført', [erGjennomfort(gammel), erGjennomfort({ ...gammel, dato: '2026-12-09' }), erGjennomfort({ ...gammel, dato: '2026-12-09', gjennomfort: false })], [undefined, true, false]);
+  const m = (x: object) => ({ id: 'a', dato: '2026-12-15', tema: 'Tema', sektor: 'helse' as InternSektor, ...x });
+  lik('møter: samme møte i to fagområder', slaSammen([m({ tid: '10:00' }), m({ sektor: 'pa', tema: 'Annet', booketAv: 'Ola' })]).map((x) => [x.sektorer, x.booketAv]), [[['helse', 'pa'], 'Ola']]);
+  lik('møter: ulike klokkeslett er to møter', slaSammen([m({ tid: '10:00' }), m({ sektor: 'pa', tid: '13:00' })]).length, 2);
+  lik('møter: to møter i ett fagområde', slaSammen([m({}), m({ tema: 'Annet' })]).length, 2);
+  const s = motestatistikk([{ moter: [m({ booketAv: 'Ola', booketDato: '2026-12-01', gjennomfort: true, deltakere: 'Ola, Kari' }), m({ sektor: 'pa', booketAv: 'Kari', booketDato: '2026-12-02' }), m({ dato: '2027-01-05', booketAv: 'Kari', booketDato: '2026-12-20' }), m({ dato: '2026-12-16', booketDato: '2026-11-30' }), m({ dato: '2026-12-17', booketDato: '2026-12-10', gjennomfort: false })] }], (n) => n, '2026-12-01', '2026-12-23');
+  lik('møter: telles én gang, på den som booket', s, { booket: 3, avholdt: 1, ubekreftet: 1, utenBooker: 1, utenDato: 0, per: { Ola: { booket: 1, avholdt: 1 }, Kari: { booket: 1, avholdt: 0 } } });
+  lik('møter: perioder', (['maned', 'kvartal', 'ar', 'ar12'] as const).map((p) => periodeFra(p, '2026-12-23')), ['2026-12-01', '2026-10-01', '2026-01-01', '2025-12-23']);
+  lik('utvalg: møte som ikke ble holdt, er ikke avholdt', gjeldendeFase({ fase: 'mote', moter: [{ id: 'x', dato: '2026-12-01', tema: '', av: '', opprettet: '', gjennomfort: false }] }, '2026-12-23'), 'mote');
 }
 dreiebokTest().then(cvTest).then(nyhetTest).then(() => {
 console.log(feil ? `${feil} feil` : 'Alle kontroller bestått'); process.exit(feil ? 1 : 0);

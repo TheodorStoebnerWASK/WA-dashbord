@@ -3,8 +3,8 @@
 // samme registrene som fagområdene bruker. Politikk, nyheter og marked ligger i fagdashbordene, med samme topp.
 import { useEffect, useState } from 'react';
 import { BrukerMeny, PlattformTopp, visAktiv, type Hovedvalg } from '../plattform/Topp';
-import { InternProvider, lesHash, til, useIntern } from './felles';
-import { sektorInfo } from '@/lib/intern/typer';
+import { finnR, InternProvider, lesHash, til, useIntern, useMeg } from './felles';
+import { sektorInfo, type InternSvar } from '@/lib/intern/typer';
 import { Oversikt } from './Oversikt';
 import { FASER, Kunder } from './Kunder';
 import { Kontroll } from './Salg';
@@ -77,6 +77,7 @@ export default function Intern() {
     if (lesHash()[0] === 'nyheter') fetch(`/api/intern/nyheter?${new URLSearchParams({ side: '0', ...(lesHash()[1] && { omrade: lesHash()[1] }) })}`).catch(() => {});
     f(); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f);
   }, []);
+  const valgtNavn = useMeg(), meg = (d?: InternSvar | null) => (d ? finnR(d.radgivere, d.bruker?.navn || valgtNavn) : undefined);
   const side = hash[0] in VALG ? hash[0] : 'oversikt';
   const under = hash[1] || STANDARD[side] || '';
   const valg = VALG[side];
@@ -87,7 +88,7 @@ export default function Intern() {
   const paa = (u: Undervalg) => u.hash[0] === side && (!u.hash[1] || u.hash[1] === under || (u.hash[1] === 'register' && ['marked', 'profil'].includes(under)));
   return (
     <InternProvider topp={(d) => (
-      <PlattformTopp aktiv={valg} sok={<FellesSok />} profil={<BrukerMeny personer={d?.radgivere}>{(lukk) => <a href={til('administrasjon')} onClick={lukk}>Duplikater og konflikter</a>}</BrukerMeny>}>
+      <PlattformTopp aktiv={valg} sok={<FellesSok />} profil={<BrukerMeny personer={d?.radgivere}>{(lukk) => <>{meg(d) && <a href={til('kapasitet', 'radgivere', meg(d)!.id)} onClick={lukk}>Min profil og oppgaver</a>}<a href={til('administrasjon')} onClick={lukk}>Duplikater og konflikter</a></>}</BrukerMeny>}>
         {valg && UNDER[valg] && <nav className="underfaner" aria-label="Visninger"><div className="underfaner-indre">
           {UNDER[valg]!.map((u) => <a key={u.navn} className={paa(u) ? 'på' : undefined} aria-current={paa(u) ? 'page' : undefined} href={til(...u.hash)}>{u.navn}</a>)}
           {valg === 'byraet' && <a className={`til-felles${side === 'administrasjon' ? ' på' : ''}`} href={til('administrasjon')}>Administrasjon</a>}

@@ -70,7 +70,7 @@ async function hent(p: Tilgangsprofil): Promise<InternSvar> {
   const har = p.omrader, idag = idagNorge(), uker = ukerFra(idag);
   const { lager: l, virksomheter, mangler, prosjekter, muligheter } = await samletFor(p);
   const synlige = new Set(virksomheter.map((v) => v.id));
-  const rg = radgivere(l, INTERN_SEKTORER.every((s) => kanSeOmrade(p, s.id))), fra = plussDager(idag, -120);
+  const rg = radgivere(l, INTERN_SEKTORER.every((s) => kanSeOmrade(p, s.id))), fra = plussDager(idag, -370); // møtestatistikken går tolv måneder tilbake
   return {
     aktivert: true, bruker: p.bruker && { id: p.bruker.id, navn: p.bruker.navn, fullt: p.bruker.fullt }, sektorer: har, idag, uker, radgivere: rg, mangler, prosjekter, muligheter,
     // Notater, eldre møter og kontaktpersonene hentes når profilen åpnes. Listen får bare navn og rolle på den første.

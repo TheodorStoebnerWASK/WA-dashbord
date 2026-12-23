@@ -170,7 +170,7 @@ export function MoteSkjema({ nokkel, lukk }: { nokkel?: string; lukk?: () => voi
       const s = await opprettSelskap(valg, sektor, navn.trim(), marked.sektorer.find((x) => x.id === sektor)?.navn || '', lagre, av);
       if (!s.nokkel) { setLagrer(false); setMelding(s.feil || 'Kunne ikke lagre.'); return; }
       const deltakere = [...new Set([...med].filter(Boolean))].join(', ');
-      const lagret = await lagre(s.nokkel, { mote: { dato, tid: tid || undefined, tema: tema.trim() || 'Møte', deltakere: deltakere || undefined, ansvarlig: booket || undefined, eksterne: eksterne.trim() || undefined, nesteSteg: neste.trim() || undefined } });
+      const lagret = await lagre(s.nokkel, { mote: { dato, tid: tid || undefined, tema: tema.trim() || 'Møte', deltakere: deltakere || undefined, ansvarlig: booket || undefined, booketAv: booket || undefined, eksterne: eksterne.trim() || undefined, nesteSteg: neste.trim() || undefined } });
       setLagrer(false);
       if (!lagret) return;
       const selskapNavn = alle.find((x) => x.nokkel === s.nokkel)?.navn || navn || s.nokkel;

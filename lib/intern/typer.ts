@@ -21,7 +21,7 @@ export interface Del {
   /** Salgsfasen sier «Møte avtalt», men møtet er passert */
   motestatus?: { lagret: PitchFase; dato?: string; avholdt: boolean };
 }
-export interface InternMote { id: string; dato: string; tid?: string; tema: string; deltakere?: string; eksterne?: string; ansvarlig?: string; sted?: string; nesteSteg?: string; sektor: InternSektor }
+export interface InternMote { id: string; dato: string; tid?: string; tema: string; deltakere?: string; eksterne?: string; ansvarlig?: string; sted?: string; nesteSteg?: string; sektor: InternSektor; nokkel?: string; booketAv?: string; booketDato?: string; gjennomfort?: boolean }
 
 /** Én virksomhet på tvers av dashbordene, med det WA Intern legger til. */
 export interface Virksomhet {

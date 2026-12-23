@@ -7,6 +7,7 @@ import type { KundeInfo, KundeStatus, PitchFase } from '@/lib/types';
 import type { Utvalg } from '@/lib/salgsregler';
 import { niva, NIVA_NAVN, plussDager } from '@/lib/intern/kapasitet';
 import { hoererTil, sektorInfo, type InternSektor, type Salgsmulighet, type InternSvar, type Radgiver, type Virksomhet } from '@/lib/intern/typer';
+import { slaSammen } from '@/lib/intern/moter';
 import { oppgave } from '../visninger/ks/felles';
 import { mittNavn, useValgtNavn } from '../plattform/meg';
 
@@ -212,8 +213,8 @@ export function frister(d: InternSvar, dager = 21): Frist[] {
   return ut.filter((x) => x.dato <= slutt).sort((a, b) => a.dato.localeCompare(b.dato));
 }
 /** Kundemøter i en periode, også avtalte møter uten egen møteregistrering. */
-type Motelinje = { id?: string; sektor?: InternSektor; dato: string; tid?: string; tema: string; deltakere?: string; eksterne?: string; ansvarlig?: string; sted?: string };
+type Motelinje = { id?: string; sektor?: InternSektor; dato: string; tid?: string; tema: string; deltakere?: string; eksterne?: string; ansvarlig?: string; sted?: string; nokkel?: string; sektorer?: InternSektor[]; nesteSteg?: string; booketAv?: string; booketDato?: string; gjennomfort?: boolean };
 export const moterI = (d: InternSvar, fra: string, tilOgMed: string) => d.virksomheter.flatMap((v) => {
-  const m = v.moter.filter((x) => x.dato >= fra && x.dato <= tilOgMed).map((x) => ({ v, m: x as Motelinje }));
+  const m = slaSammen(v.moter).filter((x) => x.dato >= fra && x.dato <= tilOgMed).map((x) => ({ v, m: x as Motelinje }));
   return v.avtaltMote && v.avtaltMote >= fra && v.avtaltMote <= tilOgMed && !m.some((x) => x.m.dato === v.avtaltMote) ? [...m, { v, m: { dato: v.avtaltMote, tema: 'Avtalt møte', ansvarlig: v.ansvarlige[0] } }] : m;
 }).sort((a, b) => (a.m.dato + (a.m.tid || '')).localeCompare(b.m.dato + (b.m.tid || '')));

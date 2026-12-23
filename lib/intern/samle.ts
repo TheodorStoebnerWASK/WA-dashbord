@@ -1,7 +1,8 @@
 // Slår sammen kunderegistrene i dashbordene til én virksomhet per org.nr. (eller navn der org.nr. mangler).
 // Ren funksjon uten lesing og skriving, så den kan testes for seg.
 import type { KundeInfo, KundeStatus, PitchFase } from '../types';
-import { gjeldendeFase, iUtvalg, kundestatus, oppgave, uavklartMote, UTVALG } from '../salgsregler';
+import { bookerAv, bookingdato, erGjennomfort } from './moter';
+import { erHoldt, gjeldendeFase, iUtvalg, kundestatus, oppgave, uavklartMote, UTVALG } from '../salgsregler';
 import type { Del, InternLager, InternSektor, Virksomhet } from './typer';
 
 export interface Oppslag { orgnr?: string; navn?: string; logo?: string; bransje?: string }
@@ -40,11 +41,11 @@ export function samle(kilder: Kilde[], slaaOpp: (sektor: InternSektor, nokkel: s
       const moter = k.moter || [], fase = gjeldendeFase(k, idag), uavklart = uavklartMote(k, idag);
       return {
         sektor, nokkel, status: kundestatus(k), fase, ansvarlig: k.ansvarlig,
-        sistKontakt: seneste([k.sistKontakt, ...moter.filter((m) => m.dato < idag).map((m) => m.dato)]),
+        sistKontakt: seneste([k.sistKontakt, ...moter.filter((m) => erHoldt(m, idag)).map((m) => m.dato)]),
         nesteMote: tidligste([...moter.filter((m) => m.dato >= idag).map((m) => m.dato), k.avtaltMote && k.avtaltMote >= idag ? k.avtaltMote : undefined]),
         nesteSteg: k.nesteSteg, nesteDato: k.nesteDato, notater: k.notater?.length || 0,
         utvalg: UTVALG.filter((u) => iUtvalg(k, u, idag)), oppgave: oppgave(k, idag) || undefined,
-        motestatus: k.fase && (fase !== k.fase || uavklart?.dato) ? { lagret: k.fase, dato: uavklart?.dato || moter.filter((m) => m.dato < idag).map((m) => m.dato).sort().pop(), avholdt: fase !== k.fase } : undefined,
+        motestatus: k.fase && (fase !== k.fase || uavklart?.dato) ? { lagret: k.fase, dato: uavklart?.dato || moter.filter((m) => erHoldt(m, idag)).map((m) => m.dato).sort().pop(), avholdt: fase !== k.fase } : undefined,
       };
     });
     // Fikk virksomheten org.nr. etter at noe ble lagret her, ligger tillegget fortsatt på navnet
@@ -61,7 +62,7 @@ export function samle(kilder: Kilde[], slaaOpp: (sektor: InternSektor, nokkel: s
       sistKontakt: seneste(deler.map((x) => x.sistKontakt)), nesteMote: tidligste(deler.map((x) => x.nesteMote)),
       avtaltMote: seneste(g.map((x) => x.k.avtaltMote)), nesteSteg: neste?.nesteSteg, nesteDato: neste?.nesteDato, endret: seneste(g.map((x) => x.k.endret)),
       kontakter: kontakter.filter((x, i) => kontakter.findIndex((y) => y.navn.toLowerCase() === x.navn.toLowerCase()) === i),
-      moter: g.flatMap(({ sektor, k }) => (k.moter || []).map(({ id: mid, dato, tid, tema, deltakere, eksterne, ansvarlig, sted, nesteSteg }) => ({ id: mid, dato, tid, tema, deltakere, eksterne, ansvarlig, sted, nesteSteg, sektor })))
+      moter: g.flatMap(({ sektor, nokkel, k }) => (k.moter || []).map((m) => ({ id: m.id, dato: m.dato, tid: m.tid, tema: m.tema, deltakere: m.deltakere, eksterne: m.eksterne, ansvarlig: m.ansvarlig, sted: m.sted, nesteSteg: m.nesteSteg, sektor, nokkel, booketAv: bookerAv(m), booketDato: bookingdato(m), gjennomfort: erGjennomfort(m) })))
         .sort((a, b) => (b.dato + (b.tid || '')).localeCompare(a.dato + (a.tid || ''))),
       tilbudsverdi: t.tilbudsverdi, tilbudsfrist: t.tilbudsfrist, tjenester: t.tjenester || [], aktuelle: t.aktuelle || [],
     };

@@ -3,6 +3,7 @@
 import { Fragment, useRef, useState } from 'react';
 import { Seksjon } from '../felles';
 import { Metode } from '../Metode';
+import { MineOppgaver } from './Oppgaver';
 import { lesCvbank, type CvPerson } from '@/lib/intern/cvbank';
 import { helSetning } from '@/lib/tekst';
 import { NIVA_NAVN, plussDager, samlet, STANDARD_TIMER, ukenr } from '@/lib/intern/kapasitet';
@@ -158,6 +159,7 @@ function RadgiverProfil({ id }: { id: string }) {
           <p className="dempet liten-tekst">Arbeidstid {timer(r.timerUke ?? STANDARD_TIMER)} per uke{r.timerUke == null ? ' (standard)' : ''}.{fravaer.length > 0 && ` Fravær: ${fravaer.map((f) => (f.fra === f.til ? datoKort(f.fra) : `${datoKort(f.fra)}–${datoKort(f.til)}`)).join(', ')}.`}</p>
         </Seksjon>
       </div>
+      <MineOppgaver r={r} />
       <div className="rutenett-2">
         <Seksjon tittel="Pågående oppdrag" stil={{ ikon: 'liste', farge: '#1F7A52' }}>
           {oppdrag.length ? <ul className="wi-liste">{oppdrag.map((p) => { const t = p.team.find((x) => x.r === r.id); return <li key={p.id}><a href={til('prosjekter', 'oppdrag', p.id)}><b>{p.navn}</b></a> <Merke tekst={PROSJEKT_STATUS[p.status]} farge={PROSJEKT_FARGE[p.status]} /><span className="dempet liten-tekst">{[p.kundeNavn, t && `${timer(t.timer)} per uke`].filter(Boolean).join(' · ')}</span></li>; })}</ul> : <Tomt>Ingen oppdrag registrert.</Tomt>}
