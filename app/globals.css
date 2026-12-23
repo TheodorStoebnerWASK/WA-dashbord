@@ -3334,3 +3334,13 @@ table > caption.bok-merknad { caption-side: bottom; padding-top: 6px; }
 .wi-meg > span { white-space: nowrap; }
 @media (min-width: 900px) { .wi-forside .rutenett-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .wi-fagkort-knapp { font-size: 12.5px; padding: 0 8px; letter-spacing: 0; } }
+
+/* Arendalsuka */
+.wi-nokkel-kr b { font-size: 30px; } .wi-nokkel-kr a { flex-direction: column; align-items: flex-start; gap: 6px; } .wi-arendal .tabell-rull { position: relative; }
+.wi-tom-dreiebok { padding: var(--space-6); background: var(--surface-card); border: 1px solid var(--border-hairline); display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; } .wi-tom-dreiebok p { margin: 0; }
+.wi-tider { list-style: none; margin: 0; padding: 0; } .wi-tider li { border: 1px solid var(--border-hairline); border-left: 4px solid var(--st); background: var(--surface-card); margin-bottom: 6px; } .wi-tider li > a { display: inline-block; margin: 0 16px 10px 156px; }
+.wi-tider button { width: 100%; display: grid; grid-template-columns: 124px minmax(0, 1fr) 130px 110px 130px; gap: 16px; align-items: center; min-height: 52px; padding: 8px 16px; background: none; border: 0; font: inherit; color: var(--text-primary); text-align: left; cursor: pointer; } .wi-tider button:hover { background: var(--surface, #f3f1ec); }
+.wi-tider .kl { font-variant-numeric: tabular-nums; white-space: nowrap; } .wi-tider .hva { display: flex; flex-direction: column; } .wi-tider .pris { text-align: right; font-variant-numeric: tabular-nums; } .wi-tider .wi-merke { justify-self: end; }
+.wi-tabell th.tall { text-align: right; } .wi-netter :is(th, td):not(:first-child) { text-align: center; } .wi-netter input { width: 20px; height: 20px; }
+@media (max-width: 720px) { .wi-tider button { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 12px; } .wi-tider .hva { grid-column: 1; grid-row: 2; } .wi-tider .kl { grid-column: 1; grid-row: 1; font-size: 14px; } .wi-tider .wi-merke { grid-column: 2; grid-row: 1; } .wi-tider .pris { grid-column: 2; grid-row: 2; } .wi-tider .hvem:empty { display: none; } .wi-tider li > a { margin-left: 12px; } .wi-nokkel-kr b { font-size: 22px; } }
+.skjult-tekst { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

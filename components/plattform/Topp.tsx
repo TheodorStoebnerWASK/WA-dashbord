@@ -4,7 +4,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Ikon } from '../Ikon';
 import { INTERN_SEKTORER, type InternSektor } from '@/lib/intern/typer';
 
-export type Hovedvalg = 'oversikt' | 'kunder' | 'prosjekter' | 'fagomrader' | 'politikk' | 'nyheter' | 'byraet';
+export type Hovedvalg = 'oversikt' | 'kunder' | 'prosjekter' | 'fagomrader' | 'politikk' | 'nyheter' | 'arendalsuka' | 'byraet';
 
 let lagret: string[] | null = null;
 /** Fagområdene man er logget inn på. null til svaret er kommet. */
@@ -42,6 +42,7 @@ export function PlattformTopp({ aktiv, omrade, sok, hoyre, children }: { aktiv: 
     { id: 'prosjekter', navn: 'Prosjekter', ikon: 'liste', href: '/intern#prosjekter' },
     { id: 'politikk', navn: 'Politikk', ikon: 'storting', href: politikkSti(t) },
     { id: 'nyheter', navn: 'Nyheter', ikon: 'avis', href: '/intern#nyheter' },
+    { id: 'arendalsuka', navn: 'Arendalsuka', ikon: 'kalender', href: '/intern#arendalsuka' },
     { id: 'byraet', navn: 'Byrået', ikon: 'folk', href: '/intern#byraet' },
   ];
   return (

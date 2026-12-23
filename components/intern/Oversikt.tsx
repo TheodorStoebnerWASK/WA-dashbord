@@ -54,7 +54,7 @@ function Fagdashbord() {
 
 const SNARVEIER: { navn: string; href: string }[] = [
   { navn: 'Tjenesteoversikt', href: til('tjenester') }, { navn: 'Casebank', href: til('ressurser', 'casebank') }, { navn: 'Salgspresentasjoner', href: til('ressurser', 'tilbud') },
-  { navn: 'Rådgivere', href: til('kapasitet', 'radgivere') }, { navn: 'Kapasitet', href: til('kapasitet', 'uker') }, { navn: 'Arendalsuka 2027', href: til('ressurser', 'arendalsuka') },
+  { navn: 'Rådgivere', href: til('kapasitet', 'radgivere') }, { navn: 'Kapasitet', href: til('kapasitet', 'uker') }, { navn: 'Arendalsuka 2027', href: til('arendalsuka') },
 ];
 
 function Nokkeltall() {

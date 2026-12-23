@@ -13,17 +13,19 @@ import { Prosjekter } from './Prosjekter';
 import { Ressurser } from './Ressurser';
 import { Fagomrader } from './Fagomrader';
 import { Nyheter } from './Nyheter';
+import { Arendalsuka } from './Arendalsuka';
 import { FellesSok, SokSide } from './Sok';
 
 interface Undervalg { navn: string; hash: string[] }
 const UNDER: Partial<Record<Hovedvalg, Undervalg[]>> = {
   kunder: [{ navn: 'Virksomheter', hash: ['kunder', 'register'] }, { navn: 'Salgsmuligheter', hash: ['kunder', 'muligheter'] }, { navn: 'Salgsprosess', hash: ['kunder', 'salg'] }, { navn: 'Oppfølging', hash: ['kunder', 'oppfolging'] }, { navn: 'Møter', hash: ['kunder', 'moter'] }],
   prosjekter: [{ navn: 'Oppdrag', hash: ['prosjekter', 'oppdrag'] }, { navn: 'Tilbud', hash: ['prosjekter', 'tilbud'] }, { navn: 'Leveranser', hash: ['prosjekter', 'leveranser'] }],
+  arendalsuka: [{ navn: 'Program og salg', hash: ['arendalsuka', 'program'] }, { navn: 'Huset', hash: ['arendalsuka', 'huset'] }, { navn: 'Budsjett', hash: ['arendalsuka', 'budsjett'] }],
   byraet: [{ navn: 'Kapasitet', hash: ['kapasitet', 'uker'] }, { navn: 'Rådgivere', hash: ['kapasitet', 'radgivere'] }, { navn: 'Tjenester', hash: ['tjenester'] }, { navn: 'Ressurser', hash: ['ressurser'] }],
 };
 /** Sidene i Byrået har beholdt adressene de hadde som egne hovedfaner. */
-const VALG: Record<string, Hovedvalg> = { oversikt: 'oversikt', kunder: 'kunder', prosjekter: 'prosjekter', fagomrader: 'fagomrader', nyheter: 'nyheter', sok: 'oversikt', byraet: 'byraet', kapasitet: 'byraet', tjenester: 'byraet', ressurser: 'byraet' };
-const STANDARD: Record<string, string> = { kunder: 'register', prosjekter: 'oppdrag', kapasitet: 'uker' };
+const VALG: Record<string, Hovedvalg> = { oversikt: 'oversikt', kunder: 'kunder', prosjekter: 'prosjekter', fagomrader: 'fagomrader', nyheter: 'nyheter', sok: 'oversikt', arendalsuka: 'arendalsuka', byraet: 'byraet', kapasitet: 'byraet', tjenester: 'byraet', ressurser: 'byraet' };
+const STANDARD: Record<string, string> = { kunder: 'register', prosjekter: 'oppdrag', kapasitet: 'uker', arendalsuka: 'program' };
 
 function MegValg({ d }: { d: InternSvar }) {
   const meg = useValgtNavn();
@@ -53,6 +55,7 @@ function Innhold({ side, under, id }: { side: string; under: string; id: string 
       {side === 'prosjekter' && <Prosjekter under={under} id={id} />}
       {side === 'fagomrader' && <Fagomrader />}
       {side === 'nyheter' && <Nyheter omrade={under} />}
+      {side === 'arendalsuka' && <Arendalsuka under={under} />}
       {side === 'kapasitet' && <Kapasitet under={under} id={id} />}
       {side === 'tjenester' && <Tjenester valgt={under} />}
       {side === 'ressurser' && <Ressurser valgt={under} />}

@@ -5,6 +5,7 @@ import { samle } from '../lib/intern/samle';
 import { kanSeOmrade, kanSeProsjekt, passordprofil } from '../lib/tilgang/modell';
 import type { Prosjekt, Radgiver } from '../lib/intern/typer';
 import type { KundeInfo } from '../lib/types';
+import { lesDreiebok, riggSum, summer, vaskRad } from '../lib/intern/arendalsuka';
 
 let feil = 0;
 const lik = (navn: string, fikk: unknown, ventet: unknown) => { const ok = JSON.stringify(fikk) === JSON.stringify(ventet); if (!ok) feil++; console.log(ok ? 'ok  ' : 'FEIL', navn, ok ? '' : `fikk ${JSON.stringify(fikk)}, ventet ${JSON.stringify(ventet)}`); };
@@ -58,4 +59,26 @@ lik('likt navn med ulikt org.nr. slås ikke sammen', ko.naerNavn.length, 1);
 // Tilgang
 const pr = passordprofil(['maritim'], null);
 lik('passordtilgang følger fagområdet', [kanSeOmrade(pr, 'maritim'), kanSeOmrade(pr, 'helse'), kanSeProsjekt(pr, p({ sektor: 'helse' })), kanSeProsjekt(pr, p({ sektor: 'maritim' }))], [true, false, false, true]);
+// Dreieboken, med oppdiktet innhold
+const dreiebokTest = async () => {
+  const c = (r: string, v: string | number) => (typeof v === 'number' ? `<c r="${r}"><v>${v}</v></c>` : `<c r="${r}" t="inlineStr"><is><t>${v}</t></is></c>`);
+  const ark = (o: Record<string, string | number>) => `<sheetData>${Object.entries(o).map(([r, v]) => c(r, v)).join('')}<c r="Z99" s="4"/></sheetData>`;
+  const navn = ['Lokaler', 'Hus', 'Arendalsukebudsjett', 'Muligheter'];
+  const filer: Record<string, string> = {
+    'xl/workbook.xml': navn.map((n, i) => `<sheet name="${n}" sheetId="${i + 1}" r:id="r${i}"/>`).join(''), 'xl/_rels/workbook.xml.rels': navn.map((_, i) => `<Relationship Id="r${i}" Target="worksheets/s${i}.xml"/>`).join(''),
+    'xl/worksheets/s0.xml': ark({ A1: 'Scene', A3: 'Når', B3: 'Hvem', E3: 'Status', F3: 'Pris', A4: 0.375, B4: 'Alfa &amp; Beta', E4: 'Bekreftet', F4: 1000, A5: 0.40625, B5: 'Nedrigg og opprigg', A6: 0.75, E6: 'Ledig', F6: 500, A7: 0.8, B7: 'Gamma', E7: 'Bekreftet', A8: 0.9, A9: 0 }),
+    'xl/worksheets/s1.xml': ark({ A2: 'Hvem', B2: 'Mandag', C2: 'Tirsdag', A3: 'Kari', C3: 'x', A4: 'Antall som sover der', B4: 0, A6: 'Når', A7: 'Frokost', C7: 'Møte' }),
+    'xl/worksheets/s2.xml': ark({ A3: 'Utgift', B3: 'Type', C3: 'Hva', A4: 200, B4: 'Leie', C4: 'Hus', C5: 'Tog', B6: 'Sum utgifter', A13: 'Bekreftet inntekt', B13: 'Type', C13: 'Hva', G13: 'Status', I13: 'Pris', C14: 'Kl. 09.00–09.45', G14: 'Bekreftet', I14: 1000, C15: 'Kurs', G15: 'Bekreftet', I15: 50, B16: 'Sum bekreftet' }),
+    'xl/worksheets/s3.xml': ark({ A3: 'Hvem', B3: 'Forslag til tema', A4: 'Delta', B4: 'Tema' }),
+  };
+  const d = await lesDreiebok({ file: (n) => (filer[n] ? { async: async () => filer[n] } : null) }), s = summer(d);
+  lik('dreiebok: tidspunkter', d.tider.map((x) => [x.start, x.slutt, x.hvem]), [['09:00', '09:45', 'Alfa & Beta'], ['18:00', '19:12', null], ['19:12', '24:00', 'Gamma']]);
+  lik('dreiebok: huset', [d.overnatting.map((x) => [x.hvem, x.netter]), d.huset[0].dager[1]], [[['Kari', ['Tirsdag']]], 'Møte']);
+  lik('dreiebok: tidene telles ikke to ganger i budsjettet', d.inntekter.map((x) => x.hva), ['Kurs']);
+  lik('dreiebok: summer', [s.solgt, s.gjenstar, s.bekreftet, s.altSolgt, s.utgifter, s.utenBelop, s.solgtUtenPris, s.ledige], [1000, 500, 1050, 1550, 200, 1, 1, 1]);
+  lik('dreiebok: rigg uten pris får ingen sum', riggSum({ id: '1', hva: 'x', antall: 2, dager: 1 }) === undefined, true);
+  lik('dreiebok: usikker lenke fjernes', (vaskRad('tider', { start: '09:00', slutt: '10:00', lenke: 'javascript:alert(1)' }, '1') as { lenke?: string }).lenke === undefined, true);
+};
+dreiebokTest().then(() => {
 console.log(feil ? `${feil} feil` : 'Alle kontroller bestått'); process.exit(feil ? 1 : 0);
+});

@@ -98,6 +98,12 @@ Fanene i de fire fagområdene ligger i `lib/faner.ts`. Menyen, søket, «Innhold
 
 Bildene på fagkortene ligger i `public/omrade/<id>.jpg` (960 × 600). Bruk bare bilder vi har rett til å bruke.
 
+### Arendalsuka
+
+`/intern#arendalsuka` viser dreieboken. Den hentes inn fra Excel med «Hent inn dreiebok» og kan redigeres på siden etterpå. Innlesingen
+ligger i `lib/intern/arendalsuka.ts`, og innholdet lagres i `intern/data.json` i det private lageret. Excel-filen skal ikke ligge i repoet.
+Ny innhenting erstatter det som står der, og det tas sikkerhetskopi først.
+
 ### Kunder og salg
 
 Registreringene ligger fortsatt i kunderegisteret til hvert fagområde. Plattformen samler dem på organisasjonsnummer når de leses.

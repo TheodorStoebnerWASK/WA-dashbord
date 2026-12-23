@@ -19,6 +19,7 @@ import { kjernenavn, kontroller, notaterFra, type Kandidat } from '@/lib/intern/
 import { avvisteForslag, forslagFra, politiskeSaker } from '@/lib/intern/politikk';
 import { kanSeOmrade, kanSeProsjekt, type Tilgangsprofil } from '@/lib/tilgang/modell';
 import { endretAv, tilgangsprofil } from '@/lib/tilgangServer';
+import { LISTER, vaskDreiebok, vaskRad, type DListe } from '@/lib/intern/arendalsuka';
 import { hoererTil, MULIGHET_STATUS, PROSJEKT_STATUS, RESSURS_KATEGORIER, sektorInfo, type Salgsmulighet, type InternLager, type InternSektor, type InternSvar, type Lenke, type Prosjekt, type Radgiver, type Tjeneste } from '@/lib/intern/typer';
 
 export const dynamic = 'force-dynamic';
@@ -50,7 +51,7 @@ async function hent(p: Tilgangsprofil): Promise<InternSvar> {
     virksomheter: virksomheter.map((v) => ({ ...v, kontakter: [], moter: v.moter.filter((m) => m.dato >= fra) })),
     tjenester: tjenester(l).map((t) => ({ ...t, referanser: t.referanser.filter((r) => synlige.has(r)) })), tjenesterBekreftet: l.tjenesterBekreftet,
     skjulteTjenester: tjenester(l, true).map(({ id, navn, beskrivelse }) => ({ id, navn, beskrivelse })),
-    ressurser: l.ressurser.filter((r) => !r.sektor || har.includes(r.sektor)),
+    ressurser: l.ressurser.filter((r) => !r.sektor || har.includes(r.sektor)), arendalsuka: l.arendalsuka,
     kapasitet: kapasitet(rg, uker, l.prosjekter, (x) => (kanSeProsjekt(p, x) ? x.navn : `Oppdrag i ${sektorInfo(x.sektor)?.navn}`)),
   };
 }
@@ -331,6 +332,27 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       return { id: ny.id };
     });
     case 'slettRessurs': return endreIntern((d) => { d.ressurser = d.ressurser.filter((x) => x.id !== b.id || (x.sektor && !har.includes(x.sektor))); return {}; });
+    case 'dreiebok': { // hele dreieboken fra Excel. Finnes den fra før, tas det kopi først.
+      const ny = vaskDreiebok(b.dreiebok);
+      if (!ny) throw new Feil('Fant ikke tidspunktene i filen');
+      await taKopi('før ny dreiebok');
+      return endreIntern((d) => { d.arendalsuka = { ...ny, ...stempel }; return {}; });
+    }
+    case 'dreiebokRad': return endreIntern((d) => { // én rad i dreieboken: ny, endret eller slettet
+      const a = d.arendalsuka, l = b.liste as DListe, id = tekst(b.id, 20);
+      if (!a || !LISTER.includes(l)) throw new Feil('Fant ikke dreieboken', 404);
+      const rader = a[l] as { id: string }[], gammel = rader.find((x) => x.id === id);
+      if (id && !gammel) throw new Feil('Raden finnes ikke lenger. Last siden på nytt.', 404);
+      if (b.slett) { if (!gammel || l === 'tider') throw new Feil('Kan ikke slettes'); (a[l] as unknown) = rader.filter((x) => x.id !== id); }
+      else {
+        const ny = vaskRad(l, { ...gammel, ...b.rad }, gammel?.id || nyId()) as { id: string } | null;
+        if (!ny) throw new Feil('Raden mangler navn eller tidspunkt');
+        if (b.rad?.lenke && !(ny as { lenke?: string }).lenke) throw new Feil('Lenken må være en full adresse som starter med https://');
+        (a[l] as unknown) = gammel ? rader.map((x) => (x.id === ny.id ? ny : x)) : [...rader, ny].slice(0, 300);
+      }
+      Object.assign(a, stempel);
+      return {};
+    });
   }
   throw new Feil('Ukjent handling');
 }
