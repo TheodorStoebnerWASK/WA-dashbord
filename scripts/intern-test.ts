@@ -7,7 +7,7 @@ import type { InternSektor, Prosjekt, Radgiver } from '../lib/intern/typer';
 import { fellesNyheter, type FellesNyhet } from '../lib/nyheter/felles';
 import { lesNyeste, lesNyheter } from '../lib/nyheter/les';
 import type { KundeInfo } from '../lib/types';
-import { lesDreiebok, riggSum, summer, vaskRad } from '../lib/intern/arendalsuka';
+import { beholdKoblinger, lesDreiebok, riggSum, summer, tidstype, vaskRad } from '../lib/intern/arendalsuka';
 
 let feil = 0;
 const lik = (navn: string, fikk: unknown, ventet: unknown) => { const ok = JSON.stringify(fikk) === JSON.stringify(ventet); if (!ok) feil++; console.log(ok ? 'ok  ' : 'FEIL', navn, ok ? '' : `fikk ${JSON.stringify(fikk)}, ventet ${JSON.stringify(ventet)}`); };
@@ -77,7 +77,12 @@ const dreiebokTest = async () => {
   lik('dreiebok: tidspunkter', d.tider.map((x) => [x.start, x.slutt, x.hvem]), [['09:00', '09:45', 'Alfa & Beta'], ['18:00', '19:12', null], ['19:12', '24:00', 'Gamma']]);
   lik('dreiebok: huset', [d.overnatting.map((x) => [x.hvem, x.netter]), d.huset[0].dager[1]], [[['Kari', ['Tirsdag']]], 'Møte']);
   lik('dreiebok: tidene telles ikke to ganger i budsjettet', d.inntekter.map((x) => x.hva), ['Kurs']);
-  lik('dreiebok: summer', [s.solgt, s.gjenstar, s.bekreftet, s.altSolgt, s.utgifter, s.utenBelop, s.solgtUtenPris, s.ledige], [1000, 500, 1050, 1550, 200, 1, 1, 1]);
+  lik('dreiebok: summer', [s.solgt, s.ledigVerdi, s.bekreftet, s.altSolgt, s.utgifter, s.utenBelop, s.utenPris, s.ledige], [1000, 500, 1050, 1550, 200, 1, 1, 1]);
+  const tider = [{ status: 'Ledig', pris: 5 }, { status: 'Ledig' }, { status: 'Tilbud sendt', pris: 7 }, { status: 'Bekreftet' }].map((x, i) => ({ id: String(i), start: '09:00', slutt: '10:00', ...x }));
+  lik('dreiebok: ledig, ikke til salgs, tilbud og booket', tider.map(tidstype), ['ledig', 'ikke', 'tilbud', 'booket']);
+  const v2 = summer({ ...d, tider, inntekter: [] }); lik('dreiebok: tilbud er ikke ledig tid', [v2.ledigVerdi, v2.tilbudVerdi, v2.utenPris, v2.bekreftet], [5, 7, 1, 0]);
+  const ny = () => ({ ...d, muligheter: [{ id: 'mu1', hvem: 'Epsilon' }, { id: 'mu2', hvem: 'Delta AS', mulighet: 'fra-fil' }] });
+  lik('dreiebok: koblingen følger navnet ved ny innhenting', beholdKoblinger(ny(), { ...d, muligheter: [{ id: 'mu1', hvem: 'Delta', virksomhet: '1', mulighet: 's-1' }] }).muligheter.map((x) => x.mulighet), [undefined, 's-1']);
   lik('dreiebok: rigg uten pris får ingen sum', riggSum({ id: '1', hva: 'x', antall: 2, dager: 1 }) === undefined, true);
   lik('dreiebok: usikker lenke fjernes', (vaskRad('tider', { start: '09:00', slutt: '10:00', lenke: 'javascript:alert(1)' }, '1') as { lenke?: string }).lenke === undefined, true);
 };

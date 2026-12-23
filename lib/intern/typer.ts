@@ -48,7 +48,8 @@ export const PROSJEKT_STATUS = { planlagt: 'Planlagt', pagar: 'Pågår', irute: 
 export type ProsjektStatus = keyof typeof PROSJEKT_STATUS;
 export const PROSJEKT_FARGE: Record<ProsjektStatus, string> = { planlagt: '#6F6B62', pagar: '#22709E', irute: '#1F7A52', risiko: '#B23A2A', pause: '#8A6100', ferdig: '#5E5B55' };
 export interface Leveranse { id: string; tittel: string; dato?: string; ansvarlig?: string; ferdig?: boolean }
-export interface Lenke { id: string; tittel: string; url: string; type?: string }
+/** «tekst» og «kunde» brukes på casebeskrivelser. Et case kan stå uten lenke når teksten er skrevet inn. */
+export interface Lenke { id: string; tittel: string; url: string; type?: string; tekst?: string; kunde?: string }
 export interface Prosjekt {
   id: string; navn: string; sektor: InternSektor; kunde?: string; kundeNavn?: string; ansvarlig?: string;
   /** Rådgiver-id og planlagte timer per uke i prosjektperioden */
@@ -74,7 +75,8 @@ export const RESSURS_KATEGORIER = [
   { id: 'kurs', navn: 'Kurs og leveranser', ikon: 'skole', farge: '#C2410C' },
   { id: 'arendalsuka', navn: 'Arendalsuka 2027', ikon: 'kalender', farge: '#2F6F99' },
 ] as const;
-export interface Ressurs { id: string; kategori: string; tittel: string; url: string; mappe?: boolean; sektor?: InternSektor; av?: string; dato?: string }
+/** «type» skiller salgspresentasjonen og den interne planen for Arendalsuka fra andre lenker. */
+export interface Ressurs { type?: 'presentasjon' | 'plan'; id: string; kategori: string; tittel: string; url: string; mappe?: boolean; sektor?: InternSektor; av?: string; dato?: string }
 
 export interface InternLager {
   virksomheter: Record<string, VirksomhetTillegg>;

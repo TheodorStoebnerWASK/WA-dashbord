@@ -19,7 +19,7 @@ import { kjernenavn, kontroller, notaterFra, type Kandidat } from '@/lib/intern/
 import { avvisteForslag, forslagFra, politiskeSaker } from '@/lib/intern/politikk';
 import { kanSeOmrade, kanSeProsjekt, type Tilgangsprofil } from '@/lib/tilgang/modell';
 import { endretAv, tilgangsprofil } from '@/lib/tilgangServer';
-import { LISTER, vaskDreiebok, vaskRad, type DListe } from '@/lib/intern/arendalsuka';
+import { beholdKoblinger, erSolgt, LISTER, vaskDreiebok, vaskRad, type AMulighet, type DListe, type Dreiebok, type Tid } from '@/lib/intern/arendalsuka';
 import { hoererTil, MULIGHET_STATUS, PROSJEKT_STATUS, RESSURS_KATEGORIER, sektorInfo, type Salgsmulighet, type InternLager, type InternSektor, type InternSvar, type Lenke, type Prosjekt, type Radgiver, type Tjeneste } from '@/lib/intern/typer';
 
 export const dynamic = 'force-dynamic';
@@ -40,6 +40,29 @@ function tjenester(l: InternLager, skjult = false): Tjeneste[] {
   return [...grunn, ...egne].filter((t) => !!t.skjult === skjult && t.navn).map((t) => ({ ...t, navn: t.navn!, beskrivelse: t.beskrivelse || '', referanser: t.referanser || [], lenker: t.lenker || [] }));
 }
 
+/** Dreieboken slik brukeren skal se den. Ligger salgsmuligheten i et fagområde uten tilgang, vises raden uten oppfølgingen. */
+function dreiebokFor(a: Dreiebok, alle: Salgsmulighet[], synlige: Set<string>): Dreiebok {
+  const vis = <T extends Tid | AMulighet>(r: T): T => {
+    if (!r.mulighet || synlige.has(r.mulighet)) return r;
+    const m = alle.find((x) => x.id === r.mulighet), { virksomhet: _v, mulighet: _m, ansvarlig, ...rest } = r;
+    if (!m) return { ...rest, ansvarlig } as T;
+    if ('nesteSteg' in rest) delete rest.nesteSteg;
+    if (!('start' in rest)) delete (rest as AMulighet).status;
+    return { ...rest, annetOmrade: sektorInfo(m.sektor)?.navn } as T;
+  };
+  return { ...a, tider: a.tider.map(vis), muligheter: a.muligheter.map(vis) };
+}
+/** Status og pris på bookede tider følger med til salgsmuligheten, så de registreres ett sted. */
+function tidTilSalg(d: InternLager, id: string, p: Tilgangsprofil, av: string) {
+  const g = d.muligheter.find((x) => x.id === id), tider = (d.arendalsuka?.tider || []).filter((t) => t.mulighet === id);
+  if (!g || !tider.length) return;
+  const felt: Record<string, unknown> = tider.some((t) => erSolgt(t.status)) ? { status: 'vunnet' } : tider.some((t) => t.status === 'Tilbud sendt') ? { status: 'apen', fase: 'tilbud' } : {};
+  const priser = tider.flatMap((t) => (t.pris != null ? [t.pris] : []));
+  if (priser.length) felt.verdi = priser.reduce((a, x) => a + x, 0);
+  const ny = lagMulighet({ ...g, ...felt }, p, g, { id: g.virksomhet, navn: g.virksomhetNavn }, av);
+  d.muligheter = d.muligheter.map((x) => (x.id === id ? ny : x));
+}
+
 async function hent(p: Tilgangsprofil): Promise<InternSvar> {
   const har = p.omrader, idag = idagNorge(), uker = ukerFra(idag);
   const { lager: l, virksomheter, mangler, prosjekter, muligheter } = await samletFor(p);
@@ -49,9 +72,9 @@ async function hent(p: Tilgangsprofil): Promise<InternSvar> {
     aktivert: true, bruker: p.bruker && { id: p.bruker.id, navn: p.bruker.navn, fullt: p.bruker.fullt }, sektorer: har, idag, uker, radgivere: rg, mangler, prosjekter, muligheter,
     // Notater, eldre møter og kontaktpersonene hentes når profilen åpnes. Listen får bare navn og rolle på den første.
     virksomheter: virksomheter.map((v) => ({ ...v, kontakter: [], kontakt: v.kontakter[0] && { navn: v.kontakter[0].navn, rolle: v.kontakter[0].rolle, antall: v.kontakter.length }, moter: v.moter.filter((m) => m.dato >= fra) })),
-    tjenester: tjenester(l).map((t) => ({ ...t, referanser: t.referanser.filter((r) => synlige.has(r)) })), tjenesterBekreftet: l.tjenesterBekreftet,
+    tjenester: tjenester(l).map((t) => ({ ...t, referanser: t.referanser.filter((r) => synlige.has(r)), lenker: t.lenker.map((x) => (x.kunde && !synlige.has(x.kunde) ? { ...x, kunde: undefined } : x)) })), tjenesterBekreftet: l.tjenesterBekreftet,
     skjulteTjenester: tjenester(l, true).map(({ id, navn, beskrivelse }) => ({ id, navn, beskrivelse })),
-    ressurser: l.ressurser.filter((r) => !r.sektor || har.includes(r.sektor)), arendalsuka: l.arendalsuka,
+    ressurser: l.ressurser.filter((r) => !r.sektor || har.includes(r.sektor)), arendalsuka: l.arendalsuka && dreiebokFor(l.arendalsuka, l.muligheter, new Set(muligheter.map((m) => m.id))),
     kapasitet: kapasitet(rg, uker, l.prosjekter, (x) => (kanSeProsjekt(p, x) ? x.navn : `Oppdrag i ${sektorInfo(x.sektor)?.navn}`)),
   };
 }
@@ -106,7 +129,7 @@ function lenke(v: unknown): string | undefined {
   try { const u = new URL(t); if (u.protocol === 'https:' || u.protocol === 'http:') return u.href; } catch { /* ugyldig */ }
   throw new Feil('Lenken må være en full adresse som starter med https://');
 }
-const lenker = (v: unknown): Lenke[] => (Array.isArray(v) ? v.slice(0, 40).map((x: any) => ({ id: tekst(x?.id, 20) || nyId(), tittel: tekst(x?.tittel) || 'Dokument', url: lenke(x?.url)!, type: tekst(x?.type, 20) })).filter((x) => x.url) : []);
+const lenker = (v: unknown): Lenke[] => (Array.isArray(v) ? v.slice(0, 40).map((x: any) => ({ id: tekst(x?.id, 20) || nyId(), tittel: tekst(x?.tittel) || 'Dokument', url: lenke(x?.url)!, type: tekst(x?.type, 20), tekst: tekst(x?.tekst, 1500), kunde: tekst(x?.kunde, 80) })).map((x) => (x.type === 'case' ? { ...x, url: x.url || '' } : x)).filter((x) => x.url || (x.type === 'case' && x.tekst)) : []);
 
 function lagProsjekt(b: any, har: InternSektor[], gammelt: Prosjekt | undefined, av: string): Prosjekt {
   const navn = tekst(b.navn), sektor = b.sektor as InternSektor;
@@ -325,7 +348,10 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       if (!navn) throw new Feil('Tjenesten mangler navn');
       // Referansekunder fra dashbord man ikke er logget inn på, beholdes selv om de ikke vises
       const skjulte = (d.tjenester[id]?.referanser || []).filter((x) => !(Array.isArray(b.synlige) && b.synlige.includes(x)));
-      d.tjenester[id] = { navn, beskrivelse: tekst(t.beskrivelse, 500) || '', referanser: [...new Set([...skjulte, ...liste(t.referanser, 100)])], lenker: lenker(t.lenker), skjult: t.skjult ? true : undefined, ...stempel };
+      // Det samme gjelder kunden i en casebeskrivelse
+      const far = new Map((d.tjenester[id]?.lenker || []).map((x) => [x.id, x.kunde]));
+      const nye = lenker(t.lenker).map((x) => (!x.kunde && far.get(x.id) && !(Array.isArray(b.synlige) && b.synlige.includes(far.get(x.id))) ? { ...x, kunde: far.get(x.id) } : x));
+      d.tjenester[id] = { navn, beskrivelse: tekst(t.beskrivelse, 500) || '', referanser: [...new Set([...skjulte, ...liste(t.referanser, 100)])], lenker: nye, skjult: t.skjult ? true : undefined, ...stempel };
       return { id };
     });
     case 'bekreftTjenester': return endreIntern((d) => { d.tjenesterBekreftet = { av, dato: stempel.endret }; return {}; });
@@ -335,7 +361,7 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       if (!url || !tittel) throw new Feil('Fyll ut tittel og lenke');
       if (!RESSURS_KATEGORIER.some((k) => k.id === r.kategori)) throw new Feil('Velg kategori');
       const gammel = d.ressurser.find((x) => x.id === r.id);
-      const ny = { id: gammel?.id || nyId('d-'), kategori: r.kategori, tittel, url, mappe: r.mappe ? true : undefined, sektor: har.includes(r.sektor) ? r.sektor : undefined, av, dato: stempel.endret };
+      const ny = { id: gammel?.id || nyId('d-'), kategori: r.kategori, tittel, url, mappe: r.mappe ? true : undefined, sektor: har.includes(r.sektor) ? r.sektor : undefined, type: ['presentasjon', 'plan'].includes(r.type) ? r.type : undefined, av, dato: stempel.endret };
       d.ressurser = gammel ? d.ressurser.map((x) => (x.id === ny.id ? ny : x)) : [...d.ressurser, ny].slice(-2000);
       return { id: ny.id };
     });
@@ -344,23 +370,77 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       const ny = vaskDreiebok(b.dreiebok);
       if (!ny) throw new Feil('Fant ikke tidspunktene i filen');
       await taKopi('før ny dreiebok');
-      return endreIntern((d) => { d.arendalsuka = { ...ny, ...stempel }; return {}; });
+      return endreIntern((d) => { d.arendalsuka = { ...beholdKoblinger(ny, d.arendalsuka), ...stempel }; return {}; });
     }
-    case 'dreiebokRad': return endreIntern((d) => { // én rad i dreieboken: ny, endret eller slettet
-      const a = d.arendalsuka, l = b.liste as DListe, id = tekst(b.id, 20);
-      if (!a || !LISTER.includes(l)) throw new Feil('Fant ikke dreieboken', 404);
-      const rader = a[l] as { id: string }[], gammel = rader.find((x) => x.id === id);
-      if (id && !gammel) throw new Feil('Raden finnes ikke lenger. Last siden på nytt.', 404);
-      if (b.slett) { if (!gammel || l === 'tider') throw new Feil('Kan ikke slettes'); (a[l] as unknown) = rader.filter((x) => x.id !== id); }
-      else {
-        const ny = vaskRad(l, { ...gammel, ...b.rad }, gammel?.id || nyId()) as { id: string } | null;
-        if (!ny) throw new Feil('Raden mangler navn eller tidspunkt');
-        if (b.rad?.lenke && !(ny as { lenke?: string }).lenke) throw new Feil('Lenken må være en full adresse som starter med https://');
-        (a[l] as unknown) = gammel ? rader.map((x) => (x.id === ny.id ? ny : x)) : [...rader, ny].slice(0, 300);
+    case 'dreiebokRad': { // én rad i dreieboken: ny, endret eller slettet
+      const synlige = new Set((await samletFor(p)).muligheter.map((m) => m.id));
+      return endreIntern((d) => {
+        const a = d.arendalsuka, l = b.liste as DListe, id = tekst(b.id, 20);
+        if (!a || !LISTER.includes(l)) throw new Feil('Fant ikke dreieboken', 404);
+        const rader = a[l] as { id: string }[], gammel = rader.find((x) => x.id === id) as (Tid & AMulighet) | undefined;
+        if (id && !gammel) throw new Feil('Raden finnes ikke lenger. Last siden på nytt.', 404);
+        const finnes = (m?: string) => !!m && d.muligheter.some((x) => x.id === m);
+        const laast = finnes(gammel?.mulighet) && !synlige.has(gammel!.mulighet!);
+        if (laast && (b.slett || l === 'tider')) throw new Feil('Raden følges opp i et fagområde du ikke er logget inn på.', 403);
+        if (b.slett) { if (!gammel || l === 'tider') throw new Feil('Kan ikke slettes'); (a[l] as unknown) = rader.filter((x) => x.id !== id); }
+        else {
+          const { virksomhet: _v, mulighet: _m, annetOmrade: _o, ...inn } = b.rad || {}; // koblingen settes bare av «arendalKobling» og valget fra pitchlisten
+          const ny = vaskRad(l, { ...gammel, ...inn }, gammel?.id || nyId()) as (Tid & AMulighet) | null;
+          if (!ny) throw new Feil('Raden mangler navn eller tidspunkt');
+          if (inn.lenke && !ny.lenke) throw new Feil('Lenken må være en full adresse som starter med https://');
+          let kobling = gammel?.mulighet ? { virksomhet: gammel.virksomhet, mulighet: gammel.mulighet } : undefined;
+          if (l === 'tider') {
+            const pitch = b.pitch ? a.muligheter.find((x) => x.id === b.pitch) : undefined;
+            if (pitch) {
+              ny.hvem = pitch.hvem;
+              if (finnes(pitch.mulighet) && !synlige.has(pitch.mulighet!)) throw new Feil('Virksomheten følges opp i et fagområde du ikke er logget inn på.', 403);
+              kobling = finnes(pitch.mulighet) ? { virksomhet: pitch.virksomhet, mulighet: pitch.mulighet! } : undefined;
+            }
+            if (ny.status === 'Ledig') kobling = undefined; // tiden er frigitt. Salgsmuligheten beholdes i salgsprosessen.
+          }
+          Object.assign(ny, kobling);
+          (a[l] as unknown) = gammel ? rader.map((x) => (x.id === ny.id ? ny : x)) : [...rader, ny].slice(0, 300);
+          if (l === 'tider' && kobling && (ny.status !== gammel?.status || ny.pris !== gammel?.pris || gammel?.mulighet !== kobling.mulighet)) tidTilSalg(d, kobling.mulighet, p, av);
+        }
+        Object.assign(a, stempel);
+        return {};
+      });
+    }
+    case 'arendalKobling': { // legger en rad fra dreieboken inn i det felles kunderegisteret og salgsprosessen, eller fjerner koblingen
+      const l = b.liste === 'tider' ? 'tider' as const : 'muligheter' as const, s = await samletFor(p);
+      const finnRad = (a?: Dreiebok) => (a?.[l] as (Tid & AMulighet)[] | undefined)?.find((x) => x.id === b.id);
+      const rad = finnRad(s.lager.arendalsuka);
+      if (!rad?.hvem) throw new Feil('Raden finnes ikke lenger. Last siden på nytt.', 404);
+      const koblet = s.lager.muligheter.find((m) => m.id === rad.mulighet);
+      if (b.fjern) {
+        const m = s.muligheter.find((x) => x.id === rad.mulighet);
+        if (!m) throw new Feil('Fant ikke koblingen', 404);
+        return endreIntern((d) => { // det som er registrert på salgsmuligheten, blir med tilbake
+          const r = finnRad(d.arendalsuka); if (!r) throw new Feil('Raden finnes ikke lenger. Last siden på nytt.', 404);
+          delete r.virksomhet; delete r.mulighet; r.ansvarlig = m.ansvarlig;
+          if (l === 'muligheter') { r.nesteSteg = m.nesteSteg; r.status = m.status === 'vunnet' ? 'Bekreftet' : m.status !== 'apen' ? 'Nei' : m.fase === 'tilbud' ? 'Tilbud sendt' : m.fase === 'aktuell' ? 'Ikke kontaktet' : 'Kontaktet'; }
+          return {};
+        });
       }
-      Object.assign(a, stempel);
-      return {};
-    });
+      if (koblet) throw new Feil('Raden er allerede i salgsprosessen');
+      const sektor = b.sektor as InternSektor;
+      if (!kanSeOmrade(p, sektor)) throw new Feil('Velg fagområde');
+      const vunnet = erSolgt(rad.status), fase = rad.status === 'Tilbud sendt' ? 'tilbud' : rad.status === 'Kontaktet' ? 'kontaktet' : 'aktuell';
+      let vid = tekst(b.virksomhet, 80);
+      if (!vid) vid = (await utfor({ type: 'nySelskap', orgnr: b.orgnr, navn: tekst(b.navn) || rad.hvem, sektorer: [sektor], felt: { status: vunnet ? 'kunde' : 'prospekt', fase: vunnet ? undefined : fase, ansvarlig: rad.ansvarlig } }, p, av)).id as string;
+      const v = await finn(vid);
+      let mid = tekst(b.mulighet, 20);
+      if (mid && !s.muligheter.some((m) => m.id === mid && hoererTil(v, m.virksomhet))) throw new Feil('Fant ikke salgsmuligheten', 404);
+      if (!mid) mid = (await utfor({ type: 'mulighet', mulighet: { virksomhet: v.id, navn: rad.tema ? `Arendalsuka 2027: ${rad.tema}` : 'Arendalsuka 2027', sektor, status: vunnet ? 'vunnet' : rad.status === 'Nei' ? 'tapt' : 'apen', fase, ansvarlig: rad.ansvarlig, nesteSteg: rad.nesteSteg, verdi: rad.pris } }, p, av)).id as string;
+      await endreIntern((d) => {
+        const r = finnRad(d.arendalsuka);
+        if (!r) throw new Feil('Raden finnes ikke lenger. Last siden på nytt.', 404);
+        if (r.mulighet && d.muligheter.some((m) => m.id === r.mulighet)) throw new Feil('Raden er allerede i salgsprosessen');
+        r.virksomhet = v.id; r.mulighet = mid;
+        if (l === 'tider') tidTilSalg(d, mid!, p, av);
+      });
+      return { id: v.id, mulighet: mid };
+    }
   }
   throw new Feil('Ukjent handling');
 }

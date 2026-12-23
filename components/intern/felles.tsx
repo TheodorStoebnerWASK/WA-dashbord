@@ -176,27 +176,34 @@ export function salgslinjer(d: InternSvar): Salgslinje[] {
 }
 export const apneTilbud = (d: InternSvar) => salgslinjer(d).filter((l) => l.fase === 'tilbud' || (l.frist && l.frist >= d.idag));
 
+/** Neste steg for virksomheten: det som skal skje først, enten det står på virksomheten eller på en åpen salgsmulighet. */
+export function nesteFor(d: InternSvar, v: Virksomhet): { steg?: string; dato?: string; m?: Salgsmulighet } | undefined {
+  const alle = [{ steg: v.nesteSteg, dato: v.nesteDato, m: undefined as Salgsmulighet | undefined }, ...muligheterFor(d, v).filter((m) => m.status === 'apen').map((m) => ({ steg: m.nesteSteg, dato: m.nesteDato, m }))];
+  return alle.filter((x) => x.steg || x.dato).sort((a, b) => (a.dato || '9').localeCompare(b.dato || '9'))[0];
+}
+
 // ---------- Frister ----------
-export interface Frist { dato: string; type: 'Tilbudsfrist' | 'Kundemøte' | 'Leveranse' | 'Oppfølging'; hvem?: string; hva: string; kunde?: string; href: string }
+/** «v» og «m» er virksomheten og salgsmuligheten fristen gjelder, slik at neste steg kan registreres der fristen vises. */
+export interface Frist { dato: string; type: 'Tilbudsfrist' | 'Kundemøte' | 'Leveranse' | 'Oppfølging'; hvem?: string; hva: string; kunde?: string; href: string; v?: Virksomhet; m?: Salgsmulighet }
 export const FRIST_STIL: Record<Frist['type'], { ikon: string; farge: string }> = { Tilbudsfrist: { ikon: 'dokument', farge: '#7A4FB0' }, Kundemøte: { ikon: 'kalender', farge: '#A35714' }, Leveranse: { ikon: 'mal', farge: '#1F7A52' }, Oppfølging: { ikon: 'samtale', farge: '#22709E' } };
-/** Alt med dato på tvers av kunder og prosjekter. Passerte leveranser og oppfølginger blir stående i 30 dager. */
+/** Alt med dato på tvers av kunder og oppdrag. Passerte leveranser og oppfølginger blir stående til noen registrerer dem som ferdig eller setter ny dato. */
 export function frister(d: InternSvar, dager = 21): Frist[] {
-  const slutt = plussDager(d.idag, dager), start = plussDager(d.idag, -30);
+  const slutt = plussDager(d.idag, dager);
   const ut: Frist[] = [];
   for (const v of d.virksomheter) {
     const href = til('kunder', 'profil', v.id);
-    for (const x of muligheterFor(d, v)) if (x.status === 'apen') {
-      if (x.frist && x.frist >= d.idag) ut.push({ dato: x.frist, type: 'Tilbudsfrist', hvem: x.ansvarlig || v.ansvarlige[0], hva: x.navn, kunde: v.navn, href });
-      if (x.nesteDato) ut.push({ dato: x.nesteDato, type: 'Oppfølging', hvem: x.ansvarlig || v.ansvarlige[0], hva: x.navn, kunde: [v.navn, x.nesteSteg].filter(Boolean).join(' · '), href });
+    for (const m of muligheterFor(d, v)) if (m.status === 'apen') {
+      if (m.frist && m.frist >= d.idag) ut.push({ dato: m.frist, type: 'Tilbudsfrist', hvem: m.ansvarlig || v.ansvarlige[0], hva: m.navn, kunde: v.navn, href, v, m });
+      if (m.nesteDato) ut.push({ dato: m.nesteDato, type: 'Oppfølging', hvem: m.ansvarlig || v.ansvarlige[0], hva: m.navn, kunde: [v.navn, m.nesteSteg].filter(Boolean).join(' · '), href, v, m });
     }
-    if (v.tilbudsfrist && v.tilbudsfrist >= d.idag) ut.push({ dato: v.tilbudsfrist, type: 'Tilbudsfrist', hvem: v.ansvarlige[0], hva: v.navn, href });
-    const m = v.moter.filter((x) => x.dato >= d.idag);
-    for (const x of m) ut.push({ dato: x.dato, type: 'Kundemøte', hvem: x.ansvarlig || x.deltakere?.split(',')[0] || v.ansvarlige[0], hva: v.navn, kunde: x.tema !== 'Møte' ? x.tema : undefined, href });
-    if (v.nesteMote && !m.some((x) => x.dato === v.nesteMote)) ut.push({ dato: v.nesteMote, type: 'Kundemøte', hvem: v.ansvarlige[0], hva: v.navn, href });
-    if (v.nesteDato && v.status !== 'tidligere' && v.fase !== 'ikke-na') ut.push({ dato: v.nesteDato, type: 'Oppfølging', hvem: v.ansvarlige[0], hva: v.navn, kunde: v.nesteSteg, href });
+    if (v.tilbudsfrist && v.tilbudsfrist >= d.idag) ut.push({ dato: v.tilbudsfrist, type: 'Tilbudsfrist', hvem: v.ansvarlige[0], hva: v.navn, href, v });
+    const moter = v.moter.filter((x) => x.dato >= d.idag);
+    for (const x of moter) ut.push({ dato: x.dato, type: 'Kundemøte', hvem: x.ansvarlig || x.deltakere?.split(',')[0] || v.ansvarlige[0], hva: v.navn, kunde: x.tema !== 'Møte' ? x.tema : undefined, href, v });
+    if (v.nesteMote && !moter.some((x) => x.dato === v.nesteMote)) ut.push({ dato: v.nesteMote, type: 'Kundemøte', hvem: v.ansvarlige[0], hva: v.navn, href, v });
+    if (v.nesteDato && v.status !== 'tidligere' && v.fase !== 'ikke-na') ut.push({ dato: v.nesteDato, type: 'Oppfølging', hvem: v.ansvarlige[0], hva: v.navn, kunde: v.nesteSteg, href, v });
   }
   for (const p of d.prosjekter) if (p.status !== 'ferdig' && p.status !== 'pause') for (const l of p.leveranser) if (!l.ferdig && l.dato) ut.push({ dato: l.dato, type: 'Leveranse', hvem: l.ansvarlig || p.ansvarlig, hva: l.tittel, kunde: [p.navn, p.kundeNavn].filter(Boolean).join(' · '), href: til('prosjekter', 'oppdrag', p.id) });
-  return ut.filter((x) => x.dato >= start && x.dato <= slutt).sort((a, b) => a.dato.localeCompare(b.dato));
+  return ut.filter((x) => x.dato <= slutt).sort((a, b) => a.dato.localeCompare(b.dato));
 }
 /** Kundemøter i en periode, også avtalte møter uten egen møteregistrering. */
 export const moterI = (d: InternSvar, fra: string, tilOgMed: string) => d.virksomheter.flatMap((v) => {

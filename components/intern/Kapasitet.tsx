@@ -51,6 +51,7 @@ function Radgivere() {
   const [ny, setNy] = useState(false);
   const [kompetanse, setKompetanse] = useState(''), [sektor, setSektor] = useState('');
   const vist = d.radgivere.filter((r) => (!kompetanse || r.kompetanse?.includes(kompetanse)) && (!sektor || [...r.team, ...(r.sektorer || [])].some((x) => x === sektor)));
+  const utenInfo = d.radgivere.filter((r) => !r.tittel || !r.kompetanse?.length).length;
   return (
     <>
       <div className="wi-hode"><h1>Rådgivere</h1><button className="knapp" onClick={() => setNy(true)}>Legg til rådgiver</button></div>
@@ -58,14 +59,14 @@ function Radgivere() {
         <label className="wi-filter"><span>Fagområde</span><select value={sektor} onChange={(e) => setSektor(e.target.value)}><option value="">Alle</option>{INTERN_SEKTORER.map((s) => <option key={s.id} value={s.id}>{s.navn}</option>)}</select></label>
         <label className="wi-filter"><span>Kompetanse</span><select value={kompetanse} onChange={(e) => setKompetanse(e.target.value)}><option value="">Alle</option>{d.tjenester.map((t) => <option key={t.id} value={t.id}>{t.navn}</option>)}</select></label>
       </div>
+      {utenInfo > 0 && <p className="dempet liten-tekst">{utenInfo} av {d.radgivere.length} rådgivere mangler stilling eller kompetanse. Det registreres i rådgiverprofilen.</p>}
       {!vist.length && <Tomt>Ingen rådgivere er registrert med dette.</Tomt>}
-      <div className="wi-radgivere">{vist.map((r) => { const k = d.kapasitet.find((x) => x.r === r.id)!; const s = [...new Set([...r.team, ...(r.sektorer || [])])]; return (
+      <div className="wi-radgivere">{vist.map((r) => { const s = [...new Set([...r.team, ...(r.sektorer || [])])], komp = d.tjenester.filter((t) => r.kompetanse?.includes(t.id)); return (
         <a key={r.id} className="wi-radgiver" href={til('kapasitet', 'radgivere', r.id)}>
           <Person t={r.id} str={112} navn={false} />
           <span className="wi-radgiver-navn"><b>{r.fullt}</b>{r.tittel && <span className="dempet">{r.tittel}</span>}</span>
           {s.length > 0 && <span className="wi-merker">{s.map((x) => <SektorMerke key={x} s={x} />)}</span>}
-          {!!r.kompetanse?.length && <span className="liten-tekst dempet">{r.kompetanse.map((t) => d.tjenester.find((y) => y.id === t)?.navn).filter(Boolean).slice(0, 4).join(', ')}</span>}
-          <span className="wi-radgiver-kap">{k.registrert ? <><Soyle andel={k.uker[0].andel} etikett="Denne uken" /><span className="dempet liten-tekst">Ledig neste fire uker: {timer(ledig(k.uker))}</span></> : <span className="dempet liten-tekst">Ingen timer registrert</span>}</span>
+          {komp.length > 0 && <span className="wi-merker wi-komp">{komp.map((t) => <span key={t.id} className="wi-tj" style={{ borderColor: t.farge }}>{t.navn}</span>)}</span>}
         </a>); })}</div>
       {ny && <RadgiverPanel lukk={() => setNy(false)} />}
     </>

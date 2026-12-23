@@ -32,7 +32,7 @@ export function SakLinje({ sak, kobling, grunn }: { sak: SakKort; kobling?: stri
 }
 
 // ---------- Salgsmuligheter ----------
-const STATUSFARGE: Record<MulighetStatus, string> = { apen: '#22709E', vunnet: '#1F7A52', tapt: '#6F6B62', avvist: '#8A877F' };
+export const STATUSFARGE: Record<MulighetStatus, string> = { apen: '#22709E', vunnet: '#1F7A52', tapt: '#6F6B62', avvist: '#8A877F' };
 
 export function Muligheter({ start }: { start: string }) {
   const { d } = useIntern();

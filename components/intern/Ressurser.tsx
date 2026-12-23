@@ -36,9 +36,9 @@ export function Ressurser({ valgt }: { valgt?: string }) {
   );
 }
 
-function RessursPanel({ r, lukk }: { r: Partial<Ressurs>; lukk: () => void }) {
+export function RessursPanel({ r, lukk }: { r: Partial<Ressurs>; lukk: () => void }) {
   const { d, lagre } = useIntern();
-  const [f, setF] = useState({ id: r.id, tittel: r.tittel || '', url: r.url || '', kategori: r.kategori || '', mappe: !!r.mappe, sektor: r.sektor || '' });
+  const [f, setF] = useState({ id: r.id, type: r.type, tittel: r.tittel || '', url: r.url || '', kategori: r.kategori || '', mappe: !!r.mappe, sektor: r.sektor || '' });
   return (
     <Panel tittel={r.id ? 'Rediger lenke' : 'Ny lenke'} lukk={lukk}>
       <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'ressurs', ressurs: f })).ok) lukk(); }}>

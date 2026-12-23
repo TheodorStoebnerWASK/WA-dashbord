@@ -8,8 +8,10 @@ export const NETTER = ['Mandag', 'Tirsdag', 'Onsdag', 'Torsdag'];
 export const DAGER = ['Mandag 16.', 'Tirsdag 17.', 'Onsdag 18.', 'Torsdag 19.', 'Fredag 20.'];
 export const START = '2027-08-16', SLUTT = '2027-08-20';
 
-export interface Tid { id: string; start: string; slutt: string; hvem?: string; ansvarlig?: string; pakke?: string; status: string; pris?: number; lenke?: string; notat?: string }
-export interface AMulighet { id: string; hvem: string; tema?: string; ansvarlig?: string; pakke?: string; status?: string; nesteSteg?: string }
+/** Koblingen til kunderegisteret og salgsmuligheten. Status, ansvarlig og neste steg leses fra salgsmuligheten når den finnes. */
+export interface Kobling { virksomhet?: string; mulighet?: string; /** Satt når salgsmuligheten ligger i et fagområde brukeren ikke har tilgang til */ annetOmrade?: string }
+export interface Tid extends Kobling { id: string; start: string; slutt: string; hvem?: string; ansvarlig?: string; pakke?: string; status: string; pris?: number; lenke?: string; notat?: string }
+export interface AMulighet extends Kobling { id: string; hvem: string; tema?: string; ansvarlig?: string; pakke?: string; status?: string; nesteSteg?: string }
 export interface Post { id: string; type?: string; hva: string; beskrivelse?: string; hvem?: string; ansvarlig?: string; status?: string; dato?: string; belop?: number }
 export interface Rigg { id: string; hva: string; pris?: number; antall?: number; dager?: number }
 export interface Natt { id: string; hvem: string; netter: string[] }
@@ -47,18 +49,37 @@ export function vaskDreiebok(b: any): Dreiebok | null {
   return ut.tider.length ? ut : null;
 }
 
+/** Ny innhenting fra Excel: radene for samme navn beholder koblingen til salgsprosessen. */
+export function beholdKoblinger(ny: Dreiebok, gammel?: Dreiebok) {
+  const lik = (t?: string) => (t || '').toLowerCase().replace(/\b(as|asa)\b/g, '').replace(/[^\p{L}\d]/gu, '');
+  for (const l of ['tider', 'muligheter'] as const) {
+    const brukt = new Set<string>();
+    for (const r of ny[l]) {
+      delete r.virksomhet; delete r.mulighet; delete r.annetOmrade;
+      const g = (gammel?.[l] || []).find((x) => x.mulighet && !brukt.has(x.id) && lik(x.hvem) === lik(r.hvem) && lik(r.hvem) !== '' && (l === 'muligheter' || (x as Tid).start === (r as Tid).start));
+      if (g) { brukt.add(g.id); r.virksomhet = g.virksomhet; r.mulighet = g.mulighet; }
+    }
+  }
+  return ny;
+}
+
 // ---------- Summer ----------
+/** Tider med pris er lagt ut for salg. En tid uten pris og uten booking er ikke til salgs ennå. */
+export type Tidstype = 'ledig' | 'ikke' | 'tilbud' | 'booket';
+export const tidstype = (t: Tid): Tidstype => (erSolgt(t.status) ? 'booket' : t.status === 'Tilbud sendt' ? 'tilbud' : t.pris != null ? 'ledig' : 'ikke');
 export const erSolgt = (s?: string) => s === 'Bekreftet' || s === 'Kontrakt signert';
 const sum = (l: (number | undefined)[]) => l.reduce<number>((a, x) => a + (x || 0), 0);
-/** Tidene med pris er de som er lagt ut for salg. */
 export function summer(d: Dreiebok) {
-  const salg = d.tider.filter((t) => t.pris != null), solgte = d.tider.filter((t) => erSolgt(t.status));
-  const solgt = sum(solgte.map((t) => t.pris)), alle = sum(salg.map((t) => t.pris));
-  const andre = sum(d.inntekter.filter((x) => erSolgt(x.status)).map((x) => x.belop)), andreAlle = sum(d.inntekter.map((x) => x.belop));
+  const av = (x: Tidstype) => d.tider.filter((t) => tidstype(t) === x);
+  const ledige = av('ledig'), tilbud = av('tilbud'), booket = av('booket'), andreBooket = d.inntekter.filter((x) => erSolgt(x.status));
+  const solgt = sum(booket.map((t) => t.pris)), andre = sum(andreBooket.map((x) => x.belop));
   return {
-    tilSalgs: salg.length, ledige: salg.filter((t) => t.status === 'Ledig').length, tilbud: d.tider.filter((t) => t.status === 'Tilbud sendt').length,
-    solgt, gjenstar: alle - sum(salg.filter((t) => erSolgt(t.status)).map((t) => t.pris)), bekreftet: solgt + andre, altSolgt: alle + andreAlle,
-    utgifter: sum(d.utgifter.map((x) => x.belop)), utenBelop: d.utgifter.filter((x) => x.belop == null).length, solgtUtenPris: solgte.filter((t) => t.pris == null).length,
+    ledige: ledige.length, ledigVerdi: sum(ledige.map((t) => t.pris)), ikkeTilSalgs: av('ikke').length,
+    tilbud: tilbud.length, tilbudVerdi: sum(tilbud.map((t) => t.pris)), booket: booket.length, solgt,
+    /** Bekreftet omsetning: bookede tider og andre bekreftede oppdrag der prisen er avklart */
+    bekreftet: solgt + andre, utenPris: booket.filter((t) => t.pris == null).length + andreBooket.filter((x) => x.belop == null).length,
+    altSolgt: sum(d.tider.map((t) => t.pris)) + sum(d.inntekter.map((x) => x.belop)),
+    utgifter: sum(d.utgifter.map((x) => x.belop)), utenBelop: d.utgifter.filter((x) => x.belop == null).length,
   };
 }
 export const riggSum = (r: Rigg) => (r.pris == null || r.antall == null || r.dager == null ? undefined : r.pris * r.antall * r.dager);

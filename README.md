@@ -105,12 +105,18 @@ fagområder artiklene gjelder. `/api/intern/nyheter` og søket leser bare delene
 ### Forsiden
 
 Bildene på fagkortene ligger i `public/omrade/<id>.jpg` (960 × 600). Bruk bare bilder vi har rett til å bruke.
+«Neste steg» i Mine oppgaver lagres på salgsmuligheten, eller på virksomheten når oppgaven ikke gjelder et salg. Nye salgsmuligheter vises per sak
+(`/api/intern/forslag?del=saker`), og oppdateringer om kundene hentes med `del=kunder`. Begge er regelbaserte.
 
 ### Arendalsuka
 
 `/intern#arendalsuka` viser dreieboken. Den hentes inn fra Excel med «Hent inn dreiebok» og kan redigeres på siden etterpå. Innlesingen
 ligger i `lib/intern/arendalsuka.ts`, og innholdet lagres i `intern/data.json` i det private lageret. Excel-filen skal ikke ligge i repoet.
-Ny innhenting erstatter det som står der, og det tas sikkerhetskopi først.
+Ny innhenting erstatter det som står der, og det tas sikkerhetskopi først. Koblingene til kunderegisteret beholdes.
+
+En tid eller rad i Pitchliste Arendalsuka kan legges i salgsprosessen. Da lagres bare en kobling til virksomheten og salgsmuligheten, og ansvarlig, status
+og neste steg leses derfra. Når en koblet tid får tilbud eller blir booket, oppdateres salget. Den som mangler tilgang til fagområdet, ser ikke oppfølgingen.
+Tider uten pris og booking regnes som «Ikke til salgs». Lenker til salgspresentasjon og intern plan ligger i Ressurser.
 
 ### Kunder og salg
 
@@ -121,6 +127,10 @@ lagrer bare koblingen, tar sikkerhetskopi først og kan oppheves. Forslag fra po
 Kunder er virksomheter med status «Kunde» eller «Tidligere kunde». Pitchlisten er de andre registrerte virksomhetene. Markedsregisteret ligger på egen side.
 Salgsoppfølging samler salgsprosess, tilbud og oppfølging. Et vunnet salg kan bli et oppdrag, og salget og oppdraget knyttes sammen på serveren.
 Oppdrag heter fortsatt `prosjekter` i adresser og lagring.
+
+### Tjenester
+
+Referansekunder, casebeskrivelser og salgsmateriell lagres på tjenesten i `intern/data.json`. Kunden i et case vises bare for dem som har tilgang til kunden.
 
 ## Miljøvariabler
 
