@@ -6,7 +6,7 @@ import { Metode } from '../Metode';
 import { OPPGAVE_FARGE, OPPGAVE_NAVN } from '../visninger/ks/felles';
 import { FASE_FARGE, FASE_NAVN } from '@/lib/salgsfaser';
 import type { Oppgave, Utvalg } from '@/lib/salgsregler';
-import { INTERN_SEKTORER, MULIGHET_STATUS, sektorInfo, type Del, type InternSektor, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';
+import { ALLE_OMRADER, INTERN_SEKTORER, MULIGHET_STATUS, sektorInfo, type Del, type InternSektor, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';
 import { apneTilbud, datoKort, finnR, ga, kr, lenkeI, lenkeUtvalg, Merke, moterI, muligheterFor, PIPELINE, Person, SektorMerke, til, Tomt, useIntern, type Salgslinje } from './felles';
 import { Salgstavle } from './Salgstavle';
 import { MulighetPanel, STATUSFARGE } from './Salg';
@@ -28,7 +28,7 @@ export function Salgsoversikt({ start }: { start: string }) {
   const [avsluttede, setAvsluttede] = useState(false);
   useEffect(() => { if (del) document.getElementById(`salg-${del}`)?.scrollIntoView(); }, [del]);
 
-  const omrader = INTERN_SEKTORER.filter((s) => d.sektorer.includes(s.id) && !d.mangler.includes(s.id) && (!f.sektor || s.id === f.sektor));
+  const omrader = ALLE_OMRADER.filter((s) => d.sektorer.includes(s.id) && !d.mangler.includes(s.id) && (!f.sektor || s.id === f.sektor));
   const min = (t?: string) => !f.ansvarlig || finnR(d.radgivere, t)?.id === f.ansvarlig;
   const navn = f.ansvarlig ? d.radgivere.find((r) => r.id === f.ansvarlig)?.navn : '';
   const deler = useMemo(() => d.virksomheter.flatMap((v) => v.deler.map((x) => ({ v, x }))), [d.virksomheter]);
@@ -69,9 +69,9 @@ export function Salgsoversikt({ start }: { start: string }) {
       <Seksjon tittel="Salgsarbeidet per fagområde">
         <div className="tabell-rull"><table className="pa-tabell wi-tabell wi-talltabell">
           <thead><tr><th>Fagområde</th><th>Aktive kunder</th>{PIPELINE.map((x) => <th key={x}>{FASE_NAVN[x]}</th>)}<th>Kommende møte</th><th>Trenger oppfølging</th></tr></thead>
-          <tbody>{omrader.map((s) => <tr key={s.id}><th scope="row"><a href={s.sti}>{s.navn}</a></th><td><Tall s={s.id} u="kunde" hva="aktive kunder" /></td>{PIPELINE.map((x) => <td key={x}><Tall s={s.id} u={x} hva={`i fasen ${FASE_NAVN[x]}`} /></td>)}<td><Tall s={s.id} u="moter" hva="med kommende møte" /></td><td><Tall s={s.id} u="oppfolging" hva="som trenger oppfølging" /></td></tr>)}</tbody>
+          <tbody>{omrader.map((s) => <tr key={s.id}><th scope="row"><a href={s.id === 'annet' ? lenkeUtvalg(s.id, 'kunde') : s.sti}>{s.navn}</a></th><td><Tall s={s.id} u="kunde" hva="aktive kunder" /></td>{PIPELINE.map((x) => <td key={x}><Tall s={s.id} u={x} hva={`i fasen ${FASE_NAVN[x]}`} /></td>)}<td><Tall s={s.id} u="moter" hva="med kommende møte" /></td><td><Tall s={s.id} u="oppfolging" hva="som trenger oppfølging" /></td></tr>)}</tbody>
         </table></div>
-        <p className="dempet liten-tekst">Tallene åpner listen i fagdashbordet.{d.sektorer.length < INTERN_SEKTORER.length && ` ${INTERN_SEKTORER.filter((s) => !d.sektorer.includes(s.id)).map((s) => s.navn).join(', ')} vises når du er logget inn der.`}</p>
+        <p className="dempet liten-tekst">Tallene åpner listen i fagdashbordet. Kunder utenfor fagområdene åpnes i kunderegisteret.{INTERN_SEKTORER.some((s) => !d.sektorer.includes(s.id)) && ` ${INTERN_SEKTORER.filter((s) => !d.sektorer.includes(s.id)).map((s) => s.navn).join(', ')} vises når du er logget inn der.`}</p>
       </Seksjon>
 
       <div id="salg-oppfolging"><Seksjon tittel={`Oppfølginger som krever handling (${oppfolging.length})`}>

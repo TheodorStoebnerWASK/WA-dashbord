@@ -65,9 +65,10 @@ export const til = (...ledd: string[]) => '#' + ledd.map(encodeURIComponent).joi
 export const ga = (...ledd: string[]) => { location.hash = til(...ledd).slice(1); window.scrollTo({ top: 0 }); };
 
 /** Virksomhetsprofilen i et fagområde. */
-export const lenkeI = (s: InternSektor, nokkel: string, orgnr?: string) => (s === 'pa' ? (orgnr || /^\d{9}$/.test(nokkel) ? `/pa#marked/pprofil/${orgnr || nokkel}` : `/pa#marked/pselskaper/${encodeURIComponent(nokkel)}`) : `${sektorInfo(s)!.sti}#kunder/profil/${encodeURIComponent(nokkel)}`);
+export const lenkeI = (s: InternSektor, nokkel: string, orgnr?: string) => (s === 'annet' ? `/intern#kunder/profil/${encodeURIComponent(orgnr || `annet:${nokkel}`)}` : s === 'pa' ? (orgnr || /^\d{9}$/.test(nokkel) ? `/pa#marked/pprofil/${orgnr || nokkel}` : `/pa#marked/pselskaper/${encodeURIComponent(nokkel)}`) : `${sektorInfo(s)!.sti}#kunder/profil/${encodeURIComponent(nokkel)}`);
 /** Listen i fagdashbordet, filtrert på samme måte som tallet i Salgsoversikten. */
 export const lenkeUtvalg = (s: InternSektor, u: Utvalg, ansvarlig = '') => {
+  if (s === 'annet') return `/intern#kunder/register/${s}~${['prospekt', 'tidligere', 'kunde'].includes(u) ? u : 'alle'}`;
   const side = s === 'pa' ? 'marked/pselskaper' : ['kunde', 'prospekt', 'tidligere'].includes(u) ? 'kunder/kontakter' : 'kunder/pitch';
   return `${sektorInfo(s)!.sti}#${side}/${u}${ansvarlig ? `~${encodeURIComponent(ansvarlig)}` : ''}`;
 };

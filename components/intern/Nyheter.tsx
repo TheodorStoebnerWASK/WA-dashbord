@@ -36,7 +36,7 @@ export function NyhetRad({ n }: { n: FellesNyhet }) {
 
 export function Nyheter({ omrade }: { omrade: string }) {
   const { d } = useIntern();
-  const valgt = d.sektorer.includes(omrade as InternSektor) ? (omrade as InternSektor) : 'alle';
+  const valgt = omrade !== 'annet' && d.sektorer.includes(omrade as InternSektor) ? (omrade as InternSektor) : 'alle';
   const [sok, setSok] = useState('');
   const [q, setQ] = useState('');
   const [kilde, setKilde] = useState('');
@@ -65,7 +65,7 @@ export function Nyheter({ omrade }: { omrade: string }) {
     <>
       <div className="wi-hode"><h1>Nyheter</h1></div>
       <div className="wi-filtre">
-        <Segment etikett="Fagområde" verdi={valgt} sett={(v) => { location.hash = til('nyheter', ...(v === 'alle' ? [] : [v])).slice(1); }} valg={[{ id: 'alle', navn: 'Alle' }, ...d.sektorer.map((s) => ({ id: s, navn: sektorInfo(s)!.kort }))] as { id: InternSektor | 'alle'; navn: string }[]} />
+        <Segment etikett="Fagområde" verdi={valgt} sett={(v) => { location.hash = til('nyheter', ...(v === 'alle' ? [] : [v])).slice(1); }} valg={[{ id: 'alle', navn: 'Alle' }, ...d.sektorer.filter((s) => s !== 'annet').map((s) => ({ id: s, navn: sektorInfo(s)!.kort }))] as { id: InternSektor | 'alle'; navn: string }[]} />
         <input className="sokefelt" type="search" placeholder="Søk i tittel, ingress og virksomhet" aria-label="Søk i nyheter" value={sok} onChange={(e) => setSok(e.target.value)} />
         <label className="wi-filter">Kilde <select value={kilde} onChange={(e) => { setKilde(e.target.value); setSide(0); }}><option value="">Alle</option>{kilder.map((k) => <option key={k}>{k}</option>)}</select></label>
         <label className="bryter"><input type="checkbox" checked={bare} onChange={(e) => { setBare(e.target.checked); setSide(0); }} />Nevner en virksomhet</label>

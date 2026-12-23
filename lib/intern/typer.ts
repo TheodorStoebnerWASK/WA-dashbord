@@ -4,14 +4,18 @@ import type { Case } from './casebank';
 import type { Oppgave, Utvalg } from '../salgsregler';
 import type { KundeKontakt, KundeStatus, PitchFase } from '../types';
 
-export type InternSektor = 'helse' | 'maritim' | 'kritisk' | 'pa';
+export type InternSektor = 'helse' | 'maritim' | 'kritisk' | 'pa' | 'annet';
+/** De fire fagdashbordene */
 export const INTERN_SEKTORER: { id: InternSektor; navn: string; kort: string; sti: string; om: string; ikon: string; farge: string }[] = [
   { id: 'helse', navn: 'WA Helse', kort: 'Helse', sti: '/helse', om: 'Legemidler, markedsadgang og helsepolitikk', ikon: 'hjerte', farge: '#1F7A52' },
   { id: 'maritim', navn: 'WA Maritim', kort: 'Maritim', sti: '/maritim', om: 'Shipping, offshore, sjømat og havbruk', ikon: 'skip', farge: '#22709E' },
   { id: 'kritisk', navn: 'WA Kritisk infrastruktur', kort: 'Kritisk', sti: '/kritisk', om: 'Sikkerhet, forsvar og beredskap', ikon: 'skjold', farge: '#A35714' },
   { id: 'pa', navn: 'WA Public Affairs', kort: 'PA', sti: '/pa', om: 'Politisk analyse og myndighetskontakt', ikon: 'storting', farge: '#5B4B8A' },
 ];
-export const sektorInfo = (id?: string) => INTERN_SEKTORER.find((s) => s.id === id);
+/** Kunder som ikke hører til noe fagdashbord. De har sitt eget register og vises bare i WA Intern. */
+export const ANDRE: (typeof INTERN_SEKTORER)[number] = { id: 'annet', navn: 'Utenfor fagområdene', kort: 'Andre', sti: '/intern', om: '', ikon: 'bygg', farge: '#8A3B5E' };
+export const ALLE_OMRADER = [...INTERN_SEKTORER, ANDRE];
+export const sektorInfo = (id?: string) => ALLE_OMRADER.find((s) => s.id === id);
 
 /** Det ett dashbord har registrert om virksomheten. */
 export interface Del {

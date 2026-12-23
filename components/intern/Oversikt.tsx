@@ -11,7 +11,7 @@ import { BekreftMote, NyttMote, VLogo } from './Kunder';
 import { datoKort, finnR, ga, moterI, Person, STATUS_FARGE, til, Tomt, useIntern } from './felles';
 
 /** De viktigste sidene i hvert fagområde, høyst fire. Resten står i områdets egen meny. Bildene ligger i public/omrade/<id>.jpg. */
-const DIREKTE: Record<InternSektor, { navn: string; hash: string }[]> = {
+const DIREKTE: Record<Exclude<InternSektor, 'annet'>, { navn: string; hash: string }[]> = {
   helse: [{ navn: 'Salgsmuligheter', hash: 'kunder/salg' }, { navn: 'EMA', hash: 'marked/kommer' }, { navn: 'Nye metoder', hash: 'marked/beslutning' }, { navn: 'Markedsoversikt', hash: 'marked/markedsoversikt' }],
   maritim: [{ navn: 'Salgsmuligheter', hash: 'kunder/salg' }, { navn: 'Tidlige signaler', hash: 'kunder/signaler' }, { navn: 'Anbud', hash: 'anbud' }, { navn: 'Markedsoversikt', hash: 'marked/selskaper' }],
   kritisk: [{ navn: 'Salgsmuligheter', hash: 'kunder/salg' }, { navn: 'Pitchliste', hash: 'kunder/kontakter' }, { navn: 'Anbud', hash: 'anbud' }, { navn: 'Markedsoversikt', hash: 'marked/selskaper' }],
@@ -27,7 +27,7 @@ function Fagdashbord() {
         <article key={s.id} style={{ '--omr': s.farge } as CSSProperties}>
           <img src={`/omrade/${s.id}.jpg`} alt="" width={960} height={600} />
           <div className="wi-fagkort-tekst"><h2>{s.navn}</h2><span>{s.om}</span></div>
-          {har && <ul>{DIREKTE[s.id].map((x) => <li key={x.hash}><a href={`${s.sti}#${x.hash}`}>{x.navn}</a></li>)}</ul>}
+          {har && <ul>{DIREKTE[s.id as Exclude<InternSektor, 'annet'>].map((x) => <li key={x.hash}><a href={`${s.sti}#${x.hash}`}>{x.navn}</a></li>)}</ul>}
           <a className="wi-fagkort-knapp" href={har ? s.sti : `/login?til=${s.id}`} aria-label={har ? `Åpne ${s.navn}` : `Logg inn på ${s.navn}`}>{har ? 'Åpne fagdashbord' : 'Logg inn'}<span aria-hidden="true">→</span></a>
         </article>); })}
     </section>

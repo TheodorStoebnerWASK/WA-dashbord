@@ -102,7 +102,7 @@ export function Markedsregister({ start }: { start: InternSektor | '' }) {
   return (
     <>
       <div className="wi-filtre">
-        <Segment<InternSektor | ''> etikett="Fagområde" verdi={omrade} sett={(v) => { setOmrade(v); setSide(0); }} valg={[{ id: '', navn: 'Alle' }, ...d.sektorer.map((s) => ({ id: s, navn: sektorInfo(s)!.kort }))]} />
+        <Segment<InternSektor | ''> etikett="Fagområde" verdi={omrade} sett={(v) => { setOmrade(v); setSide(0); }} valg={[{ id: '', navn: 'Alle' }, ...d.sektorer.filter((s) => s !== 'annet').map((s) => ({ id: s, navn: sektorInfo(s)!.kort }))]} />
         <label className="wi-filter"><span>Sektor</span><select value={bransje} onChange={(e) => { setBransje(e.target.value); setSide(0); }}><option value="">Alle</option>{bransjer.map((x) => <option key={x}>{x}</option>)}</select></label>
         <label className="bryter"><input type="checkbox" checked={ny} onChange={(e) => { setNy(e.target.checked); setSide(0); }} />Bare dem ingen arbeider med</label>
         <input className="sokefelt" type="search" placeholder="Søk etter navn eller org.nr." aria-label="Søk i markedsregisteret" value={sok} onChange={(e) => setSok(e.target.value)} />

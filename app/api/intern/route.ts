@@ -4,7 +4,7 @@
 // fra andre dashbord vises uten navn.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import grunntjenester from '@/config/intern/tjenester.json';
-import { endreKunder, kunderAktivert, sammeNavn } from '@/lib/kundeLager';
+import { endreKunder, flyttTilOmrade, kunderAktivert, lesKunder, sammeNavn } from '@/lib/kundeLager';
 import { endre } from '@/lib/kunderRute';
 import { egenNokkel } from '@/lib/newbiz';
 import { dagligKopi, taKopi } from '@/lib/sikkerhetskopi';
@@ -38,7 +38,7 @@ class Feil extends Error { constructor(m: string, public kode = 400) { super(m);
 /** Rådgiverne med registrerte opplysninger. Kundeerfaring fra CV-ene følger bare med når «alt» er satt. */
 function radgivere(l: InternLager, alt = false): Radgiver[] {
   const faste = ALLE_PERSONER.map((p) => ({ ...l.radgivere[p.id], tittel: l.radgivere[p.id]?.tittel || p.tittel, // Titlene i lib/team.ts er avklart, så merknaden fra CV-en gjelder bare når en annen tittel er registrert
-    bekreft: (l.radgivere[p.id]?.tittel || p.tittel) === p.tittel ? p.bekreft : l.radgivere[p.id]?.bekreft, id: p.id, navn: p.navn, fullt: p.fullt, bilde: p.bilde, team: (Object.keys(TEAMS) as InternSektor[]).filter((s) => TEAMS[s].some((x) => x.id === p.id)) }));
+    bekreft: (l.radgivere[p.id]?.tittel || p.tittel) === p.tittel ? p.bekreft : l.radgivere[p.id]?.bekreft, id: p.id, navn: p.navn, fullt: p.fullt, bilde: p.bilde, team: (Object.keys(TEAMS) as (keyof typeof TEAMS)[]).filter((s) => TEAMS[s].some((x) => x.id === p.id)) }));
   const egne = Object.entries(l.radgivere).filter(([id]) => id.startsWith('r-')).map(([id, r]) => ({ ...r, id, navn: (r.navn || '').split(' ')[0], fullt: r.navn || '', team: [], egen: true }));
   return [...faste, ...egne].filter((r) => !r.skjult).map((r) => (alt || !r.kundeerfaring ? r : { ...r, kundeerfaring: undefined, kundeerfaringSkjult: true })).sort((a, b) => a.fullt.localeCompare(b.fullt, 'nb'));
 }
@@ -176,7 +176,7 @@ async function skrivKunde(sektor: InternSektor, nokkel: string, b: Record<string
     const k: KundeInfo = d[nokkel] || { notater: [] };
     const f = endre(k, b, av, nokkel);
     if (f) return f;
-    if (nokkel.startsWith('egen-') && !k.navn && navn) k.navn = navn;
+    if ((nokkel.startsWith('egen-') || sektor === 'annet') && !k.navn && navn) k.navn = navn;
     d[nokkel] = k;
     return null;
   }, sektor);
@@ -241,6 +241,7 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
     case 'nySelskap': { // legg virksomheten inn i ett eller flere dashbord, uten å lage dubletter
       const valgte = (Array.isArray(b.sektorer) ? b.sektorer : []).filter((s: InternSektor) => har.includes(s)) as InternSektor[];
       if (!valgte.length) throw new Feil('Velg minst ett fagområde');
+      if (valgte.length > 1 && valgte.includes('annet')) throw new Feil('Velg enten fagområder eller «Utenfor fagområdene»');
       const k = await katalog();
       const rad = b.orgnr ? k.perOrgnr.get(String(b.orgnr)) : k.perNavn.get(sammeNavn(tekst(b.navn))) || undefined;
       const navn = rad?.navn || tekst(b.navn);
@@ -253,12 +254,45 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       if (!felt.status && !felt.fase) felt.status = 'prospekt';
       for (const s of valgte) {
         // Finnes selskapet i dashbordets eget register, brukes nøkkelen derfra. Ellers som eget selskap, koblet til org.nr.
-        const nokkel = finnes?.deler.find((d) => d.sektor === s)?.nokkel || rad?.nokler[s] || (s === 'pa' && orgnr ? orgnr : egenNokkel(navn));
+        const nokkel = finnes?.deler.find((d) => d.sektor === s)?.nokkel || rad?.nokler[s] || ((s === 'pa' || s === 'annet') && orgnr ? orgnr : egenNokkel(navn));
         await skrivKunde(s, nokkel, { felt: nokkel.startsWith('egen-') ? { ...felt, navn, iRegisteret: true } : felt }, av, navn);
         if (nokkel.startsWith('egen-') && orgnr) await endreIntern((d) => { d.koblinger[`${s}:${nokkel}`] = orgnr; });
       }
       const v = (await samletFor(p)).virksomheter.find((x) => (orgnr && x.orgnr === orgnr) || sammeNavn(x.navn) === sammeNavn(navn));
       return { id: v?.id, fantes: !!finnes };
+    }
+    case 'omrader': { // hvilke fagområder virksomheten hører til. Registreringene i et område som velges bort, flyttes med.
+      const v = await finn(b.id), onsket = [...new Set((Array.isArray(b.omrader) ? b.omrader : []).filter((s: InternSektor) => har.includes(s)))] as InternSektor[];
+      if (!onsket.length) throw new Feil('Velg minst ett fagområde');
+      if (onsket.length > 1 && onsket.includes('annet')) throw new Feil('Velg enten fagområder eller «Utenfor fagområdene»');
+      const na = [...new Set(v.deler.map((x) => x.sektor))], bort = v.deler.filter((x) => !onsket.includes(x.sektor)), mal = onsket.find((s) => na.includes(s)) || onsket[0];
+      if (bort.length) {
+        await taKopi('før endret fagområde');
+        const rad = v.orgnr ? (await katalog()).perOrgnr.get(v.orgnr) : undefined;
+        const nokkel = v.deler.find((x) => x.sektor === mal)?.nokkel || rad?.nokler[mal] || ((mal === 'pa' || mal === 'annet') && v.orgnr ? v.orgnr : egenNokkel(v.navn));
+        for (const x of bort) {
+          const fra = (await lesKunder(x.sektor))[x.nokkel];
+          if (!fra) continue;
+          // Skrives først det nye stedet. Feiler slettingen, står opplysningene begge steder, og flyttingen kan gjentas.
+          await endreKunder((d) => {
+            const ny = flyttTilOmrade(d[nokkel], fra, sektorInfo(x.sektor)!.navn, av);
+            if (nokkel.startsWith('egen-')) Object.assign(ny, { navn: v.navn, iRegisteret: true }); else { delete ny.iRegisteret; if (mal === 'annet') ny.navn = v.navn; else delete ny.navn; }
+            d[nokkel] = ny;
+          }, mal);
+          await endreKunder((d) => { if (JSON.stringify(d[x.nokkel]) !== JSON.stringify(fra)) throw new Feil('Virksomheten ble endret av andre samtidig. Prøv igjen.', 409); delete d[x.nokkel]; }, x.sektor);
+        }
+        const borte = bort.map((x) => x.sektor);
+        await endreIntern((d) => {
+          for (const x of bort) delete d.koblinger[`${x.sektor}:${x.nokkel}`];
+          if (v.orgnr && nokkel.startsWith('egen-')) d.koblinger[`${mal}:${nokkel}`] = v.orgnr;
+          d.muligheter = d.muligheter.map((m) => (hoererTil(v, m.virksomhet) && borte.includes(m.sektor) ? { ...m, sektor: mal, ...stempel, historikk: [...m.historikk, { dato: stempel.endret, av, hva: `Flyttet fra ${sektorInfo(m.sektor)!.navn} til ${sektorInfo(mal)!.navn}` }] } : m));
+          d.prosjekter = d.prosjekter.map((x) => (hoererTil(v, x.kunde) && borte.includes(x.sektor) ? { ...x, sektor: mal } : x));
+        });
+      }
+      const nye = onsket.filter((s) => !na.includes(s) && !(bort.length && s === mal));
+      if (nye.length) await utfor({ type: 'nySelskap', orgnr: v.orgnr, navn: v.navn, sektorer: nye, felt: { status: v.status, fase: v.fase, ansvarlig: v.ansvarlige[0], nesteSteg: v.nesteSteg, nesteDato: v.nesteDato } }, p, av);
+      const etter = (await samletFor(p)).virksomheter;
+      return { id: (etter.find((x) => x.id === v.id) || etter.find((x) => sammeNavn(x.navn) === sammeNavn(v.navn)))?.id };
     }
     case 'tillegg': { // tilbudsverdi, tilbudsfrist og tjenester
       const v = await finn(b.id);

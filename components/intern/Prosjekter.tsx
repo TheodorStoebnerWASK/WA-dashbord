@@ -6,7 +6,7 @@ import { Seksjon, Segment } from '../felles';
 import { FristListe } from './Oppgaver';
 import { VLogo } from './Kunder';
 import { LenkeRader } from './Tjenester';
-import { hoererTil, INTERN_SEKTORER, PROSJEKT_FARGE, PROSJEKT_STATUS, sektorInfo, type InternSektor, type Lenke, type Leveranse, type Prosjekt, type ProsjektStatus, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';
+import { ALLE_OMRADER, hoererTil, PROSJEKT_FARGE, PROSJEKT_STATUS, sektorInfo, type InternSektor, type Lenke, type Leveranse, type Prosjekt, type ProsjektStatus, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';
 import { helSetning } from '@/lib/tekst';
 import { datoKort, Felt, finnR, FlereFiltre, frister, ga, Handling, kr, Merke, Panel, Person, PersonValg, SektorMerke, til, timer, Tomt, useIntern, useMeg } from './felles';
 
@@ -48,7 +48,7 @@ function Oppdrag({ vis }: { vis: Vis }) {
         <label className="wi-filter"><span>Kunde</span><select value={kunde} onChange={(e) => setKunde(e.target.value)}><option value="">Alle</option><option value={INTERNT}>Interne oppdrag</option>{kunder.map((k) => <option key={k} value={k}>{k}</option>)}</select></label>
         <label className="wi-filter"><span>Rådgiver</span><PersonValg verdi={ansvarlig} sett={setAnsvarlig} tom="Alle" /></label>
         <input className="sokefelt" type="search" placeholder="Søk etter oppdrag" aria-label="Søk etter oppdrag" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-      {d.sektorer.length > 1 && <FlereFiltre aktive={sektor ? 1 : 0}><Segment<InternSektor | ''> etikett="Fagområde" verdi={sektor} sett={setSektor} valg={[{ id: '', navn: 'Alle' }, ...INTERN_SEKTORER.filter((s) => d.sektorer.includes(s.id)).map((s) => ({ id: s.id, navn: s.kort }))]} /></FlereFiltre>}
+      {d.sektorer.length > 1 && <FlereFiltre aktive={sektor ? 1 : 0}><Segment<InternSektor | ''> etikett="Fagområde" verdi={sektor} sett={setSektor} valg={[{ id: '', navn: 'Alle' }, ...ALLE_OMRADER.filter((s) => d.sektorer.includes(s.id)).map((s) => ({ id: s.id, navn: s.kort }))]} /></FlereFiltre>}
       {vis === 'pagaende' && <VunnetSalg sektor={sektor} />}
       {vis === 'leveranser' ? <Leveranser ider={new Set(d.prosjekter.filter(passer).map((p) => p.id))} /> : liste.length ? <div className="tabell-rull"><table className="pa-tabell klikkbar wi-tabell">
         <thead><tr><th>Kunde</th><th>Oppdrag</th><th>Ansvarlig</th><th className="k-bred">Team</th><th className="k-bred">Periode</th>{vis !== 'avsluttet' && <th>Neste leveranse</th>}<th className="k-bred">Prosjektmappe</th></tr></thead>

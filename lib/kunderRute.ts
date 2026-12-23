@@ -109,7 +109,7 @@ export function endre(k: KundeInfo, b: Record<string, any>, av: string, nokkel: 
 const tom = (nokkel: string, k: KundeInfo) => nokkel.startsWith('egen-') && !k.iRegisteret && !PITCHFELT.some((n) => k[n]) && !k.notater?.length && !k.moter?.length && !k.kontakter?.length;
 
 /** GET og POST for kundedataene til ett dashbord. */
-export function lagKunderRute(sektor: KundeSektor) {
+export function lagKunderRute(sektor: Exclude<KundeSektor, 'annet'>) {
   async function GET() {
     const nei = await sperr(sektor); if (nei) return nei;
   if (!aktivert()) return NextResponse.json({ aktivert: false, kunder: {} } satisfies KundeData);

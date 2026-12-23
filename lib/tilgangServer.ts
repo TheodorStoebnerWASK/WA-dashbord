@@ -29,7 +29,9 @@ export async function tilgangsprofil(): Promise<Tilgangsprofil> {
   const lager = await cookies();
   const les: LesCookie = (n) => lager.get(n)?.value;
   const har = await tilganger(les);
-  return passordprofil(INTERN_SEKTORER.map((s) => s.id).filter((s) => har.includes(s)), await lesIdentitet(les));
+  const omrader = INTERN_SEKTORER.map((s) => s.id).filter((s) => (har as string[]).includes(s));
+  // Kundene utenfor fagområdene er felles for alle som er logget inn på minst ett av dem
+  return passordprofil(omrader.length ? [...omrader, 'annet'] : [], await lesIdentitet(les));
 }
 /** Navnet som lagres på en endring: den innloggede når identiteten er kjent, ellers navnet som er valgt i «Du er». */
 export async function endretAv(valgt?: string): Promise<string> {

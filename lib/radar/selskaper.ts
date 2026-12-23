@@ -60,8 +60,8 @@ function nøkler() {
   return NOKKEL;
 }
 
-export const SEKTORNAVN: Record<string, string> = { helse: 'WA Helse', maritim: 'WA Maritim', kritisk: 'WA Kritisk infrastruktur', pa: 'WA Public Affairs' };
-const CRM: KundeSektor[] = ['helse', 'maritim', 'kritisk', 'pa'];
+export const SEKTORNAVN: Record<string, string> = { helse: 'WA Helse', maritim: 'WA Maritim', kritisk: 'WA Kritisk infrastruktur', pa: 'WA Public Affairs', annet: 'WA Intern' };
+const CRM: KundeSektor[] = ['helse', 'maritim', 'kritisk', 'pa', 'annet'];
 
 /** Alle selskaper med kundestatus og profil. Leser CRM og tilleggsselskaper fra Blob (privat). */
 export async function alleSelskaper(profiler: Record<string, Profil>): Promise<RadarSelskap[]> {
