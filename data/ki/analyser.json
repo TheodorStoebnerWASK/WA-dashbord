@@ -6121,10 +6121,77 @@
    "endringer": [],
    "nokkeltall": [],
    "kostnad": 0.002179
+  },
+  "maritim:u-d5910cb8c219": {
+   "sak": "u-d5910cb8c219",
+   "plattform": "maritim",
+   "signaler": [
+    "u-d5910cb8c219"
+   ],
+   "dokumenter": [
+    {
+     "id": "u-d5910cb8c219",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "ingress",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-23",
+   "ingenFunn": false,
+   "overskrift": "Shearwater selger to kaldstablede seismikkfartøy under betinget avtale",
+   "hvaSkjer": "Shearwater GeoServices AS har gjennom datterselskaper inngått en betinget avtale om salg av to kaldstablede fartøy. Fartøyene er ikke en del av selskapets aktive seismikkflåte.",
+   "konsekvenser": "Salget reduserer flåtekapasiteten i seismikkmarkedet, men det er ikke oppgitt om kjøper, pris eller vilkår. Konsekvensen for marked og konkurranse er ikke kjent.",
+   "behov": "Kommunikasjonsstrategi og posisjonering for hvordan transaksjonen presenteres overfor investorer og bransje, dersom avtalen gjennomføres.",
+   "hvorforNaa": "Selskapet har offentliggjort avtalen via Oslo Børs, og det gir grunnlag for å avklare kommunikasjonsbehovet tidlig.",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [
+    "Kommunikasjonsstrategi og posisjonering",
+    "Finans- og investorkommunikasjon"
+   ],
+   "vindu": "etter beslutning",
+   "endringstype": "enkeltsak",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": true,
+   "status": "formelt forslag",
+   "aktor": "annen",
+   "selskaper": [
+    {
+     "orgnr": "914633338",
+     "navn": "Shearwater GeoServices",
+     "hvorfor": "Selskapet er avhengig av flåtesammensetningen i seismikkvirksomheten og er avsender av salget. Kobling dokumentert via børsmelding.",
+     "art": "risiko",
+     "kobling": "dokumentert"
+    }
+   ],
+   "avviste": [],
+   "berorteTyper": [
+    "Marin seismikk",
+    "Fartøyeiere"
+   ],
+   "prioritet": "lav",
+   "prioritetGrunn": "Enkeltsak med begrenset omfang. Ingen kjent konsekvens utover selskapet selv.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "middels",
+   "kilde": {
+    "utdrag": "u-d5910cb8c219",
+    "sitat": "Shearwater enters into a conditional agreement to divest two cold-stacked vessels out of the seismic industry. Bergen, 23 December 2026: Shearwater Geoservices AS (\"Shearwater\") has through wholly owned subsidiaries entered into a conditional agreement for the sale of two cold-stacked vessels. Both vessels have been in lay-up and are not part of Shearwater's active seismic acquisition fleet.",
+    "dok": "u-d5910cb8c219"
+   },
+   "usikkerhet": {
+    "fakta": "Shearwater har inngått en betinget avtale om salg av to kaldstablede fartøy, som ikke er del av aktiv seismikkflåte.",
+    "mulig": "Salget kan påvirke selskapets flåte og finansielle posisjon, men det er ikke oppgitt.",
+    "vurdering": "Kjøper, pris, vilkår og gjennomføring er ikke kjent. Grunnlaget er kun ingress, ikke fullstendig børsmelding."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.0017
   }
  },
  "ko": {
-  "tid": "2026-12-23T14:05:55.843Z",
+  "tid": "2026-12-23T15:43:34.007Z",
   "antall": 0,
   "saker": []
  }
