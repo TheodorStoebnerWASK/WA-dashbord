@@ -26,7 +26,7 @@ export interface Del {
   /** Salgsfasen sier «Møte avtalt», men møtet er passert */
   motestatus?: { lagret: PitchFase; dato?: string; avholdt: boolean };
 }
-export interface InternMote { id: string; dato: string; tid?: string; tema: string; deltakere?: string; eksterne?: string; ansvarlig?: string; sted?: string; nesteSteg?: string; sektor: InternSektor; nokkel?: string; booketAv?: string; booketDato?: string; gjennomfort?: boolean; moteansvarlig?: string; felles?: string; ulike?: string[] }
+export interface InternMote { id: string; dato: string; tid?: string; tema: string; deltakere?: string; eksterne?: string; ansvarlig?: string; sted?: string; nesteSteg?: string; sektor: InternSektor; nokkel?: string; booketAv?: string; booketDato?: string; gjennomfort?: boolean; moteansvarlig?: string; felles?: string; ulike?: string[]; utfall?: { av: string; dato: string; innlogget?: true } }
 
 /** Én virksomhet på tvers av dashbordene, med det WA Intern legger til. */
 export interface Virksomhet {
@@ -52,7 +52,7 @@ export interface Salgsmulighet {
   ansvarlig?: string; tjenester: string[]; verdi?: number; frist?: string; nesteSteg?: string; nesteDato?: string; behov?: string;
   /** Den politiske saken muligheten kommer fra */
   kilde?: { id?: string; tittel: string; url?: string };
-  prosjekt?: string; historikk: { dato: string; av: string; hva: string }[]; opprettet: string; endret: string; endretAv: string;
+  prosjekt?: string; historikk: { dato: string; av: string; hva: string; innlogget?: true }[]; opprettet: string; endret: string; endretAv: string;
 }
 /** Lagres i WA Intern per virksomhet. */
 export interface VirksomhetTillegg { tilbudsverdi?: number; tilbudsfrist?: string; tjenester?: string[]; aktuelle?: string[]; endret?: string; endretAv?: string }
@@ -129,6 +129,8 @@ export interface InternSvar {
   aktivert: boolean; feil?: string; sektorer: InternSektor[]; idag: string;
   /** Den innloggede. null når det bare er brukt felles passord, da velges navnet i «Du er». */
   bruker: { id: string; navn: string; fullt: string } | null;
+  /** Kan hente inn filer og slå sammen registreringer. Gjelder alle til administratorene er satt opp */
+  administrator: boolean;
   muligheter: Salgsmulighet[];
   virksomheter: Virksomhet[]; prosjekter: Prosjekt[]; radgivere: Radgiver[]; tjenester: Tjeneste[]; tjenesterBekreftet?: { av: string; dato: string };
   skjulteTjenester: { id: string; navn: string; beskrivelse: string }[];

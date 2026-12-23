@@ -233,3 +233,6 @@ export const moterI = (d: InternSvar, fra: string, tilOgMed: string) => d.virkso
   const m = slaSammen(v.moter).filter((x) => x.dato >= fra && x.dato <= tilOgMed).map((x) => ({ v, m: x as Motelinje }));
   return v.avtaltMote && v.avtaltMote >= fra && v.avtaltMote <= tilOgMed && !m.some((x) => x.m.dato === v.avtaltMote) ? [...m, { v, m: { dato: v.avtaltMote, tema: 'Avtalt møte', ansvarlig: v.ansvarlige[0] } }] : m;
 }).sort((a, b) => (a.m.dato + (a.m.tid || '')).localeCompare(b.m.dato + (b.m.tid || '')));
+
+/** Navnet på en endring. Merket viser at det kommer fra personlig innlogging, ikke fra «Du er». */
+export const hvem = (av?: string, innlogget?: true) => (av && innlogget ? `${av} (innlogget)` : av);

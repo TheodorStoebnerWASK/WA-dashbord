@@ -72,4 +72,4 @@ export function kontroller(v: Virksomhet[], perKjerne: Map<string, Kandidat[]>, 
 /** Notatene og kommentarene til én virksomhet. Sendes bare når profilen åpnes, og bare fra områder man har tilgang til. */
 export interface ProfilNotat { id: string; tekst: string; av: string; dato: string; sektor: InternSektor }
 export const notaterFra = (deler: { sektor: InternSektor; k?: KundeInfo }[]): ProfilNotat[] =>
-  deler.flatMap(({ sektor, k }) => (k?.notater || []).map((n) => ({ id: n.id, tekst: n.tekst, av: n.av, dato: n.dato, sektor }))).sort((a, b) => b.dato.localeCompare(a.dato));
+  deler.flatMap(({ sektor, k }) => (k?.notater || []).map((n) => ({ id: n.id, tekst: n.tekst, av: n.av, innlogget: n.innlogget, dato: n.dato, sektor }))).sort((a, b) => b.dato.localeCompare(a.dato));

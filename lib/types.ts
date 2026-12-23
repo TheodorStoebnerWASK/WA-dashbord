@@ -172,7 +172,8 @@ export interface BlaResept { kilde: string; hentet: string; status: BlaReseptSak
 
 // Kundestatus og notater (delt i teamet, lagret i Vercel Blob)
 export type KundeStatus = 'kunde' | 'prospekt' | 'tidligere';
-export interface KundeNotat { id: string; tekst: string; av: string; dato: string }
+/** innlogget: navnet kommer fra personlig innlogging. Ellers er det valgt i nettleseren. */
+export interface KundeNotat { id: string; tekst: string; av: string; dato: string; innlogget?: true }
 /** Møte med et selskap. dato er YYYY-MM-DD, tid er HH:MM. */
 export interface KundeMote { id: string; dato: string; tid?: string; tema: string; deltakere?: string; ansvarlig?: string; sted?: string; av: string; opprettet: string;
   /** Deltakere fra selskapet (valgfritt) og neste steg etter møtet (valgfritt) */
@@ -181,6 +182,8 @@ export interface KundeMote { id: string; dato: string; tid?: string; tema: strin
   booketAv?: string; booketDato?: string;
   /** true: gjennomført. false: avlyst. null: en rådgiver har sagt at det ikke er bekreftet */
   gjennomfort?: boolean | null;
+  /** Hvem som førte utfallet, og når */
+  utfall?: { av: string; dato: string; innlogget?: true };
   /** Den som har ansvaret for møtet. «ansvarlig» over er den som booket, i eldre registreringer */
   moteansvarlig?: string;
   /** Lik på alle føringene av det samme møtet, også i andre fagområder */
@@ -199,7 +202,7 @@ export interface KundeInfo {
   /** Eldre fritekstfelt. Vises fortsatt som «Tidligere kommentar»; nye registreringer bruker nesteSteg. */
   kommentar?: string;
   /** Når kommentaren ble skrevet (YYYY-MM-DD) og av hvem. Mangler på kommentarer lagret før dette ble registrert. */
-  kommentarDato?: string; kommentarAv?: string;
+  kommentarDato?: string; kommentarAv?: string; kommentarInnlogget?: true; endretInnlogget?: true;
   /** Neste steg i salgsarbeidet og dato for neste oppfølging (YYYY-MM-DD) */
   nesteSteg?: string; nesteDato?: string;
   /** Salgsmuligheter teamet har vurdert eller avvist (id → vurdering). Selve hendelsen beholdes. */

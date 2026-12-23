@@ -2,7 +2,7 @@
 // Filer slettes ikke herfra. Fjernes den siste henvisningen til filen, kan den ikke lenger åpnes.
 import { get, put } from '@vercel/blob';
 import { TESTFIL } from '../kundeLager';
-import type { InternLager, InternSektor, Prosjekt } from './typer';
+import { INTERN_SEKTORER, type InternLager, type InternSektor, type Prosjekt } from './typer';
 
 export interface Filinfo { navn: string; storrelser: number[]; av?: string; dato: string }
 const sti = (id: string, del: string) => `intern/filer/${id}/${del}`;
@@ -43,10 +43,11 @@ export function lesFil(id: string, info: Filinfo): ReadableStream<Uint8Array> {
 }
 
 /** Om filen er i bruk på et sted brukeren har tilgang til. Dokumenter for ett fagområde vises bare for dem som har det. */
-export function kanApne(l: InternLager, url: string, har: InternSektor[], seProsjekt: (x: Prosjekt) => boolean) {
+export function kanApne(l: InternLager, url: string, har: InternSektor[], seProsjekt: (x: Prosjekt) => boolean, seKunde: (id: string) => boolean = () => true) {
   return l.ressurser.some((r) => r.url === url && (!r.sektor || har.includes(r.sektor)))
-    || Object.values(l.tjenester).some((t) => t.lenker?.some((x) => x.url === url))
+    || Object.values(l.tjenester).some((t) => t.lenker?.some((x) => x.url === url && (!x.kunde || seKunde(x.kunde))))
     || l.prosjekter.some((x) => x.lenker?.some((y) => y.url === url) && seProsjekt(x))
-    || Object.values(l.radgivere).some((r) => r.cv === url)
+    // En opplastet CV kan navngi kunder fra alle fagområdene
+    || (INTERN_SEKTORER.every((s) => har.includes(s.id)) && Object.values(l.radgivere).some((r) => r.cv === url))
     || !!l.arendalsuka?.tider.some((t) => t.lenke === url);
 }

@@ -2,7 +2,7 @@
 // Første treff i IDENTITETER gjelder, så Microsoft-kontoen går foran den personlige koden.
 import { cookies } from 'next/headers';
 import { tilganger, type Tilgang } from './auth';
-import { COOKIE_OKT, lesOkt } from './sso';
+import { administratorer, COOKIE_OKT, lesOkt } from './sso';
 import { brukerFraCookie, COOKIE_BRUKER } from './overvaking/lager';
 import { finnTeam } from './team';
 import { INTERN_SEKTORER } from './intern/typer';
@@ -31,12 +31,12 @@ export async function tilgangsprofil(): Promise<Tilgangsprofil> {
   const har = await tilganger(les);
   const omrader = INTERN_SEKTORER.map((s) => s.id).filter((s) => (har as string[]).includes(s));
   // Kundene utenfor fagområdene er felles for alle som er logget inn på minst ett av dem
-  return passordprofil(omrader.length ? [...omrader, 'annet'] : [], await lesIdentitet(les));
+  return passordprofil(omrader.length ? [...omrader, 'annet'] : [], await lesIdentitet(les), administratorer());
 }
-/** Navnet som lagres på en endring: den innloggede når identiteten er kjent, ellers navnet som er valgt i «Du er». */
-export async function endretAv(valgt?: string): Promise<string> {
-  const lager = await cookies();
-  return (await lesIdentitet((n) => lager.get(n)?.value))?.navn || valgt || 'Ukjent';
+/** Navnet som lagres på en endring. «innlogget» settes bare når identiteten er kjent. Et navn valgt i «Du er» viser ikke sikkert hvem som gjorde endringen. */
+export async function utforer(valgt?: string): Promise<{ navn: string; innlogget?: true }> {
+  const lager = await cookies(), b = await lesIdentitet((n) => lager.get(n)?.value);
+  return b ? { navn: b.navn, innlogget: true } : { navn: valgt || 'Ukjent' };
 }
 /** Andre kontroll i rutene med kundedata, i tillegg til middleware. Gir et svar når tilgangen mangler. */
 export async function sperr(s: Tilgang): Promise<Response | null> {

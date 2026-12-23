@@ -7,7 +7,7 @@ import grunntjenester from '@/config/intern/tjenester.json';
 import { endreKunder, flyttTilOmrade, kunderAktivert, lesKunder, sammeNavn } from '@/lib/kundeLager';
 import { endre } from '@/lib/kunderRute';
 import { egenNokkel } from '@/lib/newbiz';
-import { dagligKopi, taKopi } from '@/lib/sikkerhetskopi';
+import { dagligKopi, gjenopprett, taKopi } from '@/lib/sikkerhetskopi';
 import { ALLE_PERSONER, TEAMS } from '@/lib/team';
 import type { KundeInfo, KundeMote } from '@/lib/types';
 import { FASE_NAVN } from '@/lib/salgsfaser';
@@ -17,8 +17,8 @@ import { endreIntern, fasteSelskaper, katalog } from '@/lib/intern/lager';
 import { idagNorge, kapasitet, plussDager, ukerFra } from '@/lib/intern/kapasitet';
 import { kjernenavn, kontroller, notaterFra, omradeSett, type Kandidat } from '@/lib/intern/kontroll';
 import { avvisteForslag, forslagFra, politiskeSaker } from '@/lib/intern/politikk';
-import { kanSeOmrade, kanSeProsjekt, type Tilgangsprofil } from '@/lib/tilgang/modell';
-import { endretAv, tilgangsprofil } from '@/lib/tilgangServer';
+import { kanAdministrere, kanGjenopprette, kanSeOmrade, kanSeProsjekt, type Tilgangsprofil } from '@/lib/tilgang/modell';
+import { tilgangsprofil, utforer } from '@/lib/tilgangServer';
 import { beholdKoblinger, erSolgt, LISTER, vaskDreiebok, vaskRad, type AMulighet, type DListe, type Dreiebok, type Tid } from '@/lib/intern/arendalsuka';
 import { erFil } from '@/lib/intern/fil';
 import { type Jobbet, INTERN_SEKTORER, hoererTil, MULIGHET_STATUS, PROSJEKT_STATUS, RESSURS_KATEGORIER, sektorInfo, type Salgsmulighet, type InternLager, type InternSektor, type InternSvar, type Lenke, type Prosjekt, type Radgiver, type Tjeneste, type RadgiverInfo, type Virksomhet } from '@/lib/intern/typer';
@@ -37,12 +37,12 @@ const JSONH = { 'Cache-Control': 'private, no-store' };
 const svar = (d: unknown, status = 200) => Response.json(d, { status, headers: JSONH });
 class Feil extends Error { constructor(m: string, public kode = 400) { super(m); } }
 
-/** Rådgiverne med registrerte opplysninger. Kundeerfaring fra CV-ene følger bare med når «alt» er satt. */
+/** Rådgiverne med registrerte opplysninger. Kundeerfaring og opplastede CV-er følger bare med når «alt» er satt. */
 function radgivere(l: InternLager, alt = false): Radgiver[] {
   const faste = ALLE_PERSONER.map((p) => ({ ...l.radgivere[p.id], tittel: l.radgivere[p.id]?.tittel || p.tittel, // Titlene i lib/team.ts er avklart, så merknaden fra CV-en gjelder bare når en annen tittel er registrert
     bekreft: (l.radgivere[p.id]?.tittel || p.tittel) === p.tittel ? p.bekreft : l.radgivere[p.id]?.bekreft, id: p.id, navn: p.navn, fullt: p.fullt, bilde: p.bilde, team: (Object.keys(TEAMS) as (keyof typeof TEAMS)[]).filter((s) => TEAMS[s].some((x) => x.id === p.id)) }));
   const egne = Object.entries(l.radgivere).filter(([id]) => id.startsWith('r-')).map(([id, r]) => ({ ...r, id, navn: (r.navn || '').split(' ')[0], fullt: r.navn || '', team: [], egen: true }));
-  return [...faste, ...egne].filter((r) => !r.skjult).map((r) => (alt || !r.kundeerfaring ? r : { ...r, kundeerfaring: undefined, kundeerfaringSkjult: true })).sort((a, b) => a.fullt.localeCompare(b.fullt, 'nb'));
+  return [...faste, ...egne].filter((r) => !r.skjult).map((r) => (alt || (!r.kundeerfaring && !erFil(r.cv)) ? r : { ...r, cv: erFil(r.cv) ? undefined : r.cv, kundeerfaring: undefined, kundeerfaringSkjult: true })).sort((a, b) => a.fullt.localeCompare(b.fullt, 'nb'));
 }
 function tjenester(l: InternLager, skjult = false): Tjeneste[] {
   const grunn = grunntjenester.tjenester.map((t) => ({ ...t, ...l.tjenester[t.id] }));
@@ -94,10 +94,10 @@ async function hent(p: Tilgangsprofil): Promise<InternSvar> {
   const synlige = new Set(virksomheter.map((v) => v.id));
   const rg = radgivere(l, INTERN_SEKTORER.every((s) => kanSeOmrade(p, s.id))).map((r) => (r.jobbet ? { ...r, jobbet: r.jobbet.filter((j) => kanSeOmrade(p, j.sektor)) } : r)), fra = plussDager(idag, -370); // møtestatistikken går tolv måneder tilbake
   return {
-    aktivert: true, bruker: p.bruker && { id: p.bruker.id, navn: p.bruker.navn, fullt: p.bruker.fullt }, sektorer: har, idag, uker, radgivere: rg, mangler, prosjekter, muligheter,
+    aktivert: true, bruker: p.bruker && { id: p.bruker.id, navn: p.bruker.navn, fullt: p.bruker.fullt }, administrator: kanAdministrere(p), sektorer: har, idag, uker, radgivere: rg, mangler, prosjekter, muligheter,
     // Notater, eldre møter og kontaktpersonene hentes når profilen åpnes. Listen får bare navn og rolle på den første.
     virksomheter: virksomheter.map((v) => ({ ...v, kontakter: [], kontakt: v.kontakter[0] && { navn: v.kontakter[0].navn, rolle: v.kontakter[0].rolle, antall: v.kontakter.length }, moter: v.moter.filter((m) => m.dato >= fra) })),
-    tjenester: tjenester(l).map((t) => ({ ...t, referanser: t.referanser.filter((r) => synlige.has(r)), lenker: t.lenker.map((x) => (x.kunde && !synlige.has(x.kunde) ? { ...x, kunde: undefined } : x)) })), tjenesterBekreftet: l.tjenesterBekreftet,
+    tjenester: tjenester(l).map((t) => ({ ...t, referanser: t.referanser.filter((r) => synlige.has(r)), lenker: t.lenker.filter((x) => !x.kunde || synlige.has(x.kunde)) })), tjenesterBekreftet: l.tjenesterBekreftet,
     skjulteTjenester: tjenester(l, true).map(({ id, navn, beskrivelse }) => ({ id, navn, beskrivelse })),
     ressurser: l.ressurser.filter((r) => !r.sektor || har.includes(r.sektor)), caser: (l.caser || []).filter((c) => !c.sektor || har.includes(c.sektor)), arendalsuka: l.arendalsuka && dreiebokFor(l.arendalsuka, l.muligheter, new Set(muligheter.map((m) => m.id)), register.rader),
     kapasitet: kapasitet(rg, uker, l.prosjekter, (x) => (kanSeProsjekt(p, x) ? x.navn : `Oppdrag i ${sektorInfo(x.sektor)?.navn}`)),
@@ -131,13 +131,13 @@ export async function GET(req: Request) {
   }
   if (!kunderAktivert()) return svar({ aktivert: false });
   try {
-    if (q0.get('sikkerhet')) return svar(await sikkerhet());
+    if (q0.get('sikkerhet')) return kanAdministrere(p) ? svar(await sikkerhet(kanGjenopprette(p))) : svar({ feil: 'Krever administrator' }, 403);
     if (q0.get('kontroll')) return svar((await kontrollFor(p)).k);
     if (profil != null) {
       const s = await samletFor(p), v = s.virksomheter.find((x) => x.id === profil);
       if (!v) return svar({ feil: 'Fant ikke virksomheten' }, 404);
       const deler = v.deler.map((d) => ({ sektor: d.sektor, k: s.register[d.sektor]?.[d.nokkel] }));
-      return svar({ kontakter: v.kontakter, moter: v.moter, notater: notaterFra(deler), kommentarer: deler.filter((d) => d.k?.kommentar).map((d) => ({ sektor: d.sektor, tekst: d.k!.kommentar, av: d.k!.kommentarAv, dato: d.k!.kommentarDato })) });
+      return svar({ kontakter: v.kontakter, moter: v.moter, notater: notaterFra(deler), kommentarer: deler.filter((d) => d.k?.kommentar).map((d) => ({ sektor: d.sektor, tekst: d.k!.kommentar, av: d.k!.kommentarAv, innlogget: d.k!.kommentarInnlogget, dato: d.k!.kommentarDato })) });
     }
     await dagligKopi().catch((e) => console.error('Sikkerhetskopi feilet:', (e as Error).message));
     return svar(await hent(p));
@@ -176,10 +176,10 @@ function lagProsjekt(b: any, har: InternSektor[], gammelt: Prosjekt | undefined,
 }
 
 /** Kundeendring i ett dashbord, med samme regler som dashbordets egen rute. */
-async function skrivKunde(sektor: InternSektor, nokkel: string, b: Record<string, any>, av: string, navn?: string) {
+async function skrivKunde(sektor: InternSektor, nokkel: string, b: Record<string, any>, av: string, navn: string | undefined, p: Tilgangsprofil) {
   const feil = await endreKunder((d) => {
     const k: KundeInfo = d[nokkel] || { notater: [] };
-    const f = endre(k, b, av, nokkel);
+    const f = endre(k, b, av, nokkel, false, p.bruker ? true : undefined);
     if (f) return f;
     if ((nokkel.startsWith('egen-') || sektor === 'annet') && !k.navn && navn) k.navn = navn;
     d[nokkel] = k;
@@ -223,11 +223,14 @@ function lagMulighet(b: any, p: Tilgangsprofil, gammel: Salgsmulighet | undefine
     if (gammel.frist !== ny.frist) hva.push(ny.frist ? `Frist: ${ny.frist}` : 'Frist fjernet');
     if (gammel.nesteSteg !== ny.nesteSteg && ny.nesteSteg) hva.push(`Neste steg: ${ny.nesteSteg}`);
   }
-  if (hva.length) ny.historikk = [...ny.historikk, { dato: na, av, hva: hva.join('. ') }].slice(-200);
+  if (hva.length) ny.historikk = [...ny.historikk, { dato: na, av, hva: hva.join('. '), innlogget: p.bruker ? true as const : undefined }].slice(-200);
   return ny;
 }
 
+/** Handlinger som gjelder registrene for hele byrået. Rettelse av én case går også gjennom «caser». */
+const ADMIN = new Set(['slaaSammen', 'ikkeSamme', 'angreSammenslaing', 'timeliste', 'cvbank', 'dreiebok']);
 async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<string, unknown>> {
+  if (ADMIN.has(b.type) && !kanAdministrere(p)) throw new Feil('Dette kan bare en administrator gjøre', 403);
   const har = p.omrader;
   const stempel = { endret: new Date().toISOString(), endretAv: av };
   const finn = async (id: unknown) => { const v = (await samletFor(p)).virksomheter.find((x) => x.id === id); if (!v) throw new Feil('Fant ikke virksomheten', 404); return v; };
@@ -244,12 +247,12 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       // Ved retting må endringen treffe registreringen den kom fra
       const sted = b.fra ? deler.find((d) => d.sektor === b.fra) : deler[0], ett = endring.mote || endring.kontaktperson || endring.notat;
       if (ett && !sted) throw new Feil('Fant ikke registreringen', 404);
-      if (endring.felt && !ett) for (const d of deler) await skrivKunde(d.sektor, d.nokkel, { felt: endring.felt }, av, v.navn);
+      if (endring.felt && !ett) for (const d of deler) await skrivKunde(d.sektor, d.nokkel, { felt: endring.felt }, av, v.navn, p);
       if (ett && sted) {
-        await skrivKunde(sted.sektor, sted.nokkel, endring, av, v.navn); // møtet og neste steg i én lagring
+        await skrivKunde(sted.sektor, sted.nokkel, endring, av, v.navn, p); // møtet og neste steg i én lagring
         // Er det samme møtet også ført andre steder, følger dato og utfall med. Ellers blir det stående ubekreftet der.
         const m = endring.mote, fort = m?.id && v.moter.find((x) => x.id === m.id && x.sektor === sted.sektor && x.nokkel === sted.nokkel);
-        if (fort) for (const { sektor, nokkel, id } of andreForinger(v.moter, fort)) await rettMoter(sektor, nokkel!, (l) => l.map((x) => (x.id === id ? { ...x, dato: /^\d{4}-\d{2}-\d{2}$/.test(m.dato) ? m.dato : x.dato, gjennomfort: m.gjennomfort === undefined || (m.gjennomfort === true && m.dato > idagNorge()) ? x.gjennomfort : m.gjennomfort } : x)), av);
+        if (fort) for (const { sektor, nokkel, id } of andreForinger(v.moter, fort)) await rettMoter(sektor, nokkel!, (l) => l.map((x) => (x.id === id ? { ...x, dato: /^\d{4}-\d{2}-\d{2}$/.test(m.dato) ? m.dato : x.dato, gjennomfort: m.gjennomfort === undefined || (m.gjennomfort === true && m.dato > idagNorge()) ? x.gjennomfort : m.gjennomfort, ...(typeof m.gjennomfort === 'boolean' && m.gjennomfort !== x.gjennomfort && { utfall: { av, dato: stempel.endret, innlogget: p.bruker ? true as const : undefined } }) } : x)), av);
       }
       return { id: v.id };
     }
@@ -265,6 +268,12 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
         ? { ...y, felles, ulike: y.ulike?.filter((z) => !mot.some((w) => w.id === z)), gjennomfort: x.gjennomfort === undefined ? holdt ?? y.gjennomfort : y.gjennomfort }
         : { ...y, felles: a === c && l === forste ? undefined : y.felles, ulike: [...new Set([...(y.ulike || []), ...mot.map((w) => w.id)])] })), av);
       return { id: v.id };
+    }
+    case 'gjenopprett': { // ett register tilbake til en sikkerhetskopi. Det tas kopi av dagens innhold først, så det kan angres.
+      if (!kanGjenopprette(p)) throw new Feil('Dette kan bare en innlogget administrator gjøre', 403);
+      const ok = await gjenopprett(tekst(b.kopi, 40) || '', tekst(b.fil, 60) || '');
+      if (!ok) throw new Feil('Fant ikke sikkerhetskopien', 404);
+      return {};
     }
     case 'nySelskap': { // legg virksomheten inn i ett eller flere dashbord, uten å lage dubletter
       const valgte = (Array.isArray(b.sektorer) ? b.sektorer : []).filter((s: InternSektor) => har.includes(s)) as InternSektor[];
@@ -283,7 +292,7 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       for (const s of valgte) {
         // Finnes selskapet i dashbordets eget register, brukes nøkkelen derfra. Ellers som eget selskap, koblet til org.nr.
         const nokkel = finnes?.deler.find((d) => d.sektor === s)?.nokkel || rad?.nokler[s] || ((s === 'pa' || s === 'annet') && orgnr ? orgnr : egenNokkel(navn));
-        await skrivKunde(s, nokkel, { felt: nokkel.startsWith('egen-') ? { ...felt, navn, iRegisteret: true } : felt }, av, navn);
+        await skrivKunde(s, nokkel, { felt: nokkel.startsWith('egen-') ? { ...felt, navn, iRegisteret: true } : felt }, av, navn, p);
         if (nokkel.startsWith('egen-') && orgnr) await endreIntern((d) => { d.koblinger[`${s}:${nokkel}`] = orgnr; });
       }
       const v = (await samletFor(p)).virksomheter.find((x) => (orgnr && x.orgnr === orgnr) || sammeNavn(x.navn) === sammeNavn(navn));
@@ -430,7 +439,7 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       d.radgivere[id] = {
         niva, vil: r.vil === undefined ? g?.vil : liste(r.vil, 60), jobbet: g?.jobbet,
         navn, tittel: tekst(r.tittel, 100), timerUke: tall(r.timerUke, 60), kompetanse, sektorer: liste(r.sektorer).filter((x) => sektorInfo(x)) as InternSektor[],
-        erfaring: utenKontakt(tekst(r.erfaring, 4000)), referanser: liste(r.referanser, 40, 200), cv: lenke(r.cv), fravaer,
+        erfaring: utenKontakt(tekst(r.erfaring, 4000)), referanser: liste(r.referanser, 40, 200), cv: lenke(r.cv) || (INTERN_SEKTORER.every((s) => kanSeOmrade(p, s.id)) || !erFil(d.radgivere[id]?.cv) ? undefined : d.radgivere[id]!.cv), fravaer,
         omtale: utenKontakt(tekst(r.omtale, 1500)), fag, utdanning: utenKontakt(tekst(r.utdanning, 3000)), bekreft: r.bekreftet ? [] : d.radgivere[id]?.bekreft,
         // Den som ikke ser kundeerfaringen, kan heller ikke slette den
         kundeerfaring: INTERN_SEKTORER.every((s) => kanSeOmrade(p, s.id)) ? utenKontakt(tekst(r.kundeerfaring, 3000)) : d.radgivere[id]?.kundeerfaring, skjult: r.skjult && !fast ? true : undefined, ...stempel,
@@ -503,10 +512,10 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       if (!navn) throw new Feil('Tjenesten mangler navn');
       // Referansekunder fra dashbord man ikke er logget inn på, beholdes selv om de ikke vises
       const skjulte = (d.tjenester[id]?.referanser || []).filter((x) => !(Array.isArray(b.synlige) && b.synlige.includes(x)));
-      // Det samme gjelder kunden i en casebeskrivelse
+      // Det samme gjelder casebeskrivelsene til disse kundene
       const far = new Map((d.tjenester[id]?.lenker || []).map((x) => [x.id, x.kunde]));
       const nye = lenker(t.lenker).map((x) => (!x.kunde && far.get(x.id) && !(Array.isArray(b.synlige) && b.synlige.includes(far.get(x.id))) ? { ...x, kunde: far.get(x.id) } : x));
-      d.tjenester[id] = { navn, beskrivelse: tekst(t.beskrivelse, 500) || '', referanser: [...new Set([...skjulte, ...liste(t.referanser, 100)])], lenker: nye, skjult: t.skjult ? true : undefined, ...stempel };
+      d.tjenester[id] = { navn, beskrivelse: tekst(t.beskrivelse, 500) || '', referanser: [...new Set([...skjulte, ...liste(t.referanser, 100)])], lenker: [...(d.tjenester[id]?.lenker || []).filter((x) => x.kunde && !(Array.isArray(b.synlige) && b.synlige.includes(x.kunde)) && !nye.some((y) => y.id === x.id)), ...nye], skjult: t.skjult ? true : undefined, ...stempel };
       return { id };
     });
     case 'bekreftTjenester': return endreIntern((d) => { d.tjenesterBekreftet = { av, dato: stempel.endret }; return {}; });
@@ -627,7 +636,7 @@ export async function POST(req: Request) {
   try {
     await dagligKopi().catch((e) => console.error('Sikkerhetskopi feilet:', (e as Error).message));
     const p = await tilgangsprofil();
-    const r = await utfor(b, p, await endretAv(tekst(b.av, 60)));
+    const r = await utfor(b, p, (await utforer(tekst(b.av, 60))).navn);
     return svar({ ok: true, ...r, data: await hent(p) });
   } catch (e) {
     if (e instanceof Feil) return svar({ feil: e.message }, e.kode);

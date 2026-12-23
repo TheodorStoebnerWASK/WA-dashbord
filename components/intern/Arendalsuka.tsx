@@ -83,9 +83,9 @@ export function Arendalsuka({ under }: { under: string }) {
   const a = d.arendalsuka, n = dagerTil(d.idag, START), program = under !== 'huset' && under !== 'budsjett', mal = a ? summer(a).mal : 0;
   return (
     <div className="wi-arendal">
-      <div className="wi-hode"><div><h1>Arendalsuka 2027</h1><p className="dempet">16.–20. august 2027{n > 0 ? `, om ${n} ${n === 1 ? 'dag' : 'dager'}` : d.idag <= SLUTT ? ', pågår nå' : ''}</p></div>{a && <HentInn finnes={a} />}</div>
+      <div className="wi-hode"><div><h1>Arendalsuka 2027</h1><p className="dempet">16.–20. august 2027{n > 0 ? `, om ${n} ${n === 1 ? 'dag' : 'dager'}` : d.idag <= SLUTT ? ', pågår nå' : ''}</p></div>{a && d.administrator && <HentInn finnes={a} />}</div>
       {program && <section className="wi-onsdag"><div><h2>Onsdag 18. august – Lille Andevinge</h2><p>WA leier lokalet denne onsdagen.{mal > 0 && ` ${TALLORD[mal] || mal} ${mal === 1 ? 'arrangementstid' : 'arrangementstider'} skal selges.`}</p></div><Dokumenter /></section>}
-      {!a ? <div className="wi-tom-dreiebok"><p>Dreieboken er ikke hentet inn.</p><HentInn /></div>
+      {!a ? <div className="wi-tom-dreiebok"><p>Dreieboken er ikke hentet inn.</p>{d.administrator && <HentInn />}</div>
         : under === 'huset' ? <Huset a={a} /> : under === 'budsjett' ? <Budsjett a={a} rediger={setR} /> : <Program a={a} rediger={setR} koble={setKoble} salg={setSalg} />}
       {a?.endret && <p className="dempet liten-tekst">Sist endret {datoKort(a.endret)}{a.endretAv && a.endretAv !== 'Ukjent' ? ` av ${a.endretAv}` : ''}</p>}
       {r && <RadPanel r={r} lukk={() => setR(null)} koble={setKoble} salg={setSalg} />}

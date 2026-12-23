@@ -2,13 +2,13 @@
 // så ingenting havner i det offentlige repoet. Ruten ligger bak passordet (middleware).
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from 'next/server';
-import type { KundeInfo, KundeData } from '@/lib/types';
+import type { KundeMote, KundeInfo, KundeData } from '@/lib/types';
 import { finnTeam } from '@/lib/team';
 import { endreKunder, flyttKunde, kunderAktivert as aktivert, lesKunder, PITCHFELT, type KundeSektor } from '@/lib/kundeLager';
 import { erHoldt, erKommende } from '@/lib/salgsregler';
 import { ryddDubletter } from '@/lib/rydd';
 import { dagligKopi } from '@/lib/sikkerhetskopi';
-import { endretAv, sperr } from '@/lib/tilgangServer';
+import { utforer, sperr } from '@/lib/tilgangServer';
 
 /** Dagens sikkerhetskopi tas før noe leses eller lagres. Feil her skal ikke stoppe arbeidet, men logges. */
 const kopi = () => dagligKopi().catch((e) => console.error('Sikkerhetskopi feilet:', (e as Error).message));
@@ -22,7 +22,7 @@ const tekst = (v: unknown, maks: number) => (typeof v === 'string' ? v.trim().sl
 const NOKKEL = /^[\w-]{1,60}$/;
 
 /** Bruker én endring på ett selskap. «tomme» betyr at bare tomme felt fylles (brukes ved import). */
-export function endre(k: KundeInfo, b: Record<string, any>, av: string, nokkel: string, tomme = false): string | null {
+export function endre(k: KundeInfo, b: Record<string, any>, av: string, nokkel: string, tomme = false, innlogget?: true): string | null {
   const settes = (n: keyof KundeInfo) => !tomme || k[n] === undefined || k[n] === '';
   if (b.felt) {
     const f = b.felt;
@@ -30,7 +30,7 @@ export function endre(k: KundeInfo, b: Record<string, any>, av: string, nokkel: 
     for (const n of ['kontakt', 'ansvarlig'] as const) if (f[n] !== undefined && settes(n)) k[n] = tekst(f[n], 200) || undefined;
     if (f.kommentar !== undefined && settes('kommentar')) {
       const ny = tekst(f.kommentar, 1000) || undefined;
-      if (ny !== k.kommentar) { k.kommentar = ny; k.kommentarDato = ny ? new Date(Date.now() + 36e5).toISOString().slice(0, 10) : undefined; k.kommentarAv = ny ? av : undefined; }
+      if (ny !== k.kommentar) { k.kommentar = ny; k.kommentarDato = ny ? new Date(Date.now() + 36e5).toISOString().slice(0, 10) : undefined; k.kommentarAv = ny ? av : undefined; k.kommentarInnlogget = ny ? innlogget : undefined; }
     }
     if (f.nesteSteg !== undefined && settes('nesteSteg')) k.nesteSteg = tekst(f.nesteSteg, 1000) || undefined;
     if (f.fase !== undefined && FASER.includes(f.fase) && settes('fase')) k.fase = f.fase || undefined;
@@ -63,7 +63,7 @@ export function endre(k: KundeInfo, b: Record<string, any>, av: string, nokkel: 
   if (b.fjernPitch) for (const n of PITCHFELT) delete k[n];
   if (b.notat) {
     const t = tekst(b.notat, 4000);
-    if (t) k.notater = [{ id: crypto.randomUUID().slice(0, 8), tekst: t, av, dato: new Date().toISOString() }, ...(k.notater || [])].slice(0, 200);
+    if (t) k.notater = [{ id: crypto.randomUUID().slice(0, 8), tekst: t, av, dato: new Date().toISOString(), innlogget }, ...(k.notater || [])].slice(0, 200);
   }
   if (b.slettNotat) k.notater = (k.notater || []).filter((n) => n.id !== b.slettNotat);
   if (b.mote) {
@@ -74,12 +74,13 @@ export function endre(k: KundeInfo, b: Record<string, any>, av: string, nokkel: 
     const nytt = !m.id, gammel = (k.moter || []).find((x) => x.id === m.id), dagens = new Date(Date.now() + 36e5).toISOString().slice(0, 10);
     // Felt som ikke er med i endringen, beholdes. Et møte frem i tid kan være avlyst (false), men ikke gjennomført.
     const booketDato = tekst(m.booketDato, 10) || '';
-    const ny = { id: tekst(m.id, 12) || crypto.randomUUID().slice(0, 8), dato, tid: tid && /^\d{2}:\d{2}$/.test(tid) ? tid : undefined, tema, deltakere: tekst(m.deltakere, 200) || undefined, ansvarlig: ansvarlig || undefined, sted: tekst(m.sted, 200) || undefined, eksterne: tekst(m.eksterne, 300) || undefined, nesteSteg: tekst(m.nesteSteg, 1000) || undefined,
+    const ny: KundeMote = { id: tekst(m.id, 12) || crypto.randomUUID().slice(0, 8), dato, tid: tid && /^\d{2}:\d{2}$/.test(tid) ? tid : undefined, tema, deltakere: tekst(m.deltakere, 200) || undefined, ansvarlig: ansvarlig || undefined, sted: tekst(m.sted, 200) || undefined, eksterne: tekst(m.eksterne, 300) || undefined, nesteSteg: tekst(m.nesteSteg, 1000) || undefined,
       booketAv: m.booketAv === undefined ? gammel?.booketAv : tekst(m.booketAv, 60) || undefined,
       booketDato: m.booketDato === undefined ? gammel?.booketDato : /^\d{4}-\d{2}-\d{2}$/.test(booketDato) && booketDato <= dagens ? booketDato : undefined,
       moteansvarlig: m.moteansvarlig === undefined ? gammel?.moteansvarlig : tekst(m.moteansvarlig, 60) || undefined, felles: gammel?.felles, ulike: gammel?.ulike,
       gjennomfort: dato > dagens ? (m.gjennomfort === false || (m.gjennomfort === undefined && gammel?.gjennomfort === false && gammel.dato === dato) ? false : undefined) : m.gjennomfort === undefined ? gammel?.gjennomfort : typeof m.gjennomfort === 'boolean' ? m.gjennomfort : dato < dagens ? null : undefined,
       av: gammel?.av || av, opprettet: gammel?.opprettet || new Date().toISOString() };
+    ny.utfall = ny.gjennomfort == null ? undefined : ny.gjennomfort === gammel?.gjennomfort ? gammel?.utfall : { av, dato: new Date().toISOString(), innlogget };
     k.moter = [...(k.moter || []).filter((x) => x.id !== ny.id), ny].sort((a, c) => (a.dato + (a.tid || '')).localeCompare(c.dato + (c.tid || ''))).slice(-300);
     // Avtalt møte følger møtelisten når møtet avlyses, eller når en avlysning tas tilbake
     const neste = k.moter.find((x) => erKommende(x, dagens))?.dato;
@@ -100,7 +101,7 @@ export function endre(k: KundeInfo, b: Record<string, any>, av: string, nokkel: 
       const eier = tekst(m.moteansvarlig, 60) || (m.booketAv ? '' : ansvarlig);
       if (eier && !k.ansvarlig) k.ansvarlig = finnTeam(eier)?.navn || eier;
       const kommentar = tekst(m.kommentar, 1000);
-      if (kommentar && (fremtidig || !k.kommentar)) { k.kommentar = kommentar; k.kommentarDato = new Date(Date.now() + 36e5).toISOString().slice(0, 10); k.kommentarAv = av; }
+      if (kommentar && (fremtidig || !k.kommentar)) { k.kommentar = kommentar; k.kommentarDato = new Date(Date.now() + 36e5).toISOString().slice(0, 10); k.kommentarAv = av; k.kommentarInnlogget = innlogget; }
       // Neste steg fra møtet blir selskapets neste steg, men et nyere neste steg overskrives ikke av et eldre møte
       const neste = tekst(m.nesteSteg, 1000);
       if (neste && (fremtidig || !k.nesteSteg || dato >= (k.sistKontakt || ''))) k.nesteSteg = neste;
@@ -108,7 +109,7 @@ export function endre(k: KundeInfo, b: Record<string, any>, av: string, nokkel: 
   }
   if (b.slettMote) k.moter = (k.moter || []).filter((x) => x.id !== b.slettMote);
   k.endret = new Date().toISOString();
-  k.endretAv = av;
+  k.endretAv = av; k.endretInnlogget = innlogget;
   return null;
 }
 
@@ -132,14 +133,14 @@ async function POST(req: Request) {
     const nei = await sperr(sektor); if (nei) return nei;
   if (!aktivert()) return NextResponse.json({ feil: 'Lagring er ikke aktivert' }, { status: 503 });
   const b = await req.json().catch(() => null);
-  const av = await endretAv(tekst(b?.av, 60));
+  const hvem = await utforer(tekst(b?.av, 60));
   // Import: mange selskaper i én lagring. Fyller bare tomme felt, så ingenting teamet har skrevet overskrives.
   const importer = Array.isArray(b?.import) ? (b.import as Record<string, any>[]).slice(0, 500) : null;
   const nokkel = tekst(b?.nokkel, 60);
   if (!importer && (!nokkel || !NOKKEL.test(nokkel))) return NextResponse.json({ feil: 'Ugyldig selskap' }, { status: 400 });
   await kopi();
   // Les, endre og skriv tilbake. ifMatch hindrer at to samtidige lagringer overskriver hverandre.
-  try { return await skriv(b, av, nokkel, importer, sektor); }
+  try { return await skriv(b, hvem, nokkel, importer, sektor); }
   catch (e) { return NextResponse.json({ feil: forklar(e) }, { status: 500 }); }
 }
 return { GET, POST };
@@ -156,7 +157,7 @@ function forklar(e: unknown) {
 
 class Brukerfeil extends Error {}
 
-async function skriv(b: Record<string, any>, av: string, nokkel: string | undefined, importer: Record<string, any>[] | null, sektor: KundeSektor) {
+async function skriv(b: Record<string, any>, { navn: av, innlogget }: { navn: string; innlogget?: true }, nokkel: string | undefined, importer: Record<string, any>[] | null, sektor: KundeSektor) {
   const bruk = (data: Record<string, KundeInfo>) => {
     let svar: Record<string, unknown>;
     if (importer) {
@@ -165,7 +166,7 @@ async function skriv(b: Record<string, any>, av: string, nokkel: string | undefi
         const n = tekst(rad?.nokkel, 60);
         if (!n || !NOKKEL.test(n)) continue;
         const k: KundeInfo = data[n] || { notater: [] };
-        if (endre(k, rad, av, n, true) === null) { data[n] = k; antall++; }
+        if (endre(k, rad, av, n, true, innlogget) === null) { data[n] = k; antall++; }
       }
       svar = { ok: true, antall, kunder: data };
     } else if (b.flyttTil) {
@@ -176,7 +177,7 @@ async function skriv(b: Record<string, any>, av: string, nokkel: string | undefi
       svar = { ok: true, kunde: null, flyttet: data[til] ?? null };
     } else {
       const k: KundeInfo = data[nokkel!] || { notater: [] };
-      const feil = endre(k, b, av, nokkel!);
+      const feil = endre(k, b, av, nokkel!, false, innlogget);
       if (feil) throw new Brukerfeil(feil);
       if (tom(nokkel!, k)) delete data[nokkel!]; else data[nokkel!] = k;
       svar = { ok: true, kunde: data[nokkel!] ?? null };

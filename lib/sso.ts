@@ -18,6 +18,11 @@ export function ssoOppsett() {
   const rot = (process.env.KUNDER_TESTFIL_TILLAT && process.env.SSO_TEST_UTSTEDER) || 'https://login.microsoftonline.com';
   return { tenant, klient, hemmelighet, domene: (process.env.SSO_DOMENE || 'wask.no').trim().toLowerCase(), autoriser: `${rot}/${tenant}/oauth2/v2.0/authorize`, token: `${rot}/${tenant}/oauth2/v2.0/token`, utsteder: `${rot}/${tenant}/v2.0` };
 }
+/** Personene i SSO_ADMINISTRATORER, skilt med semikolon eller komma. Listen gjelder bare når Microsoft-innloggingen er satt opp. null: rollen er ikke tatt i bruk. */
+export function administratorer(): string[] | null {
+  const l = (process.env.SSO_ADMINISTRATORER || '').split(/[;,]/).map((x) => x.trim().toLowerCase()).filter(finnesPerson);
+  return ssoOppsett() && l.length ? l : null;
+}
 export const passordAv = () => process.env.PASSORD_AV === '1' && !!ssoOppsett();
 
 // ---------- Hvem kontoen tilhører, og hva den gir tilgang til ----------

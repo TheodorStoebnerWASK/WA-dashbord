@@ -15,7 +15,7 @@ import { Relevante } from './Casebank';
 import { Salgsoversikt } from './Salgsoversikt';
 import { plussDager } from '@/lib/intern/kapasitet';
 import { ALLE_OMRADER, finnVirksomhet, hoererTil, kundeansvarlige, PROSJEKT_FARGE, PROSJEKT_STATUS, sektorInfo, type InternMote, type InternSektor, type InternSvar, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';
-import { datoKort, Dekning, FlereFiltre, Kontakt, Felt, finnR, ga, Handling, kr, Merke, moterI, muligheterFor, nesteFor, oppgaveFor, type Salgslinje, Panel, Person, PersonValg, PIPELINE, SektorMerke, STATUS_FARGE, STATUS_NAVN, til, Tomt, useIntern, useMeg, lenkeI } from './felles';
+import { datoKort, Dekning, FlereFiltre, Kontakt, Felt, finnR, ga, Handling, kr, Merke, moterI, muligheterFor, nesteFor, oppgaveFor, type Salgslinje, Panel, Person, PersonValg, PIPELINE, SektorMerke, STATUS_FARGE, STATUS_NAVN, til, Tomt, useIntern, useMeg, lenkeI, hvem } from './felles';
 
 export const VLogo = ({ v, str = 28 }: { v: { navn: string; logo?: string }; str?: number }) => <Logo s={v as unknown as Selskap} str={str} />;
 export const FASER: PitchFase[] = [...PIPELINE, 'vent', 'ikke-na'];
@@ -219,7 +219,7 @@ const SalgFelt = ({ felt, sett }: { felt: SF; sett: (x: Partial<SF>) => void }) 
 
 // ---------- Profil ----------
 
-interface Detaljer { kontakter: (KundeKontakt & { sektor: InternSektor })[]; moter: InternMote[]; notater: { id: string; tekst: string; av: string; dato: string; sektor: InternSektor }[]; kommentarer: { sektor: InternSektor; tekst: string; av?: string; dato?: string }[] }
+interface Detaljer { kontakter: (KundeKontakt & { sektor: InternSektor })[]; moter: InternMote[]; notater: { id: string; tekst: string; av: string; innlogget?: true; dato: string; sektor: InternSektor }[]; kommentarer: { sektor: InternSektor; tekst: string; av?: string; innlogget?: true; dato?: string }[] }
 function Profil({ id }: { id: string }) {
   const { d } = useIntern();
   const [rediger, setRediger] = useState<'' | 'salg' | 'mote' | 'kontakt' | 'omrade' | 'tilbud' | 'neste'>('');
@@ -313,13 +313,13 @@ function Historikk({ v, x }: { v: Virksomhet; x: Detaljer }) {
   const { d } = useIntern();
   const [alle, setAlle] = useState(false);
   const rader = [
-    ...x.notater.map((n) => ({ dato: n.dato, art: 'Notat', tekst: n.tekst, av: n.av, s: [n.sektor] })),
-    ...x.kommentarer.map((k) => ({ dato: k.dato || '', art: 'Kommentar', tekst: k.tekst, av: k.av, s: [k.sektor] })),
-    ...slaSammen(x.moter).filter((m) => motestatus(m, d.idag) !== 'kommende').map((m) => ({ dato: m.dato, art: m.gjennomfort === false ? 'Avlyst møte' : m.gjennomfort ? 'Møte' : 'Møte, ikke bekreftet', tekst: [m.tema, m.nesteSteg && `Neste steg: ${m.nesteSteg}`].filter(Boolean).join('. '), av: m.booketAv && `Booket av ${m.booketAv}`, s: m.sektorer })),
-    ...muligheterFor(d, v).flatMap((m) => m.historikk.map((h) => ({ dato: h.dato, art: 'Salgsmulighet', tekst: `${m.navn}: ${h.hva}`, av: h.av, s: [m.sektor] }))),
+    ...x.notater.map((n) => ({ dato: n.dato, art: 'Notat', tekst: n.tekst, av: hvem(n.av, n.innlogget), s: [n.sektor] })),
+    ...x.kommentarer.map((k) => ({ dato: k.dato || '', art: 'Kommentar', tekst: k.tekst, av: hvem(k.av, k.innlogget), s: [k.sektor] })),
+    ...slaSammen(x.moter).filter((m) => motestatus(m, d.idag) !== 'kommende').map((m) => ({ dato: m.dato, art: m.gjennomfort === false ? 'Avlyst møte' : m.gjennomfort ? 'Møte' : 'Møte, ikke bekreftet', tekst: [m.tema, m.nesteSteg && `Neste steg: ${m.nesteSteg}`].filter(Boolean).join('. '), av: [m.booketAv && `Booket av ${m.booketAv}`, m.utfall && `ført av ${hvem(m.utfall.av, m.utfall.innlogget)} ${datoKort(m.utfall.dato)}`].filter(Boolean).join(', '), s: m.sektorer })),
+    ...muligheterFor(d, v).flatMap((m) => m.historikk.map((h) => ({ dato: h.dato, art: 'Salgsmulighet', tekst: `${m.navn}: ${h.hva}`, av: hvem(h.av, h.innlogget), s: [m.sektor] }))),
   ].sort((a, b) => b.dato.localeCompare(a.dato));
   if (!rader.length) return <Tomt>Ingen historikk registrert.</Tomt>;
-  return <><ul className="wi-liste">{(alle ? rader : rader.slice(0, 8)).map((r, i) => <li key={i}><b>{datoKort(r.dato) || 'Uten dato'}</b> <span className="wi-fritekst">{r.tekst}</span><span className="dempet liten-tekst">{[r.art, r.av, r.s.map((s) => sektorInfo(s)?.navn).join(' og ')].filter(Boolean).join(' · ')}</span></li>)}</ul>{rader.length > 8 && <button className="lenkeknapp" onClick={() => setAlle(!alle)}>{alle ? 'Vis færre' : `Vis alle ${rader.length}`}</button>}</>;
+  return <><ul className="wi-liste">{(alle ? rader : rader.slice(0, 8)).map((r, i) => <li key={i}><b>{datoKort(r.dato) || 'Uten dato'}</b> <span className="wi-fritekst">{r.tekst}</span><span className="dempet liten-tekst">{[r.art, r.av, r.s.map((s) => sektorInfo(s)?.navn).join(' og ')].filter(Boolean).join(' · ')}</span></li>)}</ul>{rader.length > 8 && <button className="lenkeknapp" onClick={() => setAlle(!alle)}>{alle ? 'Vis færre' : `Vis alle ${rader.length}`}</button>}<Metode tittel="Om historikken"><p>«Innlogget» betyr at navnet kommer fra personlig innlogging. Andre navn er valgt i nettleseren og viser ikke sikkert hvem som gjorde endringen.</p></Metode></>;
 }
 
 /** Virksomhet som står i markedsregisteret, men som ingen arbeider med ennå. */

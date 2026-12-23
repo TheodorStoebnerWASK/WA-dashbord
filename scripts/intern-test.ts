@@ -1,4 +1,7 @@
 // Kontroll av WA Intern: kapasitetsberegning og sammenslåing av kunderegistrene. Kjør: npx tsx scripts/intern-test.ts
+import { kanAdministrere, kanGjenopprette, passordprofil } from '../lib/tilgang/modell';
+import { INTERN_SEKTORER, TOMT_LAGER } from '../lib/intern/typer';
+import { kanApne } from '../lib/intern/fillager';
 import { relevanteCaser, tilUtklipp, tolkCase } from '../lib/intern/casebank';
 import { finnAnsatt, lesCsv, samleTimer } from '../lib/intern/timeliste';
 import { arbeidsdager, helligdager, kapasitet, mandag, niva, samlet, ukeFor, ukenr, ukerFra } from '../lib/intern/kapasitet';
@@ -134,6 +137,15 @@ async function cvTest() {
   const filer: Record<string, string> = { 'ppt/slides/slide1.xml': sp('Title 1', 'CV-bank'), 'ppt/slides/slide2.xml': sp('Title 2', 'Ola Fiktiv') + sp('Content Placeholder 3', 'Ola |er| rådgiver.', 'KJERNEKOMPETANSE', 'A &amp; B · C') + sp('Subtitle 4', 'RÅDGIVER'), 'ppt/slides/_rels/slide2.xml.rels': '<Relationship Target="https://eksempel.no/ansatte/ola-fiktiv/" />' };
   const l = await lesCvbank({ file: (n) => (filer[n] ? { async: async () => filer[n] } : null) });
   lik('cv: lysbildet leses', l.map((x) => [x.navn, x.tittel, x.omtale, x.fag, x.cv, x.bekreft]), [['Ola Fiktiv', 'Rådgiver', 'Ola er rådgiver.', ['A & B', 'C'], 'https://eksempel.no/ansatte/ola-fiktiv/', []]]);
+}
+{ // Roller og filtilgang
+  const alle = INTERN_SEKTORER.map((s) => s.id), bruker = (id: string, kilde: 'kode' | 'epost') => ({ id, navn: id, fullt: id, kilde });
+  const adm = (...a: Parameters<typeof passordprofil>) => { const p = passordprofil(...a); return [kanAdministrere(p), kanGjenopprette(p)]; };
+  lik('roller: før administratorene er satt opp', [adm(alle, null), adm(alle, bruker('a', 'epost'))], [[true, false], [true, false]]);
+  lik('roller: administrator må være logget inn med Microsoft', [adm(alle, bruker('a', 'epost'), ['a']), adm(alle, bruker('a', 'kode'), ['a']), adm(alle, bruker('b', 'epost'), ['a']), adm(alle, null, ['a'])], [[true, true], [false, false], [false, false], [false, false]]);
+  const url = '/api/intern/fil/11111111-1111-4111-8111-111111111111/CV.pdf', l = (x: object) => ({ ...structuredClone(TOMT_LAGER), ...x }), nei = () => false;
+  lik('filer: opplastet CV krever alle fagområdene', [kanApne(l({ radgivere: { a: { cv: url } } }), url, alle, nei), kanApne(l({ radgivere: { a: { cv: url } } }), url, ['helse', 'annet'], nei)], [true, false]);
+  lik('filer: case knyttet til en kunde', [kanApne(l({ tjenester: { a: { lenker: [{ id: '1', tittel: '', url, kunde: 'k' }] } } }), url, alle, nei, (k) => k === 'k'), kanApne(l({ tjenester: { a: { lenker: [{ id: '1', tittel: '', url, kunde: 'k' }] } } }), url, alle, nei, nei)], [true, false]);
 }
 { // Møtestatistikken
   const gammel = { dato: '2026-12-15', ansvarlig: 'Ola', opprettet: '2026-12-10T10:00:00Z' };

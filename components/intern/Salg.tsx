@@ -9,7 +9,7 @@ import { MULIGHET_STATUS, sektorInfo, type InternSektor, type MulighetStatus, ty
 import type { Forslag, SakKort, Steg } from '@/lib/intern/politikk';
 import type { Kontroll as KontrollSvar } from '@/lib/intern/kontroll';
 import { mittNavn } from '../plattform/meg';
-import { datoKort, Dekning, FlereFiltre, Kontakt, Felt, finnR, ga, Handling, kr, Merke, muligheterFor, Panel, Person, PersonValg, PIPELINE, SektorMerke, StatusMerke, til, Tomt, useIntern } from './felles';
+import { datoKort, Dekning, FlereFiltre, Kontakt, Felt, finnR, ga, Handling, kr, Merke, muligheterFor, Panel, Person, PersonValg, PIPELINE, SektorMerke, StatusMerke, til, Tomt, useIntern, hvem } from './felles';
 import { OmradePanel, useFilter, VLogo } from './Kunder';
 
 // ---------- Politiske saker ----------
@@ -80,7 +80,7 @@ export function MulighetPanel({ v, m, lukk }: { v: Virksomhet; m?: Salgsmulighet
         <Handling>{f.status === 'vunnet' && !f.prosjekt && <button type="button" className="knapp knapp--sekundar" disabled={!f.navn.trim()} onClick={() => send(true)}>Lagre og opprett oppdrag</button>}</Handling>
         {m && <p><a href={til('kapasitet', 'team', `${v.id}~${m.id}`)} onClick={lukk}>Finn team til oppdraget</a></p>}
         {m?.kilde && <p className="liten-tekst">Kilde: {m.kilde.url ? <a href={m.kilde.url} target="_blank" rel="noreferrer">{m.kilde.tittel}</a> : m.kilde.tittel}{m.kilde.id && <> · <a href={sakSti(d.sektorer, m.kilde.id)}>Åpne saken</a></>}</p>}
-        {m && m.historikk.length > 0 && <><h3>Historikk</h3><ul className="wi-liste">{[...m.historikk].reverse().map((h, i) => <li key={i}><b>{datoKort(h.dato)}</b> {h.hva}<span className="dempet liten-tekst">{h.av}</span></li>)}</ul></>}
+        {m && m.historikk.length > 0 && <><h3>Historikk</h3><ul className="wi-liste">{[...m.historikk].reverse().map((h, i) => <li key={i}><b>{datoKort(h.dato)}</b> {h.hva}<span className="dempet liten-tekst">{hvem(h.av, h.innlogget)}</span></li>)}</ul></>}
       </form>
     </Panel>
   );
@@ -137,7 +137,7 @@ export function Kontroll() {
       {omrade && <OmradePanel v={omrade} lukk={() => setOmrade(null)} />}
       <Seksjon tittel="Foreslåtte sammenslåinger" stil={{ ikon: 'lag', farge: '#5B4B8A' }}>
         {k.sammenslaing.length ? <div className="tabell-rull"><table className="pa-tabell wi-tabell"><thead><tr><th>Registrert uten org.nr.</th><th>Trolig samme virksomhet</th><th></th></tr></thead><tbody>{k.sammenslaing.flatMap((x) => x.kandidater.map((y) => <tr key={x.id + y.orgnr}><td className="bryt">{v(x.id, x.navn)}<span className="dempet liten-tekst wi-linje">{x.rader.map((r) => sektorInfo(r.sektor)!.navn).join(', ')}</span></td><td className="bryt">{y.navn} <span className="dempet">{y.orgnr}</span><span className="dempet liten-tekst wi-linje">{[x.grunn, x.merknad].filter(Boolean).join('. ')}</span></td>
-          <td><span className="wi-merker"><button className="knapp liten" disabled={lagrer} onClick={() => { if (confirm(`Knytte ${x.navn} til ${y.navn} (${y.orgnr})? Det tas sikkerhetskopi først.`)) lagre({ type: 'slaaSammen', id: x.id, orgnr: y.orgnr }); }}>Slå sammen</button><button className="knapp liten knapp--stille" disabled={lagrer} onClick={() => lagre({ type: 'ikkeSamme', id: x.id, orgnr: y.orgnr })}>Ikke samme</button></span></td></tr>))}</tbody></table></div> : <Tomt>Ingen forslag.</Tomt>}
+          <td>{d.administrator && <span className="wi-merker"><button className="knapp liten" disabled={lagrer} onClick={() => { if (confirm(`Knytte ${x.navn} til ${y.navn} (${y.orgnr})? Det tas sikkerhetskopi først.`)) lagre({ type: 'slaaSammen', id: x.id, orgnr: y.orgnr }); }}>Slå sammen</button><button className="knapp liten knapp--stille" disabled={lagrer} onClick={() => lagre({ type: 'ikkeSamme', id: x.id, orgnr: y.orgnr })}>Ikke samme</button></span>}</td></tr>))}</tbody></table></div> : <Tomt>Ingen forslag.</Tomt>}
       </Seksjon>
       <Seksjon tittel="Ulike opplysninger i fagområdene" stil={{ ikon: 'varsel', farge: '#C2410C' }}>
         {k.konflikter.length ? <div className="tabell-rull"><table className="pa-tabell wi-tabell"><thead><tr><th>Virksomhet</th><th>Felt</th><th>Registrert</th></tr></thead><tbody>{k.konflikter.map((x) => <tr key={x.id + x.felt}><td>{v(x.id, x.navn)}</td><td>{x.felt}</td><td className="bryt">{x.verdier.map((y) => `${sektorInfo(y.sektor)!.kort}: ${y.verdi}`).join(' · ')}</td></tr>)}</tbody></table></div> : <Tomt>Ingen konflikter.</Tomt>}
@@ -145,7 +145,7 @@ export function Kontroll() {
       {k.moter.length > 0 && <Seksjon tittel="Møtestatus og salgsfase" stil={{ ikon: 'kalender', farge: '#A35714' }}><ul className="wi-liste">{k.moter.map((x, i) => <li key={i}>{v(x.id, x.navn)}<span className="dempet liten-tekst">{sektorInfo(x.sektor)!.navn}: {x.avholdt ? `Fasen er lagret som «Møte avtalt», men møtet ${datoKort(x.dato)} er avholdt. Vises som «Møte avholdt».` : `Møte var avtalt ${datoKort(x.dato)}, men er ikke registrert som avholdt.`}</span></li>)}</ul></Seksjon>}
       {k.dobbelt.length > 0 && <Seksjon tittel="Doble registreringer" stil={{ ikon: 'liste', farge: '#A35714' }}><ul className="wi-liste">{k.dobbelt.map((x, i) => <li key={i}>{v(x.id, x.navn)}<span className="dempet liten-tekst">{x.tekst}</span></li>)}</ul></Seksjon>}
       {k.naerNavn.length > 0 && <Seksjon tittel="Nesten like navn med ulikt org.nr." stil={{ ikon: 'folk', farge: '#22709E' }}><ul className="wi-liste">{k.naerNavn.map((x, i) => <li key={i}>{v(x.a.id, x.a.navn)} og {v(x.b.id, x.b.navn)}</li>)}</ul></Seksjon>}
-      {k.bekreftet.length > 0 && <Seksjon tittel="Knyttet til org.nr. manuelt" stil={{ ikon: 'dokument', farge: '#5E5B55' }}><ul className="wi-liste">{k.bekreftet.map((x) => <li key={x.rad}>{x.navn || x.orgnr} <button className="lenkeknapp" disabled={lagrer} onClick={() => { if (confirm(`Oppheve koblingen til ${x.navn || x.orgnr}?`)) lagre({ type: 'angreSammenslaing', rad: x.rad }); }}>Opphev</button><span className="dempet liten-tekst">Registreringen i {sektorInfo(x.rad.split(':')[0])?.navn}</span></li>)}</ul></Seksjon>}
+      {k.bekreftet.length > 0 && <Seksjon tittel="Knyttet til org.nr. manuelt" stil={{ ikon: 'dokument', farge: '#5E5B55' }}><ul className="wi-liste">{k.bekreftet.map((x) => <li key={x.rad}>{x.navn || x.orgnr} {d.administrator && <button className="lenkeknapp" disabled={lagrer} onClick={() => { if (confirm(`Oppheve koblingen til ${x.navn || x.orgnr}?`)) lagre({ type: 'angreSammenslaing', rad: x.rad }); }}>Opphev</button>}<span className="dempet liten-tekst">Registreringen i {sektorInfo(x.rad.split(':')[0])?.navn}</span></li>)}</ul></Seksjon>}
       <Metode tittel="Om kontrollen">
         <p>Et fagområde bør kontrolleres når virksomheten ikke står i markedsregisteret for det området. Det kan likevel være riktig. Velg «Stemmer», så vises virksomheten bare igjen hvis fagområdet endres.</p>
         <p>Virksomheten knyttes til organisasjonsnummeret, og registreringene vises i én profil. Notater, møter, kontaktpersoner og status blir stående urørt i fagområdene. Det tas sikkerhetskopi først, og koblingen kan oppheves.</p>

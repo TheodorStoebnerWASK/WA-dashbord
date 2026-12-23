@@ -8,12 +8,19 @@ export type Rolle = 'radgiver' | 'leder' | 'administrator';
 export type Omfang = 'alle' | 'egne';
 export interface Tilgangsprofil {
   bruker: Bruker | null; rolle: Rolle; omrader: InternSektor[];
+  /** Rollene gjelder. Til administratorene er satt opp, kan alle det de kan i dag */
+  roller: boolean;
   /** Innenfor fagområdene: alle kunder og prosjekter, eller bare dem brukeren er ansvarlig for eller arbeider på */
   kunder: Omfang; prosjekter: Omfang;
 }
 
 /** Med felles passord ser alle hele fagområdet. Dette er dagens regel, og den gjelder til personlig innlogging er i bruk. */
-export const passordprofil = (omrader: InternSektor[], bruker: Bruker | null): Tilgangsprofil => ({ bruker, rolle: 'radgiver', omrader, kunder: 'alle', prosjekter: 'alle' });
+export const passordprofil = (omrader: InternSektor[], bruker: Bruker | null, administratorer: string[] | null = null): Tilgangsprofil =>
+  ({ bruker, rolle: bruker?.kilde === 'epost' && administratorer?.includes(bruker.id) ? 'administrator' : 'radgiver', roller: !!administratorer, omrader, kunder: 'alle', prosjekter: 'alle' });
+/** Innhenting av filer, sammenslåing i registrene og innsyn i sikkerhetsoppsettet. */
+export const kanAdministrere = (p: Tilgangsprofil) => p.rolle === 'administrator' || !p.roller;
+/** Tilbakestilling fra sikkerhetskopi krever alltid en innlogget administrator. */
+export const kanGjenopprette = (p: Tilgangsprofil) => p.rolle === 'administrator';
 
 const altIOmradet = (p: Tilgangsprofil, o: Omfang) => o === 'alle' || p.rolle !== 'radgiver';
 const erMeg = (p: Tilgangsprofil, t?: string) => !!p.bruker && !!t && [p.bruker.id, p.bruker.navn, p.bruker.fullt].some((x) => x.toLowerCase() === t.toLowerCase());

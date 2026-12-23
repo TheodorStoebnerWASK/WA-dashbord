@@ -88,7 +88,12 @@ man alle fagområdene, og navnet kommer fra «Du er» eller den personlige koden
 1. Registrer en app i Microsoft Entra: «Accounts in this organizational directory only», plattform Web, og svaradresse
    `https://<adressen>/api/sso/svar`. Lag en «client secret».
 2. Sett `SSO_TENANT_ID`, `SSO_KLIENT_ID` og `SSO_KLIENT_HEMMELIGHET` i Vercel og publiser på nytt.
-3. Når alle kommer inn, settes `PASSORD_AV=1`. Da virker bare Microsoft-innloggingen.
+3. Logg inn med minst to kontoer og kontroller navn, møter og oppgaver. Passordet virker ved siden av i testperioden.
+4. Sett `SSO_ADMINISTRATORER`, for eksempel `geiro;karen` (id-ene i `lib/team.ts`). Fra da kan bare de hente inn filer, slå sammen
+   registreringer, se sikkerhetsoppsettet og sette registre tilbake til en sikkerhetskopi. Alle andre er ordinære brukere, også de som bruker passord.
+5. Når alle kommer inn, settes `PASSORD_AV=1`. Da virker bare Microsoft-innloggingen.
+
+Endringer får merket «innlogget» når navnet kommer fra personlig innlogging. Navn valgt i «Du er» lagres uten merket.
 
 Bare kontoer på wask.no slipper inn. Adressen kobles til rådgiveren på navn, og alle som er med i et team i `lib/team.ts`, får alle fire fagområdene. Den som ikke er med i noe team, slipper ikke inn.
 Avvik settes i `SSO_BRUKERE`, for eksempel `geiro=geiro:helse,pa;karen.g=karen:alle`. Personen etter likhetstegnet må finnes i `lib/team.ts`. Tom liste etter kolon sperrer kontoen
@@ -184,6 +189,7 @@ Settes i Vercel (Settings → Environment Variables). Skriptene i Actions bruker
 | `DASHBOARD_EGNE_PASSORD`, `DASHBOARD_PASSWORD_MARITIM`, `…_KRITISK`, `…_INTERN` | Valgfritt: med `DASHBOARD_EGNE_PASSORD=1` får hvert dashbord sitt eget passord, og man ser bare innhold fra dashbordene man er logget inn på |
 | `AUTH_SECRET` | Salt for innloggingen. Byttes den, logges alle ut |
 | `SSO_TENANT_ID`, `SSO_KLIENT_ID`, `SSO_KLIENT_HEMMELIGHET` | Innlogging med Microsoft |
+| `SSO_ADMINISTRATORER` | Valgfritt: hvem som er administrator |
 | `SSO_BRUKERE`, `SSO_DOMENE`, `SSO_ADRESSE`, `PASSORD_AV` | Valgfritt: avvik i tilgang, domene (wask.no), fast adresse, og sperre for passord |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob (egne data) |
 | `ANTHROPIC_API_KEY` | KI-agenten |
