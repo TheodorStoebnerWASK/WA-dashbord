@@ -105,7 +105,7 @@ function HentCv() {
       <button className="knapp knapp--sekundar" onClick={() => fil.current?.click()}>Hent inn CV-bank</button>
       {cver && <Panel tittel="Hent inn CV-bank" lukk={() => setCver(null)}>
         <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'cvbank', erstatt, personer: med.map(({ c, r }) => ({ ...c, id: r!.id })) })).ok) setCver(null); }}>
-          <ul className="wi-liste">{rader.map(({ c, r, fylles }) => <li key={c.navn}><b>{c.navn}</b>{c.tittel && `, ${c.tittel}`}<span className="dempet liten-tekst wi-linje">{!r ? 'Står ikke i rådgiverlisten og hentes ikke inn' : fylles.length ? `Fylles inn: ${fylles.map((k) => FELT[k]).join(', ')}` : 'Alt er registrert fra før'}</span>{c.bekreft.map((b) => <span key={b} className="wi-bekreft">Må bekreftes. {b}</span>)}</li>)}</ul>
+          <ul className="wi-liste">{rader.map(({ c, r, fylles }) => <li key={c.navn}><b>{c.navn}</b>{c.tittel && `, ${c.tittel}`}<span className="dempet liten-tekst wi-linje">{!r ? 'Står ikke i rådgiverlisten og hentes ikke inn' : fylles.length ? `Fylles inn: ${fylles.map((k) => FELT[k]).join(', ')}` : 'Alt er registrert fra før'}</span>{(r && r.tittel === c.tittel && !r.bekreft?.length ? [] : c.bekreft).map((b) => <span key={b} className="wi-bekreft">Må bekreftes. {b}</span>)}</li>)}</ul>
           <label className="bryter"><input type="checkbox" checked={erstatt} onChange={(e) => setErstatt(e.target.checked)} /> Erstatt det som er registrert fra før</label>
           <p className="dempet liten-tekst">Telefonnumre og e-postadresser hentes ikke inn. Tekst som navngir kunder, vises bare for dem som har tilgang til alle fagområdene.</p>
           <Handling />

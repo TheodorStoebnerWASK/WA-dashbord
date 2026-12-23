@@ -9,7 +9,7 @@ export interface TeamPerson { id: string; navn: string; fullt: string; bilde?: b
 const P: Record<string, TeamPerson> = {
   geiro: { id: 'geiro', navn: 'Geiro', fullt: 'Geiro Harnes', bilde: true, tittel: 'Seniorrådgiver og partner' },
   nicklas: { id: 'nicklas', navn: 'Nicklas', fullt: 'Nicklas Storeng Smelror', bilde: true, tittel: 'Seniorrådgiver' },
-  sebastian: { id: 'sebastian', navn: 'Sebastian', fullt: 'Sebastian Otterhals', bilde: true, tittel: 'Seniorrådgiver', bekreft: ['Tittelen: CV-en bruker både «Seniorrådgiver» og «rådgiver».'] },
+  sebastian: { id: 'sebastian', navn: 'Sebastian', fullt: 'Sebastian Otterhals', bilde: true, tittel: 'Seniorrådgiver' },
   theodor: { id: 'theodor', navn: 'Theodor', fullt: 'Theodor Kilen Stoebner', bilde: true, tittel: 'Rådgiver' },
   karen: { id: 'karen', navn: 'Karen', fullt: 'Karen Geelmuyden', bilde: true, tittel: 'Seniorrådgiver' },
   rune: { id: 'rune', navn: 'Rune', fullt: 'Rune Mørck Wergeland', bilde: true, tittel: 'Seniorrådgiver og partner' },

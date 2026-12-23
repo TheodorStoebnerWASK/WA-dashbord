@@ -32,7 +32,8 @@ class Feil extends Error { constructor(m: string, public kode = 400) { super(m);
 
 /** Rådgiverne med registrerte opplysninger. Kundeerfaring fra CV-ene følger bare med når «alt» er satt. */
 function radgivere(l: InternLager, alt = false): Radgiver[] {
-  const faste = ALLE_PERSONER.map((p) => ({ ...l.radgivere[p.id], tittel: l.radgivere[p.id]?.tittel || p.tittel, bekreft: l.radgivere[p.id]?.bekreft ?? p.bekreft, id: p.id, navn: p.navn, fullt: p.fullt, bilde: p.bilde, team: (Object.keys(TEAMS) as InternSektor[]).filter((s) => TEAMS[s].some((x) => x.id === p.id)) }));
+  const faste = ALLE_PERSONER.map((p) => ({ ...l.radgivere[p.id], tittel: l.radgivere[p.id]?.tittel || p.tittel, // Titlene i lib/team.ts er avklart, så merknaden fra CV-en gjelder bare når en annen tittel er registrert
+    bekreft: (l.radgivere[p.id]?.tittel || p.tittel) === p.tittel ? p.bekreft : l.radgivere[p.id]?.bekreft, id: p.id, navn: p.navn, fullt: p.fullt, bilde: p.bilde, team: (Object.keys(TEAMS) as InternSektor[]).filter((s) => TEAMS[s].some((x) => x.id === p.id)) }));
   const egne = Object.entries(l.radgivere).filter(([id]) => id.startsWith('r-')).map(([id, r]) => ({ ...r, id, navn: (r.navn || '').split(' ')[0], fullt: r.navn || '', team: [], egen: true }));
   return [...faste, ...egne].filter((r) => !r.skjult).map((r) => (alt || !r.kundeerfaring ? r : { ...r, kundeerfaring: undefined, kundeerfaringSkjult: true })).sort((a, b) => a.fullt.localeCompare(b.fullt, 'nb'));
 }
