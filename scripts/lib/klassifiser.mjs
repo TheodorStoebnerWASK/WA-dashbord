@@ -3,11 +3,18 @@ import { createHash } from 'node:crypto';
 
 // JavaScripts \b forstår ikke æ/ø/å, så vi bruker en Unicode-bevisst ordgrense.
 const GRENSE = '(?:(?<![\\p{L}\\d])(?=[\\p{L}\\d])|(?<=[\\p{L}\\d])(?![\\p{L}\\d]))';
-const tilRegex = (ord, flagg) =>
-  new RegExp(
-    ord.map((o) => (o.startsWith('*') ? o.slice(1) : o.startsWith('\\b') ? o : '\\b' + o).replaceAll('\\b', GRENSE)).join('|'),
-    flagg,
-  ); // «*ord» = treff også inni sammensatte ord (f.eks. *sykehus → Finnmarkssykehuset)
+/** Nøkkelord på rad som alle starter ved en ordgrense, deler én sjekk av grensen. Treffene og rekkefølgen er de samme som når
+ *  hvert ord har sin egen, men sorteringen går mange ganger raskere. Uttrykk med «|» utenfor parentes må stå for seg selv. */
+const harValg = (o) => { let n = 0, k = false; for (let i = 0; i < o.length; i++) { const c = o[i]; if (c === '\\') i++; else if (k) k = c !== ']'; else if (c === '[') k = true; else if (c === '(') n++; else if (c === ')') n--; else if (c === '|' && !n) return true; } return false; };
+const tilRegex = (ord, flagg) => {
+  const deler = []; let gruppe = null;
+  for (const o of ord) {
+    const x = o.startsWith('*') ? o.slice(1) : o.startsWith('\\b') ? o : '\\b' + o;
+    if (x.startsWith('\\b') && !harValg(x)) { if (!gruppe) deler.push(gruppe = []); gruppe.push(x.slice(2)); }
+    else { gruppe = null; deler.push(x); }
+  }
+  return new RegExp(deler.map((d) => (Array.isArray(d) ? `\\b(?:${d.join('|')})` : d)).join('|').replaceAll('\\b', GRENSE), flagg);
+}; // «*ord» = treff også inni sammensatte ord (f.eks. *sykehus → Finnmarkssykehuset)
 
 // Navn på departementer, statsråder og komiteer sier hvem som avsender eller mottar, ikke hva saken handler om.
 // «Helse- og omsorgsdepartementet» i en ingress om gjødsel eller vannverk skal ikke gi treff på omsorg eller helse.

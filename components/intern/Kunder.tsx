@@ -137,7 +137,7 @@ function Moter({ start }: { start: string }) {
   );
 }
 /** Velg virksomhet, og registrer møtet i det samme skjemaet som på profilen. */
-function NyttMote({ lukk }: { lukk: () => void }) {
+export function NyttMote({ lukk }: { lukk: () => void }) {
   const { d } = useIntern();
   const [q, setQ] = useState('');
   const [valgt, setValgt] = useState('');

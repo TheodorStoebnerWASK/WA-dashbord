@@ -1,5 +1,6 @@
 // Faste utløsere: Vercel Cron starter GitHub-jobbene til fast tid, fordi GitHubs egen planlegging
 // starter dem mange timer for sent eller hopper over dem. Tidene er UTC, som i arbeidsflytene.
+// I helgene går data og radar én gang om dagen og nyhetene annenhver time, for å spare kjøreminutter (se vercel.json).
 // Tidene må stemme med vercel.json (én oppføring per tid, sti /api/cron/<jobb>/<ttmm>).
 export const JOBBER = {
   data: { fil: 'oppdater-data.yml', tider: ['05:17', '10:30'] },

@@ -6,7 +6,7 @@
     },
     {
       "path": "/api/cron/data/1030",
-      "schedule": "30 10 * * *"
+      "schedule": "30 10 * * 1-5"
     },
     {
       "path": "/api/cron/nyheter/0523",
@@ -14,7 +14,7 @@
     },
     {
       "path": "/api/cron/nyheter/0623",
-      "schedule": "23 6 * * *"
+      "schedule": "23 6 * * 1-5"
     },
     {
       "path": "/api/cron/nyheter/0723",
@@ -22,7 +22,7 @@
     },
     {
       "path": "/api/cron/nyheter/0823",
-      "schedule": "23 8 * * *"
+      "schedule": "23 8 * * 1-5"
     },
     {
       "path": "/api/cron/nyheter/0923",
@@ -30,7 +30,7 @@
     },
     {
       "path": "/api/cron/nyheter/1023",
-      "schedule": "23 10 * * *"
+      "schedule": "23 10 * * 1-5"
     },
     {
       "path": "/api/cron/nyheter/1123",
@@ -38,7 +38,7 @@
     },
     {
       "path": "/api/cron/nyheter/1223",
-      "schedule": "23 12 * * *"
+      "schedule": "23 12 * * 1-5"
     },
     {
       "path": "/api/cron/nyheter/1323",
@@ -46,7 +46,7 @@
     },
     {
       "path": "/api/cron/nyheter/1423",
-      "schedule": "23 14 * * *"
+      "schedule": "23 14 * * 1-5"
     },
     {
       "path": "/api/cron/nyheter/1523",
@@ -54,7 +54,7 @@
     },
     {
       "path": "/api/cron/nyheter/1623",
-      "schedule": "23 16 * * *"
+      "schedule": "23 16 * * 1-5"
     },
     {
       "path": "/api/cron/nyheter/1723",
@@ -62,7 +62,7 @@
     },
     {
       "path": "/api/cron/nyheter/1823",
-      "schedule": "23 18 * * *"
+      "schedule": "23 18 * * 1-5"
     },
     {
       "path": "/api/cron/nyheter/1923",
@@ -70,7 +70,7 @@
     },
     {
       "path": "/api/cron/nyheter/2023",
-      "schedule": "23 20 * * *"
+      "schedule": "23 20 * * 1-5"
     },
     {
       "path": "/api/cron/nyheter/2123",
@@ -78,7 +78,7 @@
     },
     {
       "path": "/api/cron/nyheter/2223",
-      "schedule": "23 22 * * *"
+      "schedule": "23 22 * * 1-5"
     },
     {
       "path": "/api/cron/radar/1307",
@@ -86,7 +86,7 @@
     },
     {
       "path": "/api/cron/radar/2007",
-      "schedule": "7 20 * * *"
+      "schedule": "7 20 * * 1-5"
     },
     {
       "path": "/api/cron/selskaper/0423",

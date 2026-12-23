@@ -35,15 +35,18 @@ Nettleser ──► middleware (innlogging) ──► app/api/* ──► data/ 
 
 | Arbeidsflyt | Når (UTC) | Hva |
 |---|---|---|
-| `oppdater-data.yml` | 05:17 og 10:30, og når `scripts/` eller `config/` endres | Alle fire dashbord etter tur: Stortinget, regjeringen, høringsinnspill, nyheter, marked, tidlige signaler og anbud |
-| `pa-nyheter.yml` | Hver time 05–22 | Nyheter for WA Public Affairs |
-| `radar.yml` | 13:07 og 20:07 | Politisk radar (signaler, saker, selskapskoblinger) |
+| `oppdater-data.yml` | 05:17 og 10:30 (bare 05:17 i helgene) | Alle fire dashbord etter tur: Stortinget, regjeringen, høringsinnspill, nyheter, marked, tidlige signaler og anbud |
+| `pa-nyheter.yml` | Hver time 05–22 (annenhver time i helgene) | Nyheter for WA Public Affairs |
+| `radar.yml` | 13:07 og 20:07 (bare 13:07 i helgene) | Politisk radar (signaler, saker, selskapskoblinger) |
 | `pa-selskaper.yml` | Mandag 04:23 | Markedsregisteret for WA Public Affairs |
 | `ki-test.yml`, `probe.yml` | Manuelt | KI-test på historiske caser og sjekk av kilder |
 
 Tidene startes av Vercel Cron (`vercel.json`), som kaller `/api/cron/<jobb>/<ttmm>`. Ruten starter jobben i GitHub med
 `workflow_dispatch`, med mindre den allerede kjører eller står i kø. GitHubs egen planlegging er tatt ut,
 fordi den startet jobbene timevis for sent. `GITHUB_DISPATCH_TOKEN` utløper 18.12.2027 og må fornyes før det. Tidene står i `lib/utlosere.ts` og må stemme med `vercel.json`.
+
+Endringer i `scripts/` og `config/` starter ikke dataoppdateringen. Kjør den under Actions → Oppdater data → Run workflow,
+gjerne for bare ett dashbord. Et privat repo har en månedlig kvote med kjøreminutter hos GitHub, og hver jobb rundes opp til hele minutter.
 
 Hvert dashbord konfigureres i `config/` (`config/maritim/`, `config/kritisk/`, `config/pa/`, og roten for WA Helse).
 
@@ -61,14 +64,15 @@ fra tidligere perioder hentes etterpå fra `…/data/voteringer` og `…/data/el
 
 ## Sikkerhet
 
-- **Innlogging:** et passord per dashbord, satt som miljøvariabel. Passordet gir en informasjonskapsel
-  (SHA-256 av passord og `AUTH_SECRET`, httpOnly, 30 dager). Mangler variabelen, slipper ingen inn på det dashbordet.
+- **Innlogging:** et passord per dashbord, satt som miljøvariabel. Passordet gir en signert informasjonskapsel
+  som bare serveren kan lese (httpOnly) og som utløper etter 30 dager. Nytt passord logger alle ut. Mangler variabelen, slipper ingen inn på det dashbordet.
 - **Middleware** (`middleware.ts`) stenger alle sider og API-ruter for dem som ikke er innlogget på riktig dashbord.
   API-ruter svarer 401.
-- **Sperre mot gjetting** (`lib/innloggingsvern.ts`): etter 10 feil forsøk fra samme adresse på 15 minutter
+- **Sperre mot gjetting** (`lib/innloggingsvern.ts`): etter 10 feil forsøk fra samme nett på 15 minutter
   stenges innloggingen for adressen ut perioden. IP-adressen lagres ikke, bare en hash.
 - **Sikkerhetshoder** (`next.config.mjs`): siden kan ikke bygges inn i andre nettsider, og nettleseren gjetter ikke
-  filtyper. Vercel legger på HSTS.
+  filtyper. Siden henter bare data fra seg selv, og HSTS er på.
+- **Kundedata:** rutene kontrollerer tilgangen selv (`sperr` i `lib/tilgangServer.ts`), og skriving godtas bare fra egne sider. Status vises under Byrået › Administrasjon.
 - **Hemmeligheter** står bare i Vercel-miljøvariabler og GitHub-secrets, aldri i koden. Repoet er offentlig.
 - **Personlig innlogging** med Microsoft (`lib/sso.ts`) virker når variablene er satt. Når alle bruker den, stenges passordene med `PASSORD_AV=1`.
 
@@ -225,11 +229,3 @@ Dashbordet bruker WA-designsystemet fra nettsiden. `app/tokens.css` er kopiert u
 - Ingen kundenotater, kontaktpersoner, møte- eller pitchdata i repoet.
 - Offentlige jobbadresser fra Stortinget og publiserte høringsinnspill ligger i dataene, slik kildene publiserer dem.
 - Ingen e-postutsendelser, og ingen selskaper kontaktes automatisk.
-
-## Sikkerhet
-
-- Alle sider og API-er krever innlogging i `middleware.ts`. Rutene med kundedata kontrollerer tilgangen én gang til (`sperr` i `lib/tilgangServer.ts`).
-- Innloggingen er en signert kapsel som utløper etter 30 dager. Nytt passord logger alle ut. `AUTH_SECRET` skal være minst 32 tegn.
-- Ti mislykkede forsøk fra samme nett sperrer innloggingen i 15 minutter. Det samme gjelder den personlige koden i overvåkingen.
-- Skriving godtas bare fra våre egne sider. Innholdsreglene i `next.config.mjs` hindrer at siden sender data til andre nettsteder.
-- Status vises i WA Intern under Administrasjon. Kjør `npm audit --omit=dev` ved oppdatering av pakker.

@@ -3,11 +3,15 @@ name: Oppdater data
 on:
   # Tidene settes av Vercel Cron (vercel.json), som starter jobben med workflow_dispatch.
   # GitHubs egen planlegging startet jobbene timevis for sent, og er derfor tatt ut.
-  workflow_dispatch: {}
-  # Kjør også når koden eller oppsettet endres (ikke ved endringer i data/, så det blir ingen løkke)
-  push:
-    branches: [main]
-    paths: ['scripts/**', 'config/**', '.github/workflows/oppdater-data.yml', '!scripts/verktoy/**', '!scripts/radar.mjs', '!scripts/lib/radar/**', '!config/pa/radar.json', '!config/pa/radar-taksonomi.json']
+  # Endringer i koden starter ikke jobben, for hver kjøring oppdaterer alle fire dashbord. Kjør den ved behov under
+  # Actions → Oppdater data → Run workflow, gjerne for bare ett dashbord.
+  workflow_dispatch:
+    inputs:
+      sektor:
+        description: 'Dashbord'
+        type: choice
+        options: [alle, helse, maritim, kritisk, pa]
+        default: alle
 
 permissions:
   contents: write
@@ -23,7 +27,7 @@ jobs:
       max-parallel: 1
       fail-fast: false
       matrix:
-        sektor: [helse, maritim, kritisk, pa]
+        sektor: ${{ fromJSON(inputs.sektor && inputs.sektor != 'alle' && format('["{0}"]', inputs.sektor) || '["helse","maritim","kritisk","pa"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

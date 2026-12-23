@@ -161,11 +161,13 @@ export async function hentTidligeSignaler({ cfg, sektorord, gammel, logg = conso
   const nå = new Date().toISOString();
   const forrige = new Map((gammel?.signaler || []).map((s) => [s.id, s]));
   const status = [];
-  const nye = [];
+  const funn = new Map(); // per kilde, så rekkefølgen følger oppsettet selv om kildene hentes samtidig
+  let einnsynEnheter = gammel?.einnsynEnheter || {};
   const legg = (k, x, ekstra = {}) => {
     const id = `${k.id}:${x.url}`;
     const før = forrige.get(id);
-    nye.push({
+    if (!funn.has(k.id)) funn.set(k.id, []);
+    funn.get(k.id).push({
       id, kilde: k.id, kildeNavn: k.navn, nivaa: k.nivaa, gruppe: k.gruppe, fase: k.fase, signaltype: x.signaltype || k.signaltype || undefined,
       // Lenker uten dato: første kjøring er utgangspunktet (ingen dato), senere får nye lenker datoen de ble sett
       tittel: entiteter(x.tittel), utdrag: entiteter(x.utdrag) || undefined, url: x.url, dato: x.dato || før?.dato || (gammel ? nå : ''), forstSett: før?.forstSett || (gammel ? nå : ''),
@@ -173,7 +175,7 @@ export async function hentTidligeSignaler({ cfg, sektorord, gammel, logg = conso
       frist: x.frist, euFase: x.fase, etat: x.etat, utsteder: x.utsteder, ...ekstra,
     });
   };
-  for (const k of cfg.kilder) {
+  const hentKilde = async (k) => {
     try {
       let liste = k.type === 'rss' ? rss(await hentTekst(k.url)) : k.type === 'lenker' ? await lenker(k) : k.type === 'sitemap' ? await sitemap(k) : k.type === 'hys' ? await haveYourSay(cfg) : k.type === 'newsweb' ? await newsweb(k, forrige) : [];
       // filtrer: true bruker sektorordene; en tekst er et eget uttrykk som også prøves mot adressen (nettstedskart uten tittel)
@@ -194,10 +196,15 @@ export async function hentTidligeSignaler({ cfg, sektorord, gammel, logg = conso
       for (const x of liste) legg(k, x);
       status.push({ id: k.id, navn: k.navn, nivaa: k.nivaa, antall: liste.length });
     } catch (e) { status.push({ id: k.id, navn: k.navn, nivaa: k.nivaa, antall: 0, feil: e.message.slice(0, 120) }); logg(`ADVARSEL: tidlige signaler, ${k.navn}: ${e.message.slice(0, 100)}`); }
-  }
+  };
+  // Ulike nettsteder hentes samtidig, men aldri mer enn én forespørsel om gangen til samme nettsted
+  const vert = (k) => { try { return new URL(k.url).host; } catch { return k.id; } };
+  const perVert = new Map();
+  for (const k of cfg.kilder) perVert.set(vert(k), [...(perVert.get(vert(k)) || []), k]);
+  const nettsteder = [...perVert.values()].map(async (l) => { for (const k of l) await hentKilde(k); });
   // eInnsyn: journalposter om utredninger, forskriftsendringer og oppdrag (bare den offentlige tittelen)
-  try {
-    const enheter = new Map(Object.entries(gammel?.einnsynEnheter || {}));
+  const hentEinnsyn = async () => { try {
+    const enheter = new Map(Object.entries(einnsynEnheter));
     const poster = await einnsyn({ sokeord: cfg.einnsynSokeord, dager: cfg.einnsynDager || 60, enheter, logg });
     const k = { id: 'einnsyn', navn: 'eInnsyn: postjournaler', nivaa: 'Norge', gruppe: 'Postjournaler', fase: 1 };
     let n = 0;
@@ -207,15 +214,18 @@ export async function hentTidligeSignaler({ cfg, sektorord, gammel, logg = conso
       n++;
     }
     status.push({ id: k.id, navn: k.navn, nivaa: k.nivaa, antall: n });
-    gammel = { ...gammel, einnsynEnheter: Object.fromEntries(enheter) };
-  } catch (e) { status.push({ id: 'einnsyn', navn: 'eInnsyn: postjournaler', nivaa: 'Norge', antall: 0, feil: e.message.slice(0, 120) }); }
-  // KUDOS
-  try {
+    einnsynEnheter = Object.fromEntries(enheter);
+  } catch (e) { status.push({ id: 'einnsyn', navn: 'eInnsyn: postjournaler', nivaa: 'Norge', antall: 0, feil: e.message.slice(0, 120) }); } };
+  const hentKudos = async () => { try {
     const liste = await kudos(cfg, rx);
     const k = { id: 'kudos', navn: 'KUDOS: utredninger og styringsdokumenter', nivaa: 'Norge', gruppe: 'Utredninger', fase: 1 };
     for (const x of liste) legg(k, x);
     status.push({ id: k.id, navn: k.navn, nivaa: k.nivaa, antall: liste.length });
-  } catch (e) { status.push({ id: 'kudos', navn: 'KUDOS', nivaa: 'Norge', antall: 0, feil: e.message.slice(0, 120) }); }
+  } catch (e) { status.push({ id: 'kudos', navn: 'KUDOS', nivaa: 'Norge', antall: 0, feil: e.message.slice(0, 120) }); } };
+  await Promise.all([...nettsteder, hentEinnsyn(), hentKudos()]);
+  const rekke = [...cfg.kilder.map((k) => k.id), 'einnsyn', 'kudos'];
+  const nye = rekke.flatMap((id) => funn.get(id) || []);
+  status.sort((a, b) => rekke.indexOf(a.id) - rekke.indexOf(b.id));
 
   // Sammenslåing: nye og gamle, uten dubletter, nyeste først. Gamle som ikke er hentet på nytt, beholdes til de er for gamle.
   const grense = new Date(Date.now() - dager * 864e5).toISOString();
@@ -227,5 +237,5 @@ export async function hentTidligeSignaler({ cfg, sektorord, gammel, logg = conso
   // «antall» er sakene som vises (innenfor tidsvinduet), «hentet» det kilden ga ved siste henting
   for (const st of status) if (!st.feil) { st.hentet = st.antall; st.antall = signaler.filter((x) => x.kilde === st.id).length; }
   logg(`Tidlige signaler: ${signaler.length} (${status.map((s) => `${s.navn} ${s.feil ? 'FEIL' : s.antall}`).join(', ')})`);
-  return { oppdatert: nå, kilder: status, signaler, einnsynEnheter: gammel?.einnsynEnheter || {} };
+  return { oppdatert: nå, kilder: status, signaler, einnsynEnheter };
 }

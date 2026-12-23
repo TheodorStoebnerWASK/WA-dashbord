@@ -1,7 +1,7 @@
 name: Nyheter (Public Affairs)
 
 # Forsidestrømmene til avisene har bare de siste 20–40 sakene, så nyhetene hentes hver time på dagtid
-# (06–23 norsk tid). Den fulle dataoppdateringen henter nyhetene i tillegg.
+# (06–23 norsk tid), annenhver time i helgene. Den fulle dataoppdateringen henter nyhetene i tillegg.
 on:
   # Tidene settes av Vercel Cron (vercel.json), som starter jobben med workflow_dispatch.
   # GitHubs egen planlegging startet jobbene timevis for sent, og er derfor tatt ut.
@@ -22,6 +22,11 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: main
+          sparse-checkout: |
+            scripts
+            config
+            data/pa
+            lib
       - uses: actions/setup-node@v5
         with:
           node-version: 22
