@@ -395,7 +395,7 @@ export default function Dashboard({ sektor = 'helse' }: { sektor?: SektorId }) {
                   const aktiv = g === u || (g?.fane === u.id);
                   return <a key={u.id} href={`#${hoved}/${u.id}`} className={aktiv ? 'på' : undefined} aria-current={aktiv ? 'page' : undefined} onClick={() => { setTema(null); window.scrollTo({ top: 0 }); }}>{u.navn}</a>;
                 })}
-                {(hoved === 'kunder' || hoved === 'signaler') && <a className="til-felles" href={sektor === 'pa' ? '/intern#kunder/salg/pa' : `/intern#kunder/register/${sektor}`}>{sektor === 'pa' ? 'Salgsoppfølging' : 'Felles kunderegister'}<span aria-hidden="true"> →</span></a>}
+                {(hoved === 'kunder' || hoved === 'signaler') && <a className="til-felles" href={sektor === 'pa' ? '/intern#kunder/salg/pa' : `/intern#kunder/register/${sektor}`}>{sektor === 'pa' ? 'Salgsoversikt for byrået' : 'Alle kunder i byrået'}<span aria-hidden="true"> →</span></a>}
               </div>
             </nav>
           )}

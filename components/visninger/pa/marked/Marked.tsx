@@ -11,7 +11,7 @@ import { Logo } from '../../Marked';
 import { KundeFelt, MoteDager, Notater, useKunder, STATUS_NAVN, STATUS_FARGE } from '../../kunder';
 import { KontaktListe } from '../../KundeKontakter';
 import { AnsvarligVelger } from '../../ks/Salgsoppfolging';
-import { nesteMote, sisteKontakt, faseNavn, FASE_FARGE } from '../../ks/felles';
+import { FASER_SALG, faseNavn, FASE_FARGE, gjeldendeFase, iUtvalg, lesUtvalg, nesteMote, sisteKontakt, type Utvalg } from '../../ks/felles';
 import { datoKort } from '@/lib/analyse';
 import { PaLogo, SakKort } from '../kunder/KunderSalg';
 import { dato } from '../overvaking/felles';
@@ -21,7 +21,7 @@ import type { Sak as RSak } from '@/lib/radar/sak';
 import { TYPENAVN, type MulighetKi, type MulighetStatus, type SignalType } from '@/lib/radar/typer';
 import type { GrafSpec } from '@/lib/graf';
 import type { Selskap } from '@/lib/types';
-import { ALLE_PERSONER, TEAMS } from '@/lib/team';
+import { ALLE_PERSONER, finnTeam, TEAMS } from '@/lib/team';
 
 const KILDE = 'Kilde: Brønnøysundregistrene (Enhetsregisteret og Regnskapsregisteret). Bearbeidet av Wergeland Apenes.';
 const kr = (n?: number | null) => (n == null ? '–' : Math.abs(n) >= 1e9 ? `${(n / 1e9).toLocaleString('nb-NO', { maximumFractionDigits: 1 })} mrd.` : `${Math.round(n / 1e6).toLocaleString('nb-NO')} mill.`);
@@ -267,7 +267,32 @@ interface Register {
   valg: { sektorer: { id: string; navn: string; antall: number; under: { id: string; navn: string; antall: number }[] }[]; fylker: string[]; ansvarlige: string[]; storrelser: string[]; omsetning: string[]; relasjoner: Record<string, string> };
 }
 
-export function PaSelskaper() { return <Selskapsregister />; }
+export function PaSelskaper() {
+  const [adresse, sett] = useUnderside();
+  return <>
+    <div className="lokale-filtre"><Velger etikett="Salgsarbeid i WA Public Affairs" verdi={lesUtvalg(adresse).utvalg || ''} sett={sett} valg={[['', 'Vis hele registeret'], ...(Object.entries(UTVALG_NAVN) as [string, string][])]} /></div>
+    {adresse ? <Salgsutvalg adresse={adresse} /> : <Selskapsregister />}
+  </>;
+}
+const UTVALG_NAVN: Partial<Record<Utvalg, string>> = { oppfolging: 'Trenger oppfølging', moter: 'Kommende møte', ...Object.fromEntries([...FASER_SALG, 'vent' as const].map((f) => [f, faseNavn(f)])), kunde: 'Kunder', prospekt: 'Prospekter', tidligere: 'Tidligere kunder' };
+/** Virksomhetene i kunderegisteret til WA Public Affairs med en gitt status, salgsfase eller oppgave. Adressen er
+ *  #marked/pselskaper/<utvalg>~<ansvarlig>, eller nøkkelen til én registrering uten organisasjonsnummer. */
+function Salgsutvalg({ adresse }: { adresse: string }) {
+  const { data: kd } = useKunder();
+  const { utvalg, ansvarlig } = lesUtvalg(adresse);
+  const nokler = kd && Object.keys(kd.kunder).filter((n) => (utvalg ? iUtvalg(kd.kunder[n], utvalg) && (!ansvarlig || (finnTeam(kd.kunder[n].ansvarlig)?.navn || kd.kunder[n].ansvarlig) === ansvarlig) : n === adresse));
+  const medNr = nokler?.filter((n) => /^\d{9}$/.test(n)) || [];
+  const { d, feil } = useJson<Register>(medNr.length ? `/api/pa/marked?del=selskaper&sorter=navn&per=1000&orgnr=${medNr.join(',')}` : null);
+  if (!nokler || (medNr.length && !d)) return <Laster feil={feil} />;
+  const perNr = new Map((d?.rader || []).map((r) => [r.orgnr, r]));
+  const rader = nokler.map((n) => perNr.get(n) || ({ orgnr: n, navn: kd.kunder[n].navn || n.replace(/^egen-/, '').replace(/-/g, ' '), hoved: [], under: [], ansatte: null, omsetning: null, driftsresultat: null, resultat: null, konsern: false, medlemmer: 0, signaler: 0, dokumentert: 0, relasjon: 'ingen' } as unknown as Rad)).sort((a, b) => a.navn.localeCompare(b.navn, 'nb'));
+  return (
+    <div className="pa-marked pa-pitch">
+      <p className="dempet liten-tekst">{[utvalg && UTVALG_NAVN[utvalg], ansvarlig].filter(Boolean).join(' · ')}{utvalg && ': '}{rader.length} {rader.length === 1 ? 'virksomhet' : 'virksomheter'}. <a href="#marked/pselskaper">Vis hele registeret</a></p>
+      {rader.length ? <Pitchtabell rader={rader} /> : <p className="tomt">Ingen virksomheter i utvalget.</p>}
+    </div>
+  );
+}
 
 type RegTilstand = { f: Record<string, string> & { q: string; sektor: string; under: string; sorter: string }; side: number; flere: boolean };
 const tilstandNokkel = (sektor?: string) => `wa-pa-register:${sektor || 'alle'}`;
@@ -437,6 +462,9 @@ export function PaTeamOversikt() {
   );
 }
 
+/** Registreringer uten organisasjonsnummer har ingen selskapsprofil her. De åpnes i den felles virksomhetsprofilen. */
+const nr = (r: Rad) => /^\d{9}$/.test(r.orgnr);
+const internProfil = (nokkel: string) => `/intern#kunder/profil/${encodeURIComponent(`pa:${nokkel}`)}`;
 /** Pitchlisten som i WA Helse: status, ansvarlig og kontaktperson kan settes rett i tabellen, med fase, siste kontakt og neste møte
  *  fra Kunder og salg. Politiske signaler og omsetning er det som skiller PA-listen. */
 function Pitchtabell({ rader, folg }: { rader: Rad[]; folg?: ReturnType<typeof useFolgSelskap> }) {
@@ -459,8 +487,8 @@ function Pitchtabell({ rader, folg }: { rader: Rad[]; folg?: ReturnType<typeof u
             const erApen = apen === r.orgnr;
             return (
               <Fragment key={r.orgnr}>
-              <tr className={`klikkbar${erApen ? ' apen' : ''}`} onClick={() => tilProfil(r.orgnr)}>
-                <td><span className="pa-pitch-navn"><PaLogo navn={r.navn} logo={r.logo} str={24} /><a href={profilLenkePa(r.orgnr)} onClick={(e) => e.stopPropagation()}><b>{r.navn}</b></a>{r.medlemmer ? <span className="dempet liten-tekst"> konsern</span> : null}</span></td>
+              <tr className={`klikkbar${erApen ? ' apen' : ''}`} onClick={() => { if (nr(r)) tilProfil(r.orgnr); else location.href = internProfil(r.orgnr); }}>
+                <td><span className="pa-pitch-navn"><PaLogo navn={r.navn} logo={r.logo} str={24} /><a href={nr(r) ? profilLenkePa(r.orgnr) : internProfil(r.orgnr)} onClick={(e) => e.stopPropagation()}><b>{r.navn}</b></a>{r.medlemmer ? <span className="dempet liten-tekst"> konsern</span> : null}</span></td>
                 <td className="liten-tekst">{under || <span className="dempet">Ukjent</span>}{r.omsetning != null && <span className="dempet pa-pitch-oms">{kr(r.omsetning)} kr{r.vekst != null && <em className={r.vekst >= 0 ? 'opp' : 'ned'}> {pst(r.vekst).replace(/,\d/, '')}</em>}</span>}</td>
                 <td>{ki?.status ? <span className="status-merke" style={{ ['--sf' as string]: STATUS_FARGE[ki.status] }}>{STATUS_NAVN[ki.status]}</span> : r.relasjon !== 'ingen' ? <Relasjon r={r} /> : <span className="dempet">Øvrig</span>}</td>
                 <td onClick={(e) => e.stopPropagation()}>{kan ? <AnsvarligVelger verdi={ansv || undefined} sett={(v) => lagre(r.orgnr, { felt: { ansvarlig: v } })} /> : <span className="liten-tekst">{ansv}</span>}</td>
@@ -468,7 +496,7 @@ function Pitchtabell({ rader, folg }: { rader: Rad[]; folg?: ReturnType<typeof u
                   {kontakter.length > 0 && <span>{kontakter[0].navn}{kontakter.length > 1 && <span className="dempet"> +{kontakter.length - 1}</span>}</span>}
                   {kan && <button className="lenkeknapp liten" aria-expanded={erApen} onClick={() => setApen(erApen ? null : r.orgnr)}>{erApen ? 'Lukk' : kontakter.length ? 'Endre' : '+ Kontakt'}</button>}
                 </td>
-                <td>{ki?.fase && <span style={{ color: FASE_FARGE[ki.fase] }}>{faseNavn(ki.fase)}</span>}</td>
+                <td>{ki?.fase && <span style={{ color: FASE_FARGE[gjeldendeFase(ki, idag)!] }}>{faseNavn(gjeldendeFase(ki, idag))}</span>}</td>
                 <td className="nowrap">{sist ? datoKort(sist) : ''}</td>
                 <td className="nowrap">{neste ? datoKort(neste) : ''}</td>
                 <td className="tall-k">{r.signaler ? <b>{r.signaler}</b> : <span className="dempet">0</span>}</td>
@@ -614,7 +642,7 @@ function Kunderelasjon({ orgnr, rad, muligheter }: { orgnr: string; rad: Rad; mu
     <Seksjon tittel="Salgshistorikk">
       {!k && !muligheter.length ? <p className="tomt">Ingen salgsaktivitet registrert.</p> : (
         <dl className="fakta">
-          {k?.fase && <><dt>Fase</dt><dd>{k.fase}</dd></>}
+          {k?.fase && <><dt>Fase</dt><dd>{faseNavn(gjeldendeFase(k))}</dd></>}
           {k?.sistKontakt && <><dt>Siste kontakt</dt><dd>{dato(k.sistKontakt)}</dd></>}
           {k?.nesteSteg && <><dt>Neste steg</dt><dd>{k.nesteSteg}{k.nesteDato ? ` (${dato(k.nesteDato)})` : ''}</dd></>}
           {k?.kommentar && <><dt>Tidligere kommentar</dt><dd>{k.kommentar}</dd></>}

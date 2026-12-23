@@ -97,6 +97,21 @@ og de fire fagområdene. Undermenyene i WA Intern står i `components/intern/Int
 har ingen egen fane, men adressen virker. Gamle adresser sendes videre av `nyAdresse` i `Intern.tsx` og `nyPaAdresse` i `lib/faner.ts`.
 Duplikat- og konfliktkontrollen ligger på `/intern#administrasjon`.
 
+### Kunder og salg
+
+WA Intern viser registreringene fra de fire fagdashbordene og har ingen egen pitchliste. Reglene for salgsfase, møtestatus og oppfølging står i
+`lib/salgsregler.ts` og brukes både av fagdashbordene og av Salgsoversikten, så tallene og listene de åpner, er like. Et tall åpner for eksempel
+`/helse#kunder/pitch/tilbud~Geiro` eller `/pa#marked/pselskaper/oppfolging`. «Møte avtalt» regnes som «Møte avholdt» når møtet er registrert og datoen er passert.
+Den lagrede verdien endres ikke. Kundestatus og salgsfase er to felt.
+Tjenester som er registrert på kunder tidligere, ligger fortsatt lagret.
+
+### Rådgivere og CV-bank
+
+Stillingstitlene står i `lib/team.ts`. En tittel som er registrert i profilen, går foran. Resten av profilen hentes inn fra CV-banken (PowerPoint) med
+«Hent inn CV-bank» og lagres i `intern/data.json` i det private lageret. Innlesingen ligger i `lib/intern/cvbank.ts`. Telefonnumre og e-postadresser tas ikke med,
+og filen skal ikke ligge i repoet. Bare tomme felt fylles ut, med mindre brukeren velger å erstatte. Setninger som navngir kunder, sendes bare til dem som
+har tilgang til alle fagområdene.
+
 ### Nyheter
 
 Artiklene lagres per fagområde. `npm run build` slår dem sammen én gang (`scripts/nyheter-bygg.ts`) og skriver `generert/nyheter/`, delt etter hvilke

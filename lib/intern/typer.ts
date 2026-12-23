@@ -1,5 +1,6 @@
 // WA Intern: felles typer. Selve innholdet ligger privat i lagringen, aldri i repoet.
 import type { Dreiebok } from './arendalsuka';
+import type { Oppgave, Utvalg } from '../salgsregler';
 import type { KundeKontakt, KundeStatus, PitchFase } from '../types';
 
 export type InternSektor = 'helse' | 'maritim' | 'kritisk' | 'pa';
@@ -15,6 +16,10 @@ export const sektorInfo = (id?: string) => INTERN_SEKTORER.find((s) => s.id === 
 export interface Del {
   sektor: InternSektor; nokkel: string; status?: KundeStatus; fase?: PitchFase; ansvarlig?: string;
   sistKontakt?: string; nesteMote?: string; nesteSteg?: string; nesteDato?: string; notater: number;
+  /** Utvalgene registreringen er med i, etter de samme reglene som i fagdashbordet */
+  utvalg: Utvalg[]; oppgave?: Oppgave;
+  /** Salgsfasen sier «Møte avtalt», men møtet er passert */
+  motestatus?: { lagret: PitchFase; dato?: string; avholdt: boolean };
 }
 export interface InternMote { id: string; dato: string; tid?: string; tema: string; deltakere?: string; eksterne?: string; ansvarlig?: string; sted?: string; nesteSteg?: string; sektor: InternSektor }
 
@@ -54,6 +59,7 @@ export interface Prosjekt {
   id: string; navn: string; sektor: InternSektor; kunde?: string; kundeNavn?: string; ansvarlig?: string;
   /** Rådgiver-id og planlagte timer per uke i prosjektperioden */
   team: { r: string; timer: number }[];
+  beskrivelse?: string; /** Lenken med type «mappe» er prosjektmappen */
   start?: string; slutt?: string; status: ProsjektStatus; tjenester?: string[]; leveranser: Leveranse[]; lenker: Lenke[];
   endret?: string; endretAv?: string;
 }
@@ -61,6 +67,12 @@ export interface Fravaer { id: string; fra: string; til: string }
 export interface RadgiverInfo {
   navn?: string; tittel?: string; timerUke?: number; kompetanse?: string[]; sektorer?: InternSektor[]; erfaring?: string;
   referanser?: string[]; cv?: string; fravaer?: Fravaer[]; skjult?: boolean; endret?: string; endretAv?: string;
+  /** Kort omtale, fagkompetanse og utdanning. «kompetanse» over er tjenestene i katalogen. */
+  omtale?: string; fag?: string[]; utdanning?: string;
+  /** Tekst som navngir kunder. Sendes bare til dem som har tilgang til alle fagområdene. */
+  kundeerfaring?: string; kundeerfaringSkjult?: boolean;
+  /** Opplysninger som må bekreftes av rådgiveren */
+  bekreft?: string[];
 }
 export interface Radgiver extends RadgiverInfo { id: string; navn: string; fullt: string; bilde?: boolean; team: InternSektor[]; egen?: boolean }
 export interface TjenesteInfo { navn?: string; beskrivelse?: string; referanser?: string[]; lenker?: Lenke[]; skjult?: boolean; endret?: string; endretAv?: string }
@@ -91,6 +103,8 @@ export interface InternLager {
 }
 export const TOMT_LAGER: InternLager = { virksomheter: {}, koblinger: {}, prosjekter: [], radgivere: {}, tjenester: {}, ressurser: [], muligheter: [], ikkeSamme: [] };
 export const hoererTil = (v: Pick<Virksomhet, 'id' | 'tidligere'>, id?: string) => !!id && (v.id === id || !!v.tidligere?.includes(id));
+/** Finner virksomheten fra profiladressen: id-en, eller «fagområde:nøkkel» fra et fagdashbord. */
+export const finnVirksomhet = (liste: Virksomhet[], id: string) => liste.find((v) => hoererTil(v, id)) || liste.find((v) => v.deler.some((x) => `${x.sektor}:${x.nokkel}` === id));
 
 export interface UkeTall { uke: string; planlagt: number; tilgjengelig: number; andel: number | null; oppdrag: { navn: string; timer: number }[] }
 export interface KapasitetRad { r: string; registrert: boolean; uker: UkeTall[] }

@@ -18,7 +18,7 @@ import { FellesSok, SokSide } from './Sok';
 
 interface Undervalg { navn: string; hash: string[] }
 const UNDER: Partial<Record<Hovedvalg, Undervalg[]>> = {
-  kunder: [{ navn: 'Kunder', hash: ['kunder', 'register'] }, { navn: 'Pitchliste', hash: ['kunder', 'pitch'] }, { navn: 'Salgsmuligheter', hash: ['kunder', 'muligheter'] }, { navn: 'Salgsoppfølging', hash: ['kunder', 'salg'] }, { navn: 'Møter', hash: ['kunder', 'moter'] }],
+  kunder: [{ navn: 'Kunder', hash: ['kunder', 'register'] }, { navn: 'Salgsoversikt', hash: ['kunder', 'salg'] }, { navn: 'Møter', hash: ['kunder', 'moter'] }],
   arendalsuka: [{ navn: 'Program og salg', hash: ['arendalsuka', 'program'] }, { navn: 'Huset', hash: ['arendalsuka', 'huset'] }, { navn: 'Budsjett', hash: ['arendalsuka', 'budsjett'] }],
   byraet: [{ navn: 'Rådgivere', hash: ['kapasitet', 'radgivere'] }, { navn: 'Tjenester', hash: ['tjenester'] }, { navn: 'Kapasitet', hash: ['kapasitet', 'uker'] }, { navn: 'Ressurser', hash: ['ressurser'] }],
 };
@@ -30,13 +30,17 @@ const STANDARD: Record<string, string> = { kunder: 'register', prosjekter: 'oppd
 function nyAdresse([a, b, c]: string[]): string[] | undefined {
   if (a === 'fagomrader') return ['oversikt'];
   if (a === 'byraet') return ['kapasitet', 'radgivere'];
-  if (a === 'prosjekter' && b === 'tilbud') return ['kunder', 'salg', '~tilbudsliste'];
+  if (a === 'prosjekter' && b === 'tilbud') return ['kunder', 'salg', '~tilbud'];
+  if (a === 'tjenester' && b === 'matrise') return ['tjenester'];
   if (a !== 'kunder') return undefined;
   if (b === 'kontroll') return ['administrasjon'];
+  // Pitchlisten, salgsmulighetene og salgsoppfølgingen er samlet i Salgsoversikten
+  if (b === 'pitch') return ['kunder', 'salg'];
+  if (b === 'muligheter') return ['kunder', 'salg', '~muligheter'];
+  if (b === 'salg' && c?.includes('~')) { const [o, s] = c.split('~'); const ny = s === 'tilbudsliste' ? 'tilbud' : ['tilbud', 'moter', 'oppfolging', 'muligheter'].includes(s) ? s : ''; return ny === s ? undefined : ['kunder', 'salg', ny ? `${o}~${ny}` : o]; }
   if (b === 'oppfolging') return ['kunder', 'salg', `${c || ''}~oppfolging`];
   if (b === 'register' && c === 'marked') return ['kunder', 'marked'];
-  if (b === 'register' && c === 'pitch') return ['kunder', 'pitch'];
-  if (b === 'register' && (FASER as string[]).includes(c)) return ['kunder', 'pitch', c];
+  if (b === 'register' && (c === 'pitch' || (FASER as string[]).includes(c))) return ['kunder', 'salg'];
   return undefined;
 }
 
@@ -77,7 +81,10 @@ export default function Intern() {
   const under = hash[1] || STANDARD[side] || '';
   const valg = VALG[side];
   useEffect(visAktiv, [side, under]);
-  const paa = (u: Undervalg) => u.hash[0] === side && (!u.hash[1] || u.hash[1] === under || (u.hash[1] === 'pitch' && under === 'marked'));
+  // En profil åpnes øverst. Tilbake til listen beholder plasseringen.
+  const profil = ['profil', 'radgivere', 'oppdrag'].includes(under) && !hash[2]?.startsWith('ny') ? hash[2] : '';
+  useEffect(() => { if (profil) window.scrollTo({ top: 0 }); }, [profil]);
+  const paa = (u: Undervalg) => u.hash[0] === side && (!u.hash[1] || u.hash[1] === under || (u.hash[1] === 'register' && ['marked', 'profil'].includes(under)));
   return (
     <InternProvider topp={(d) => (
       <PlattformTopp aktiv={valg} sok={<FellesSok />} profil={<BrukerMeny personer={d?.radgivere}>{(lukk) => <a href={til('administrasjon')} onClick={lukk}>Duplikater og konflikter</a>}</BrukerMeny>}>

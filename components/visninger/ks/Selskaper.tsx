@@ -3,8 +3,8 @@
 // Markedslisten (Brønnøysund) og selskapene teamet har lagt inn selv, med status, ansvarlig og kontaktpersoner.
 import { navnLogo } from '@/lib/navnLogo';
 import { S, api } from '@/lib/sektor';
-import { Fragment, useState } from 'react';
-import { Seksjon, Segment } from '../../felles';
+import { Fragment, useEffect, useState } from 'react';
+import { Seksjon, Segment, useUnderside } from '../../felles';
 import { useLat } from '../Innspill';
 import { useAlleSelskaper } from '../NyttSelskap';
 import { Kontaktinfo, KontaktListe } from '../KundeKontakter';
@@ -12,7 +12,7 @@ import { useKunder, iso, IkkeAktivert, STATUS_NAVN, STATUS_FARGE } from '../kund
 import { datoKort } from '@/lib/analyse';
 import { team, finnTeam } from '@/lib/team';
 import type { KundeStatus, MarkedData } from '@/lib/types';
-import { registrer, apneProfil, nesteMote, sisteKontakt, faseNavn, FASE_FARGE } from './felles';
+import { registrer, apneProfil, nesteMote, sisteKontakt, faseNavn, FASE_FARGE, gjeldendeFase, kundestatus, lesUtvalg } from './felles';
 import { AnsvarligVelger } from './Salgsoppfolging';
 
 type StatusValg = 'alle' | KundeStatus | 'ovrig';
@@ -29,6 +29,13 @@ export function Selskaper() {
   const [visning, setVisning] = useState<'register' | 'kontakter'>('register');
   const [antall, setAntall] = useState(60);
   const [apen, setApen] = useState<string | null>(null); // selskapet der kontaktpersonene er åpnet i tabellen
+  // Lenker fra Salgsoversikten i WA Intern: #kunder/kontakter/<status>~<ansvarlig>
+  const [adresse] = useUnderside();
+  useEffect(() => {
+    if (!adresse) return;
+    const x = lesUtvalg(adresse);
+    setStatus(x.utvalg === 'kunde' || x.utvalg === 'prospekt' || x.utvalg === 'tidligere' ? x.utvalg : 'alle'); setAnsvarlig(x.ansvarlig); setFlere(!!x.ansvarlig); setSok(''); setSektor(''); setAntall(60);
+  }, [adresse]);
   const idag = iso(new Date());
   if (!marked || !kunder) return <p className="laster"><span className="spinner" /> Laster …</p>;
   if (!kunder.aktivert) return <IkkeAktivert />;
@@ -36,7 +43,7 @@ export function Selskaper() {
   const k = (n: string) => kunder.kunder[n];
   const sektorer = [...marked.sektorer, { id: 'egen', navn: 'Egne selskaper og organisasjoner' }];
   const q = sok.trim().toLowerCase();
-  const statusTest = (st: StatusValg, n: string) => st === 'alle' || (st === 'ovrig' ? !k(n)?.status : k(n)?.status === st);
+  const statusTest = (st: StatusValg, n: string) => st === 'alle' || (st === 'ovrig' ? !kundestatus(k(n)) : kundestatus(k(n)) === st);
   const passer = (x: (typeof alle)[number]) => (!sektor || x.sektor === sektor)
     && (!ansvarlig || (ansvarlig === 'uten' ? !k(x.nokkel)?.ansvarlig : finnTeam(k(x.nokkel)?.ansvarlig)?.navn === ansvarlig))
     && (!q || [x.navn, x.orgnr, x.ledelse?.dagligLeder, ...(k(x.nokkel)?.kontakter || []).flatMap((p) => [p.navn, p.epost])].some((t) => t?.toLowerCase().includes(q)));
@@ -53,7 +60,7 @@ export function Selskaper() {
   return (
     <>
       <div className="handlingsrad">
-        <Segment etikett="Vis" verdi={status} sett={(v) => { setStatus(v); setAntall(60); }} valg={valg} />
+        <Segment etikett="Vis" verdi={status} sett={(v) => { setStatus(v); setAntall(60); if (adresse) history.replaceState(null, '', '#kunder/kontakter'); }} valg={valg} />
         <button className="knapp" onClick={() => registrer('selskap')}>+ Legg til selskap</button>
       </div>
       <div className="filterrad-kompakt">
@@ -115,7 +122,7 @@ export function Selskaper() {
                           {kontakter.length > 0 && <span>{kontakter[0].navn}{kontakter.length > 1 && <span className="dempet"> +{kontakter.length - 1}</span>}</span>}
                           <button className="lenkeknapp liten" aria-expanded={erApen} onClick={() => setApen(erApen ? null : x.nokkel)}>{erApen ? 'Lukk' : kontakter.length ? 'Endre' : '+ Kontakt'}</button>
                         </td>
-                        <td>{ki?.fase && <span style={{ color: FASE_FARGE[ki.fase] }}>{faseNavn(ki.fase)}</span>}</td>
+                        <td>{ki?.fase && <span style={{ color: FASE_FARGE[gjeldendeFase(ki, idag)!] }}>{faseNavn(gjeldendeFase(ki, idag))}</span>}</td>
                         <td>{sist ? datoKort(sist) : ''}</td>
                         <td>{neste ? datoKort(neste) : ''}</td>
                       </tr>

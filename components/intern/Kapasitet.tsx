@@ -1,8 +1,10 @@
 'use client';
 // Kapasitet uke for uke og rådgiverprofiler. Tallene er planlagt arbeid, ikke målt arbeid.
-import { Fragment, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { Seksjon } from '../felles';
 import { Metode } from '../Metode';
+import { lesCvbank, type CvPerson } from '@/lib/intern/cvbank';
+import { helSetning } from '@/lib/tekst';
 import { NIVA_NAVN, plussDager, samlet, STANDARD_TIMER, ukenr } from '@/lib/intern/kapasitet';
 import { INTERN_SEKTORER, PROSJEKT_FARGE, PROSJEKT_STATUS, type Fravaer, type InternSektor, type Radgiver } from '@/lib/intern/typer';
 import { datoKort, Felt, finnR, ga, Handling, Merke, Panel, Person, SektorMerke, Soyle, STATUS_NAVN, til, timer, Tomt, useIntern } from './felles';
@@ -46,29 +48,69 @@ function Uker() {
   );
 }
 
+/** Tittelen står allerede på kortet, så «… er rådgiver i Wergeland Apenes.» utelates når det kommer mer. */
+const kortOmtale = (t: string) => helSetning(t.replace(/^[^.]{0,80} er (?:senior)?rådgiver i Wergeland Apenes\. (?=\S)/, ''), 330);
+
 function Radgivere() {
   const { d } = useIntern();
   const [ny, setNy] = useState(false);
   const [kompetanse, setKompetanse] = useState(''), [sektor, setSektor] = useState('');
-  const vist = d.radgivere.filter((r) => (!kompetanse || r.kompetanse?.includes(kompetanse)) && (!sektor || [...r.team, ...(r.sektorer || [])].some((x) => x === sektor)));
-  const utenInfo = d.radgivere.filter((r) => !r.tittel || !r.kompetanse?.length).length;
+  const sort = (l: string[]) => [...new Set(l)].sort((a, b) => a.localeCompare(b, 'nb'));
+  const alleFag = sort(d.radgivere.flatMap((r) => r.fag || [])), tjenester = d.tjenester.filter((t) => d.radgivere.some((r) => r.kompetanse?.includes(t.id)));
+  const vist = d.radgivere.filter((r) => (!kompetanse || r.kompetanse?.includes(kompetanse) || r.fag?.includes(kompetanse)) && (!sektor || [...r.team, ...(r.sektorer || [])].some((x) => x === sektor)));
   return (
     <>
-      <div className="wi-hode"><h1>Rådgivere</h1><button className="knapp" onClick={() => setNy(true)}>Legg til rådgiver</button></div>
+      <div className="wi-hode"><h1>Rådgivere</h1><span className="seksjon-handlinger"><HentCv /><button className="knapp" onClick={() => setNy(true)}>Legg til rådgiver</button></span></div>
       <div className="wi-filtre">
         <label className="wi-filter"><span>Fagområde</span><select value={sektor} onChange={(e) => setSektor(e.target.value)}><option value="">Alle</option>{INTERN_SEKTORER.map((s) => <option key={s.id} value={s.id}>{s.navn}</option>)}</select></label>
-        <label className="wi-filter"><span>Kompetanse</span><select value={kompetanse} onChange={(e) => setKompetanse(e.target.value)}><option value="">Alle</option>{d.tjenester.map((t) => <option key={t.id} value={t.id}>{t.navn}</option>)}</select></label>
+        {alleFag.length + tjenester.length > 0 && <label className="wi-filter"><span>Fagkompetanse</span><select value={kompetanse} onChange={(e) => setKompetanse(e.target.value)}><option value="">Alle</option>{alleFag.map((f) => <option key={f} value={f}>{f}</option>)}{tjenester.length > 0 && <optgroup label="Tjenester">{tjenester.map((t) => <option key={t.id} value={t.id}>{t.navn}</option>)}</optgroup>}</select></label>}
       </div>
-      {utenInfo > 0 && <p className="dempet liten-tekst">{utenInfo} av {d.radgivere.length} rådgivere mangler stilling eller kompetanse. Det registreres i rådgiverprofilen.</p>}
       {!vist.length && <Tomt>Ingen rådgivere er registrert med dette.</Tomt>}
-      <div className="wi-radgivere">{vist.map((r) => { const s = [...new Set([...r.team, ...(r.sektorer || [])])], komp = d.tjenester.filter((t) => r.kompetanse?.includes(t.id)); return (
+      <div className="wi-radgivere">{vist.map((r) => (
         <a key={r.id} className="wi-radgiver" href={til('kapasitet', 'radgivere', r.id)}>
           <Person t={r.id} str={112} navn={false} />
-          <span className="wi-radgiver-navn"><b>{r.fullt}</b>{r.tittel && <span className="dempet">{r.tittel}</span>}</span>
-          {s.length > 0 && <span className="wi-merker">{s.map((x) => <SektorMerke key={x} s={x} />)}</span>}
-          {komp.length > 0 && <span className="wi-merker wi-komp">{komp.map((t) => <span key={t.id} className="wi-tj" style={{ borderColor: t.farge }}>{t.navn}</span>)}</span>}
-        </a>); })}</div>
+          <span className="wi-radgiver-navn"><b>{r.fullt}</b>{r.tittel && <span className="dempet">{r.tittel}</span>}{!!r.bekreft?.length && <span className="wi-bekreft">Må bekreftes</span>}</span>
+          {r.omtale && <span className="wi-omtale">{kortOmtale(r.omtale)}</span>}
+          {!!r.fag?.length && <span className="wi-radgiver-fag">{r.fag.join(' · ')}</span>}
+        </a>))}</div>
       {ny && <RadgiverPanel lukk={() => setNy(false)} />}
+      <Metode><p>Titler, omtaler og fagkompetanse er hentet fra CV-banken og kan endres i profilen. «Må bekreftes» står der kildene er uenige.</p></Metode>
+    </>
+  );
+}
+
+const FELT = { tittel: 'tittel', omtale: 'omtale', fag: 'fagkompetanse', erfaring: 'erfaring', utdanning: 'utdanning', kundeerfaring: 'kundeerfaring', cv: 'lenke til CV' } as const;
+/** Leser CV-banken i nettleseren og viser hva som fylles inn, før noe lagres. */
+function HentCv() {
+  const { d, lagre, settFeil } = useIntern();
+  const fil = useRef<HTMLInputElement>(null);
+  const [cver, setCver] = useState<CvPerson[] | null>(null);
+  const [erstatt, setErstatt] = useState(false);
+  const les = async (f?: File) => {
+    if (!f) return;
+    try {
+      const { default: JSZip } = await import('jszip');
+      const l = await lesCvbank(await JSZip.loadAsync(f).catch(() => { throw new Error('Kunne ikke lese filen. Velg CV-banken som PowerPoint-fil (.pptx).'); }));
+      if (!l.length) throw new Error('Fant ingen CV-er i filen.');
+      setErstatt(false); setCver(l);
+    } catch (e) { settFeil((e as Error).message); }
+    finally { if (fil.current) fil.current.value = ''; }
+  };
+  const norm = (t: string) => t.toLowerCase().replace(/\s+/g, ' ').trim();
+  const rader = (cver || []).map((c) => { const r = d.radgivere.find((x) => norm(x.fullt) === norm(c.navn)); const fylles = (Object.keys(FELT) as (keyof typeof FELT)[]).filter((k) => c[k]?.length && (erstatt || !(r?.[k]?.length || (k === 'kundeerfaring' && r?.kundeerfaringSkjult)))); return { c, r, fylles }; });
+  const med = rader.filter((x) => x.r && x.fylles.length);
+  return (
+    <>
+      <input ref={fil} type="file" accept=".pptx" hidden aria-label="CV-bank som PowerPoint-fil" onChange={(e) => les(e.target.files?.[0])} />
+      <button className="knapp knapp--sekundar" onClick={() => fil.current?.click()}>Hent inn CV-bank</button>
+      {cver && <Panel tittel="Hent inn CV-bank" lukk={() => setCver(null)}>
+        <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'cvbank', erstatt, personer: med.map(({ c, r }) => ({ ...c, id: r!.id })) })).ok) setCver(null); }}>
+          <ul className="wi-liste">{rader.map(({ c, r, fylles }) => <li key={c.navn}><b>{c.navn}</b>{c.tittel && `, ${c.tittel}`}<span className="dempet liten-tekst wi-linje">{!r ? 'Står ikke i rådgiverlisten og hentes ikke inn' : fylles.length ? `Fylles inn: ${fylles.map((k) => FELT[k]).join(', ')}` : 'Alt er registrert fra før'}</span>{c.bekreft.map((b) => <span key={b} className="wi-bekreft">Må bekreftes. {b}</span>)}</li>)}</ul>
+          <label className="bryter"><input type="checkbox" checked={erstatt} onChange={(e) => setErstatt(e.target.checked)} /> Erstatt det som er registrert fra før</label>
+          <p className="dempet liten-tekst">Telefonnumre og e-postadresser hentes ikke inn. Tekst som navngir kunder, vises bare for dem som har tilgang til alle fagområdene.</p>
+          <Handling />
+        </form>
+      </Panel>}
     </>
   );
 }
@@ -83,19 +125,33 @@ function RadgiverProfil({ id }: { id: string }) {
   const leveranser = d.prosjekter.filter((p) => p.status !== 'ferdig').flatMap((p) => p.leveranser.filter((l) => !l.ferdig && finnR(d.radgivere, l.ansvarlig || p.ansvarlig)?.id === r.id).map((l) => ({ p, l }))).sort((a, b) => (a.l.dato || '9').localeCompare(b.l.dato || '9'));
   const kunder = d.virksomheter.filter((v) => v.status === 'kunde' && v.ansvarlige.some((a) => finnR(d.radgivere, a)?.id === r.id));
   const salg = d.virksomheter.filter((v) => v.status !== 'kunde' && v.fase && v.fase !== 'ikke-na' && v.ansvarlige.some((a) => finnR(d.radgivere, a)?.id === r.id));
-  const sektorer = [...new Set([...r.team, ...(r.sektorer || [])])];
+  const erfaringFra = (r.sektorer || []).filter((s) => !r.team.includes(s)), bekreft = r.bekreft || [];
   const ferdige = d.prosjekter.filter((p) => p.status === 'ferdig' && p.team.some((t) => t.r === r.id));
   const fravaer = (r.fravaer || []).filter((f) => f.til >= d.idag);
   return (
     <>
       <p className="wi-tilbake"><a href={til('kapasitet', 'radgivere')}>Alle rådgivere</a></p>
-      <div className="wi-hode"><div className="wi-profilhode"><Person t={r.id} str={72} navn={false} /><div><h1>{r.fullt}</h1><p className="wi-merker">{r.tittel && <span>{r.tittel}</span>}{sektorer.map((s) => <SektorMerke key={s} s={s} />)}</p></div></div>
-        <span className="seksjon-handlinger">{r.cv && <a className="knapp knapp--sekundar" href={r.cv} target="_blank" rel="noreferrer">Åpne CV</a>}<button className="knapp" onClick={() => setRediger(true)}>Rediger profil</button></span></div>
+      <div className="wi-hode"><div className="wi-profilhode"><Person t={r.id} str={72} navn={false} /><div><h1>{r.fullt}</h1>{r.tittel && <p>{r.tittel}</p>}</div></div>
+        <span className="seksjon-handlinger">{r.cv && <a className="knapp knapp--sekundar" href={r.cv} target="_blank" rel="noreferrer">Fullstendig CV</a>}<button className="knapp" onClick={() => setRediger(true)}>Rediger profil</button></span></div>
+      {bekreft.map((b) => <p key={b} className="wi-bekreft">Må bekreftes. {b}</p>)}
+      {r.omtale && <p className="wi-ingress">{r.omtale}</p>}
       <div className="rutenett-2">
-        <Seksjon tittel="Kompetanse og erfaring" stil={{ ikon: 'skole', farge: '#5B4B8A' }}>
-          {r.kompetanse?.length ? <p className="wi-merker">{r.kompetanse.map((t) => { const x = d.tjenester.find((y) => y.id === t); return x && <a key={t} href={til('tjenester', t)}><Merke tekst={x.navn} farge={x.farge} /></a>; })}</p> : <Tomt>Kompetanse er ikke registrert.</Tomt>}
-          {r.erfaring && <p className="wi-fritekst">{r.erfaring}</p>}
-          {(r.referanser?.length || ferdige.length) ? <><h3>Referanseprosjekter</h3><ul className="wi-liste">{r.referanser?.map((x) => <li key={x}>{x}</li>)}{ferdige.map((p) => <li key={p.id}><a href={til('prosjekter', 'oppdrag', p.id)}>{p.navn}</a>{p.kundeNavn && <span className="dempet liten-tekst">{p.kundeNavn}</span>}</li>)}</ul></> : null}
+        <Seksjon tittel="Fagkompetanse" stil={{ ikon: 'skole', farge: '#5B4B8A' }}>
+          {!!r.fag?.length && <ul className="wi-punkter">{r.fag.map((f) => <li key={f}>{f}</li>)}</ul>}
+          {!r.fag?.length && !r.kompetanse?.length && <Tomt>Fagkompetanse er ikke registrert.</Tomt>}
+          {r.kompetanse?.length ? <><h3>Tjenester</h3><p className="wi-merker">{r.kompetanse.map((t) => { const x = d.tjenester.find((y) => y.id === t); return x && <a key={t} href={til('tjenester', t)}><Merke tekst={x.navn} farge={x.farge} /></a>; })}</p></> : null}
+          {erfaringFra.length > 0 && <><h3>Sektorerfaring</h3><p className="wi-merker">{erfaringFra.map((s) => <SektorMerke key={s} s={s} />)}</p></>}
+        </Seksjon>
+        <Seksjon tittel="Erfaring og utdanning" stil={{ ikon: 'koffert', farge: '#1F7A52' }}>
+          <h3>Tidligere erfaring</h3>{r.erfaring ? <p className="wi-fritekst">{r.erfaring}</p> : <Tomt>Ikke registrert.</Tomt>}
+          <h3>Utdanning</h3>{r.utdanning ? <p className="wi-fritekst">{r.utdanning}</p> : <Tomt>Ikke registrert.</Tomt>}
+        </Seksjon>
+      </div>
+      <div className="rutenett-2">
+        <Seksjon tittel="Referanseprosjekter og kundeerfaring" stil={{ ikon: 'stjerne', farge: '#8A6100' }}>
+          {r.kundeerfaring && <p className="wi-fritekst">{r.kundeerfaring}</p>}
+          {r.kundeerfaringSkjult && <p className="dempet">Kundeerfaringen fra CV-en vises for dem som har tilgang til alle fagområdene.</p>}
+          {(r.referanser?.length || ferdige.length) ? <><ul className="wi-liste">{r.referanser?.map((x) => <li key={x}>{x}</li>)}{ferdige.map((p) => <li key={p.id}><a href={til('prosjekter', 'oppdrag', p.id)}>{p.navn}</a>{p.kundeNavn && <span className="dempet liten-tekst">{p.kundeNavn}</span>}</li>)}</ul></> : !r.kundeerfaring && !r.kundeerfaringSkjult && <Tomt>Ingen referanseprosjekter er registrert.</Tomt>}
         </Seksjon>
         <Seksjon tittel="Planlagt kapasitet" stil={{ ikon: 'graf', farge: '#22709E' }}>
           {k.registrert ? <ul className="wi-trinn">{k.uker.map((u) => <li key={u.uke}><div><span>Uke {ukenr(u.uke)}</span><Soyle andel={u.andel} /></div></li>)}</ul> : <Tomt>Ingen timer er registrert de neste fire ukene.</Tomt>}
@@ -113,6 +169,10 @@ function RadgiverProfil({ id }: { id: string }) {
       <Seksjon tittel="Kunder og salg" stil={{ ikon: 'koffert', farge: '#22709E' }}>
         {kunder.length + salg.length ? <p className="wi-merker">{[...kunder, ...salg].map((v) => <a key={v.id} className="wi-brikke" href={til('kunder', 'profil', v.id)}>{v.navn} <span className="dempet">{v.status ? STATUS_NAVN[v.status] : 'I salgsprosess'}</span></a>)}</p> : <Tomt>Ikke ansvarlig for noen virksomheter i fagområdene du er logget inn på.</Tomt>}
       </Seksjon>
+      <Seksjon tittel="Fagdashbord" stil={{ ikon: 'lag', farge: '#5E5B55' }}>
+        {r.team.length ? <p className="wi-merker">{INTERN_SEKTORER.filter((s) => r.team.includes(s.id)).map((s) => <a key={s.id} className="wi-brikke" href={s.sti}>{s.navn}</a>)}</p> : <Tomt>Står ikke i teamet for noen av fagdashbordene.</Tomt>}
+        <p className="dempet liten-tekst">Teamene i fagdashbordene. Tilgangen styres av innloggingen.</p>
+      </Seksjon>
       {rediger && <RadgiverPanel r={r} lukk={() => setRediger(false)} />}
     </>
   );
@@ -120,24 +180,29 @@ function RadgiverProfil({ id }: { id: string }) {
 
 function RadgiverPanel({ r, lukk }: { r?: Radgiver; lukk: () => void }) {
   const { d, lagre } = useIntern();
-  const [f, setF] = useState({ navn: r?.egen ? r.fullt : '', tittel: r?.tittel || '', timerUke: r?.timerUke != null ? String(r.timerUke) : '', erfaring: r?.erfaring || '', referanser: (r?.referanser || []).join('\n'), cv: r?.cv || '' });
+  const [f, setF] = useState({ navn: r?.egen ? r.fullt : '', tittel: r?.tittel || '', timerUke: r?.timerUke != null ? String(r.timerUke) : '', erfaring: r?.erfaring || '', referanser: (r?.referanser || []).join('\n'), cv: r?.cv || '', omtale: r?.omtale || '', fag: (r?.fag || []).join('\n'), utdanning: r?.utdanning || '', kundeerfaring: r?.kundeerfaring || '', bekreftet: false });
   const [kompetanse, setK] = useState(r?.kompetanse || []);
   const [sektorer, setS] = useState<InternSektor[]>(r?.sektorer || r?.team || []);
   const [fravaer, setFr] = useState<Fravaer[]>(r?.fravaer || []);
   const veksle = <T,>(l: T[], x: T, paa: boolean) => (paa ? [...l, x] : l.filter((y) => y !== x));
-  const send = (skjult = false) => lagre({ type: 'radgiver', radgiver: { id: r?.id, ...f, timerUke: f.timerUke.replace(',', '.'), referanser: f.referanser.split('\n'), kompetanse, sektorer, fravaer, skjult } });
+  const send = (skjult = false) => lagre({ type: 'radgiver', radgiver: { id: r?.id, ...f, timerUke: f.timerUke.replace(',', '.'), referanser: f.referanser.split('\n'), fag: f.fag.split('\n'), kompetanse, sektorer, fravaer, skjult } });
   return (
     <Panel tittel={r ? r.fullt : 'Ny rådgiver'} lukk={lukk}>
       <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); const x = await send(); if (x.ok) { lukk(); if (!r && x.id) ga('kapasitet', 'radgivere', x.id); } }}>
         <div className="wi-skjema">
           {(!r || r.egen) && <Felt etikett="Navn" bred><input required value={f.navn} onChange={(e) => setF({ ...f, navn: e.target.value })} /></Felt>}
-          <Felt etikett="Tittel"><input value={f.tittel} onChange={(e) => setF({ ...f, tittel: e.target.value })} /></Felt>
+          <Felt etikett="Stillingstittel"><input value={f.tittel} onChange={(e) => setF({ ...f, tittel: e.target.value })} /></Felt>
           <Felt etikett="Arbeidstid, timer per uke"><input inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" placeholder={STANDARD_TIMER.toLocaleString('nb-NO')} value={f.timerUke} onChange={(e) => setF({ ...f, timerUke: e.target.value })} /></Felt>
           <Felt etikett="Lenke til CV" bred><input type="url" placeholder="https://" value={f.cv} onChange={(e) => setF({ ...f, cv: e.target.value })} /></Felt>
         </div>
-        <fieldset className="wi-valg"><legend>Kompetanse</legend>{d.tjenester.map((t) => <label key={t.id} className="bryter"><input type="checkbox" checked={kompetanse.includes(t.id)} onChange={(e) => setK(veksle(kompetanse, t.id, e.target.checked))} /> {t.navn}</label>)}</fieldset>
+        {!!r?.bekreft?.length && <label className="bryter"><input type="checkbox" checked={f.bekreftet} onChange={(e) => setF({ ...f, bekreftet: e.target.checked })} /> <span>Bekreftet. {r.bekreft.join(' ')}</span></label>}
+        <Felt etikett="Kort omtale" bred><textarea rows={3} value={f.omtale} onChange={(e) => setF({ ...f, omtale: e.target.value })} /></Felt>
+        <Felt etikett="Fagkompetanse, ett område per linje" bred><textarea rows={4} value={f.fag} onChange={(e) => setF({ ...f, fag: e.target.value })} /></Felt>
+        <fieldset className="wi-valg"><legend>Tjenester rådgiveren kan levere</legend>{d.tjenester.map((t) => <label key={t.id} className="bryter"><input type="checkbox" checked={kompetanse.includes(t.id)} onChange={(e) => setK(veksle(kompetanse, t.id, e.target.checked))} /> {t.navn}</label>)}</fieldset>
         <fieldset className="wi-valg"><legend>Sektorerfaring</legend>{INTERN_SEKTORER.map((s) => <label key={s.id} className="bryter"><input type="checkbox" checked={sektorer.includes(s.id)} onChange={(e) => setS(veksle(sektorer, s.id, e.target.checked))} /> {s.kort}</label>)}</fieldset>
-        <Felt etikett="Erfaring" bred><textarea rows={3} value={f.erfaring} onChange={(e) => setF({ ...f, erfaring: e.target.value })} /></Felt>
+        <Felt etikett="Tidligere erfaring" bred><textarea rows={3} value={f.erfaring} onChange={(e) => setF({ ...f, erfaring: e.target.value })} /></Felt>
+        <Felt etikett="Utdanning" bred><textarea rows={3} value={f.utdanning} onChange={(e) => setF({ ...f, utdanning: e.target.value })} /></Felt>
+        {!r?.kundeerfaringSkjult && <Felt etikett="Kundeerfaring (vises bare med tilgang til alle fagområdene)" bred><textarea rows={3} value={f.kundeerfaring} onChange={(e) => setF({ ...f, kundeerfaring: e.target.value })} /></Felt>}
         <Felt etikett="Referanseprosjekter, ett per linje" bred><textarea rows={3} value={f.referanser} onChange={(e) => setF({ ...f, referanser: e.target.value })} /></Felt>
         <fieldset className="wi-rader"><legend>Ferie og annet fravær (uten årsak)</legend>
           {fravaer.map((x, i) => { const sett = (y: Partial<Fravaer>) => setFr(fravaer.map((z, j) => (j === i ? { ...z, ...y } : z))); return <div key={x.id}><input type="date" aria-label="Fra" required value={x.fra} onChange={(e) => sett({ fra: e.target.value, til: x.til && x.til >= e.target.value ? x.til : e.target.value })} /><input type="date" aria-label="Til og med" required min={x.fra} value={x.til} onChange={(e) => sett({ til: e.target.value })} /><button type="button" className="lenkeknapp" onClick={() => setFr(fravaer.filter((_, j) => j !== i))}>Fjern</button></div>; })}

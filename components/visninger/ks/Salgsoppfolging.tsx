@@ -4,7 +4,7 @@
 import { navnLogo } from '@/lib/navnLogo';
 import { S, api } from '@/lib/sektor';
 import { useEffect, useMemo, useState } from 'react';
-import { Seksjon, Segment, Stat } from '../../felles';
+import { Seksjon, Segment, Stat, useUnderside } from '../../felles';
 import { useLat } from '../Innspill';
 import { useAlleSelskaper } from '../NyttSelskap';
 import { DatoFelt, NewbizImport, PitchlisteImport, Avatar } from '../KundeKontakter';
@@ -15,7 +15,7 @@ import { team, finnTeam } from '@/lib/team';
 import type { KundeInfo, KundeStatus, MarkedData, PitchFase, Selskap } from '@/lib/types';
 import {
   useMeg, registrer, apneProfil, iOppfolging, nesteMote, sisteKontakt, oppgave, faseNavn, faseValg, FASE_FARGE, STATUSER,
-  OPPGAVE_NAVN, OPPGAVE_FARGE, type Oppgave,
+  OPPGAVE_NAVN, OPPGAVE_FARGE, FASER_SALG, gjeldendeFase, iUtvalg, lesUtvalg, type Oppgave, type Utvalg,
 } from './felles';
 import { HvemErDu } from './Registrering';
 
@@ -84,11 +84,20 @@ export function Salgsoppfolging() {
   const [sektor, setSektor] = useState('');
   const [status, setStatus] = useState<KundeStatus | '' | 'alle'>('');
   const [ansvarlig, setAnsvarlig] = useState('');
+  const [fase, setFase] = useState<Utvalg | ''>('');
   const [visAvsluttet, setVisAvsluttet] = useState(false);
   const [sorter, setSorter] = useState<'prio' | 'fase' | 'kontakt' | 'navn'>('prio');
   const [antOppg, setAntOppg] = useState(5);
   const [antall, setAntall] = useState(40);
   const idag = iso(new Date());
+  // Lenker fra Salgsoversikten i WA Intern: #kunder/pitch/<utvalg>~<ansvarlig>
+  const [adresse] = useUnderside();
+  useEffect(() => {
+    if (!adresse) return;
+    const x = lesUtvalg(adresse);
+    setHurtig(x.utvalg === 'oppfolging' ? 'oppfolging' : 'team'); setFase(x.utvalg === 'oppfolging' ? '' : x.utvalg || ''); setAnsvarlig(x.ansvarlig);
+    setSok(''); setSektor(''); setStatus(''); setVisAvsluttet(false); setAntall(40); setFlere(!!x.ansvarlig);
+  }, [adresse]);
   const valgt = hurtig || (meg ? 'mine' : 'team');
 
   const rader: Rad[] = useMemo(() => alle.filter((s) => iOppfolging(kunder?.kunder[s.nokkel]))
@@ -100,7 +109,8 @@ export function Salgsoppfolging() {
   const sektorer = [...marked.sektorer, { id: 'egen', navn: 'Egne selskaper og organisasjoner' }];
   const q = sok.trim().toLowerCase();
   const filtrer = (r: Rad) => (!sektor || r.s.sektor === sektor)
-    && (status === 'alle' || (status ? r.k.status === status : visAvsluttet || aktiv(r.k)))
+    && (status === 'alle' || (status ? r.k.status === status : visAvsluttet || fase === 'ikke-na' || aktiv(r.k)))
+    && (!fase || iUtvalg(r.k, fase, idag))
     && (!ansvarlig || (ansvarlig === 'uten' ? !r.k.ansvarlig : finnTeam(r.k.ansvarlig)?.navn === ansvarlig || r.k.ansvarlig === ansvarlig))
     && (!q || [r.s.navn, r.k.nesteSteg, r.k.kommentar].some((t) => t?.toLowerCase().includes(q)));
   const hurtigTest: Record<Hurtig, (r: Rad) => boolean> = {
@@ -127,18 +137,25 @@ export function Salgsoppfolging() {
     { id: 'tilbud', navn: `Tilbud sendt (${grunn.filter((r) => r.k.fase === 'tilbud').length})` },
   ];
   const aktiveFiltre = [sektor, status, ansvarlig, visAvsluttet].filter(Boolean).length;
+  // Et tomt filter skal ikke komme tilbake fra adressen når siden åpnes på nytt
+  const slippAdressen = () => { if (adresse) history.replaceState(null, '', '#kunder/pitch'); };
 
   return (
     <>
       <div className="handlingsrad">
-        <Segment etikett="Vis" verdi={valgt} sett={(v) => { setHurtig(v); setAntall(40); }} valg={valg} />
+        <Segment etikett="Vis" verdi={valgt} sett={(v) => { setHurtig(v); setAntall(40); slippAdressen(); }} valg={valg} />
         <button className="knapp" onClick={() => registrer('prospekt')}>+ Legg til prospekt</button>
       </div>
       {!meg && <div className="hvem-boks"><HvemErDu /><p className="dempet liten-tekst">Velg deg selv for å se «Mine selskaper» og få deg forhåndsvalgt når du registrerer.</p></div>}
       <div className="filterrad-kompakt">
         <input className="sokefelt" type="search" placeholder="Søk i selskap eller neste steg …" value={sok} onChange={(e) => setSok(e.target.value)} />
+        <label className="velger"><span className="eyebrow">Salgsfase</span>
+          <select value={fase} onChange={(e) => { setFase(e.target.value as Utvalg | ''); setAntall(40); slippAdressen(); }}>
+            <option value="">Alle</option>{[...FASER_SALG, 'vent' as const].map((x) => <option key={x} value={x}>{faseNavn(x)}</option>)}<option value="moter">Kommende møte</option>
+          </select>
+        </label>
         <button className={`knapp knapp--stille${flere ? ' aktiv' : ''}`} aria-expanded={flere} onClick={() => setFlere(!flere)}>{flere ? 'Skjul filtre' : `Flere filtre${aktiveFiltre ? ` (${aktiveFiltre})` : ''}`}</button>
-        {aktiveFiltre > 0 && <button className="knapp knapp--stille" onClick={() => { setSektor(''); setStatus(''); setAnsvarlig(''); setVisAvsluttet(false); }}>Nullstill</button>}
+        {(aktiveFiltre > 0 || fase) && <button className="knapp knapp--stille" onClick={() => { slippAdressen(); setFase(''); setSektor(''); setStatus(''); setAnsvarlig(''); setVisAvsluttet(false); }}>Nullstill</button>}
       </div>
       {flere && (
         <div className="filterrad-kompakt">
@@ -224,7 +241,7 @@ export function Salgsoppfolging() {
                         </select>
                       </td>
                       <td>
-                        <select className="celle-valg" value={k.fase || ''} onChange={(e) => lagre(s.nokkel, { felt: { fase: e.target.value as PitchFase | '' } })} style={k.fase ? { color: FASE_FARGE[k.fase] } : undefined} aria-label="Salgsfase">
+                        <select className="celle-valg" value={gjeldendeFase(k, idag) || ''} onChange={(e) => lagre(s.nokkel, { felt: { fase: e.target.value as PitchFase | '' } })} style={k.fase ? { color: FASE_FARGE[gjeldendeFase(k, idag)!] } : undefined} aria-label="Salgsfase">
                           <option value="">Ikke satt</option>
                           {faseValg(k.fase).map((x) => <option key={x} value={x}>{faseNavn(x)}</option>)}
                         </select>

@@ -7,6 +7,8 @@ import type { InternSektor, Prosjekt, Radgiver } from '../lib/intern/typer';
 import { fellesNyheter, type FellesNyhet } from '../lib/nyheter/felles';
 import { lesNyeste, lesNyheter } from '../lib/nyheter/les';
 import type { KundeInfo } from '../lib/types';
+import { gjeldendeFase, iUtvalg, kundestatus, lesUtvalg } from '../lib/salgsregler';
+import { lesCvbank, tolkCv, utenKontakt } from '../lib/intern/cvbank';
 import { beholdKoblinger, lesDreiebok, riggSum, summer, tidstype, vaskRad } from '../lib/intern/arendalsuka';
 
 let feil = 0;
@@ -96,6 +98,31 @@ async function nyhetTest() {
     lik(`nyheter ${omr.join('+')}`, [JSON.stringify(uten(await lesNyheter(omr))) === JSON.stringify(fasit), s.antall, JSON.stringify(uten(s.liste)) === JSON.stringify(fasit.slice(0, 40)), JSON.stringify(uten(langt.liste)) === JSON.stringify(fasit.slice(600, 640))], [true, fasit.length, true, true]);
   }
 }
-dreiebokTest().then(nyhetTest).then(() => {
+// Salgsreglene som fagdashbordene og WA Intern deler
+{
+  const idag = '2026-12-23', k = (x: Partial<KundeInfo>) => ({ notater: [], ...x }) as KundeInfo, m = (dato: string) => ({ id: dato, dato, tema: 'x', av: 'x', opprettet: '' });
+  lik('fase: passert møte er avholdt', gjeldendeFase(k({ fase: 'mote', moter: [m('2026-12-01')] }), idag), 'avholdt');
+  lik('fase: nytt møte er fortsatt avtalt', gjeldendeFase(k({ fase: 'mote', moter: [m('2026-12-01'), m('2027-01-05')] }), idag), 'mote');
+  lik('fase: passert dato uten registrert møte endres ikke', gjeldendeFase(k({ fase: 'mote', avtaltMote: '2026-12-01' }), idag), 'mote');
+  lik('utvalg: passert møte vises ikke som kommende', iUtvalg(k({ fase: 'mote', status: 'prospekt', moter: [m('2026-12-01')] }), 'moter', idag), false);
+  lik('kundestatus og salgsfase er to felt', [kundestatus(k({ status: 'kunde', fase: 'tilbud' })), iUtvalg(k({ status: 'kunde', fase: 'tilbud' }), 'kunde', idag), iUtvalg(k({ status: 'kunde', fase: 'tilbud' }), 'tilbud', idag)], ['kunde', true, true]);
+  lik('utvalg i adressen', lesUtvalg('tilbud~Geiro'), { utvalg: 'tilbud', ansvarlig: 'Geiro' });
+}
+// CV-banken: fiktive personer
+async function cvTest() {
+  const c = tolkCv('Kari Fiktiv', 'SENIORRÅDGIVER', ['+47 900 00 000 · kari@example.com · Les mer', 'Kari er rådgiver med kjernekompetanse innen analyse. Hun har bakgrunn fra Avisen.', 'Hun har jobbet med kunder som Alfa og Beta. Her ga hun råd om strategi. Før Wergeland Apenes hadde hun kunder innen helse.', 'Kari har en årsenhet i økonomi. I tillegg har hun et årsstudium i språk ved Chr. Fiktivs Institutt.', 'KJERNEKOMPETANSE', 'Analyse · PR'], ['https://eksempel.no/ansatte/']);
+  lik('cv: tittel, og uenighet meldes', [c.tittel, c.bekreft.length], ['Seniorrådgiver', 1]);
+  lik('cv: omtale og fag', [c.omtale, c.fag], ['Kari er rådgiver med kjernekompetanse innen analyse.', ['Analyse', 'PR']]);
+  lik('cv: erfaring', c.erfaring, 'Hun har bakgrunn fra Avisen. Før Wergeland Apenes hadde hun kunder innen helse.');
+  lik('cv: setninger som navngir kunder skilles ut', c.kundeerfaring, 'Hun har jobbet med kunder som Alfa og Beta. Her ga hun råd om strategi.');
+  lik('cv: utdanning', c.utdanning, 'Kari har en årsenhet i økonomi. I tillegg har hun et årsstudium i språk ved Chr. Fiktivs Institutt.');
+  lik('cv: generell ansattside er ikke en CV', c.cv === undefined, true);
+  lik('cv: telefon og e-post fjernes', [utenKontakt('Kort tekst. Ring 900 00 000.'), /900|@/.test(JSON.stringify(c))], ['Kort tekst.', false]);
+  const p = (t: string) => `<a:p>${t.split('|').map((x) => `<a:r><a:t>${x}</a:t></a:r>`).join('')}</a:p>`, sp = (n: string, ...a: string[]) => `<p:sp><p:cNvPr id="1" name="${n}"/>${a.map(p).join('')}</p:sp>`;
+  const filer: Record<string, string> = { 'ppt/slides/slide1.xml': sp('Title 1', 'CV-bank'), 'ppt/slides/slide2.xml': sp('Title 2', 'Ola Fiktiv') + sp('Content Placeholder 3', 'Ola |er| rådgiver.', 'KJERNEKOMPETANSE', 'A &amp; B · C') + sp('Subtitle 4', 'RÅDGIVER'), 'ppt/slides/_rels/slide2.xml.rels': '<Relationship Target="https://eksempel.no/ansatte/ola-fiktiv/" />' };
+  const l = await lesCvbank({ file: (n) => (filer[n] ? { async: async () => filer[n] } : null) });
+  lik('cv: lysbildet leses', l.map((x) => [x.navn, x.tittel, x.omtale, x.fag, x.cv, x.bekreft]), [['Ola Fiktiv', 'Rådgiver', 'Ola er rådgiver.', ['A & B', 'C'], 'https://eksempel.no/ansatte/ola-fiktiv/', []]]);
+}
+dreiebokTest().then(cvTest).then(nyhetTest).then(() => {
 console.log(feil ? `${feil} feil` : 'Alle kontroller bestått'); process.exit(feil ? 1 : 0);
 });

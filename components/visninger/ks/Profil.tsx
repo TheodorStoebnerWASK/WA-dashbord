@@ -21,7 +21,7 @@ import { analyserSelskap } from '@/lib/selskapsanalyse';
 import { kundeSignaler, BLA_STATUS_FORKLARING } from '@/lib/kundesignal';
 import { finnTeam } from '@/lib/team';
 import type { AccessData, KundeInfo, KundeMote, KundeStatus, MarkedData, PitchFase, Selskap } from '@/lib/types';
-import { registrer, nesteMote, sisteKontakt, oppgave, faseNavn, faseValg, FASE_FARGE, STATUSER, OPPGAVE_NAVN, OPPGAVE_FARGE } from './felles';
+import { registrer, nesteMote, sisteKontakt, oppgave, faseNavn, faseValg, gjeldendeFase, FASE_FARGE, STATUSER, OPPGAVE_NAVN, OPPGAVE_FARGE } from './felles';
 import { NesteSteg } from './Salgsoppfolging';
 import { SektorOm, SektorAktueltProfil } from '../KunderSektor';
 
@@ -93,7 +93,7 @@ function Profil({ s, marked }: { s: Selskap & { egenSektor?: string }; marked: M
           <h2>{s.navn} {k.status ? <span className="status-merke" style={{ ['--sf' as string]: STATUS_FARGE[k.status] }}>{STATUS_NAVN[k.status]}</span> : <span className="status-merke ovrig">Øvrig selskap</span>}</h2>
           <dl className="profil-fakta">
             <div><dt>Ansvarlig rådgiver</dt><dd>{ansvarlig || <span className="dempet">Ingen</span>}</dd></div>
-            <div><dt>Salgsfase</dt><dd>{k.fase ? <span style={{ color: FASE_FARGE[k.fase] }}>{faseNavn(k.fase)}</span> : <span className="dempet">Ikke satt</span>}</dd></div>
+            <div><dt>Salgsfase</dt><dd>{k.fase ? <span style={{ color: FASE_FARGE[gjeldendeFase(k)!] }}>{faseNavn(gjeldendeFase(k))}</span> : <span className="dempet">Ikke satt</span>}</dd></div>
             <div><dt>Siste kontakt</dt><dd>{sist ? datoKort(sist) : <span className="dempet">Ingen registrert</span>}</dd></div>
             <div><dt>Neste møte</dt><dd>{neste ? datoKort(neste) : <span className="dempet">Ingen avtalt</span>}</dd></div>
             {!helse && k.vinkel && <div className="bred"><dt>Vinkel</dt><dd>{k.vinkel}</dd></div>}
@@ -126,7 +126,7 @@ function Profil({ s, marked }: { s: Selskap & { egenSektor?: string }; marked: M
               </select>
             </label>
             <label className="velger liten"><span className="eyebrow">Salgsfase</span>
-              <select value={k.fase || ''} onChange={(e) => sett({ fase: e.target.value as PitchFase | '' })}>
+              <select value={gjeldendeFase(k) || ''} onChange={(e) => sett({ fase: e.target.value as PitchFase | '' })}>
                 <option value="">Ikke i salgsoppfølging</option>
                 {faseValg(k.fase).map((x) => <option key={x} value={x}>{faseNavn(x)}</option>)}
               </select>

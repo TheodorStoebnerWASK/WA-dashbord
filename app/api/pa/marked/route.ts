@@ -183,13 +183,14 @@ export async function GET(req: NextRequest) {
     const hoved = q.get('sektor') || '', under = q.get('under') || '', fylke = q.get('fylke') || '';
     const str = q.get('storrelse') || '', oms = q.get('omsetning') || '', rel = q.get('relasjon') || '', eks = q.get('eksponering') || '', okonomi = q.get('okonomi') || '';
     const sorter = q.get('sorter') || 'omsetning', ansvarlig = q.get('ansvarlig') || '', alleKonsern = q.get('konsern') === 'alle';
-    const side = Math.max(1, Number(q.get('side')) || 1), per = Math.min(100, Math.max(10, Number(q.get('per')) || 50));
+    const bare = q.get('orgnr') ? new Set(q.get('orgnr')!.split(',')) : null; // et fast utvalg fra kunderegisteret, uten de andre avgrensningene
+    const side = Math.max(1, Number(q.get('side')) || 1), per = Math.min(bare ? 1000 : 100, Math.max(10, Number(q.get('per')) || 50));
     // Pitchlisten: kommersielle virksomheter, universiteter, forskningsinstitutter og organisasjoner. Helseforetak,
     // departementer, direktorater og tilsyn hører hjemme som politiske aktører andre steder i dashbordet.
-    let rader = U.liste.filter((s) => !FORVALTNING.test(s.navn) && !['HF', 'RHF', 'STAT', 'FYLK', 'KOMM'].includes(s.form || '')).map((s) => rad(s, g));
+    let rader = U.liste.filter((s) => (bare ? bare.has(s.orgnr) : !FORVALTNING.test(s.navn) && !['HF', 'RHF', 'STAT', 'FYLK', 'KOMM'].includes(s.form || ''))).map((s) => rad(s, g));
     // Selskaper rådgiverne har lagt til manuelt (eller som finnes i CRM-ene), men som ikke er i markedsregisteret
     for (const x of g.data.selskaper) {
-      if (U.per.has(x.orgnr) || !(x.profil?.lagtTil || x.kunde.length)) continue;
+      if (U.per.has(x.orgnr) || !(x.profil?.lagtTil || x.kunde.length) || (bare && !bare.has(x.orgnr))) continue;
       const k = g.kunde.get(x.orgnr), e = g.eks.get(x.orgnr);
       rader.push({ vekst: null, valuta: undefined, orgnr: x.orgnr, navn: x.navn, logo: undefined, hoved: [], under: x.under || [], fylke: undefined, kommune: undefined, ansatte: x.profil?.brreg?.ansatte ?? null,
         omsetning: null, aar: undefined, konsernTall: undefined, driftsresultat: null, resultat: null, konsern: false, medlemAv: undefined, medlemAvNavn: undefined, medlemmer: 0, muligDelAvNavn: undefined, salgsinngangNavn: undefined,
@@ -199,7 +200,7 @@ export async function GET(req: NextRequest) {
     // Virksomheter som er tatt ut av salgsarbeidet (selskapsregisteret), vises bare ved søk eller når de allerede er
     // kunde eller prospekt. De er fortsatt med i politisk analyse, interessentkart og høringer.
     let utenforSalg = 0;
-    if (!sok) { const for0 = rader.length; rader = rader.filter((r) => U.per.get(r.orgnr)?.salg !== false || r.relasjon !== 'ingen'); utenforSalg = for0 - rader.length; }
+    if (!sok && !bare) { const for0 = rader.length; rader = rader.filter((r) => U.per.get(r.orgnr)?.salg !== false || r.relasjon !== 'ingen'); utenforSalg = for0 - rader.length; }
     const ansvarlige = [...new Set(rader.flatMap((r) => (r.kunde || []).map((k) => k.ansvarlig).filter(Boolean)))].sort() as string[];
     if (hoved) rader = rader.filter((r) => r.hoved[0] === hoved);
     if (under) rader = rader.filter((r) => r.under[0] === under);
@@ -207,7 +208,7 @@ export async function GET(req: NextRequest) {
     // Konsern: datterselskaper skjules når morselskapet er med i utvalget (med mindre man ber om alle eller søker)
     let skjulteDatter = 0;
     // Ett morselskap per konsern: datterselskaper skjules når morselskapet finnes i registeret
-    if (!alleKonsern && !sok) { const for0 = rader.length; rader = rader.filter((r) => !r.medlemAv || !U.per.has(r.medlemAv)); skjulteDatter = for0 - rader.length; }
+    if (!alleKonsern && !sok && !bare) { const for0 = rader.length; rader = rader.filter((r) => !r.medlemAv || !U.per.has(r.medlemAv)); skjulteDatter = for0 - rader.length; }
     if (fylke) rader = rader.filter((r) => r.fylke === fylke);
     if (str) { const b = STR.find((x) => x[2] === str); if (b) rader = rader.filter((r) => r.ansatte != null && r.ansatte >= b[0] && r.ansatte <= b[1]); }
     if (oms) { const b = OMS.find((x) => x[2] === oms); if (b) rader = rader.filter((r) => r.omsetning != null && r.omsetning >= b[0] && r.omsetning < b[1]); }

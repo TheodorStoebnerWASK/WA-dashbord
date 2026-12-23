@@ -1,29 +1,25 @@
 'use client';
 // Tjenestekatalogen: hva WA tilbyr, med referansekunder, casebeskrivelser, salgsmateriell og hvem som har kompetansen.
 import { useState } from 'react';
-import { Seksjon, Segment } from '../felles';
-import { Metode } from '../Metode';
-import { useFilter, VLogo } from './Kunder';
+import { Seksjon } from '../felles';
+import { VLogo } from './Kunder';
 import { IkonFlis } from '../Ikon';
 import type { Lenke, Tjeneste } from '@/lib/intern/typer';
 import { Felt, ga, Handling, Panel, Person, til, Tomt, useIntern } from './felles';
 
 const MATERIELL = [{ id: 'presentasjon', navn: 'Salgspresentasjon' }, { id: 'tilbud', navn: 'Tidligere tilbud' }];
 const cases = (t: Tjeneste) => t.lenker.filter((x) => x.type === 'case'), materiell = (t: Tjeneste) => t.lenker.filter((x) => x.type !== 'case');
-const antall = (n: number, en: string, flere: string) => `${n} ${n === 1 ? en : flere}`;
 
 export function Tjenester({ valgt }: { valgt: string }) {
   const { d, lagre } = useIntern();
   const [ny, setNy] = useState(false);
-  if (valgt === 'matrise') return <><div className="wi-hode"><h1>Tjenester</h1></div><Visning valgt="matrise" /><Matrise /></>;
   const t = d.tjenester.find((x) => x.id === valgt);
   if (t) return <Profil t={t} />;
   return (
     <>
       <div className="wi-hode"><h1>Tjenester</h1><button className="knapp" onClick={() => setNy(true)}>Ny tjeneste</button></div>
-      <Visning valgt="" />
       {!d.tjenesterBekreftet && <p className="merknad">Listen er et forslag. Rett navn og beskrivelser så de stemmer med det WA tilbyr. <button className="lenkeknapp" onClick={() => lagre({ type: 'bekreftTjenester' })}>Listen stemmer</button></p>}
-      <div className="wi-kortnett">{d.tjenester.map((x) => { const r = d.radgivere.filter((y) => y.kompetanse?.includes(x.id)); const k = d.virksomheter.filter((v) => v.status === 'kunde' && v.tjenester.includes(x.id)).length, ref = d.virksomheter.filter((v) => x.referanser.includes(v.id)); return (
+      <div className="wi-kortnett">{d.tjenester.map((x) => { const r = d.radgivere.filter((y) => y.kompetanse?.includes(x.id)); const ref = d.virksomheter.filter((v) => x.referanser.includes(v.id)); return (
         <a key={x.id} className="wi-tjeneste" style={{ borderTopColor: x.farge }} href={til('tjenester', x.id)}>
           <span className="wi-navn"><IkonFlis ikon={x.ikon} farge={x.farge} str={36} /><b>{x.navn}</b></span>
           <span>{x.beskrivelse}</span>
@@ -32,35 +28,10 @@ export function Tjenester({ valgt }: { valgt: string }) {
             <span><small>Casebeskrivelser</small>{cases(x).length || <span className="dempet">Ingen</span>}</span>
             <span><small>Salgsmateriell</small>{materiell(x).length || <span className="dempet">Ingen</span>}</span>
           </span>
-          <span className="wi-kort-bunn"><span className="wi-merker">{r.length ? r.slice(0, 6).map((y) => <Person key={y.id} t={y.id} navn={false} />) : <span className="dempet liten-tekst">Ingen rådgivere koblet</span>}</span><span className="dempet liten-tekst">{k ? `${antall(k, 'kunde', 'kunder')} i dag` : ''}</span></span>
+          <span className="wi-kort-bunn"><span className="wi-merker">{r.length ? r.slice(0, 6).map((y) => <Person key={y.id} t={y.id} navn={false} />) : <span className="dempet liten-tekst">Ingen rådgivere koblet</span>}</span></span>
         </a>); })}</div>
       {d.skjulteTjenester.length > 0 && <p className="dempet liten-tekst">Skjult: {d.skjulteTjenester.map((x) => <button key={x.id} className="lenkeknapp" onClick={() => lagre({ type: 'tjeneste', tjeneste: { ...x, skjult: false } })}>Vis {x.navn} igjen</button>)}</p>}
       {ny && <TjenestePanel lukk={() => setNy(false)} />}
-    </>
-  );
-}
-
-const Visning = ({ valgt }: { valgt: '' | 'matrise' }) => <div className="wi-filtre"><Segment etikett="Visning" verdi={valgt} sett={(v) => (v ? ga('tjenester', v) : ga('tjenester'))} valg={[{ id: '', navn: 'Katalog' }, { id: 'matrise', navn: 'Kunder og tjenester' }]} /></div>;
-
-/** Hva kundene kjøper, og hva som er vurdert som aktuelt å tilby. Et trykk bytter mellom de tre valgene. */
-function Matrise() {
-  const { d, lagre, lagrer } = useIntern();
-  const f = useFilter();
-  const kunder = d.virksomheter.filter((v) => v.status === 'kunde').filter(f.passer);
-  const bytt = (v: (typeof kunder)[number], id: string) => {
-    const na = v.tjenester.includes(id) ? 'kjoper' : v.aktuelle.includes(id) ? 'aktuell' : '';
-    const ny = na === '' ? 'kjoper' : na === 'kjoper' ? 'aktuell' : '';
-    lagre({ type: 'tillegg', id: v.id, tjenester: ny === 'kjoper' ? [...v.tjenester, id] : v.tjenester.filter((x) => x !== id), aktuelle: ny === 'aktuell' ? [...v.aktuelle, id] : v.aktuelle.filter((x) => x !== id) });
-  };
-  return (
-    <>
-      <div className="wi-filtre">{f.ui}</div>
-      <p className="wi-tegn"><span><i className="m-kjoper" />Kjøper i dag</span><span><i className="m-aktuell" />Aktuell å tilby</span><span><i className="m-tom" />Ikke vurdert</span></p>
-      {kunder.length ? <div className="tabell-rull"><table className="pa-tabell wi-tabell wi-matrise">
-        <thead><tr><th>Kunde</th>{d.tjenester.map((t) => <th key={t.id}><a href={til('tjenester', t.id)}>{t.navn}</a></th>)}</tr></thead>
-        <tbody>{kunder.map((v) => <tr key={v.id}><td><a className="wi-navn" href={til('kunder', 'profil', v.id)}><VLogo v={v} str={24} />{v.navn}</a></td>{d.tjenester.map((t) => { const s = v.tjenester.includes(t.id) ? 'kjoper' : v.aktuelle.includes(t.id) ? 'aktuell' : 'tom'; const tekst = { kjoper: 'kjøper i dag', aktuell: 'aktuell å tilby', tom: 'ikke vurdert' }[s]; return <td key={t.id}><button className={`m-${s}`} disabled={lagrer} aria-label={`${v.navn}, ${t.navn}: ${tekst}. Endre`} title={`${t.navn}: ${tekst}`} onClick={() => bytt(v, t.id)} /></td>; })}</tr>)}</tbody>
-      </table></div> : <Tomt>Ingen kunder passer med filtrene.</Tomt>}
-      <Metode>Matrisen viser det rådgiverne har registrert på kundene. «Aktuell å tilby» er en vurdering, ikke en henvendelse.</Metode>
     </>
   );
 }
@@ -69,10 +40,9 @@ function Profil({ t }: { t: Tjeneste }) {
   const { d } = useIntern();
   const [rediger, setRediger] = useState(false);
   const r = d.radgivere.filter((y) => y.kompetanse?.includes(t.id));
-  const kjoper = d.virksomheter.filter((v) => v.tjenester.includes(t.id)), aktuelle = d.virksomheter.filter((v) => v.aktuelle.includes(t.id));
   const referanser = d.virksomheter.filter((v) => t.referanser.includes(v.id)), oppdrag = d.prosjekter.filter((p) => p.tjenester?.includes(t.id));
   const rediger1 = <button className="lenkeknapp" onClick={() => setRediger(true)}>Legg til</button>;
-  const liste = (l: typeof kjoper, tom: string) => (l.length ? <p className="wi-merker">{l.map((v) => <a key={v.id} className="wi-brikke" href={til('kunder', 'profil', v.id)}>{v.navn}</a>)}</p> : <Tomt>{tom}</Tomt>);
+  const liste = (l: typeof referanser, tom: string) => (l.length ? <p className="wi-merker">{l.map((v) => <a key={v.id} className="wi-brikke" href={til('kunder', 'profil', v.id)}>{v.navn}</a>)}</p> : <Tomt>{tom}</Tomt>);
   return (
     <>
       <p className="wi-tilbake"><a href={til('tjenester')}>Alle tjenester</a></p>
@@ -84,10 +54,6 @@ function Profil({ t }: { t: Tjeneste }) {
       <Seksjon tittel="Salgsmateriell" stil={{ ikon: 'graf', farge: '#7A4FB0' }} hoyre={<span className="seksjon-handlinger"><a href={til('ressurser', 'tilbud')}>Tilbud og salgspresentasjoner</a>{rediger1}</span>}>
         {materiell(t).length ? <ul className="wi-liste">{materiell(t).map((x) => <li key={x.id}><a href={x.url} target="_blank" rel="noreferrer">{x.tittel}</a> <span className="dempet">{MATERIELL.find((y) => y.id === x.type)?.navn || MATERIELL[0].navn}</span></li>)}</ul> : <Tomt>Ingen lenker.</Tomt>}
       </Seksjon>
-      <div className="rutenett-2">
-        <Seksjon tittel="Kjøper tjenesten i dag" stil={{ ikon: 'koffert', farge: '#1F7A52' }}>{liste(kjoper, 'Ingen kunder er registrert. Tjenester velges i kundeprofilen.')}</Seksjon>
-        <Seksjon tittel="Aktuelle å tilby" stil={{ ikon: 'vekst', farge: '#7A4FB0' }}>{liste(aktuelle, 'Ingen virksomheter er vurdert som aktuelle.')}</Seksjon>
-      </div>
       <div className="rutenett-2">
         <Seksjon tittel="Rådgivere" stil={{ ikon: 'folk', farge: '#22709E' }}>{r.length ? <p className="wi-merker">{r.map((x) => <Person key={x.id} t={x.id} str={32} lenke />)}</p> : <Tomt>Ingen rådgivere er koblet til. Kompetanse registreres i <a href={til('kapasitet', 'radgivere')}>rådgiverprofilen</a>.</Tomt>}</Seksjon>
         <Seksjon tittel="Oppdrag" stil={{ ikon: 'liste', farge: '#2F6F99' }}>{oppdrag.length ? <ul className="wi-liste">{oppdrag.map((p) => <li key={p.id}><a href={til('prosjekter', 'oppdrag', p.id)}>{p.navn}</a>{p.kundeNavn && <span className="dempet liten-tekst">{p.kundeNavn}</span>}</li>)}</ul> : <Tomt>Ingen oppdrag er registrert med tjenesten.</Tomt>}</Seksjon>

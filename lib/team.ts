@@ -1,18 +1,22 @@
 // Teamene hos WA som kan ha pitchansvar, per dashbord. Bildene ligger i public/team (de som mangler bilde, får initialer).
 import { S, type SektorId } from './sektor';
 
-export interface TeamPerson { id: string; navn: string; fullt: string; bilde?: boolean }
+export interface TeamPerson { id: string; navn: string; fullt: string; bilde?: boolean;
+  /** Stillingstittel fra CV-banken 2026–27. En tittel som er registrert i rådgiverprofilen, går foran. */
+  tittel: string;
+  /** Opplysninger kildene er uenige om */
+  bekreft?: string[] }
 const P: Record<string, TeamPerson> = {
-  geiro: { id: 'geiro', navn: 'Geiro', fullt: 'Geiro Harnes', bilde: true },
-  nicklas: { id: 'nicklas', navn: 'Nicklas', fullt: 'Nicklas Storeng Smelror', bilde: true },
-  sebastian: { id: 'sebastian', navn: 'Sebastian', fullt: 'Sebastian Otterhals', bilde: true },
-  theodor: { id: 'theodor', navn: 'Theodor', fullt: 'Theodor Kilen Stoebner', bilde: true },
-  karen: { id: 'karen', navn: 'Karen', fullt: 'Karen Geelmuyden', bilde: true },
-  rune: { id: 'rune', navn: 'Rune', fullt: 'Rune Mørck Wergeland', bilde: true },
-  victoria: { id: 'victoria', navn: 'Victoria', fullt: 'Victoria Croff Dreyer', bilde: true },
-  jenny: { id: 'jenny', navn: 'Jenny', fullt: 'Jenny Nygaard', bilde: true },
-  oyvind: { id: 'oyvind', navn: 'Øyvind', fullt: 'Øyvind Normann', bilde: true },
-  bendik: { id: 'bendik', navn: 'Bendik', fullt: 'Bendik Thun', bilde: true },
+  geiro: { id: 'geiro', navn: 'Geiro', fullt: 'Geiro Harnes', bilde: true, tittel: 'Seniorrådgiver og partner' },
+  nicklas: { id: 'nicklas', navn: 'Nicklas', fullt: 'Nicklas Storeng Smelror', bilde: true, tittel: 'Seniorrådgiver' },
+  sebastian: { id: 'sebastian', navn: 'Sebastian', fullt: 'Sebastian Otterhals', bilde: true, tittel: 'Seniorrådgiver', bekreft: ['Tittelen: CV-en bruker både «Seniorrådgiver» og «rådgiver».'] },
+  theodor: { id: 'theodor', navn: 'Theodor', fullt: 'Theodor Kilen Stoebner', bilde: true, tittel: 'Rådgiver' },
+  karen: { id: 'karen', navn: 'Karen', fullt: 'Karen Geelmuyden', bilde: true, tittel: 'Seniorrådgiver' },
+  rune: { id: 'rune', navn: 'Rune', fullt: 'Rune Mørck Wergeland', bilde: true, tittel: 'Seniorrådgiver og partner' },
+  victoria: { id: 'victoria', navn: 'Victoria', fullt: 'Victoria Croff Dreyer', bilde: true, tittel: 'Rådgiver' },
+  jenny: { id: 'jenny', navn: 'Jenny', fullt: 'Jenny Nygaard', bilde: true, tittel: 'Byråleder' },
+  oyvind: { id: 'oyvind', navn: 'Øyvind', fullt: 'Øyvind Normann', bilde: true, tittel: 'Rådgiver' },
+  bendik: { id: 'bendik', navn: 'Bendik', fullt: 'Bendik Thun', bilde: true, tittel: 'Rådgiver' },
 };
 /** Alle rådgiverne i teamene (brukes til personlig innlogging i Overvåking). */
 export const ALLE_PERSONER: TeamPerson[] = Object.values(P);

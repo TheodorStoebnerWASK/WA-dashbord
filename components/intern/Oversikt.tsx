@@ -11,7 +11,7 @@ import { OPPGAVE_FARGE, OPPGAVE_NAVN } from '../visninger/ks/felles';
 import { NesteStegPanel, VLogo } from './Kunder';
 import { sakSti } from './Salg';
 import { plussDager, samlet, ukenr } from '@/lib/intern/kapasitet';
-import { apneTilbud, dagerTil, datoKort, finnR, frister, type Frist, FRIST_STIL, kr, moterI, muligheterFor, oppgaveFor, omDager, Person, PIPELINE, salgslinjer, pst, Soyle, til, Tomt, useIntern, useMeg } from './felles';
+import { apneTilbud, dagerTil, datoKort, finnR, frister, lenkeUtvalg, type Frist, FRIST_STIL, kr, moterI, muligheterFor, oppgaveFor, omDager, Person, PIPELINE, pst, Soyle, til, Tomt, useIntern, useMeg } from './felles';
 
 /** «neste» gir en knapp for å registrere neste steg ved frister som gjelder en virksomhet eller salgsmulighet. */
 export function FristListe({ liste, idag, neste }: { liste: Frist[]; idag: string; neste?: (x: Oppfolging) => void }) {
@@ -72,7 +72,7 @@ function Nokkeltall() {
   const registrert = d.kapasitet.filter((k) => k.registrert).length;
   const tall: { navn: string; tall?: string | number; hint?: string; href: string }[] = [
     { navn: 'Aktive kunder', tall: kunder, href: til('kunder', 'register', 'kunde') },
-    { navn: 'Åpne tilbud', tall: tilbud.length, hint: verdi ? `${kr(verdi)}${utenVerdi ? `, ${utenVerdi} uten verdi` : ''}` : undefined, href: til('kunder', 'salg', '~tilbudsliste') },
+    { navn: 'Åpne tilbud', tall: tilbud.length, hint: verdi ? `${kr(verdi)}${utenVerdi ? `, ${utenVerdi} uten verdi` : ''}` : undefined, href: til('kunder', 'salg', '~tilbud') },
     { navn: 'Kundemøter', tall: moter, href: til('kunder', 'moter') },
     { navn: 'Planlagt kapasitet', tall: registrert ? pst(samlet(d.kapasitet, 0)) : undefined, hint: registrert ? `${registrert} av ${d.radgivere.length} rådgivere` : undefined, href: til('kapasitet') },
   ];
@@ -122,8 +122,9 @@ export function Oversikt() {
 function Salgsarbeid() {
   const { d } = useIntern();
   const [omrade, setOmrade] = useState('');
-  const linjer = salgslinjer(d).filter((l) => !omrade || (l.omrader as string[]).includes(omrade));
-  const antall = PIPELINE.map((f) => linjer.filter((l) => l.fase === f).length), maks = Math.max(1, ...antall);
+  // Samme telling som i Salgsoversikten: én per virksomhet og fagområde
+  const deler = d.virksomheter.flatMap((v) => v.deler).filter((x) => !omrade || x.sektor === omrade);
+  const antall = PIPELINE.map((f) => deler.filter((x) => x.utvalg.includes(f)).length), maks = Math.max(1, ...antall);
   const kunder = (s: InternSektor) => {
     if (!d.sektorer.includes(s)) return 'Ikke tilgjengelig';
     if (d.mangler.includes(s)) return 'Kunne ikke leses';
@@ -131,10 +132,10 @@ function Salgsarbeid() {
     return n ? `${n} ${n === 1 ? 'kunde' : 'kunder'}` : 'Ingen registrerte kunder';
   };
   return (
-    <Seksjon tittel="Salgsarbeid" hoyre={<a href={til('kunder', 'salg', ...(omrade ? [omrade] : []))}>Salgsoppfølging</a>}>
+    <Seksjon tittel="Salgsarbeid" hoyre={<a href={til('kunder', 'salg', ...(omrade ? [omrade] : []))}>Salgsoversikt</a>}>
       {d.sektorer.length > 1 && <Segment etikett="Fagområde" verdi={omrade} sett={setOmrade} valg={[{ id: '', navn: 'Alle' }, ...INTERN_SEKTORER.filter((s) => d.sektorer.includes(s.id)).map((s) => ({ id: s.id as string, navn: s.kort }))]} />}
       {antall.some(Boolean) ? <ul className="wi-trinn">
-        {PIPELINE.map((f, i) => <li key={f}><a href={til('kunder', 'salg', `${omrade}~${f}`)}><span>{FASE_NAVN[f]}</span><span className="wi-spor"><span className="wi-fyll" style={{ width: `${(antall[i] / maks) * 100}%`, background: FASE_FARGE[f] }} /></span><b>{antall[i]}</b></a></li>)}
+        {PIPELINE.map((f, i) => <li key={f}><a href={omrade ? lenkeUtvalg(omrade as InternSektor, f) : til('kunder', 'salg')}><span>{FASE_NAVN[f]}</span><span className="wi-spor"><span className="wi-fyll" style={{ width: `${(antall[i] / maks) * 100}%`, background: FASE_FARGE[f] }} /></span><b>{antall[i]}</b></a></li>)}
       </ul> : <Tomt>Ingen virksomheter i salgsprosess.</Tomt>}
       <ul className="wi-omradetall">{INTERN_SEKTORER.filter((s) => !omrade || s.id === omrade).map((s) => { const t = kunder(s.id); return <li key={s.id}><b>{s.kort}</b>{d.sektorer.includes(s.id) && !d.mangler.includes(s.id) ? <a href={til('kunder', 'register', s.id)}>{t}</a> : <span className="dempet">{t}</span>}</li>; })}</ul>
     </Seksjon>
@@ -164,7 +165,7 @@ function MineOppgaver({ r, fr }: { r?: Radgiver; fr: Frist[] }) {
     .map((v) => ({ v, o: oppgaveFor(v, d.idag) })).filter((x) => x.o).sort((a, b) => a.o!.prio - b.o!.prio);
   const apne = d.virksomheter.flatMap((v) => muligheterFor(d, v)).filter((m) => m.status === 'apen' && erMin(m.ansvarlig)).length;
   return (
-    <Seksjon tittel="Mine oppgaver" hoyre={<span className="seksjon-handlinger">{apne > 0 && <a href={til('kunder', 'muligheter')}>{apne} {apne === 1 ? 'åpen salgsmulighet' : 'åpne salgsmuligheter'}</a>}<a href={til('kapasitet', 'radgivere', r.id)}>Min profil</a></span>}>
+    <Seksjon tittel="Mine oppgaver" hoyre={<span className="seksjon-handlinger">{apne > 0 && <a href={til('kunder', 'salg', '~muligheter')}>{apne} {apne === 1 ? 'åpen salgsmulighet' : 'åpne salgsmuligheter'}</a>}<a href={til('kapasitet', 'radgivere', r.id)}>Min profil</a></span>}>
       {!egne.length && !uten.length && <Tomt>Ingen oppgaver nå.</Tomt>}
       {forfalt.length > 0 && <><h3 className="wi-rod">Forfalt</h3><Flere alle={forfalt} vis={(l) => <FristListe liste={l} idag={d.idag} neste={setNeste} />} /></>}
       {kommende.length > 0 && <><h3>Kommende</h3><Flere alle={kommende} vis={(l) => <FristListe liste={l} idag={d.idag} neste={setNeste} />} /></>}
@@ -188,7 +189,7 @@ function NyeMuligheter() {
   const { d } = useIntern();
   const s = useHent<{ tilgang: boolean; antall: number; liste: { sak: SakKort; antall: number; virksomheter: Kort[] }[] }>('/api/intern/forslag?del=saker');
   return (
-    <Seksjon tittel="Nye salgsmuligheter" hoyre={<a href={til('kunder', 'muligheter', 'nye')}>{s?.antall ? `Alle ${s.antall} saker` : 'Alle'}</a>}>
+    <Seksjon tittel="Nye salgsmuligheter" hoyre={s?.tilgang && <a href={d.sektorer.includes('pa') ? '/pa#signaler/ovmuligheter' : '/maritim#kunder/salg'}>Alle i {d.sektorer.includes('pa') ? 'WA Public Affairs' : 'WA Maritim'}</a>}>
       {s === undefined ? venter : s === null ? feilet : !s.tilgang ? <Tomt>Vises når du er logget inn på WA Public Affairs eller WA Maritim.</Tomt> : s.liste.length ? <ul className="wi-liste">{s.liste.slice(0, MAKS).map((x) => <li key={x.sak.id} className="wi-saksrad"><b className="wi-antall">{x.antall}<small>{x.antall === 1 ? 'virksomhet' : 'virksomheter'}</small></b><div><a href={sakSti(d.sektorer, x.sak.id)}><b>{x.sak.tittel}</b></a><Virksomheter l={x.virksomheter} antall={x.antall} /></div></li>)}</ul> : <Tomt>Ingen nye forslag.</Tomt>}
     </Seksjon>
   );

@@ -33,7 +33,7 @@ export async function GET(req: Request) {
   ]);
   legg('muligheter', 'Salgsmuligheter', s.muligheter.filter((m) => har(m.navn, m.virksomhetNavn, m.behov)).map((m) => ({ tittel: m.navn, under: `${m.virksomhetNavn} · ${MULIGHET_STATUS[m.status]}`, href: `/intern#kunder/profil/${encodeURIComponent(m.virksomhet)}` })));
   legg('prosjekter', 'Oppdrag', s.prosjekter.filter((x) => har(x.navn, x.kundeNavn)).map((x) => ({ tittel: x.navn, under: [x.kundeNavn, PROSJEKT_STATUS[x.status]].filter(Boolean).join(' · '), href: `/intern#prosjekter/oppdrag/${x.id}` })));
-  legg('radgivere', 'Rådgivere', ALLE_PERSONER.filter((x) => har(x.fullt, s.lager.radgivere[x.id]?.tittel)).map((x) => ({ tittel: x.fullt, under: s.lager.radgivere[x.id]?.tittel, href: `/intern#kapasitet/radgivere/${x.id}` })));
+  legg('radgivere', 'Rådgivere', ALLE_PERSONER.filter((x) => har(x.fullt, s.lager.radgivere[x.id]?.tittel || x.tittel, ...(s.lager.radgivere[x.id]?.fag || []))).map((x) => ({ tittel: x.fullt, under: s.lager.radgivere[x.id]?.tittel || x.tittel, href: `/intern#kapasitet/radgivere/${x.id}` })));
   if (pol) {
     const rot = p.omrader.includes('pa') ? '/pa#signaler/ovsignaler/' : '/maritim#kunder/signaler/';
     legg('saker', 'Politiske saker', pol.saker.filter((x) => har(x.tittel, x.dokTittel, x.hva)).sort((a, b) => (b.dato || '').localeCompare(a.dato || '')).map((x) => ({ tittel: x.tittel, under: [STEG_NAVN[stegFor(x)], visDato(x.dato)].filter(Boolean).join(' · '), href: rot + encodeURIComponent(x.id) })));

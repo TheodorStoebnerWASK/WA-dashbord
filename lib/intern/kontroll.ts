@@ -11,6 +11,8 @@ export interface Kontroll {
   sammenslaing: Sammenslaing[]; konflikter: Konflikt[];
   /** To registreringer i samme område, eller samme møte registrert i flere områder */
   dobbelt: { id: string; navn: string; tekst: string }[];
+  /** Salgsfasen sier «Møte avtalt», men møtet er passert */
+  moter: { id: string; navn: string; sektor: InternSektor; dato?: string; avholdt: boolean }[];
   /** Ulike org.nr. med nesten likt navn: som regel samme konsern, og skal ikke slås sammen */
   naerNavn: { a: { id: string; navn: string }; b: { id: string; navn: string } }[];
   bekreftet: { rad: string; orgnr: string; navn?: string }[];
@@ -55,6 +57,7 @@ export function kontroller(v: Virksomhet[], perKjerne: Map<string, Kandidat[]>, 
   return {
     virksomheter: v.length, registreringer: v.reduce((a, x) => a + x.deler.length, 0), medOrgnr: v.filter((x) => x.orgnr).length, iFlere: v.filter((x) => new Set(x.deler.map((d) => d.sektor)).size > 1).length,
     sammenslaing, konflikter, dobbelt, naerNavn,
+    moter: v.flatMap((x) => x.deler.filter((d) => d.motestatus).map((d) => ({ id: x.id, navn: x.navn, sektor: d.sektor, dato: d.motestatus!.dato, avholdt: d.motestatus!.avholdt }))),
     bekreftet: Object.entries(lager.koblinger).map(([rad, orgnr]) => ({ rad, orgnr, navn: v.find((x) => x.orgnr === orgnr)?.navn })),
   };
 }

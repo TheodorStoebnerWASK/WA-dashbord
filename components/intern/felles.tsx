@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { finnTeam } from '@/lib/team';
 import { FASE_FARGE, FASE_NAVN } from '@/lib/salgsfaser';
 import type { KundeInfo, KundeStatus, PitchFase } from '@/lib/types';
+import type { Utvalg } from '@/lib/salgsregler';
 import { niva, NIVA_NAVN, plussDager } from '@/lib/intern/kapasitet';
 import { hoererTil, sektorInfo, type InternSektor, type Salgsmulighet, type InternSvar, type Radgiver, type Virksomhet } from '@/lib/intern/typer';
 import { oppgave } from '../visninger/ks/felles';
@@ -63,7 +64,12 @@ export const til = (...ledd: string[]) => '#' + ledd.map(encodeURIComponent).joi
 export const ga = (...ledd: string[]) => { location.hash = til(...ledd).slice(1); window.scrollTo({ top: 0 }); };
 
 /** Virksomhetsprofilen i et fagområde. */
-export const lenkeI = (s: InternSektor, nokkel: string, orgnr?: string) => (s === 'pa' ? `/pa#marked/pprofil/${orgnr || nokkel}` : `${sektorInfo(s)!.sti}#kunder/profil/${encodeURIComponent(nokkel)}`);
+export const lenkeI = (s: InternSektor, nokkel: string, orgnr?: string) => (s === 'pa' ? (orgnr || /^\d{9}$/.test(nokkel) ? `/pa#marked/pprofil/${orgnr || nokkel}` : `/pa#marked/pselskaper/${encodeURIComponent(nokkel)}`) : `${sektorInfo(s)!.sti}#kunder/profil/${encodeURIComponent(nokkel)}`);
+/** Listen i fagdashbordet, filtrert på samme måte som tallet i Salgsoversikten. */
+export const lenkeUtvalg = (s: InternSektor, u: Utvalg, ansvarlig = '') => {
+  const side = s === 'pa' ? 'marked/pselskaper' : ['kunde', 'prospekt', 'tidligere'].includes(u) ? 'kunder/kontakter' : 'kunder/pitch';
+  return `${sektorInfo(s)!.sti}#${side}/${u}${ansvarlig ? `~${encodeURIComponent(ansvarlig)}` : ''}`;
+};
 
 // ---------- Tekst og tall ----------
 export const datoKort = (s?: string) => (s ? new Date(s.slice(0, 10) + 'T12:00').toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', ...(s.slice(0, 4) !== String(new Date().getFullYear()) ? { year: 'numeric' } : {}) }) : '');
@@ -206,7 +212,8 @@ export function frister(d: InternSvar, dager = 21): Frist[] {
   return ut.filter((x) => x.dato <= slutt).sort((a, b) => a.dato.localeCompare(b.dato));
 }
 /** Kundemøter i en periode, også avtalte møter uten egen møteregistrering. */
+type Motelinje = { id?: string; sektor?: InternSektor; dato: string; tid?: string; tema: string; deltakere?: string; eksterne?: string; ansvarlig?: string; sted?: string };
 export const moterI = (d: InternSvar, fra: string, tilOgMed: string) => d.virksomheter.flatMap((v) => {
-  const m = v.moter.filter((x) => x.dato >= fra && x.dato <= tilOgMed).map((x) => ({ v, m: x as { dato: string; tid?: string; tema: string; deltakere?: string; eksterne?: string; ansvarlig?: string; sted?: string } }));
+  const m = v.moter.filter((x) => x.dato >= fra && x.dato <= tilOgMed).map((x) => ({ v, m: x as Motelinje }));
   return v.avtaltMote && v.avtaltMote >= fra && v.avtaltMote <= tilOgMed && !m.some((x) => x.m.dato === v.avtaltMote) ? [...m, { v, m: { dato: v.avtaltMote, tema: 'Avtalt møte', ansvarlig: v.ansvarlige[0] } }] : m;
 }).sort((a, b) => (a.m.dato + (a.m.tid || '')).localeCompare(b.m.dato + (b.m.tid || '')));

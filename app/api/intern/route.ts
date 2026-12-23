@@ -20,7 +20,8 @@ import { avvisteForslag, forslagFra, politiskeSaker } from '@/lib/intern/politik
 import { kanSeOmrade, kanSeProsjekt, type Tilgangsprofil } from '@/lib/tilgang/modell';
 import { endretAv, tilgangsprofil } from '@/lib/tilgangServer';
 import { beholdKoblinger, erSolgt, LISTER, vaskDreiebok, vaskRad, type AMulighet, type DListe, type Dreiebok, type Tid } from '@/lib/intern/arendalsuka';
-import { hoererTil, MULIGHET_STATUS, PROSJEKT_STATUS, RESSURS_KATEGORIER, sektorInfo, type Salgsmulighet, type InternLager, type InternSektor, type InternSvar, type Lenke, type Prosjekt, type Radgiver, type Tjeneste } from '@/lib/intern/typer';
+import { INTERN_SEKTORER, hoererTil, MULIGHET_STATUS, PROSJEKT_STATUS, RESSURS_KATEGORIER, sektorInfo, type Salgsmulighet, type InternLager, type InternSektor, type InternSvar, type Lenke, type Prosjekt, type Radgiver, type Tjeneste, type RadgiverInfo } from '@/lib/intern/typer';
+import { utenKontakt } from '@/lib/intern/cvbank';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -29,10 +30,11 @@ const JSONH = { 'Cache-Control': 'private, no-store' };
 const svar = (d: unknown, status = 200) => Response.json(d, { status, headers: JSONH });
 class Feil extends Error { constructor(m: string, public kode = 400) { super(m); } }
 
-function radgivere(l: InternLager): Radgiver[] {
-  const faste = ALLE_PERSONER.map((p) => ({ ...l.radgivere[p.id], id: p.id, navn: p.navn, fullt: p.fullt, bilde: p.bilde, team: (Object.keys(TEAMS) as InternSektor[]).filter((s) => TEAMS[s].some((x) => x.id === p.id)) }));
+/** Rådgiverne med registrerte opplysninger. Kundeerfaring fra CV-ene følger bare med når «alt» er satt. */
+function radgivere(l: InternLager, alt = false): Radgiver[] {
+  const faste = ALLE_PERSONER.map((p) => ({ ...l.radgivere[p.id], tittel: l.radgivere[p.id]?.tittel || p.tittel, bekreft: l.radgivere[p.id]?.bekreft ?? p.bekreft, id: p.id, navn: p.navn, fullt: p.fullt, bilde: p.bilde, team: (Object.keys(TEAMS) as InternSektor[]).filter((s) => TEAMS[s].some((x) => x.id === p.id)) }));
   const egne = Object.entries(l.radgivere).filter(([id]) => id.startsWith('r-')).map(([id, r]) => ({ ...r, id, navn: (r.navn || '').split(' ')[0], fullt: r.navn || '', team: [], egen: true }));
-  return [...faste, ...egne].filter((r) => !r.skjult).sort((a, b) => a.fullt.localeCompare(b.fullt, 'nb'));
+  return [...faste, ...egne].filter((r) => !r.skjult).map((r) => (alt || !r.kundeerfaring ? r : { ...r, kundeerfaring: undefined, kundeerfaringSkjult: true })).sort((a, b) => a.fullt.localeCompare(b.fullt, 'nb'));
 }
 function tjenester(l: InternLager, skjult = false): Tjeneste[] {
   const grunn = grunntjenester.tjenester.map((t) => ({ ...t, ...l.tjenester[t.id] }));
@@ -67,7 +69,7 @@ async function hent(p: Tilgangsprofil): Promise<InternSvar> {
   const har = p.omrader, idag = idagNorge(), uker = ukerFra(idag);
   const { lager: l, virksomheter, mangler, prosjekter, muligheter } = await samletFor(p);
   const synlige = new Set(virksomheter.map((v) => v.id));
-  const rg = radgivere(l), fra = plussDager(idag, -120);
+  const rg = radgivere(l, INTERN_SEKTORER.every((s) => kanSeOmrade(p, s.id))), fra = plussDager(idag, -120);
   return {
     aktivert: true, bruker: p.bruker && { id: p.bruker.id, navn: p.bruker.navn, fullt: p.bruker.fullt }, sektorer: har, idag, uker, radgivere: rg, mangler, prosjekter, muligheter,
     // Notater, eldre møter og kontaktpersonene hentes når profilen åpnes. Listen får bare navn og rolle på den første.
@@ -138,7 +140,7 @@ function lagProsjekt(b: any, har: InternSektor[], gammelt: Prosjekt | undefined,
   const start = dato(b.start), slutt = dato(b.slutt);
   if (start && slutt && slutt < start) throw new Feil('Sluttdatoen er før startdatoen');
   return {
-    id: gammelt?.id || nyId('p-'), navn, sektor, kunde: tekst(b.kunde, 80), kundeNavn: tekst(b.kundeNavn), ansvarlig: tekst(b.ansvarlig, 40), start, slutt,
+    id: gammelt?.id || nyId('p-'), navn, sektor, beskrivelse: tekst(b.beskrivelse, 2000), kunde: tekst(b.kunde, 80), kundeNavn: tekst(b.kundeNavn), ansvarlig: tekst(b.ansvarlig, 40), start, slutt,
     team: (Array.isArray(b.team) ? b.team : []).slice(0, 30).map((x: any) => ({ r: tekst(x?.r, 40) || '', timer: tall(x?.timer, 80) ?? 0 })).filter((x: any) => x.r),
     status: b.status in PROSJEKT_STATUS ? b.status : 'pagar', tjenester: liste(b.tjenester),
     leveranser: (Array.isArray(b.leveranser) ? b.leveranser : []).slice(0, 100).map((x: any) => ({ id: tekst(x?.id, 20) || nyId(), tittel: tekst(x?.tittel) || '', dato: dato(x?.dato), ansvarlig: tekst(x?.ansvarlig, 40), ferdig: x?.ferdig ? true : undefined })).filter((x: any) => x.tittel),
@@ -336,10 +338,30 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
       if (fravaer.some((x: any) => x.til < x.fra)) throw new Feil('Fraværet slutter før det starter');
       d.radgivere[id] = {
         navn, tittel: tekst(r.tittel, 100), timerUke: tall(r.timerUke, 60), kompetanse: liste(r.kompetanse), sektorer: liste(r.sektorer).filter((x) => sektorInfo(x)) as InternSektor[],
-        erfaring: tekst(r.erfaring, 2000), referanser: liste(r.referanser, 40, 200), cv: lenke(r.cv), fravaer, skjult: r.skjult && !fast ? true : undefined, ...stempel,
+        erfaring: utenKontakt(tekst(r.erfaring, 4000)), referanser: liste(r.referanser, 40, 200), cv: lenke(r.cv), fravaer,
+        omtale: utenKontakt(tekst(r.omtale, 1500)), fag: liste(r.fag, 20), utdanning: utenKontakt(tekst(r.utdanning, 3000)), bekreft: r.bekreftet ? [] : d.radgivere[id]?.bekreft,
+        // Den som ikke ser kundeerfaringen, kan heller ikke slette den
+        kundeerfaring: INTERN_SEKTORER.every((s) => kanSeOmrade(p, s.id)) ? utenKontakt(tekst(r.kundeerfaring, 3000)) : d.radgivere[id]?.kundeerfaring, skjult: r.skjult && !fast ? true : undefined, ...stempel,
       };
       return { id };
     });
+    case 'cvbank': { // CV-banken fra PowerPoint. Fyller tomme felt, og erstatter bare registrerte opplysninger når det er valgt.
+      const personer = (Array.isArray(b.personer) ? b.personer : []).slice(0, 60);
+      if (!personer.length) throw new Feil('Fant ingen CV-er i filen');
+      await taKopi('før innhenting av CV-bank');
+      return endreIntern((d) => {
+        for (const x of personer) {
+          const fast = ALLE_PERSONER.find((q) => q.id === x?.id);
+          if (!fast && !(typeof x?.id === 'string' && x.id.startsWith('r-') && d.radgivere[x.id])) continue;
+          const g = d.radgivere[x.id] || {};
+          const ny: RadgiverInfo = { tittel: tekst(x.tittel, 100), omtale: utenKontakt(tekst(x.omtale, 1500)), fag: liste(x.fag, 20).map((y) => utenKontakt(y)).filter((y): y is string => !!y), erfaring: utenKontakt(tekst(x.erfaring, 4000)), utdanning: utenKontakt(tekst(x.utdanning, 3000)), kundeerfaring: utenKontakt(tekst(x.kundeerfaring, 3000)), cv: lenke(x.cv) };
+          const tom = (v: unknown) => v == null || v === '' || (Array.isArray(v) && !v.length);
+          const felt = Object.fromEntries(Object.entries(ny).filter(([n, v]) => !tom(v) && (b.erstatt === true || tom(g[n as keyof RadgiverInfo]))));
+          if (Object.keys(felt).length) d.radgivere[x.id] = { ...g, ...felt, ...(felt.tittel ? { bekreft: liste(x.bekreft, 10, 300) } : {}), ...stempel };
+        }
+        return {};
+      });
+    }
     case 'tjeneste': return endreIntern((d) => {
       const t = b.tjeneste || {};
       const fast = grunntjenester.tjenester.some((x) => x.id === t.id);

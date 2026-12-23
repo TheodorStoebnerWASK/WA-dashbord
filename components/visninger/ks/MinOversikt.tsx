@@ -12,7 +12,7 @@ import { datoKort } from '@/lib/analyse';
 import { analyserSelskap, type Anledning } from '@/lib/selskapsanalyse';
 import { team, finnTeam } from '@/lib/team';
 import type { AccessData, KundeInfo, MarkedData, Selskap } from '@/lib/types';
-import { useMeg, registrer, oppgave, nesteMote, sisteKontakt, faseNavn, FASE_FARGE, OPPGAVE_NAVN, OPPGAVE_FARGE } from './felles';
+import { useMeg, registrer, oppgave, nesteMote, sisteKontakt, faseNavn, gjeldendeFase, FASE_FARGE, OPPGAVE_NAVN, OPPGAVE_FARGE } from './felles';
 import { Firma, NesteSteg } from './Salgsoppfolging';
 import { HvemErDu } from './Registrering';
 import { FulgtPolitikk } from '../pol/Folg';
@@ -72,7 +72,7 @@ export function MinOversikt() {
         return (
           <li key={s.nokkel}>
             <Firma s={s} liten />
-            <span className="dempet liten-tekst">{[k.fase && <span key="f" style={{ color: FASE_FARGE[k.fase] }}>{faseNavn(k.fase)}</span>, n ? `møte ${datoKort(n)}` : sist ? `sist kontakt ${datoKort(sist)}` : 'ingen kontakt registrert'].filter(Boolean).reduce<React.ReactNode[]>((a, x, i) => (i ? [...a, ' · ', x] : [x]), [])}</span>
+            <span className="dempet liten-tekst">{[k.fase && <span key="f" style={{ color: FASE_FARGE[gjeldendeFase(k)!] }}>{faseNavn(gjeldendeFase(k))}</span>, n ? `møte ${datoKort(n)}` : sist ? `sist kontakt ${datoKort(sist)}` : 'ingen kontakt registrert'].filter(Boolean).reduce<React.ReactNode[]>((a, x, i) => (i ? [...a, ' · ', x] : [x]), [])}</span>
             {k.nesteSteg && <span className="liten-tekst">Neste steg: {k.nesteSteg}{k.nesteDato ? ` (innen ${datoKort(k.nesteDato)})` : ''}</span>}
           </li>
         );
