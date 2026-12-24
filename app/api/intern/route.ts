@@ -21,7 +21,7 @@ import { innloggetMerke, kanAdministrere, kanSeOmrade, kanSeProsjekt, type Tilga
 import { tilgangsprofil, utforer } from '@/lib/tilgangServer';
 import { brukEndringer, foreslaEndringer, beholdKoblinger, erSolgt, LISTER, vaskDreiebok, vaskRad, type AMulighet, type DListe, type Dreiebok, type Kobling, type Tid } from '@/lib/intern/arendalsuka';
 import { erFil } from '@/lib/intern/fil';
-import { type Jobbet, INTERN_SEKTORER, hoererTil, MULIGHET_STATUS, PROSJEKT_STATUS, RESSURS_KATEGORIER, sektorInfo, type Salgsmulighet, type InternLager, type InternSektor, type InternSvar, type Lenke, type Prosjekt, type Radgiver, type Tjeneste, type RadgiverInfo, type Virksomhet } from '@/lib/intern/typer';
+import { type Jobbet, INTERN_SEKTORER, hoererTil, MULIGHET_STATUS, PROSJEKT_STATUS, PROSJEKT_VALG, RESSURS_KATEGORIER, sektorInfo, type Salgsmulighet, type InternLager, type InternSektor, type InternSvar, type Lenke, type Prosjekt, type Radgiver, type Tjeneste, type RadgiverInfo, type Virksomhet } from '@/lib/intern/typer';
 import { erKommende } from '@/lib/salgsregler';
 import { andreForinger, slaSammen } from '@/lib/intern/moter';
 import { utenKontakt } from '@/lib/intern/cvbank';
@@ -157,7 +157,7 @@ function lagProsjekt(b: any, har: InternSektor[], gammelt: Prosjekt | undefined,
   return {
     id: gammelt?.id || nyId('p-'), navn, sektor, beskrivelse: tekst(b.beskrivelse, 2000), kunde: tekst(b.kunde, 80), kundeNavn: tekst(b.kundeNavn), ansvarlig: tekst(b.ansvarlig, 40), start, slutt,
     team: (Array.isArray(b.team) ? b.team : []).slice(0, 30).map((x: any) => ({ r: tekst(x?.r, 40) || '', timer: tall(x?.timer, 80) ?? 0 })).filter((x: any) => x.r),
-    status: b.status in PROSJEKT_STATUS ? b.status : 'pagar', tjenester: liste(b.tjenester),
+    status: PROSJEKT_VALG.includes(b.status) || (b.status in PROSJEKT_STATUS && b.status === gammelt?.status) ? b.status : 'pagar', tjenester: liste(b.tjenester),
     leveranser: (Array.isArray(b.leveranser) ? b.leveranser : []).slice(0, 100).map((x: any) => ({ id: tekst(x?.id, 20) || nyId(), tittel: tekst(x?.tittel) || '', dato: dato(x?.dato), ansvarlig: tekst(x?.ansvarlig, 40), ferdig: x?.ferdig ? true : undefined })).filter((x: any) => x.tittel),
     lenker: lenker(b.lenker), ...stempel,
   };
@@ -598,6 +598,15 @@ async function utfor(b: any, p: Tilgangsprofil, av: string): Promise<Record<stri
           (a[l] as unknown) = gammel ? rader.map((x) => (x.id === ny.id ? ny : x)) : [...rader, ny].slice(0, 300);
           if (l === 'tider' && kobling && (ny.status !== gammel?.status || ny.pris !== gammel?.pris || gammel?.mulighet !== kobling.mulighet)) tidTilSalg(d, kobling.mulighet, p, av);
         }
+        Object.assign(a, stempel);
+        return {};
+      });
+    }
+    case 'salgsmaal': { // hvilke arrangementstider som inngår i salgsmålet
+      const valg = b.tider && typeof b.tider === 'object' ? b.tider as Record<string, unknown> : {};
+      return endreIntern((d) => {
+        const a = d.arendalsuka; if (!a) throw new Feil('Dreieboken er ikke lagt inn', 404);
+        for (const t of a.tider) if (Object.hasOwn(valg, t.id) && typeof valg[t.id] === 'boolean') t.salgsmaal = valg[t.id] as boolean;
         Object.assign(a, stempel);
         return {};
       });

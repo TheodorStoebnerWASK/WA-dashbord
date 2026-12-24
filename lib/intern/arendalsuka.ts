@@ -16,7 +16,8 @@ export const KVELD = '17:00';
 
 /** Koblingen til kunderegisteret og salgsmuligheten. Status, ansvarlig og neste steg leses fra salgsmuligheten når den finnes. */
 export interface Kobling { virksomhet?: string; mulighet?: string; /** Satt når salgsmuligheten ligger i et fagområde brukeren ikke har tilgang til */ annetOmrade?: string; /** Fra selskapsregistrene ved visning. Lagres ikke. */ logo?: string }
-export interface Tid extends Kobling { id: string; start: string; slutt: string; hvem?: string; ansvarlig?: string; pakke?: string; status: string; pris?: number; lenke?: string; notat?: string }
+export interface Tid extends Kobling { id: string; start: string; slutt: string; hvem?: string; ansvarlig?: string; pakke?: string; status: string; pris?: number; lenke?: string; notat?: string;
+  /** Om tiden inngår i salgsmålet. Uten verdi er det ikke registrert, og «iMaalet» bruker klokkeslettet. */ salgsmaal?: boolean }
 export interface AMulighet extends Kobling { id: string; hvem: string; tema?: string; ansvarlig?: string; pakke?: string; status?: string; nesteSteg?: string; /** Når virksomheten skal følges opp */ nesteDato?: string }
 export interface Post { id: string; type?: string; hva: string; beskrivelse?: string; hvem?: string; ansvarlig?: string; status?: string; dato?: string; belop?: number }
 export interface Rigg { id: string; hva: string; pris?: number; antall?: number; dager?: number }
@@ -36,11 +37,12 @@ const klokke = (v: unknown) => (typeof v === 'string' && /^([01]\d|2[0-4]):[0-5]
 const dato = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
 const lenke = (v: unknown) => { const t = tekst(v, 2000); if (!t) return undefined; if (erFil(t)) return t; try { const u = new URL(t); return /^https?:$/.test(u.protocol) ? u.href : undefined; } catch { return undefined; } };
 const post = (r: any, id: string): Post | null => { const hva = tekst(r.hva); return hva ? { id, hva, type: tekst(r.type, 80), beskrivelse: tekst(r.beskrivelse, 500), hvem: tekst(r.hvem), ansvarlig: tekst(r.ansvarlig, 60), status: tekst(r.status, 60), dato: dato(r.dato), belop: tall(r.belop) } : null; };
+const janei = (v: unknown) => (v === true || v === 'ja' ? true : v === false || v === 'nei' ? false : undefined);
 /** Én rad slik den skal lagres, eller null når det viktigste mangler. */
 export function vaskRad(liste: DListe, r: any, id: string): unknown {
   if (!r || typeof r !== 'object') return null;
   switch (liste) {
-    case 'tider': { const start = klokke(r.start), slutt = klokke(r.slutt); return start && slutt && slutt > start ? { id, start, slutt, hvem: tekst(r.hvem), ansvarlig: tekst(r.ansvarlig, 60), pakke: tekst(r.pakke, 80), status: TID_STATUS.includes(r.status) ? r.status : 'Ledig', pris: tall(r.pris), lenke: lenke(r.lenke), notat: tekst(r.notat, 1000) } : null; }
+    case 'tider': { const start = klokke(r.start), slutt = klokke(r.slutt); return start && slutt && slutt > start ? { id, start, slutt, hvem: tekst(r.hvem), ansvarlig: tekst(r.ansvarlig, 60), pakke: tekst(r.pakke, 80), status: TID_STATUS.includes(r.status) ? r.status : 'Ledig', pris: tall(r.pris), lenke: lenke(r.lenke), notat: tekst(r.notat, 1000), salgsmaal: janei(r.salgsmaal) } : null; }
     case 'muligheter': { const hvem = tekst(r.hvem); return hvem ? { id, hvem, tema: tekst(r.tema, 300), ansvarlig: tekst(r.ansvarlig, 60), pakke: tekst(r.pakke, 80), status: tekst(r.status, 60), nesteSteg: tekst(r.nesteSteg, 500), nesteDato: dato(r.nesteDato) } : null; }
     case 'utgifter': case 'inntekter': return post(r, id);
     case 'rigg': { const hva = tekst(r.hva); return hva ? { id, hva, pris: tall(r.pris), antall: tall(r.antall), dager: tall(r.dager) } : null; }
@@ -136,10 +138,12 @@ export type Tidstype = 'ledig' | 'ikke' | 'tilbud' | 'booket';
 export const tidstype = (t: Tid): Tidstype => (erSolgt(t.status) ? 'booket' : t.status === 'Tilbud sendt' ? 'tilbud' : t.status !== 'Ikke til salgs' && t.pris != null ? 'ledig' : 'ikke');
 export const erSolgt = (s?: string) => s === 'Bekreftet' || s === 'Kontrakt signert';
 const sum = (l: (number | undefined)[]) => l.reduce<number>((a, x) => a + (x || 0), 0);
+/** Tidene som inngår i salgsmålet. Er det ikke registrert på tiden, teller tider på dagtid som er lagt ut for salg, reservert eller booket. */
+export const iMaalet = (t: Tid) => t.status !== 'Ikke til salgs' && (t.salgsmaal ?? (t.start < KVELD && tidstype(t) !== 'ikke'));
 export function summer(d: Dreiebok) {
   const av = (x: Tidstype) => d.tider.filter((t) => tidstype(t) === x);
   const ledige = av('ledig'), tilbud = av('tilbud'), booket = av('booket'), andreBooket = d.inntekter.filter((x) => erSolgt(x.status));
-  const salgbare = d.tider.filter((t) => t.start < KVELD && tidstype(t) !== 'ikke');
+  const salgbare = d.tider.filter(iMaalet), rigg = d.rigg.map(riggSum), medVerdi = d.tider.filter((t) => tidstype(t) !== 'ikke');
   const solgt = sum(booket.map((t) => t.pris)), andre = sum(andreBooket.map((x) => x.belop));
   return {
     /** Arrangementstidene på dagtid: hvor mange som skal selges, og hvor mange som er solgt */
@@ -149,7 +153,10 @@ export function summer(d: Dreiebok) {
     tilbud: tilbud.length, tilbudVerdi: sum(tilbud.map((t) => t.pris)), booket: booket.length, solgt,
     /** Bekreftet omsetning: bookede tider og andre bekreftede oppdrag der prisen er avklart */
     bekreftet: solgt + andre, utenPris: booket.filter((t) => t.pris == null).length + andreBooket.filter((x) => x.belop == null).length,
-    altSolgt: sum(d.tider.filter((t) => tidstype(t) !== 'ikke').map((t) => t.pris)) + sum(d.inntekter.map((x) => x.belop)),
+    altSolgt: sum(medVerdi.map((t) => t.pris)) + sum(d.inntekter.map((x) => x.belop)),
+    /** Tider og andre oppdrag som mangler pris når alt regnes som solgt */
+    altUtenPris: medVerdi.filter((t) => t.pris == null).length + d.inntekter.filter((x) => x.belop == null).length,
+    rigg: sum(rigg), riggUten: rigg.filter((x) => x == null).length,
     utgifter: sum(d.utgifter.map((x) => x.belop)), utenBelop: d.utgifter.filter((x) => x.belop == null).length,
   };
 }

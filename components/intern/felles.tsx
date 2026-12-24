@@ -159,11 +159,12 @@ export function Handling({ tekst = 'Lagre', sperret, children }: { tekst?: strin
 export const Tomt = ({ children }: { children: ReactNode }) => <p className="wi-tomt">{children}</p>;
 
 /** Belastning som søyle. 100 prosent er streken; det over vises i rødt. */
-export function Soyle({ andel, etikett }: { andel: number | null; etikett?: string }) {
+export function Soyle({ andel, etikett, mangler }: { andel: number | null; etikett?: string; mangler?: number }) {
   if (andel == null) return <span className="dempet liten-tekst">Borte</span>;
-  const n = niva(andel);
+  // Uten timer på alle oppdragene er belastningen et minstetall, og ledig tid er ikke bekreftet
+  const kjent = niva(andel), n = mangler && kjent === 'ledig' ? 'usikker' : kjent;
   return (
-    <span className="wi-soyle" title={`${etikett ? etikett + ': ' : ''}${pst(andel)}, ${NIVA_NAVN[n].toLowerCase()}`}>
+    <span className="wi-soyle" title={`${etikett ? etikett + ': ' : ''}${mangler ? 'minst ' : ''}${pst(andel)}, ${mangler ? `timer mangler på ${mangler === 1 ? 'et oppdrag' : `${mangler} oppdrag`}` : NIVA_NAVN[kjent].toLowerCase()}`}>
       <span className="wi-spor"><span className={`wi-fyll ${n}`} style={{ width: `${Math.min(andel, 1) * 100}%` }} /></span>
       <b className={n}>{pst(andel)}</b>
     </span>

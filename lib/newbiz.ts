@@ -129,7 +129,7 @@ export function tilEndring(r: NewbizRad, selskaper: Selskap[], idag: string) {
   return {
     nokkel, treff: s?.navn,
     felt: {
-      status: fase === 'vunnet' ? 'kunde' as const : 'prospekt' as const, fase,
+      ...(fase === 'vunnet' ? { status: 'kunde' as const } : { status: 'prospekt' as const, fase }),
       ansvarlig: r.ansvarlig ? finnTeam(r.ansvarlig)?.navn || r.ansvarlig : undefined,
       sistKontakt: r.dato && r.dato <= idag ? r.dato : undefined,
       avtaltMote: r.dato && r.dato > idag ? r.dato : undefined,
@@ -150,7 +150,7 @@ export function tilEndring(r: NewbizRad, selskaper: Selskap[], idag: string) {
 export function pitchlisteFase(status?: string): { fase?: PitchFase; kunde?: boolean } {
   const s = (status || '').toLowerCase();
   if (!s || /ikke vurdert/.test(s)) return {};
-  if (/eksisterende kunde|^kunde|vunnet/.test(s)) return { fase: 'vunnet', kunde: true };
+  if (/eksisterende kunde|^kunde|vunnet/.test(s)) return { kunde: true };
   if (/tilbud/.test(s)) return { fase: 'tilbud' };
   if (/møte/.test(s)) return { fase: 'mote' };
   if (/^kontaktet/.test(s)) return { fase: 'kontaktet' };
@@ -179,7 +179,7 @@ export function pitchlisteEndringer(tabell: (string | number | null)[][], selska
       nokkel: s?.nokkel || egenNokkel(navn), treff: s?.navn,
       felt: {
         vinkel: t(r, kol.vinkel), merknad: t(r, kol.merknad),
-        ...(fase ? { fase, status: kunde ? 'kunde' as const : 'prospekt' as const } : {}),
+        ...(kunde ? { status: 'kunde' as const } : fase ? { fase, status: 'prospekt' as const } : {}),
         ansvarlig: ansvarlig ? finnTeam(ansvarlig)?.navn || ansvarlig : undefined,
         sistKontakt: dato && dato <= idag ? dato : undefined,
         kommentar,

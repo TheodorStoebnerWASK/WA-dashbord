@@ -9,7 +9,7 @@ import { MULIGHET_STATUS, sektorInfo, type InternSektor, type MulighetStatus, ty
 import type { Forslag, SakKort, Steg } from '@/lib/intern/politikk';
 import type { Kontroll as KontrollSvar } from '@/lib/intern/kontroll';
 import { mittNavn } from '../plattform/meg';
-import { datoKort, Dekning, FlereFiltre, Kontakt, Felt, finnR, ga, Handling, kr, Merke, muligheterFor, Panel, Person, PersonValg, PIPELINE, SektorMerke, StatusMerke, til, Tomt, useIntern, hvem } from './felles';
+import { datoKort, Dekning, FlereFiltre, Kontakt, Felt, finnR, ga, Handling, kr, lenkeI, Merke, muligheterFor, Panel, Person, PersonValg, PIPELINE, SektorMerke, StatusMerke, til, Tomt, useIntern, hvem } from './felles';
 import { OmradePanel, useFilter, VLogo } from './Kunder';
 
 // ---------- Politiske saker ----------
@@ -53,6 +53,8 @@ export function MulighetPanel({ v, m, lukk }: { v: Virksomhet; m?: Salgsmulighet
   const [tj, setTj] = useState(m?.tjenester || []);
   const sett = (x: Partial<typeof f>) => setF({ ...f, ...x });
   const prosjekter = d.prosjekter.filter((p) => p.kunde === v.id || v.tidligere?.includes(p.kunde || ''));
+  const del = v.deler.find((x) => x.sektor === f.sektor && x.sektor !== 'annet'), koble = f.status === 'vunnet' || !!f.prosjekt;
+  const [flere] = useState(!!(f.verdi || f.frist || f.behov || tj.length));
   const apne = m ? [] : muligheterFor(d, v).filter((x) => x.status === 'apen' && x.sektor === f.sektor);
   const send = async (opprett = false) => {
     const r = await lagre({ type: 'mulighet', mulighet: { id: m?.id, virksomhet: v.id, ...f, verdi: f.verdi.replace(/\s/g, ''), tjenester: tj } });
@@ -63,7 +65,7 @@ export function MulighetPanel({ v, m, lukk }: { v: Virksomhet; m?: Salgsmulighet
   return (
     <Panel tittel={m ? m.navn : `Ny salgsmulighet for ${v.navn}`} lukk={lukk}>
       <form className="reg-skjema" onSubmit={(e) => { e.preventDefault(); send(); }}>
-        {m && <p><a href={til('kunder', 'profil', v.id)} onClick={lukk}>{v.navn}</a></p>}
+        {m && <p className="wi-radlenker"><a href={til('kunder', 'profil', v.id)} onClick={lukk}>{v.navn}</a>{del && <a href={lenkeI(del.sektor, del.nokkel, v.orgnr)}>Åpne i {sektorInfo(del.sektor)!.navn}</a>}</p>}
         {apne.length > 0 && <p className="dempet liten-tekst">Åpne salgsmuligheter i {sektorInfo(f.sektor)!.navn}: {apne.map((x) => x.navn).join(', ')}.</p>}
         <div className="wi-skjema">
           <Felt etikett="Tjeneste eller oppdrag" bred><input required autoFocus={!m} value={f.navn} onChange={(e) => sett({ navn: e.target.value })} /></Felt>
@@ -71,14 +73,18 @@ export function MulighetPanel({ v, m, lukk }: { v: Virksomhet; m?: Salgsmulighet
           <Felt etikett="Ansvarlig rådgiver"><PersonValg som="navn" verdi={f.ansvarlig} sett={(x) => sett({ ansvarlig: x })} /></Felt>
           <Felt etikett="Status"><select value={f.status} onChange={(e) => sett({ status: e.target.value as MulighetStatus })}>{Object.entries(MULIGHET_STATUS).map(([i, n]) => <option key={i} value={i}>{n}</option>)}</select></Felt>
           <Felt etikett="Salgsfase"><select value={f.fase} disabled={f.status !== 'apen'} onChange={(e) => sett({ fase: e.target.value as PitchFase })}>{PIPELINE.map((x) => <option key={x} value={x}>{FASE_NAVN[x]}</option>)}</select></Felt>
-          <Felt etikett="Verdi i kroner, uten mva."><input inputMode="numeric" pattern="[0-9 \u00a0]*" value={f.verdi} onChange={(e) => sett({ verdi: e.target.value })} /></Felt>
-          <Felt etikett="Tilbudsfrist"><input type="date" value={f.frist} onChange={(e) => sett({ frist: e.target.value })} /></Felt>
           <Felt etikett="Neste steg"><input value={f.nesteSteg} onChange={(e) => sett({ nesteSteg: e.target.value })} /></Felt>
           <Felt etikett="Følges opp"><input type="date" value={f.nesteDato} onChange={(e) => sett({ nesteDato: e.target.value })} /></Felt>
-          <Felt etikett="Rådgivningsbehov" bred><textarea rows={2} value={f.behov} onChange={(e) => sett({ behov: e.target.value })} /></Felt>
-          {(prosjekter.length > 0 || f.prosjekt) && <Felt etikett="Oppdrag" bred><select value={f.prosjekt} onChange={(e) => sett({ prosjekt: e.target.value })}><option value="">Ikke koblet</option>{prosjekter.map((p) => <option key={p.id} value={p.id}>{p.navn}</option>)}</select></Felt>}
+          {koble && (prosjekter.length > 0 || f.prosjekt) && <Felt etikett="Oppdrag" bred><select value={f.prosjekt} onChange={(e) => sett({ prosjekt: e.target.value })}><option value="">Ikke koblet</option>{prosjekter.map((p) => <option key={p.id} value={p.id}>{p.navn}</option>)}</select></Felt>}
         </div>
-        <fieldset className="wi-valg"><legend>Tjenester</legend>{d.tjenester.map((t) => <label key={t.id} className="bryter"><input type="checkbox" checked={tj.includes(t.id)} onChange={(e) => setTj(e.target.checked ? [...tj, t.id] : tj.filter((x) => x !== t.id))} /> {t.navn}</label>)}</fieldset>
+        <details className="wi-flere wi-flere--skjema" open={flere || f.fase === 'tilbud' || undefined}><summary>Tilbud, behov og tjenester</summary>
+          <div className="wi-skjema">
+            <Felt etikett="Verdi i kroner, uten mva."><input inputMode="numeric" pattern="[0-9 \u00a0]*" value={f.verdi} onChange={(e) => sett({ verdi: e.target.value })} /></Felt>
+            <Felt etikett="Tilbudsfrist"><input type="date" value={f.frist} onChange={(e) => sett({ frist: e.target.value })} /></Felt>
+            <Felt etikett="Rådgivningsbehov" bred><textarea rows={2} value={f.behov} onChange={(e) => sett({ behov: e.target.value })} /></Felt>
+          </div>
+          <fieldset className="wi-valg"><legend>Tjenester</legend>{d.tjenester.map((t) => <label key={t.id} className="bryter"><input type="checkbox" checked={tj.includes(t.id)} onChange={(e) => setTj(e.target.checked ? [...tj, t.id] : tj.filter((x) => x !== t.id))} /> {t.navn}</label>)}</fieldset>
+        </details>
         <Handling>{f.status === 'vunnet' && !f.prosjekt && <button type="button" className="knapp knapp--sekundar" disabled={!f.navn.trim()} onClick={() => send(true)}>Lagre og opprett oppdrag</button>}</Handling>
         {m && <p><a href={til('kapasitet', 'team', `${v.id}~${m.id}`)} onClick={lukk}>Finn team til oppdraget</a></p>}
         {m?.kilde && <p className="liten-tekst">Kilde: {m.kilde.url ? <a href={m.kilde.url} target="_blank" rel="noreferrer">{m.kilde.tittel}</a> : m.kilde.tittel}{m.kilde.id && <> · <a href={sakSti(d.sektorer, m.kilde.id)}>Åpne saken</a></>}</p>}

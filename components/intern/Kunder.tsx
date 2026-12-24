@@ -207,22 +207,22 @@ export function NyVirksomhet({ lukk, start, sok = '', ferdig }: { lukk: () => vo
         <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); const r = await lagre({ type: 'nySelskap', orgnr: valgt.orgnr, navn: valgt.navn, sektorer, felt }); if (r.ok) { if (ferdig && r.id) { ferdig(r.id); return; } lukk(); if (r.id) ga('kunder', 'profil', r.id); } }}>
           <div className="reg-valgt"><span className="wi-navn"><VLogo v={valgt} str={24} /><b>{valgt.navn}</b> <span className="dempet liten-tekst">{valgt.orgnr}</span></span><button type="button" className="lenkeknapp" onClick={() => setValgt(null)}>Bytt</button></div>
           <OmradeValg valgt={sektorer} sett={setSektorer} />
-          <SalgFelt felt={felt} sett={(x) => setFelt({ ...felt, ...x })} />
+          <SalgFelt kort felt={felt} sett={(x) => setFelt({ ...felt, ...x })} />
           <Handling tekst="Legg til" sperret={!sektorer.length} />
         </form>)}
     </Panel>
   );
 }
 type SF = { status: string; fase: string; ansvarlig: string; nesteSteg: string; nesteDato: string };
-const SalgFelt = ({ felt, sett }: { felt: SF; sett: (x: Partial<SF>) => void }) => (
-  <div className="wi-skjema">
-    <Felt etikett="Kundestatus"><select value={felt.status} onChange={(e) => sett({ status: e.target.value })}><option value="">Ikke satt</option>{Object.entries(STATUS_NAVN).map(([i, n]) => <option key={i} value={i}>{n}</option>)}</select></Felt>
-    <Felt etikett="Salgsfase"><select value={felt.fase} onChange={(e) => sett({ fase: e.target.value })}><option value="">Ikke satt</option>{[...FASER, ...(felt.fase === 'vunnet' ? ['vunnet' as PitchFase] : [])].map((x) => <option key={x} value={x}>{FASE_NAVN[x]}</option>)}</select></Felt>
-    <Felt etikett="Ansvarlig rådgiver"><PersonValg som="navn" verdi={felt.ansvarlig} sett={(v) => sett({ ansvarlig: v })} /></Felt>
-    <Felt etikett="Følges opp"><input type="date" value={felt.nesteDato} onChange={(e) => sett({ nesteDato: e.target.value })} /></Felt>
-    <Felt etikett="Neste steg" bred><input value={felt.nesteSteg} onChange={(e) => sett({ nesteSteg: e.target.value })} /></Felt>
-  </div>
-);
+/** «kort» viser kundestatus og ansvarlig først. Resten ligger under «Flere opplysninger». */
+function SalgFelt({ felt, sett, kort }: { felt: SF; sett: (x: Partial<SF>) => void; kort?: boolean }) {
+  const status = <Felt etikett="Kundestatus"><select value={felt.status} onChange={(e) => sett({ status: e.target.value })}><option value="">Ikke satt</option>{Object.entries(STATUS_NAVN).map(([i, n]) => <option key={i} value={i}>{n}</option>)}</select></Felt>;
+  const fase = <Felt etikett="Salgsfase"><select value={felt.fase} onChange={(e) => sett({ fase: e.target.value })}><option value="">Ikke satt</option>{[...FASER, ...(felt.fase === 'vunnet' ? ['vunnet' as PitchFase] : [])].map((x) => <option key={x} value={x}>{FASE_NAVN[x]}</option>)}</select></Felt>;
+  const ansvarlig = <Felt etikett="Ansvarlig rådgiver"><PersonValg som="navn" verdi={felt.ansvarlig} sett={(v) => sett({ ansvarlig: v })} /></Felt>;
+  const neste = <><Felt etikett="Følges opp"><input type="date" value={felt.nesteDato} onChange={(e) => sett({ nesteDato: e.target.value })} /></Felt>
+    <Felt etikett="Neste steg" bred><input value={felt.nesteSteg} onChange={(e) => sett({ nesteSteg: e.target.value })} /></Felt></>;
+  return kort ? <><div className="wi-skjema">{status}{ansvarlig}</div><details className="wi-flere wi-flere--skjema"><summary>Salgsfase og neste steg</summary><div className="wi-skjema">{fase}{neste}</div></details></> : <div className="wi-skjema">{status}{fase}{ansvarlig}{neste}</div>;
+}
 
 // ---------- Profil ----------
 
@@ -246,6 +246,8 @@ function Profil({ id }: { id: string }) {
   const prosjekter = d.prosjekter.filter((p) => hoererTil(v, p.kunde));
   const o = oppgaveFor(v, d.idag), neste = nesteFor(d, v), muligheter = muligheterFor(d, v);
   const doble = dobleTilbud(d).find((y) => y.v === v);
+  // Salgsarbeidet for de fire fagområdene følges opp i fagdashbordene
+  const ifag = v.deler.filter((y) => y.sektor !== 'annet'), utenfor = ifag.length < v.deler.length;
   // Opprinnelsen vises når fagområdene har registrert forskjellige opplysninger
   const ulike = ([['kundestatus', (y: Virksomhet['deler'][number]) => y.status && STATUS_NAVN[y.status]], ['ansvarlig', (y) => y.ansvarlig]] as [string, (y: Virksomhet['deler'][number]) => string | undefined][]).flatMap(([n, les]) => { const l = v.deler.filter(les); return new Set(l.map(les)).size > 1 ? [[n, l.map((y) => `${les(y)} i ${sektorInfo(y.sektor)!.navn}`).join(', ')]] : []; });
   const arendal = (d.arendalsuka?.tider || []).filter((t) => !['Ledig', 'Ikke til salgs'].includes(t.status) && hoererTil(v, t.virksomhet));
@@ -259,7 +261,7 @@ function Profil({ id }: { id: string }) {
     <>
       <p className="wi-tilbake"><a href={til('kunder')}>Kunder</a></p>
       <div className="wi-hode"><div className="wi-profilhode"><VLogo v={v} str={56} /><div><h1>{v.navn}</h1><p className="wi-merker"><Kundestatus s={v.status} />{v.deler.map((y) => <SektorMerke key={y.sektor + y.nokkel} s={y.sektor} />)}{(v.bransje || v.orgnr) && <span className="dempet liten-tekst">{[v.bransje, v.orgnr && `Org.nr. ${v.orgnr}`].filter(Boolean).join(' · ')}</span>}</p></div></div>
-        <div className="seksjon-handlinger"><button className="knapp" onClick={() => setRediger('salg')}>Oppdater salg</button><button className="knapp knapp--sekundar" onClick={() => setRediger('mote')}>Nytt møte</button></div></div>
+        <div className="seksjon-handlinger">{utenfor && <button className="knapp" onClick={() => setRediger('salg')}>Oppdater salg</button>}{ifag.map((y) => <a key={y.sektor + y.nokkel} className="knapp" href={lenkeI(y.sektor, y.nokkel, v.orgnr)}>Følg opp i {sektorInfo(y.sektor)!.navn}</a>)}<button className="knapp knapp--sekundar" onClick={() => setRediger('mote')}>Nytt møte</button></div></div>
       {o && <p className="merknad">{o.tekst}</p>}
       {doble && <p className="merknad">Tilbudet står både på virksomheten og på {doble.m.map((y) => `«${y.navn}»`).join(' og ')}. Salgsmuligheten er styrende. <button className="lenkeknapp" onClick={() => setRediger('tilbud')}>Avklar tilbudet</button></p>}
       {ulike.length > 0 && <p className="dempet liten-tekst">Fagområdene har ulik {ulike.map(([n]) => n).join(' og ')}: {ulike.map(([, l]) => l).join('. ')}.</p>}
@@ -270,7 +272,7 @@ function Profil({ id }: { id: string }) {
         {fakta('Neste møte', datoKort(v.nesteMote), 'Ikke avtalt')}
       </div>
       <p className="wi-fakta-rad"><span>Neste steg <b>{neste ? [neste.steg || 'Følges opp', datoKort(neste.dato)].filter(Boolean).join(', ') : 'Ikke satt'}</b> <button className="lenkeknapp" aria-label="Endre neste steg" onClick={() => setRediger('neste')}>Endre</button></span>{(v.tilbudsverdi != null || v.tilbudsfrist || v.deler.some((y) => y.fase === 'tilbud')) && <span>Tilbud <b>{v.tilbudsverdi != null ? kr(v.tilbudsverdi) : 'Uten verdi'}</b>{v.tilbudsfrist && `, frist ${datoKort(v.tilbudsfrist)}`} <button className="lenkeknapp" aria-label="Rediger tilbud" onClick={() => setRediger('tilbud')}>Rediger</button></span>}</p>
-      <Seksjon tittel="Status i fagområdene" stil={{ ikon: 'vekst', farge: '#1F7A52' }} hoyre={<button className="lenkeknapp" onClick={() => setRediger('omrade')}>Endre fagområde</button>}>
+      <Seksjon tittel="Status i fagområdene" stil={{ ikon: 'vekst', farge: '#1F7A52' }} hoyre={<span className="seksjon-handlinger">{!utenfor && <button className="lenkeknapp" onClick={() => setRediger('salg')}>Oppdater salg</button>}<button className="lenkeknapp" onClick={() => setRediger('omrade')}>Endre fagområde</button></span>}>
         <div className="tabell-rull"><table className="pa-tabell wi-tabell"><thead><tr><th>Fagområde</th><th>Kundestatus</th><th>Salgsfase</th><th className="k-bred">Ansvarlig</th><th className="k-bred">Neste steg</th><th className="k-bred">Følges opp</th><th></th></tr></thead><tbody>
           {v.deler.map((y) => <tr key={y.sektor + y.nokkel}><td>{sektorInfo(y.sektor)!.navn}</td><td><Kundestatus s={y.status} /></td><td className="bryt">{y.fase && y.fase !== 'vunnet' ? <Merke tekst={FASE_NAVN[y.fase]} farge={FASE_FARGE[y.fase]} /> : <span className="dempet">Ikke satt</span>}{y.motestatus && !y.motestatus.avholdt && <span className="dempet liten-tekst wi-linje">Møtedatoen {datoKort(y.motestatus.dato)} er passert</span>}</td><td className="k-bred"><Person t={y.ansvarlig} /></td><td className="k-bred bryt">{y.nesteSteg}</td><td className="k-bred">{datoKort(y.nesteDato)}</td><td>{y.sektor !== 'annet' && <a href={lenkeI(y.sektor, y.nokkel, v.orgnr)}>Åpne i fagdashbordet</a>}</td></tr>)}
         </tbody></table></div>
@@ -459,14 +461,16 @@ function MotePanel({ v, mote, dato, lukk }: { v: Virksomhet; mote?: (InternMote 
           <Felt etikett="Tema" bred><input value={m.tema} onChange={(e) => setM({ ...m, tema: e.target.value })} /></Felt>
           <Felt etikett="Møteansvarlig"><PersonValg som="navn" verdi={m.moteansvarlig} sett={(x) => setM({ ...m, moteansvarlig: x })} tom="Ikke registrert" /></Felt>
           <Felt etikett="Booket av"><PersonValg som="navn" verdi={booketAv} sett={setBooketAv} tom="Ikke registrert" /></Felt>
-          <Felt etikett="Booket dato"><input type="date" max={m.dato < d.idag ? m.dato : d.idag} value={booket} onChange={(e) => setBooketDato(e.target.value)} /></Felt>
           <Felt etikett="Status"><select required={!mote && m.dato < d.idag} value={holdt} onChange={(e) => setHoldt(e.target.value)}><option value="">{m.dato >= d.idag ? 'Kommende' : mote ? 'Ikke bekreftet' : 'Velg status'}</option>{passert && <option value="ja">Gjennomført</option>}{!mote && m.dato < d.idag && <option value="ukjent">Ikke bekreftet</option>}<option value="nei">Avlyst</option></select></Felt>
-          <Felt etikett="Sted"><input value={m.sted} onChange={(e) => setM({ ...m, sted: e.target.value })} /></Felt>
-          <Felt etikett="Deltakere fra virksomheten" bred><input value={m.eksterne} onChange={(e) => setM({ ...m, eksterne: e.target.value })} /></Felt>
-          <Felt etikett="Neste steg" bred><input value={m.nesteSteg} onChange={(e) => setM({ ...m, nesteSteg: e.target.value })} /></Felt>
           {!mote && <HvorLagres v={v} verdi={s} sett={setS} />}
         </div>
         <DeltakerValg med={med} sett={setMed} />
+        <details className="wi-flere wi-flere--skjema" open={!!mote || m.dato < d.idag || undefined}><summary>Sted, booket dato og neste steg</summary><div className="wi-skjema">
+          <Felt etikett="Booket dato"><input type="date" max={m.dato < d.idag ? m.dato : d.idag} value={booket} onChange={(e) => setBooketDato(e.target.value)} /></Felt>
+          <Felt etikett="Sted"><input value={m.sted} onChange={(e) => setM({ ...m, sted: e.target.value })} /></Felt>
+          <Felt etikett="Deltakere fra virksomheten" bred><input value={m.eksterne} onChange={(e) => setM({ ...m, eksterne: e.target.value })} /></Felt>
+          <Felt etikett="Neste steg" bred><input value={m.nesteSteg} onChange={(e) => setM({ ...m, nesteSteg: e.target.value })} /></Felt>
+        </div></details>
         {like.length > 0 && <p className="merknad">{like.length === 1 ? 'Et møte' : `${like.length} møter`} med {v.navn} {datoKort(m.dato)} er alt registrert: {like.map((x) => `«${x.tema}»${x.tid ? ` kl. ${x.tid}` : ''} i ${x.sektorer.map((y) => sektorInfo(y)!.navn).join(' og ')}`).join(', ')}. Registrer bare hvis dette er et annet møte.</p>}
         {delt && <p className="dempet liten-tekst">Møtet er ført i {delt.map((x) => sektorInfo(x.sektor)!.navn).join(' og ')}. Dato og status gjelder alle. {mote!.sektor !== delt[1].sektor && <button type="button" className="lenkeknapp" onClick={async () => { if ((await lagre({ type: 'moteSamme', id: v.id, samme: false, a: { id: delt[1].id, sektor: delt[1].sektor }, b: { id: mote!.id, sektor: mote!.sektor } })).ok) lukk(); }}>Ikke samme møte</button>}</p>}
         <Handling tekst={mote ? 'Lagre' : 'Registrer møtet'} />

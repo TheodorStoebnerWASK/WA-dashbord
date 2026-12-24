@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Seksjon } from '../felles';
 import { Metode } from '../Metode';
-import { type Forslagsrad, DAGER, KVELD, lesDreiebok, MULIGHET_STATUSER, NETTER, PAKKER, riggSum, START, SLUTT, summer, TID_VALG, tidstype, UTGIFT_STATUS, type AMulighet, type DListe, type Dreiebok, type Tid, type Tidstype } from '@/lib/intern/arendalsuka';
+import { type Forslagsrad, DAGER, iMaalet, KVELD, lesDreiebok, MULIGHET_STATUSER, NETTER, PAKKER, riggSum, START, SLUTT, summer, TID_VALG, tidstype, UTGIFT_STATUS, type AMulighet, type DListe, type Dreiebok, type Tid, type Tidstype } from '@/lib/intern/arendalsuka';
 import { FASE_FARGE, FASE_NAVN } from '@/lib/salgsfaser';
 import { hoererTil, MULIGHET_STATUS, sektorInfo, type Ressurs, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';
 import { Ikon } from '../Ikon';
@@ -22,7 +22,7 @@ const kortNavn = (n: string) => n.toLowerCase().replace(/\b(as|asa|norge|norway)
 
 type Skjemafelt = { n: string; navn: string; type?: 'tall' | 'person' | 'dato' | 'url' | 'lang'; valg?: string[]; navnPa?: Record<string, string>; krav?: boolean; bred?: boolean };
 const FELT: Record<Exclude<DListe, 'overnatting' | 'huset'>, Skjemafelt[]> = {
-  tider: [{ n: 'hvem', navn: 'Hvem', bred: true }, { n: 'status', navn: 'Status', valg: TID_VALG.map(([v]) => v), navnPa: Object.fromEntries(TID_VALG), krav: true }, { n: 'pakke', navn: 'Pakke', valg: PAKKER }, { n: 'ansvarlig', navn: 'Ansvarlig', type: 'person' }, { n: 'pris', navn: 'Pris i kroner', type: 'tall' }, { n: 'lenke', navn: 'Lenke eller fil', type: 'url', bred: true }, { n: 'notat', navn: 'Notat', type: 'lang', bred: true }],
+  tider: [{ n: 'hvem', navn: 'Hvem', bred: true }, { n: 'status', navn: 'Status', valg: TID_VALG.map(([v]) => v), navnPa: Object.fromEntries(TID_VALG), krav: true }, { n: 'pakke', navn: 'Pakke', valg: PAKKER }, { n: 'ansvarlig', navn: 'Ansvarlig', type: 'person' }, { n: 'pris', navn: 'Pris i kroner', type: 'tall' }, { n: 'salgsmaal', navn: 'Inngår i salgsmålet', valg: ['ja', 'nei'], navnPa: { ja: 'Ja', nei: 'Nei' }, krav: true }, { n: 'lenke', navn: 'Lenke eller fil', type: 'url', bred: true }, { n: 'notat', navn: 'Notat', type: 'lang', bred: true }],
   muligheter: [{ n: 'hvem', navn: 'Hvem', krav: true, bred: true }, { n: 'tema', navn: 'Forslag til tema', bred: true }, { n: 'status', navn: 'Status', valg: MULIGHET_STATUSER }, { n: 'ansvarlig', navn: 'Ansvarlig', type: 'person' }, { n: 'pakke', navn: 'Pakke', valg: PAKKER, bred: true }, { n: 'nesteSteg', navn: 'Neste steg', bred: true }, { n: 'nesteDato', navn: 'Oppfølgingsdato', type: 'dato' }],
   utgifter: [{ n: 'hva', navn: 'Hva', krav: true, bred: true }, { n: 'type', navn: 'Type' }, { n: 'belop', navn: 'Beløp i kroner', type: 'tall' }, { n: 'status', navn: 'Status', valg: UTGIFT_STATUS }, { n: 'dato', navn: 'Fakturadato', type: 'dato' }, { n: 'hvem', navn: 'Hvem' }, { n: 'ansvarlig', navn: 'Ansvarlig', type: 'person' }, { n: 'beskrivelse', navn: 'Beskrivelse', type: 'lang', bred: true }],
   inntekter: [{ n: 'hva', navn: 'Hva', krav: true, bred: true }, { n: 'hvem', navn: 'Hvem' }, { n: 'belop', navn: 'Beløp i kroner', type: 'tall' }, { n: 'status', navn: 'Status', valg: ['Tilbud sendt', 'Bekreftet', 'Kontrakt signert'] }, { n: 'dato', navn: 'Fakturadato', type: 'dato' }, { n: 'ansvarlig', navn: 'Ansvarlig', type: 'person' }, { n: 'beskrivelse', navn: 'Beskrivelse', type: 'lang', bred: true }],
@@ -36,14 +36,14 @@ function RadPanel({ r, lukk, koble, salg }: { r: Rediger; lukk: () => void; kobl
   // Er raden i salgsprosessen, registreres virksomhet, ansvarlig, status og neste steg på salgsmuligheten
   const felter = FELT[r.liste].filter((x) => !koblet || !(tid ? ['hvem', 'ansvarlig'] : ['hvem', 'ansvarlig', 'status', 'nesteSteg', 'nesteDato']).includes(x.n));
   const [fraPitch, setFraPitch] = useState('');
-  const [f, setF] = useState<Record<string, string>>(() => ({ ...Object.fromEntries(felter.map((x) => [x.n, r.rad[x.n] == null ? '' : String(r.rad[x.n])])), ...(tid && r.rad.status === 'Ledig' && r.rad.pris == null ? { status: 'Ikke til salgs' } : {}) }));
+  const [f, setF] = useState<Record<string, string>>(() => ({ ...Object.fromEntries(felter.map((x) => [x.n, r.rad[x.n] == null ? '' : String(r.rad[x.n])])), ...(tid && r.rad.status === 'Ledig' && r.rad.pris == null ? { status: 'Ikke til salgs' } : {}), ...(tid ? { salgsmaal: (r.rad.salgsmaal ?? String(r.rad.start) < KVELD) ? 'ja' : 'nei' } : {}) }));
   const id = r.rad.id as string | undefined, { m, v } = useKobling()(r.rad), fjernes = tid && (f.status === 'Ledig' || f.status === 'Ikke til salgs');
-  const send = async (e: FormEvent) => { e.preventDefault(); if ((await lagre({ type: 'dreiebokRad', liste: r.liste, id, rad: f, pitch: fraPitch || undefined })).ok) lukk(); };
+  const send = async (e: FormEvent) => { e.preventDefault(); if ((await lagre({ type: 'dreiebokRad', liste: r.liste, id, rad: tid && f.status === 'Ikke til salgs' ? { ...f, salgsmaal: r.rad.salgsmaal } : f, pitch: fraPitch || undefined })).ok) lukk(); };
   return (
     <Panel tittel={r.tittel} lukk={lukk}>
       <form className="reg-skjema" onSubmit={send}>
         {koblet && <p className="dempet liten-tekst">{r.rad.annetOmrade ? `Følges opp i ${r.rad.annetOmrade}.` : tid ? 'Status og pris oppdaterer salgsmuligheten.' : 'Ansvarlig, status, neste steg og oppfølgingsdato registreres på salgsmuligheten.'}</p>}
-        <div className="wi-skjema">{pitch.length > 0 && <Felt etikett="Fra pitchlisten" bred><select value={fraPitch} onChange={(e) => { const x = pitch.find((y) => y.id === e.target.value); setFraPitch(e.target.value); if (x) setF({ ...f, hvem: x.hvem, pakke: f.pakke || x.pakke || '', ansvarlig: f.ansvarlig || x.ansvarlig || '', status: fjernes ? 'Tilbud sendt' : f.status }); }}><option value="">Ikke valgt</option>{pitch.map((x) => <option key={x.id} value={x.id}>{x.hvem}</option>)}</select></Felt>}{felter.map((x) => { const p = { required: x.krav || (tid && x.n === 'pris' && f.status === 'Ledig') || (tid && x.n === 'hvem' && !fjernes), value: f[x.n], onChange: (e: { target: { value: string } }) => { if (x.n === 'hvem') setFraPitch(''); setF({ ...f, [x.n]: e.target.value }); } }; return (
+        <div className="wi-skjema">{pitch.length > 0 && <Felt etikett="Fra pitchlisten" bred><select value={fraPitch} onChange={(e) => { const x = pitch.find((y) => y.id === e.target.value); setFraPitch(e.target.value); if (x) setF({ ...f, hvem: x.hvem, pakke: f.pakke || x.pakke || '', ansvarlig: f.ansvarlig || x.ansvarlig || '', status: fjernes ? 'Tilbud sendt' : f.status }); }}><option value="">Ikke valgt</option>{pitch.map((x) => <option key={x.id} value={x.id}>{x.hvem}</option>)}</select></Felt>}{felter.filter((x) => x.n !== 'salgsmaal' || f.status !== 'Ikke til salgs').map((x) => { const p = { required: x.krav || (tid && x.n === 'pris' && f.status === 'Ledig') || (tid && x.n === 'hvem' && !fjernes), value: f[x.n], onChange: (e: { target: { value: string } }) => { if (x.n === 'hvem') setFraPitch(''); setF({ ...f, [x.n]: e.target.value }); } }; return (
           x.type === 'url' ? <Dokumentvalg key={x.n} etikett={x.navn} navn="Lenke" verdi={f[x.n]} sett={(v) => setF((y) => ({ ...y, [x.n]: v }))} /> : <Felt key={x.n} etikett={x.navn} bred={x.bred}>
             {x.type === 'person' ? <PersonValg som="navn" verdi={f[x.n]} sett={(v) => setF({ ...f, [x.n]: v })} />
               : x.valg ? <select {...p}>{!x.krav && <option value="">Ikke satt</option>}{[...x.valg, ...(f[x.n] && !x.valg.includes(f[x.n]) ? [f[x.n]] : [])].map((v) => <option key={v} value={v}>{x.navnPa?.[v] || v}</option>)}</select>
@@ -128,8 +128,23 @@ function useKobling() {
   return (r: { virksomhet?: string; mulighet?: string }) => { const m = r.mulighet ? d.muligheter.find((x) => x.id === r.mulighet) : undefined; return { m, v: m && d.virksomheter.find((x) => hoererTil(x, m.virksomhet)) }; };
 }
 
+/** Velg hvilke arrangementstider som inngår i salgsmålet. Bare tider som endres, lagres. */
+function MaalPanel({ a, lukk }: { a: Dreiebok; lukk: () => void }) {
+  const { lagre } = useIntern();
+  const tider = a.tider.filter((t) => t.status !== 'Ikke til salgs' && !(tidstype(t) === 'ikke' && t.salgsmaal === undefined));
+  const [valgt, setValgt] = useState(() => tider.filter(iMaalet).map((t) => t.id));
+  return (
+    <Panel tittel="Tider i salgsmålet" lukk={lukk}>
+      <form className="reg-skjema" onSubmit={async (e) => { e.preventDefault(); if ((await lagre({ type: 'salgsmaal', tider: Object.fromEntries(tider.map((t) => [t.id, valgt.includes(t.id)])) })).ok) lukk(); }}>
+        <fieldset className="wi-maalvalg"><legend className="skjult-tekst">Arrangementstider</legend>{tider.map((t) => <label key={t.id} className="bryter"><input type="checkbox" checked={valgt.includes(t.id)} onChange={(e) => setValgt(e.target.checked ? [...valgt, t.id] : valgt.filter((x) => x !== t.id))} /> Kl. {klokke(t.start)}–{klokke(t.slutt)}<span className="dempet">{tidstype(t) !== 'ledig' && t.hvem ? t.hvem : TYPE[tidstype(t)].navn}</span></label>)}</fieldset>
+        <Handling />
+      </form>
+    </Panel>
+  );
+}
 /** Salgsmålet for onsdagen: én del per arrangementstid, og beløpene ved siden av. */
 function Salgsstatus({ a }: { a: Dreiebok }) {
+  const [velg, setVelg] = useState(false), uregistrert = a.tider.some((t) => t.salgsmaal === undefined && iMaalet(t));
   const s = summer(a), igjen = s.mal - s.malSolgt - s.malReservert;
   const kobling = useKobling(), uavklart = a.tider.filter((t) => tidstype(t) === 'booket' && t.pris == null);
   const hvem = [...new Set(uavklart.map((t) => (t.annetOmrade ? t.annetOmrade : kobling(t).m?.ansvarlig || t.ansvarlig || 'mangler ansvarlig')))], avklarer = `Avklares av: ${hvem.join(', ')}`;
@@ -137,8 +152,10 @@ function Salgsstatus({ a }: { a: Dreiebok }) {
   return (
     <section className="wi-salgsstatus" aria-label="Salgsstatus">
       <div className="maal"><p><b>{s.malSolgt} av {s.mal}</b> tider solgt{s.malReservert > 0 && `, ${s.malReservert} reservert`}</p>
-        <div className="bar" role="progressbar" aria-label="Solgte arrangementstider" aria-valuemin={0} aria-valuemax={s.mal} aria-valuenow={s.malSolgt}>{deler.map((x, i) => <i key={i} className={`t-${x}`} />)}</div></div>
+        <div className="bar" role="progressbar" aria-label="Solgte arrangementstider" aria-valuemin={0} aria-valuemax={s.mal} aria-valuenow={s.malSolgt}>{deler.map((x, i) => <i key={i} className={`t-${x}`} />)}</div>
+        <p className="maal-info">{uregistrert && <span className="wi-uavklart">Salgsmålet er ikke bekreftet for alle tidene. </span>}<button type="button" className="lenkeknapp" onClick={() => setVelg(true)}>Velg tider i salgsmålet</button></p></div>
       <dl><div><dt>Verdi av tider til salgs</dt><dd>{kr(s.ledigVerdi)}</dd></div><div><dt>Bekreftet omsetning</dt><dd>{kr(s.bekreftet)}</dd></div><div><dt>Booket uten avklart pris</dt><dd>{s.tiderUtenPris}{s.tiderUtenPris > 0 && <small>{avklarer}</small>}</dd></div></dl>
+      {velg && <MaalPanel a={a} lukk={() => setVelg(false)} />}
     </section>
   );
 }
@@ -154,10 +171,10 @@ function Program({ a, rediger, koble, salg }: { a: Dreiebok; rediger: (r: Redige
       <div className="wi-salgsdag">
         <Seksjon tittel="Dagsprogram">
           <table className="pa-tabell wi-tabell wi-dagsplan"><thead><tr><th>Klokkeslett</th><th>Virksomhet/status</th><th>Ansvarlig</th><th className="tall">Pris</th><th><span className="skjult-tekst">Rediger</span></th></tr></thead>
-            <tbody>{a.tider.map((t) => { const x = tidstype(t), { m, v } = kobling(t), kl = `${klokke(t.start)}–${klokke(t.slutt)}`, hvem = x === 'ledig' ? undefined : t.hvem, ansvarlig = m?.ansvarlig || t.ansvarlig, apne = () => rediger({ liste: 'tider', tittel: `Kl. ${kl}`, rad: t as unknown as Record<string, unknown> }); return (
+            <tbody>{a.tider.map((t) => { const x = tidstype(t), utenfor = x !== 'ikke' && !iMaalet(t) && <span className="dempet liten-tekst wi-linje">Utenfor målet</span>, { m, v } = kobling(t), kl = `${klokke(t.start)}–${klokke(t.slutt)}`, hvem = x === 'ledig' ? undefined : t.hvem, ansvarlig = m?.ansvarlig || t.ansvarlig, apne = () => rediger({ liste: 'tider', tittel: `Kl. ${kl}`, rad: t as unknown as Record<string, unknown> }); return (
               <tr key={t.id} className={`t-${x}`} onClick={(e) => { if (!(e.target as HTMLElement).closest('a, button')) apne(); }}>
                 <td className="kl">{kl}</td>
-                <td className="bryt">{hvem ? <span className="wi-navn"><VLogo v={v || { navn: hvem, logo: t.logo }} str={26} /><span><b>{v ? <a href={til('kunder', 'profil', v.id)}>{hvem}</a> : hvem}</b><span className="wi-linje liten-tekst">{TYPE[x].navn}{(x === 'booket' || x === 'tilbud') && !t.annetOmrade && <span className="kun-smal">{ansvarlig ? `, ${ansvarlig}` : ', mangler ansvarlig'}</span>}</span></span></span> : <span className="status">{TYPE[x].navn}</span>}</td>
+                <td className="bryt">{hvem ? <span className="wi-navn"><VLogo v={v || { navn: hvem, logo: t.logo }} str={26} /><span><b>{v ? <a href={til('kunder', 'profil', v.id)}>{hvem}</a> : hvem}</b><span className="wi-linje liten-tekst">{TYPE[x].navn}{(x === 'booket' || x === 'tilbud') && !t.annetOmrade && <span className="kun-smal">{ansvarlig ? `, ${ansvarlig}` : ', mangler ansvarlig'}</span>}</span>{utenfor}</span></span> : <><span className="status">{TYPE[x].navn}</span>{utenfor}</>}</td>
                 <td className="ansv">{(x === 'booket' || x === 'tilbud') && !t.annetOmrade && (ansvarlig ? <Person t={ansvarlig} /> : <span className="uavklart">Mangler</span>)}</td>
                 <td className="tall">{t.pris != null && x !== 'ikke' ? kr(t.pris) : x === 'booket' || x === 'tilbud' ? <span className="uavklart">Ikke avklart</span> : ''}</td>
                 <td><RedigerKnapp navn={`Rediger kl. ${kl}`} onClick={apne} /></td>
@@ -175,7 +192,7 @@ function Program({ a, rediger, koble, salg }: { a: Dreiebok; rediger: (r: Redige
               <td className="red"><RedigerKnapp navn={`Rediger ${r.hvem}`} onClick={() => rediger({ liste: 'muligheter', tittel: r.hvem, rad: r as unknown as Record<string, unknown> })} /></td></tr>; })}</tbody></table> : <Tomt>Ingen virksomheter på pitchlisten.</Tomt>}
         </Seksjon>
       </div>
-      <Metode tittel="Om tallene"><p>Arrangementstidene er tidene før kl. {klokke(KVELD)} som er lagt ut med pris, reservert eller booket. Reservert betyr at tilbud er sendt. En tid uten pris og booking vises som «Ikke til salgs».</p>
+      <Metode tittel="Om tallene"><p>Salgsmålet er arrangementstidene som er valgt. Er det ikke registrert på en tid, teller den når den starter før kl. {klokke(KVELD)} og er lagt ut med pris, reservert eller booket. Reservert betyr at tilbud er sendt. En tid uten pris og booking vises som «Ikke til salgs».</p>
         <p>Verdien av tider til salgs er listeprisene for tider som verken er reservert eller booket. Bekreftet omsetning er bookede tider og andre bekreftede oppdrag med avklart pris. Bookinger uten avklart pris er ikke med i omsetningen.</p>
         <p>Når en virksomhet er lagt i salgsprosessen, hentes ansvarlig, salgsfase, neste steg og oppfølgingsdato fra Kunder og salg. Status og pris på bookede tider oppdaterer salgsmuligheten.</p></Metode>
     </>
@@ -202,7 +219,7 @@ function KoblePanel({ liste, rad, a, lukk }: { liste: 'tider' | 'muligheter'; ra
     const omr = x.v ? x.v.deler.map((y) => y.sektor as string) : Object.keys(x.t!.nokler).filter((y) => y !== 'pa');
     const apne = x.v ? muligheterFor(d, x.v).filter((m) => m.status === 'apen') : [];
     const brukt = new Set([...a.tider, ...a.muligheter].map((r) => r.mulighet));
-    setValgt(x); setSektor(omr.length === 1 ? omr[0] : d.sektorer.length === 1 ? d.sektorer[0] : ''); setMulighet(apne.find((m) => brukt.has(m.id))?.id || '');
+    setValgt(x); setSektor(omr.length === 1 ? omr[0] : !omr.length && d.sektorer.includes('annet') ? 'annet' : d.sektorer.length === 1 ? d.sektorer[0] : ''); setMulighet(apne.find((m) => brukt.has(m.id))?.id || '');
   };
   const apne = valgt?.v ? muligheterFor(d, valgt.v).filter((m) => m.status === 'apen') : [];
   const navn = valgt?.v?.navn || valgt?.t?.navn;
@@ -271,14 +288,19 @@ function Budsjett({ a, rediger }: { a: Dreiebok; rediger: (r: Rediger) => void }
   const s = summer(a), harUtgifter = s.utenBelop < a.utgifter.length;
   const rad = (liste: Rediger['liste'], x: { hva: string }) => <button className="lenkeknapp" aria-label={`Rediger ${x.hva}`} onClick={() => rediger({ liste, tittel: x.hva, rad: x as unknown as Record<string, unknown> })}>Rediger</button>;
   const res = (n: number) => (harUtgifter ? kr(n).replace(/^-/, '−') : <span className="dempet">Mangler utgifter</span>);
+  const merk = (mangler: boolean) => mangler && <span className="wi-uavklart liten-tekst wi-linje">Ufullstendig</span>;
+  const n = (antall: number, en: string, flere: string) => antall > 0 && `${antall} ${antall === 1 ? en : flere}`;
+  const hull = [n(s.utenPris, 'booking uten pris', 'bookinger uten pris'), n(s.altUtenPris - s.utenPris, 'annen inntekt uten pris', 'andre inntekter uten pris'), n(s.utenBelop, 'utgift uten beløp', 'utgifter uten beløp'), !a.utgifter.length && 'ingen utgifter er registrert', n(s.riggUten, 'linje i teknisk rigg uten pris eller antall', 'linjer i teknisk rigg uten pris eller antall')].filter(Boolean);
   return (
     <>
       <Seksjon tittel="Resultat">
         <div className="tabell-rull"><table className="pa-tabell wi-tabell"><thead><tr><th></th><th className="tall">Bekreftet nå</th><th className="tall">Hvis alt blir solgt</th></tr></thead><tbody>
-          <tr><td>Inntekter</td><td className="tall">{kr(s.bekreftet)}</td><td className="tall">{kr(s.altSolgt)}</td></tr>
-          <tr><td>Utgifter{s.utenBelop > 0 && <span className="dempet liten-tekst"> ({s.utenBelop} av {a.utgifter.length} uten beløp)</span>}</td>{[0, 1].map((i) => <td key={i} className="tall">{harUtgifter ? kr(s.utgifter) : belop()}</td>)}</tr>
-          <tr><td><b>Resultat</b></td><td className="tall"><b>{res(s.bekreftet - s.utgifter)}</b></td><td className="tall"><b>{res(s.altSolgt - s.utgifter)}</b></td></tr>
+          <tr><td>Inntekter</td><td className="tall">{kr(s.bekreftet)}{merk(s.utenPris > 0)}</td><td className="tall">{kr(s.altSolgt)}{merk(s.altUtenPris > 0)}</td></tr>
+          <tr><td>Utgifter{s.utenBelop > 0 && <span className="dempet liten-tekst"> ({s.utenBelop} av {a.utgifter.length} uten beløp)</span>}</td>{[0, 1].map((i) => <td key={i} className="tall">{harUtgifter ? kr(s.utgifter) : belop()}{merk(harUtgifter && s.utenBelop > 0)}</td>)}</tr>
+          <tr><td><b>Resultat</b></td><td className="tall"><b>{res(s.bekreftet - s.utgifter)}</b>{merk(harUtgifter && s.utenPris + s.utenBelop > 0)}</td><td className="tall"><b>{res(s.altSolgt - s.utgifter)}</b>{merk(harUtgifter && s.altUtenPris + s.utenBelop > 0)}</td></tr>
         </tbody></table></div>
+        {hull.length > 0 && <p className="merknad">Beregningen er ufullstendig: {hull.join(', ')}.</p>}
+        {s.rigg > 0 && <p className="dempet liten-tekst">Teknisk rigg på {kr(s.rigg)}{s.riggUten > 0 && ' så langt'} er ikke med i utgiftene.</p>}
       </Seksjon>
       <Seksjon tittel="Utgifter" hoyre={<button className="lenkeknapp" onClick={() => rediger({ liste: 'utgifter', tittel: 'Ny utgift', rad: {} })}>Legg til</button>}>
         <div className="tabell-rull"><table className="pa-tabell wi-tabell"><thead><tr><th>Hva</th><th className="k-bred">Type</th><th>Status</th><th className="k-bred">Fakturadato</th><th className="tall">Beløp</th><th><span className="skjult-tekst">Rediger</span></th></tr></thead>

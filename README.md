@@ -112,7 +112,9 @@ Duplikat-, konflikt- og fagområdekontrollen, filinnhenting og markedsregisteret
 WA Intern viser registreringene fra de fire fagdashbordene og har ingen egen pitchliste. Reglene for salgsfase, møtestatus og oppfølging står i
 `lib/salgsregler.ts` og brukes både av fagdashbordene og av Salgsoversikten, så tallene og listene de åpner, er like. Et tall åpner for eksempel
 `/helse#kunder/pitch/tilbud~Geiro` eller `/pa#marked/pselskaper/oppfolging`. «Møte avtalt» regnes som «Møte avholdt» når møtet er bekreftet gjennomført.
-Den lagrede verdien endres ikke. Kundestatus og salgsfase er to felt.
+Den lagrede verdien endres ikke. Kundestatus og salgsfase er to felt. «Kunde» er bare en kundestatus. Den eldre fasen `vunnet` vises der den er lagret,
+men kan ikke velges på nytt, og kundestatusen følger med når fasen byttes ut (`endre` i `lib/kunderRute.ts`).
+Salget i de fire fagområdene følges opp i fagdashbordene. WA Intern viser samlet oversikt og brukes til salg for Arendalsuka og virksomheter uten fagområde.
 Tjenester som er registrert på kunder tidligere, ligger fortsatt lagret.
 
 ### Kompetanse, erfaring og team
@@ -121,7 +123,6 @@ Tjenester som er registrert på kunder tidligere, ligger fortsatt lagret.
   jobbet for hvilke kunder. Listen samler oppdrag, kundeansvar og erfaring ført på rådgiveren (`jobbet`).
   CV-banken gir forslag til tjenester ut fra fagkompetansen, og kunder nevnt i CV-en tas med.
 - **Hent inn timeliste** (Kompetanse): leser Excel eller CSV i nettleseren (`lib/intern/timeliste.ts`). Rådgiver, kunde, prosjekt og årstall lagres, timer lagres ikke. Samme fil kan hentes inn flere ganger uten dubletter.
-- **Salgstavle**: Kunder og salg › Salgsoversikt › Tavle. Å flytte et kort endrer salgsfasen i fagdashbordet.
 - **Casebank** (Byrået): hentes fra PowerPoint (`lib/intern/casebank.ts`) og lagres privat. Resultater som ikke er fylt ut («XX»), hentes ikke inn. Relevante caser vises i Finn team, på tjenestene og på kundeprofilen.
 - **Finn team** (`#kapasitet/team/<kunde>~<salgsmulighet>`): foreslår team ut fra kunde, tjenester, fag, ord og ledig tid.
   Faste regler i `lib/intern/team.ts`, ingen KI. Hver rådgiver vises med grunnene, og teamet kan gjøres om til et oppdrag.
@@ -156,7 +157,7 @@ ligger i `lib/intern/arendalsuka.ts`, og innholdet lagres i `intern/data.json` i
 Ny innhenting erstatter det som står der, og det tas sikkerhetskopi først. Koblingene til kunderegisteret beholdes.
 
 Dagsprogrammet viser statusene Til salgs, Reservert, Booket og Ikke til salgs. De lagrede verdiene er de samme som i Excel-filen (`TID_VALG`).
-Salgsmålet teller tidene på dagtid (før `KVELD`) som er til salgs, reservert eller booket. Logoer på pitchlisten hentes fra selskapsregistrene ved visning.
+Hver arrangementstid har feltet `salgsmaal`, som sier om den inngår i salgsmålet. Mangler verdien, teller tider før `KVELD` som er til salgs, reservert eller booket (`iMaalet`), og siden viser at målet ikke er bekreftet. Ny innhenting fra Excel endrer ikke feltet. Budsjettet merkes som ufullstendig når priser eller beløp mangler. Logoer på pitchlisten hentes fra selskapsregistrene ved visning.
 
 En tid eller rad i Pitchliste Arendalsuka kan legges i salgsprosessen. Da lagres bare en kobling til virksomheten og salgsmuligheten, og ansvarlig, status
 og neste steg leses derfra. Når en koblet tid får tilbud eller blir booket, oppdateres salget. Den som mangler tilgang til fagområdet, ser ikke oppfølgingen.
@@ -173,7 +174,8 @@ lagrer bare koblingen, tar sikkerhetskopi først og kan oppheves. Forslag fra po
 
 Kunder er virksomheter med status «Kunde» eller «Tidligere kunde». Pitchlisten er de andre registrerte virksomhetene. Markedsregisteret ligger på egen side.
 Salgsoppfølging samler salgsprosess, tilbud og oppfølging. Et vunnet salg kan bli et oppdrag, og salget og oppdraget knyttes sammen på serveren.
-Oppdrag heter fortsatt `prosjekter` i adresser og lagring.
+Oppdrag heter fortsatt `prosjekter` i adresser og lagring. Statusene er Planlagt, Pågår, På pause og Avsluttet (`PROSJEKT_VALG`). `irute` og `risiko` er eldre verdier som vises som Pågår.
+Forsinkelser regnes fra leveransene (`forsinkede`) og vises for seg.
 
 ### Tjenester
 

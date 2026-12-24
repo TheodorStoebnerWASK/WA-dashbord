@@ -6,7 +6,7 @@ import { Seksjon, Segment } from '../felles';
 import { FristListe } from './Oppgaver';
 import { VLogo } from './Kunder';
 import { LenkeRader } from './Tjenester';
-import { ALLE_OMRADER, hoererTil, PROSJEKT_FARGE, PROSJEKT_STATUS, sektorInfo, type InternSektor, type Lenke, type Leveranse, type Prosjekt, type ProsjektStatus, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';
+import { ALLE_OMRADER, hoererTil, forsinkede, PROSJEKT_ELDRE, PROSJEKT_FARGE, PROSJEKT_STATUS, PROSJEKT_VALG, sektorInfo, type InternSektor, type Lenke, type Leveranse, type Prosjekt, type ProsjektStatus, type Salgsmulighet, type Virksomhet } from '@/lib/intern/typer';
 import { helSetning } from '@/lib/tekst';
 import { datoKort, Felt, finnR, FlereFiltre, frister, ga, Handling, kr, Merke, Panel, Person, PersonValg, SektorMerke, til, timer, Tomt, useIntern, useMeg } from './felles';
 
@@ -55,7 +55,7 @@ function Oppdrag({ vis }: { vis: Vis }) {
         <tbody>{liste.map((p) => { const n = neste(p), m = mappe(p); return (
           <tr key={p.id} className="klikkbar" onClick={() => ga('prosjekter', 'oppdrag', p.id)}>
             <td className="bryt">{p.kundeNavn || <span className="dempet">Internt</span>}</td>
-            <td className="bryt"><a href={til('prosjekter', 'oppdrag', p.id)} onClick={(e) => e.stopPropagation()}><b>{p.navn}</b></a>{!['pagar', 'irute', 'ferdig'].includes(p.status) && <> <Merke tekst={PROSJEKT_STATUS[p.status]} farge={PROSJEKT_FARGE[p.status]} /></>}{p.beskrivelse && <span className="dempet liten-tekst wi-linje">{helSetning(p.beskrivelse, 160)}</span>}</td>
+            <td className="bryt"><a href={til('prosjekter', 'oppdrag', p.id)} onClick={(e) => e.stopPropagation()}><b>{p.navn}</b></a>{!['pagar', 'irute', 'risiko', 'ferdig'].includes(p.status) && <> <Merke tekst={PROSJEKT_STATUS[p.status]} farge={PROSJEKT_FARGE[p.status]} /></>}<Forsinket p={p} />{p.beskrivelse && <span className="dempet liten-tekst wi-linje">{helSetning(p.beskrivelse, 160)}</span>}</td>
             <td><Person t={p.ansvarlig} /></td>
             <td className="k-bred"><span className="wi-merker">{p.team.map((t) => <Person key={t.r} t={t.r} navn={false} />)}</span></td>
             <td className="k-bred">{periode(p)}</td>
@@ -77,10 +77,21 @@ function VunnetSalg({ sektor }: { sektor: InternSektor | '' }) {
     </Seksjon>
   );
 }
+/** Forsinkelsen vises for seg, ved siden av status. */
+function Forsinket({ p }: { p: Prosjekt }) {
+  const { d } = useIntern(), n = forsinkede(p, d.idag).length;
+  return n ? <> <Merke tekst={n === 1 ? '1 forsinket leveranse' : `${n} forsinkede leveranser`} farge="#B23A2A" /></> : p.status === 'risiko' ? <> <Merke tekst="Merket som forsinket" farge="#B23A2A" /></> : null;
+}
 function Leveranser({ ider }: { ider: Set<string> }) {
   const { d } = useIntern();
   const l = frister(d, 180).filter((f) => f.type === 'Leveranse' && ider.has(f.href.split('/').pop()!));
-  return l.length ? <FristListe liste={l} idag={d.idag} /> : <Tomt>Ingen leveranser med dato det neste halvåret.</Tomt>;
+  const forsinket = l.filter((f) => f.dato < d.idag), kommende = l.filter((f) => f.dato >= d.idag);
+  return (
+    <>
+      {forsinket.length > 0 && <Seksjon tittel={`Forsinkede leveranser (${forsinket.length})`}><FristListe liste={forsinket} idag={d.idag} /></Seksjon>}
+      <Seksjon tittel="Kommende leveranser">{kommende.length ? <FristListe liste={kommende} idag={d.idag} /> : <Tomt>Ingen leveranser med dato det neste halvåret.</Tomt>}</Seksjon>
+    </>
+  );
 }
 
 function Profil({ p }: { p: Prosjekt }) {
@@ -91,7 +102,7 @@ function Profil({ p }: { p: Prosjekt }) {
   return (
     <>
       <p className="wi-tilbake"><a href={til('prosjekter')}>Alle oppdrag</a></p>
-      <div className="wi-hode"><div><h1>{p.navn}</h1><p className="wi-merker"><Merke tekst={PROSJEKT_STATUS[p.status]} farge={PROSJEKT_FARGE[p.status]} /><SektorMerke s={p.sektor} />{v ? <a href={til('kunder', 'profil', v.id)}>{v.navn}</a> : <span>{p.kundeNavn || 'Internt oppdrag'}</span>}</p></div><button className="knapp" onClick={() => setRediger(true)}>Rediger</button></div>
+      <div className="wi-hode"><div><h1>{p.navn}</h1><p className="wi-merker"><Merke tekst={PROSJEKT_STATUS[p.status]} farge={PROSJEKT_FARGE[p.status]} /><Forsinket p={p} /><SektorMerke s={p.sektor} />{v ? <a href={til('kunder', 'profil', v.id)}>{v.navn}</a> : <span>{p.kundeNavn || 'Internt oppdrag'}</span>}</p></div><button className="knapp" onClick={() => setRediger(true)}>Rediger</button></div>
       {p.beskrivelse && <p className="wi-ingress">{p.beskrivelse}</p>}
       <div className="stats kompakt wi-fakta">
         <div><span className="eyebrow">Ansvarlig</span><Person t={p.ansvarlig} lenke /></div>
@@ -137,7 +148,7 @@ function ProsjektPanel({ p, kunde, mulighet: m, forslag, lukk }: { p?: Prosjekt;
           <Felt etikett="Start"><input type="date" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} /></Felt>
           <Felt etikett="Slutt"><input type="date" min={f.start || undefined} value={f.slutt} onChange={(e) => setF({ ...f, slutt: e.target.value })} /></Felt>
           <Felt etikett="Prosjektmappe" bred><input type="url" placeholder="https://" value={f.mappe} onChange={(e) => setF({ ...f, mappe: e.target.value })} /></Felt>
-          <Felt etikett="Status"><select value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as ProsjektStatus })}>{Object.entries(PROSJEKT_STATUS).map(([i, n]) => <option key={i} value={i}>{n}</option>)}</select></Felt>
+          <Felt etikett="Status"><select value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as ProsjektStatus })}>{[...PROSJEKT_VALG, ...(PROSJEKT_ELDRE[f.status] ? [f.status] : [])].map((i) => <option key={i} value={i}>{PROSJEKT_ELDRE[i] || PROSJEKT_STATUS[i]}</option>)}</select></Felt>
         </div>
         <fieldset className="wi-rader team"><legend>Team, og timer per uke hvis det planlegges</legend>
           {team.map((t, i) => { const s = (y: Partial<typeof t>) => setTeam(team.map((z, j) => (j === i ? { ...z, ...y } : z))); return <div key={i}><PersonValg verdi={t.r} sett={(r) => s({ r })} tom="Velg rådgiver" /><input aria-label="Timer per uke" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" placeholder="Timer" value={t.timer} onChange={(e) => s({ timer: e.target.value })} /><button type="button" className="lenkeknapp" onClick={() => setTeam(team.filter((_, j) => j !== i))}>Fjern</button></div>; })}

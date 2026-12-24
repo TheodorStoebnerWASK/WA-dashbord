@@ -33,7 +33,7 @@ function Uker() {
     <>
       <div className="wi-hode"><h1>Kapasitet</h1><a className="knapp" href={til('prosjekter', 'oppdrag', 'ny')}>Planlegg oppdrag</a></div>
       <div className="wi-filtre"><Segment<'4' | '12'> etikett="Periode" verdi={antall} sett={setAntall} valg={[{ id: '4', navn: '4 uker' }, { id: '12', navn: '12 uker' }]} /></div>
-      <p className="wi-tegn">{(['ledig', 'hoy', 'over'] as const).map((n) => <span key={n}><i className={n} />{NIVA_NAVN[n]}</span>)}</p>
+      <p className="wi-tegn">{(['ledig', 'hoy', 'over'] as const).map((n) => <span key={n}><i className={n} />{NIVA_NAVN[n]}</span>)}<span><i className="usikker" />Ufullstendig registrering</span></p>
       <div className="tabell-rull"><table className={`pa-tabell wi-tabell wi-uker${antall === '12' ? ' lang' : ''}`}>
         <thead><tr><th>Rådgiver</th>{uker.map((u) => <th key={u}>Uke {ukenr(u)}<span className="dempet">{ukeTekst(u)}</span></th>)}</tr></thead>
         <tbody>
@@ -41,7 +41,7 @@ function Uker() {
             <Fragment key={r.id}>
               <tr>
                 <td><span className="wi-navn"><Person t={r.id} lenke />{k.uker.some((u) => u.oppdrag.length) && <button className="lenkeknapp" aria-expanded={vis} onClick={() => setApen(vis ? '' : r.id)}>{vis ? 'Skjul' : 'Oppdrag'}</button>}</span>{k.registrert && !tilstrekkelig(k) && <span className="wi-bekreft">Mangler timer på {Math.max(...k.uker.map((u) => u.mangler || 0)) === 1 ? 'et oppdrag' : 'flere oppdrag'}</span>}</td>
-                {k.registrert ? k.uker.map((u) => <td key={u.uke}><Soyle andel={u.andel} etikett={r.navn} /></td>) : <td colSpan={uker.length} className="dempet">{k.uker.every((u) => !u.tilgjengelig) ? 'Borte i perioden' : 'Timer er ikke registrert'}</td>}
+                {k.registrert ? k.uker.map((u) => <td key={u.uke}><Soyle andel={u.andel} etikett={r.navn} mangler={u.mangler} /></td>) : <td colSpan={uker.length} className="dempet">{k.uker.every((u) => !u.tilgjengelig) ? 'Borte i perioden' : 'Timer er ikke registrert'}</td>}
               </tr>
               {vis && <tr className="wi-detalj"><td className="dempet">Planlagt av tilgjengelig</td>{k.uker.map((u) => <td key={u.uke}><b>{timer(u.planlagt)} av {timer(u.tilgjengelig)}</b>{u.oppdrag.map((o, i) => <span key={i}>{o.navn}: {timer(o.timer)}</span>)}</td>)}</tr>}
             </Fragment>); })}
@@ -52,7 +52,7 @@ function Uker() {
       <UtenTimer />
       <Metode tittel="Slik beregnes kapasiteten">
         <p>Planlagte timer på oppdragene deles på tilgjengelig arbeidstid. Arbeidstiden er {STANDARD_TIMER.toLocaleString('nb-NO')} timer per uke når annet ikke er registrert, og reduseres for helligdager og registrert fravær. Oppdrag på pause og avsluttede oppdrag er ikke med.</p>
-        <p>Høy belastning er fra 80 prosent, overbooket er over 100 prosent. Samlet belastning er summen av planlagte timer delt på summen av tilgjengelig arbeidstid for rådgiverne med planlagte timer på alle oppdragene sine. Manglende registrering regnes ikke som ledig tid. Timeføring og fakturering ligger i Tripletex. Tallene viser planlagt arbeid og skal ikke brukes til å måle prestasjoner. Oppdrag i fagområder du ikke er logget inn på, vises uten navn.</p>
+        <p>Høy belastning er fra 80 prosent, overbooket er over 100 prosent. Samlet belastning er summen av planlagte timer delt på summen av tilgjengelig arbeidstid for rådgiverne med planlagte timer på alle oppdragene sine. Manglende registrering regnes ikke som ledig tid. Mangler det timer på et oppdrag i uken, vises belastningen som et minstetall. Timeføring og fakturering ligger i Tripletex. Tallene viser planlagt arbeid og skal ikke brukes til å måle prestasjoner. Oppdrag i fagområder du ikke er logget inn på, vises uten navn.</p>
       </Metode>
     </>
   );
@@ -185,7 +185,7 @@ function RadgiverProfil({ id }: { id: string }) {
       <Kundeerfaringen r={r} />
       <div className="rutenett-2">
         <Seksjon tittel="Planlagt kapasitet" stil={{ ikon: 'graf', farge: '#22709E' }}>
-          {k.registrert ? <ul className="wi-trinn">{k.uker.map((u) => <li key={u.uke}><div><span>Uke {ukenr(u.uke)}</span><Soyle andel={u.andel} /></div></li>)}</ul> : <Tomt>Kapasiteten er ikke avklart. Ingen timer er planlagt de neste fire ukene.</Tomt>}
+          {k.registrert ? <ul className="wi-trinn">{k.uker.map((u) => <li key={u.uke}><div><span>Uke {ukenr(u.uke)}</span><Soyle andel={u.andel} mangler={u.mangler} /></div></li>)}</ul> : <Tomt>Kapasiteten er ikke avklart. Ingen timer er planlagt de neste fire ukene.</Tomt>}
           {k.registrert && !tilstrekkelig(k) && <p className="wi-bekreft">Belastningen kan være høyere. Det mangler planlagte timer på minst ett oppdrag.</p>}
           <p className="dempet liten-tekst">Arbeidstid {timer(r.timerUke ?? STANDARD_TIMER)} per uke{r.timerUke == null ? ' (standard)' : ''}.{fravaer.length > 0 && ` Fravær: ${fravaer.map((f) => (f.fra === f.til ? datoKort(f.fra) : `${datoKort(f.fra)}–${datoKort(f.til)}`)).join(', ')}.`}</p>
         </Seksjon>

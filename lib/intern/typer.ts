@@ -57,9 +57,14 @@ export interface Salgsmulighet {
 /** Lagres i WA Intern per virksomhet. */
 export interface VirksomhetTillegg { tilbudsverdi?: number; tilbudsfrist?: string; tjenester?: string[]; aktuelle?: string[]; endret?: string; endretAv?: string; endretInnlogget?: true }
 
-export const PROSJEKT_STATUS = { planlagt: 'Planlagt', pagar: 'Pågår', irute: 'I rute', risiko: 'Forsinket', pause: 'På pause', ferdig: 'Avsluttet' } as const;
+export const PROSJEKT_STATUS = { planlagt: 'Planlagt', pagar: 'Pågår', irute: 'Pågår', risiko: 'Pågår', pause: 'På pause', ferdig: 'Avsluttet' } as const;
 export type ProsjektStatus = keyof typeof PROSJEKT_STATUS;
-export const PROSJEKT_FARGE: Record<ProsjektStatus, string> = { planlagt: '#6F6B62', pagar: '#22709E', irute: '#1F7A52', risiko: '#B23A2A', pause: '#8A6100', ferdig: '#5E5B55' };
+/** Statusene som tilbys. De eldre verdiene beholdes der de er lagret. Forsinkelser følger av leveransene. */
+export const PROSJEKT_VALG: ProsjektStatus[] = ['planlagt', 'pagar', 'pause', 'ferdig'];
+export const PROSJEKT_ELDRE: Partial<Record<ProsjektStatus, string>> = { irute: 'I rute (eldre registrering)', risiko: 'Forsinket (eldre registrering)' };
+/** Leveranser med passert dato som ikke er ferdige. */
+export const forsinkede = (p: Pick<Prosjekt, 'status' | 'leveranser'>, idag: string) => (p.status === 'ferdig' || p.status === 'pause' ? [] : p.leveranser.filter((l) => !l.ferdig && !!l.dato && l.dato < idag));
+export const PROSJEKT_FARGE: Record<ProsjektStatus, string> = { planlagt: '#6F6B62', pagar: '#22709E', irute: '#22709E', risiko: '#22709E', pause: '#8A6100', ferdig: '#5E5B55' };
 export interface Leveranse { id: string; tittel: string; dato?: string; ansvarlig?: string; ferdig?: boolean }
 /** «tekst» og «kunde» brukes på casebeskrivelser. Et case kan stå uten lenke når teksten er skrevet inn. */
 export interface Lenke { id: string; tittel: string; url: string; type?: string; tekst?: string; kunde?: string }

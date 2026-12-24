@@ -10,14 +10,16 @@ import { samle } from '../lib/intern/samle';
 import { kanSeOmrade, kanSeProsjekt, passordprofil } from '../lib/tilgang/modell';
 import { behovsliste, erArbeid, perArt, erfaringer, finnKandidater, foreslaTeam, kompetanser, utsnitt } from '../lib/intern/team';
 import type { InternSektor, Prosjekt, Radgiver, Virksomhet } from '../lib/intern/typer';
-import { kundeansvarlige } from '../lib/intern/typer';
+import { forsinkede, kundeansvarlige } from '../lib/intern/typer';
+import { endre } from '../lib/kunderRute';
+import { pitchlisteFase } from '../lib/newbiz';
 import { fellesNyheter, type FellesNyhet } from '../lib/nyheter/felles';
 import { lesNyeste, lesNyheter } from '../lib/nyheter/les';
 import type { KundeInfo } from '../lib/types';
 import { gjeldendeFase, iUtvalg, kundestatus, lesUtvalg, oppgave, sisteKontakt, uavklartMote } from '../lib/salgsregler';
 import { bookerAv, bookingdato, erGjennomfort, finnNavn, motestatistikk, motestatus, muligDobbelt, periodeFra, slaSammen } from '../lib/intern/moter';
 import { lesCvbank, tjenesterFraFag, tolkCv, utenKontakt } from '../lib/intern/cvbank';
-import { vaskDreiebok, foreslaEndringer, brukEndringer, beholdKoblinger, lesDreiebok, riggSum, summer, tidstype, vaskRad } from '../lib/intern/arendalsuka';
+import { vaskDreiebok, foreslaEndringer, brukEndringer, beholdKoblinger, lesDreiebok, iMaalet, riggSum, summer, tidstype, vaskRad } from '../lib/intern/arendalsuka';
 
 let feil = 0;
 const lik = (navn: string, fikk: unknown, ventet: unknown) => { const ok = JSON.stringify(fikk) === JSON.stringify(ventet); if (!ok) feil++; console.log(ok ? 'ok  ' : 'FEIL', navn, ok ? '' : `fikk ${JSON.stringify(fikk)}, ventet ${JSON.stringify(ventet)}`); };
@@ -94,6 +96,11 @@ const dreiebokTest = async () => {
   const dag = [{ status: 'Ledig', pris: 5 }, { status: 'Ledig' }, { status: 'Tilbud sendt', pris: 5 }, { status: 'Bekreftet', pris: 5 }, { status: 'Ikke til salgs', pris: 5 }, { status: 'Bekreftet', start: '18:00', slutt: '19:00' }].map((x, i) => ({ id: String(i), start: '09:00', slutt: '10:00', ...x }));
   const v3 = summer({ ...d, tider: dag, inntekter: [] }); lik('dreiebok: salgsmålet gjelder tidene på dagtid', [v3.mal, v3.malSolgt, v3.malReservert, v3.tiderUtenPris, v3.bekreftet, v3.altSolgt], [3, 1, 1, 1, 5, 15]);
   const ny = () => ({ ...d, muligheter: [{ id: 'mu1', hvem: 'Epsilon' }, { id: 'mu2', hvem: 'Delta AS', mulighet: 'fra-fil' }] });
+  const valgt = summer({ ...d, tider: dag.map((t, i) => ({ ...t, salgsmaal: i === 0 ? false : t.salgsmaal })), inntekter: [] }); lik('dreiebok: registrert valg styrer salgsmålet', valgt.mal, v3.mal - (iMaalet(dag[0]) ? 1 : 0));
+  lik('dreiebok: tid tatt ut av salg er ikke i målet', iMaalet({ id: 'x', start: '10:00', slutt: '11:00', status: 'Ikke til salgs', salgsmaal: true }), false);
+  lik('dreiebok: kveldstid kan velges inn', iMaalet({ id: 'x', start: '19:00', slutt: '20:00', status: 'Ledig', pris: 1, salgsmaal: true }), true);
+  lik('dreiebok: valget beholdes når raden vaskes', [true, 'nei', undefined].map((x) => (vaskRad('tider', { start: '09:00', slutt: '10:00', salgsmaal: x }, '1') as { salgsmaal?: boolean }).salgsmaal), [true, false, undefined]);
+  { const gml = { ...d, tider: d.tider.map((t) => ({ ...t, salgsmaal: false })) }, f = foreslaEndringer(gml, d); brukEndringer(gml, f.endringer, () => 'n1'); lik('dreiebok: ny innhenting endrer ikke salgsmålet', gml.tider.every((t) => t.salgsmaal === false), true); }
   lik('dreiebok: koblingen følger navnet ved ny innhenting', beholdKoblinger(ny(), { ...d, muligheter: [{ id: 'mu1', hvem: 'Delta', virksomhet: '1', mulighet: 's-1' }] }).muligheter.map((x) => x.mulighet), [undefined, 's-1']);
   lik('dreiebok: rigg uten pris får ingen sum', riggSum({ id: '1', hva: 'x', antall: 2, dager: 1 }) === undefined, true);
   lik('dreiebok: usikker lenke fjernes', (vaskRad('tider', { start: '09:00', slutt: '10:00', lenke: 'javascript:alert(1)' }, '1') as { lenke?: string }).lenke === undefined, true);
@@ -257,6 +264,14 @@ dreiebokTest().then(cvTest).then(nyhetTest).then(() => {
   const caser = [{ ...c, id: '1', kunde: 'v1', tjenester: ['krise'] }, { ...c, id: '2', tittel: 'B', sektor: 'pa' as const, kunde: 'v2', tjenester: ['pr'] }, { ...c, id: '3', tittel: 'C', sektor: undefined }];
   lik('arkiverte caser foreslås ikke, og casene på tjenestene er med', alleCaser([{ ...caser[0], arkivert: true }, caser[1]], [{ id: 'pr', navn: 'PR', lenker: [{ id: 'l1', tittel: 'Skrevet case', url: '', type: 'case', tekst: 'T', kunde: 'v1' }, { id: 'l2', tittel: 'b', url: '', type: 'case' }, { id: 'l3', tittel: 'Plansje', url: 'x', type: 'presentasjon' }] }], () => 'Kunde').map((x) => [x.id, x.kundeNavn]), [['2', undefined], ['pr:l1', 'Kunde']]);
   lik('relevante caser', relevanteCaser(caser, { kunde: { id: 'v2', navn: 'x', bransje: 'Havbruk' }, bransjeFor: (id) => (id === 'v1' ? 'Havbruk' : 'Annet'), tjenester: ['krise'], navnFor: (x) => x }).map((x) => [x.c.id, x.grunner]), [['2', ['Samme kunde']], ['1', ['Samme bransje: Havbruk', 'krise']]]);
+}
+{
+  const k = (start: KundeInfo, felt: Record<string, unknown>) => { const x = { ...start }; endre(x, { felt }, 'Test', '1'); return [x.status ?? null, x.fase ?? null]; };
+  lik('Kunde er ikke en salgsfase', [k({}, { fase: 'vunnet' }), k({ fase: 'tilbud' }, { fase: 'vunnet' })], [['kunde', null], ['kunde', 'tilbud']]);
+  lik('eldre fase beholdes, og kundestatus følger med når den byttes', [k({ fase: 'vunnet' }, { fase: 'vunnet' }), k({ fase: 'vunnet' }, { fase: 'aktuell' }), k({ fase: 'vunnet', status: 'tidligere' }, { fase: '' })], [[null, 'vunnet'], ['kunde', 'aktuell'], ['tidligere', null]]);
+  lik('pitchlisten gir kundestatus uten fase', pitchlisteFase('Eksisterende kunde'), { kunde: true });
+  const l = [{ id: '1', tittel: 'A', dato: '2026-01-01' }, { id: '2', tittel: 'B', dato: '2026-01-01', ferdig: true }, { id: '3', tittel: 'C', dato: '2026-03-01' }, { id: '4', tittel: 'D' }];
+  lik('forsinkede leveranser', [forsinkede({ status: 'pagar', leveranser: l }, '2026-02-01').map((x) => x.id), forsinkede({ status: 'pause', leveranser: l }, '2026-02-01')], [['1'], []]);
 }
 console.log(feil ? `${feil} feil` : 'Alle kontroller bestått'); process.exit(feil ? 1 : 0);
 });

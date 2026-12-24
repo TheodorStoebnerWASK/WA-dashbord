@@ -5,6 +5,7 @@ import { FASE_NAVN, FASE_FARGE } from '@/lib/salgsfaser';
 import { S, api } from '@/lib/sektor';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Seksjon, Segment, Stat } from '../felles';
+import { faseNavn, faseValg } from './ks/felles';
 import { useLat } from './Innspill';
 import { Avatar, TeamVelger } from './Team';
 import { NyttSelskap, useAlleSelskaper } from './NyttSelskap';
@@ -212,7 +213,7 @@ function PitchRad({ s, k, neste, tilListen, visBehov }: { s: Selskap & { egenSek
       <td>
         <select value={k.fase || ''} onChange={(e) => sett({ fase: e.target.value as PitchFase | '' })} style={k.fase ? { borderColor: FASE_FARGE[k.fase], color: FASE_FARGE[k.fase] } : undefined}>
           <option value="">Ikke satt</option>
-          {FASER.map((x) => <option key={x} value={x}>{FASE_NAVN[x]}</option>)}
+          {faseValg(k.fase).map((x) => <option key={x} value={x}>{faseNavn(x)}</option>)}
         </select>
       </td>
       <td><TeamVelger verdi={k.ansvarlig} sett={(v) => sett({ ansvarlig: v })} /></td>

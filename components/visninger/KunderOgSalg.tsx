@@ -7,6 +7,7 @@ import { navnLogo } from '@/lib/navnLogo';
 import { S, api } from '@/lib/sektor';
 import { useEffect, useMemo, useState } from 'react';
 import { Seksjon, Stat } from '../felles';
+import { faseNavn, faseValg } from './ks/felles';
 import { useLat } from './Innspill';
 import { useSendt } from '../GlobalSok';
 import { NyttMote, useAlleSelskaper } from './NyttSelskap';
@@ -25,7 +26,6 @@ import { helSetning } from '@/lib/tekst';
 const helg = () => [0, 6].includes(new Date().getDay());
 const BEHOV_FARGE: Record<Behov['type'], string> = { mote: '#C77D1A', tilbud: '#7A4FB0', ny: '#2F86B8', kontakt: '#B0601A', kunde: '#2E9E6E', ansvarlig: '#8A877F' };
 const BEHOV_NAVN: Record<Behov['type'], string> = { mote: 'Etter møtet', tilbud: 'Tilbud sendt', ny: 'Skal kontaktes', kontakt: 'Følg opp', kunde: 'Kundepleie', ansvarlig: 'Mangler ansvarlig' };
-const FASER = Object.keys(FASE_NAVN) as PitchFase[];
 const sektorerMedEgne = (m: MarkedData) => [...m.sektorer, { id: 'egen', navn: 'Egne selskaper og organisasjoner' }];
 
 /** Sterkeste salgsgrunner per selskap (samme regler som Salgsmuligheter og Selskapsradaren). */
@@ -324,7 +324,7 @@ function SelskapProfil({ s, marked, tilbake }: { s: Selskap & { egenSektor?: str
               <label className="velger liten"><span className="eyebrow">Fase</span>
                 <select value={k.fase || ''} onChange={(e) => sett({ fase: e.target.value as PitchFase | '' })} style={k.fase ? { borderColor: FASE_FARGE[k.fase], color: FASE_FARGE[k.fase] } : undefined}>
                   <option value="">Ikke satt</option>
-                  {FASER.map((x) => <option key={x} value={x}>{FASE_NAVN[x]}</option>)}
+                  {faseValg(k.fase).map((x) => <option key={x} value={x}>{faseNavn(x)}</option>)}
                 </select>
               </label>
               <div className="velger liten"><span className="eyebrow">Ansvarlig hos WA</span><TeamVelger verdi={k.ansvarlig} sett={(v) => sett({ ansvarlig: v })} /></div>

@@ -15,7 +15,7 @@ const MENY: { id: Hovedvalg; navn: string; ikon: string }[] = [
   { id: 'byraet', navn: 'Byrået', ikon: 'folk' },
 ];
 
-interface Tilgang { omrader: string[]; bruker?: { id: string; navn: string; fullt: string } }
+interface Tilgang { omrader: string[]; bruker?: { id: string; navn: string; fullt: string; kilde?: string } }
 let lagret: Tilgang | null = null;
 /** Den innloggede og fagområdene hen har tilgang til. null til svaret er kommet. */
 export function useTilgang() {
@@ -61,7 +61,7 @@ export function PlattformTopp({ aktiv, omrade, sok, hoyre, profil, children }: {
 }
 
 /** Hvem som arbeider, egne sider og utlogging. Lik på alle sider; siden kan legge til egne valg. */
-export function BrukerMeny({ personer = ALLE_PERSONER, nytt = 0, children }: { personer?: { id: string; navn: string; fullt: string }[]; nytt?: number; children?: (lukk: () => void) => ReactNode }) {
+export function BrukerMeny({ personer = ALLE_PERSONER, nytt = 0, forfalt = 0, children }: { forfalt?: number; personer?: { id: string; navn: string; fullt: string }[]; nytt?: number; children?: (lukk: () => void) => ReactNode }) {
   const t = useTilgang(), valgt = useValgtNavn();
   const [apen, setApen] = useState(false);
   const boks = useRef<HTMLDivElement>(null);
@@ -81,6 +81,7 @@ export function BrukerMeny({ personer = ALLE_PERSONER, nytt = 0, children }: { p
       <button className="profil-valg" aria-label={`Bruker: ${meg?.navn || 'velg navn'}`} aria-expanded={apen} onClick={() => setApen(!apen)}>
         {bilde ? <img className="avatar" src={`/team/${meg!.id}.jpg`} alt="" width={28} height={28} /> : <Ikon navn="folk" str={18} />}
         <span>{meg?.navn || 'Velg navn'}</span>
+        {forfalt > 0 && innlogget?.kilde === 'epost' && <span className="profil-antall" title="Forfalte oppgaver" aria-label={`${forfalt} forfalte oppgaver`}>{forfalt}</span>}
         {nytt > 0 && <span className="profil-prikk" aria-label={`${nytt} nye i overvåkingen`} />}
       </button>
       {apen && (

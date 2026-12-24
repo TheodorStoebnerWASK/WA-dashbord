@@ -33,7 +33,11 @@ export function endre(k: KundeInfo, b: Record<string, any>, av: string, nokkel: 
       if (ny !== k.kommentar) { k.kommentar = ny; k.kommentarDato = ny ? new Date(Date.now() + 36e5).toISOString().slice(0, 10) : undefined; k.kommentarAv = ny ? av : undefined; k.kommentarInnlogget = ny ? innlogget : undefined; }
     }
     if (f.nesteSteg !== undefined && settes('nesteSteg')) k.nesteSteg = tekst(f.nesteSteg, 1000) || undefined;
-    if (f.fase !== undefined && FASER.includes(f.fase) && settes('fase')) k.fase = f.fase || undefined;
+    // «Vunnet» er en eldre fase for det som i dag er kundestatus. Den kan stå, men settes ikke på nytt, og kundestatusen følger med når fasen byttes ut.
+    if (f.fase !== undefined && FASER.includes(f.fase) && settes('fase') && f.fase !== k.fase) {
+      if (k.fase === 'vunnet' || f.fase === 'vunnet') { if (f.status === undefined) k.status ||= 'kunde'; }
+      if (f.fase !== 'vunnet') k.fase = f.fase || undefined;
+    }
     for (const n of ['sistKontakt', 'avtaltMote', 'nesteDato'] as const) if (f[n] !== undefined && settes(n)) { const d = tekst(f[n], 10); k[n] = d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : undefined; }
     // Egne selskaper (ikke i Marked-listen) har navn og sektor lagret her
     if (nokkel.startsWith('egen-') && f.iRegisteret !== undefined) k.iRegisteret = f.iRegisteret ? true : undefined;

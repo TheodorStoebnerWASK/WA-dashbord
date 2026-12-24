@@ -3183,7 +3183,7 @@ table > caption.bok-merknad { caption-side: bottom; padding-top: 6px; }
 .wi-omtale { text-align: left; color: var(--text-secondary); } .wi-radgiver-fag { text-align: left; align-self: stretch; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border-hairline); font-size: 13px; }
 .wi-bekreft { display: block; font: var(--type-body-sm); font-size: 13px; color: #8A4510; } .wi-ingress { font: var(--type-body); max-width: 75ch; margin: 0 0 var(--space-5); } .wi-punkter { margin: 0 0 var(--space-3); padding-left: 20px; font: var(--type-body-sm); } .wi-punkter li { padding: 3px 0; }
 .wi-spor { display: block; height: 8px; background: #E4E1D8; overflow: hidden; } .wi-fyll { display: block; height: 100%; }
-.wi-fyll.ledig, .wi-tegn i.ledig { background: #2E9E6E; } .wi-fyll.hoy, .wi-tegn i.hoy { background: #C77D1A; } .wi-fyll.over, .wi-tegn i.over { background: #C0392B; }
+.wi-fyll.ledig, .wi-tegn i.ledig { background: #2E9E6E; } .wi-fyll.usikker, .wi-tegn i.usikker { background: repeating-linear-gradient(135deg, #8A877F 0 3px, #D4D0C5 3px 6px); } .wi-fyll.hoy, .wi-tegn i.hoy { background: #C77D1A; } .wi-fyll.over, .wi-tegn i.over { background: #C0392B; }
 .wi-soyle { display: grid; grid-template-columns: minmax(44px, 1fr) 48px; gap: 10px; align-items: center; } .wi-soyle b { text-align: right; font-weight: 500; } .wi-soyle b.hoy { color: #8F5510; } .wi-soyle b.over { color: #B23A2A; }
 .wi-tegn { display: flex; flex-wrap: wrap; gap: 6px 18px; font: var(--type-body-sm); color: var(--text-secondary); margin: 0 0 var(--space-3); } .wi-tegn span { display: inline-flex; align-items: center; gap: 7px; } .wi-tegn i { width: 12px; height: 12px; }
 .wi-frister { list-style: none; margin: 0 0 var(--space-3); padding: 0; } .wi-frister li { border-bottom: 1px solid var(--border-hairline); }
@@ -3489,6 +3489,11 @@ a.kunde-flis { color: inherit; text-decoration: none; }
 .wi-art > small { display: block; opacity: .7; }
 .wi-uavklart { color: #7A5200; }
 .wi-liste + .wi-flere, * + .wi-flere--luft { margin-top: var(--space-4); }
+.wi-flere.wi-flere--skjema { margin: 0; } .wi-flere--skjema > .wi-skjema, .wi-flere--skjema > .wi-valg { margin-top: var(--space-4); }
+.profil-antall { min-width: 18px; padding: 1px 5px; border-radius: 9px; background: #B23A2A; color: #fff; font-size: 11px; font-weight: 600; line-height: 16px; text-align: center; }
+.wi-salgsstatus .maal .maal-info { font: var(--type-body-sm); margin: var(--space-3) 0 0; }
+.wi-hode .seksjon-handlinger { flex-wrap: wrap; } .wi-hode .seksjon-handlinger .knapp { white-space: nowrap; }
+.wi-maalvalg { display: grid; gap: var(--space-2); }
 .wi-tilbake { margin-bottom: 0; }
 .wi-mangler ul { margin: 4px 0 0; padding-left: 18px; } .wi-mangler li { padding: 2px 0; }
 .wi-kopiknapper { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }

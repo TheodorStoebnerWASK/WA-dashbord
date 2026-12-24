@@ -3,7 +3,7 @@
 // samme registrene som fagområdene bruker. Politikk, nyheter og marked ligger i fagdashbordene, med samme topp.
 import { useEffect, useState } from 'react';
 import { BrukerMeny, PlattformTopp, visAktiv, type Hovedvalg } from '../plattform/Topp';
-import { finnR, InternProvider, lesHash, til, useIntern, useMeg } from './felles';
+import { finnR, frister, InternProvider, lesHash, til, useIntern, useMeg } from './felles';
 import { sektorInfo, type InternSvar } from '@/lib/intern/typer';
 import { Oversikt } from './Oversikt';
 import { FASER, Kunder } from './Kunder';
@@ -91,7 +91,7 @@ export default function Intern() {
   const paa = (u: Undervalg) => u.hash[0] === side && (!u.hash[1] || u.hash[1] === under || (u.hash[1] === 'register' && ['marked', 'profil'].includes(under)) || (u.hash[1] === 'radgivere' && ['kompetanse', 'team'].includes(under)));
   return (
     <InternProvider topp={(d) => (
-      <PlattformTopp aktiv={valg} sok={<FellesSok />} profil={<BrukerMeny personer={d?.radgivere}>{(lukk) => <>{meg(d) && <a href={til('kapasitet', 'radgivere', meg(d)!.id)} onClick={lukk}>Min profil og oppgaver</a>}<a href={til('administrasjon')} onClick={lukk}>Administrasjon</a></>}</BrukerMeny>}>
+      <PlattformTopp aktiv={valg} sok={<FellesSok />} profil={<BrukerMeny personer={d?.radgivere} forfalt={d && meg(d) ? frister(d).filter((f) => f.dato < d.idag && finnR(d.radgivere, f.hvem)?.id === meg(d)!.id).length : 0}>{(lukk) => <>{meg(d) && <a href={til('kapasitet', 'radgivere', meg(d)!.id)} onClick={lukk}>Min profil og oppgaver</a>}<a href={til('administrasjon')} onClick={lukk}>Administrasjon</a></>}</BrukerMeny>}>
         {valg && UNDER[valg] && <nav className="underfaner" aria-label="Visninger"><div className="underfaner-indre">
           {UNDER[valg]!.map((u) => <a key={u.navn} className={paa(u) ? 'på' : undefined} aria-current={paa(u) ? 'page' : undefined} href={til(...u.hash)}>{u.navn}</a>)}
           {valg === 'byraet' && <a className={`til-felles${side === 'administrasjon' ? ' på' : ''}`} href={til('administrasjon')}>Administrasjon</a>}
