@@ -1,27 +1,27 @@
 {
- "kjort": "2026-12-23T15:13:07.152Z",
+ "kjort": "2026-12-24T05:42:18.117Z",
  "advarsler": [],
  "kilder": {
   "dashboard.json": {
-   "oppdatert": "2026-12-23T15:13:06.873Z"
+   "oppdatert": "2026-12-24T05:42:17.808Z"
   },
   "stortinget.json": {
-   "oppdatert": "2026-12-23T15:13:01.507Z"
+   "oppdatert": "2026-12-24T05:42:11.437Z"
   },
   "malinger.json": {
-   "oppdatert": "2026-12-23T15:09:32.930Z"
+   "oppdatert": "2026-12-24T05:39:11.271Z"
   },
   "lokal.json": {
-   "oppdatert": "2026-12-23T15:11:07.145Z"
+   "oppdatert": "2026-12-24T05:40:15.389Z"
   },
   "okonomi.json": {
-   "oppdatert": "2026-12-23T15:11:09.764Z"
+   "oppdatert": "2026-12-24T05:40:18.736Z"
   },
   "nokkeltall.json": {
-   "oppdatert": "2026-12-23T15:11:49.401Z"
+   "oppdatert": "2026-12-24T05:40:59.057Z"
   },
   "statsregnskap.json": {
-   "oppdatert": "2026-12-23T15:11:09.761Z"
+   "oppdatert": "2026-12-24T05:40:18.733Z"
   },
   "budsjettposter.json": {
    "oppdatert": "2026-12-23T11:38:14.050Z"
@@ -33,14 +33,14 @@
    "oppdatert": "2026-12-22T14:12:56.815Z"
   },
   "forvaltningsdatabasen.json": {
-   "oppdatert": "2026-12-17T17:19:47.560Z"
+   "oppdatert": "2026-12-24T05:36:37.550Z"
   },
   "marked.json": {
-   "oppdatert": "2026-12-22T13:48:03.325Z",
+   "oppdatert": "2026-12-23T15:43:10.238Z",
    "kjoring": {
-    "regnskapHentet": 116,
+    "regnskapHentet": 0,
     "regnskapFeil": 0,
-    "regnskapUstottet": 3,
+    "regnskapUstottet": 0,
     "medRegnskap": 3217,
     "virksomheter": 3547
    }
