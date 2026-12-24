@@ -83,7 +83,7 @@ function TemaOversikt({ apne }: { apne: (id: string) => void }) {
   return (
     <div className="pol-temaer">
       <form className="tema-sok" onSubmit={(e) => { e.preventDefault(); if (q.trim()) apne(`sok:${q.trim()}`); }}>
-        <input className="stort-sok" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Søk etter et tema, for eksempel diabetes, migrene, MS, fedme eller brystkreft" aria-label="Søk etter et tema" />
+        <input className="stort-sok" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={S().id === 'helse' ? 'Søk etter et tema, for eksempel diabetes, migrene, MS, fedme eller brystkreft' : S().id === 'maritim' ? 'Søk etter et tema, for eksempel grunnrente, CO2-avgift, kvoter eller havvind' : 'Søk etter et tema, for eksempel strømpris, jernbane, datasenter eller ras'} aria-label="Søk etter et tema" />
         <button className="knapp" type="submit" disabled={!q.trim()}>Søk</button>
       </form>
       {TEMAGRUPPER.map((g) => {

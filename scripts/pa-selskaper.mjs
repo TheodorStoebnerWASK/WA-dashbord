@@ -221,7 +221,7 @@ for (const f of ['data/marked.json', 'data/maritim/marked.json', 'data/kritisk/m
   const d = await lesJson(ROT + f, { selskaper: [] });
   for (const x of d.selskaper || []) if (x.orgnr && x.logo && existsSync(`${ROT}public${x.logo}`)) andreLogoer.set(String(x.orgnr), x.logo);
 }
-const finnLogo = (o) => ['svg', 'png', 'ico', 'webp', 'jpg'].map((x) => `/logo/${o}.${x}`).find((f) => existsSync(`${ROT}public${f}`)) || andreLogoer.get(o);
+const finnLogo = (o) => ['svg', 'png', 'ico', 'webp', 'jpg', 'gif'].map((x) => `/logo/${o}.${x}`).find((f) => existsSync(`${ROT}public${f}`)) || andreLogoer.get(o);
 let hentet = 0, feil = 0, ustottet = 0, lisensHentet = 0;
 const ut = [];
 await parallell(utvalg, 6, async ({ e, under: u, kilder }) => {

@@ -53,7 +53,7 @@ function Strommer() {
           : p.name,
       },
       series: [{
-        type: 'sankey', left: 4, right: 70, top: 8, bottom: 8, nodeGap: 6, nodeWidth: 14, draggable: false, layoutIterations: 0,
+        type: 'sankey', left: 4, right: 104, top: 8, bottom: 8, nodeGap: 6, nodeWidth: 14, draggable: false, layoutIterations: 0,
         data: noder, links: lenker, emphasis: { focus: 'adjacency' },
         lineStyle: { color: 'source', opacity: 0.35, curveness: 0.5 },
         label: { fontSize: 12, color: '#4A4843', fontFamily: 'DM Sans, sans-serif' },

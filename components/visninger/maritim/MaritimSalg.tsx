@@ -235,7 +235,8 @@ function useRader(r: MTilstand, medProsesser = false) {
   }, [r, medProsesser]);
 }
 function useProfilAdresse(r: MTilstand) {
-  useEffect(() => { settProfilAdresse((o) => (r.nokler?.[o] ? `#kunder/profil/${r.nokler[o]}` : undefined)); }, [r.nokler]);
+  // Settes før kortene tegnes. Satt i en effekt pekte de første lenkene til profilsiden i WA Public Affairs.
+  settProfilAdresse((o) => (r.nokler?.[o] ? `#kunder/profil/${r.nokler[o]}` : undefined));
 }
 
 export function MaritimSalgsmuligheter() {

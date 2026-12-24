@@ -29,11 +29,22 @@ function lesRegnskap(r) {
 /** «www.firma.no/om» → «firma.no» */
 export const domeneFra = (h) => (h ? h.replace(/^https?:\/\//i, '').replace(/^www\./i, '').split(/[/?#]/)[0].toLowerCase() || undefined : undefined);
 
+/** Filtypen ut fra innholdet, ikke fra adressen eller det nettstedet oppgir. Null når svaret ikke er et bilde, for eksempel en nettside. */
+export function bildetype(buf) {
+  const start = buf.subarray(0, 4000).toString('latin1'), h = buf.subarray(0, 4).toString('hex');
+  if (h === '89504e47') return 'png';
+  if (h === '00000100') return 'ico';
+  if (h.startsWith('ffd8ff')) return 'jpg';
+  if (h.startsWith('474946')) return 'gif';
+  if (h === '52494646' && start.slice(8, 12) === 'WEBP') return 'webp';
+  return /<svg[\s>]/i.test(start) && !/<!doctype html|<html[\s>]/i.test(start) ? 'svg' : null;
+}
+
 export async function hentLogo(s, dir, logg) {
   const domene = s.domene;
   if (!domene) return null;
   const fil = (ext) => `${dir}/${s.nokkel}.${ext}`;
-  for (const ext of ['svg', 'png', 'ico']) if (existsSync(fil(ext))) return `/logo/${s.nokkel}.${ext}`;
+  for (const ext of ['svg', 'png', 'ico', 'webp', 'jpg', 'gif']) if (existsSync(fil(ext))) return `/logo/${s.nokkel}.${ext}`;
   try {
     // Prøv med og uten «www.»: mange nettsteder svarer bare på den ene
     let base = `https://${domene.startsWith('www.') ? domene : 'www.' + domene}`;
@@ -54,10 +65,9 @@ export async function hentLogo(s, dir, logg) {
         if (!res.ok) continue;
         const type = res.headers.get('content-type') || '';
         if (/text\/html/.test(type)) continue;
-        const ext = /svg/.test(type) || url.endsWith('.svg') ? 'svg' : /png/.test(type) || url.endsWith('.png') ? 'png' : /icon|ico/.test(type) || url.endsWith('.ico') ? 'ico' : null;
-        if (!ext) continue;
         const buf = Buffer.from(await res.arrayBuffer());
-        if (buf.length < 100 || buf.length > 500000) continue;
+        const ext = bildetype(buf);
+        if (buf.length < 100 || buf.length > 500000 || !ext) continue;
         writeFileSync(fil(ext), buf);
         return `/logo/${s.nokkel}.${ext}`;
       } catch { /* prøv neste */ }
@@ -118,11 +128,9 @@ export async function hentLmiLogoer(selskaper, dir, logg) {
     try {
       const res = await fetch(b.src, { signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) Chrome/124.0' } });
       if (!res.ok) continue;
-      const type = res.headers.get('content-type') || '';
-      const ext = /svg/.test(type) ? 'svg' : /png/.test(type) ? 'png' : /webp/.test(type) ? 'webp' : /jpe?g/.test(type) ? 'jpg' : null;
-      if (!ext) continue;
       const buf = Buffer.from(await res.arrayBuffer());
-      if (buf.length < 200) continue;
+      const ext = bildetype(buf);
+      if (buf.length < 200 || !ext) continue;
       writeFileSync(`${dir}/${s.nokkel}-lmi.${ext}`, buf);
       ut.set(s.nokkel, `/logo/${s.nokkel}-lmi.${ext}`);
     } catch { /* hopp over */ }

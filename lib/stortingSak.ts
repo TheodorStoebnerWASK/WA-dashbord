@@ -21,6 +21,8 @@ type Hendelse = { id?: string; dato?: string; publikasjonsReferanse?: { lenke_te
 type Steg = { id?: string; navn?: string; saksgang_hendelse_liste?: Hendelse[] };
 type Ref = { lenke_tekst?: string; lenke_url?: string; type?: number; undertype?: string | null };
 
+/** Stortinget oppgir de fleste lenkene uten protokoll (//www…), men noen som hele adresser */
+const fullLenke = (u?: string | null) => (!u ? undefined : u.startsWith('//') ? `https:${u}` : u.replace(/^http:/, 'https:'));
 export interface StortingSak {
   id: number; tittel?: string; korttittel?: string; henvisning?: string; status?: string; ferdig?: boolean; saksgang?: string;
   steg: { navn?: string; hendelser: { id?: string; navn?: string; dato?: string; dok?: string; url?: string }[] }[];
@@ -39,7 +41,7 @@ export async function hentStortingSak(id: string): Promise<StortingSak> {
     const sett = new Set<string>();
     const hendelser = (st.saksgang_hendelse_liste || []).map((h) => ({
       id: h.id, navn: hendelseNavn(h.id), dato: dato(h.dato),
-      dok: h.publikasjonsReferanse?.lenke_tekst, url: h.publikasjonsReferanse?.lenke_url ? `https:${h.publikasjonsReferanse.lenke_url}` : undefined,
+      dok: h.publikasjonsReferanse?.lenke_tekst, url: fullLenke(h.publikasjonsReferanse?.lenke_url),
     })).filter((h) => { const k = `${h.id}|${h.dato}|${h.dok}`; if (sett.has(k)) return false; sett.add(k); return true; });
     return { navn: st.navn, hendelser };
   });
@@ -47,7 +49,7 @@ export async function hentStortingSak(id: string): Promise<StortingSak> {
   return {
     id: s.id, tittel: s.tittel, korttittel: s.korttittel, henvisning: s.henvisning, status: s.status, ferdig: s.ferdigbehandlet,
     saksgang: s.saksgang?.navn, steg,
-    dokumenter: ((s.publikasjon_referanse_liste || []) as Ref[]).map((r) => ({ tekst: r.lenke_tekst, url: r.lenke_url ? `https:${r.lenke_url}` : undefined, type: r.undertype || undefined })),
+    dokumenter: ((s.publikasjon_referanse_liste || []) as Ref[]).map((r) => ({ tekst: r.lenke_tekst, url: fullLenke(r.lenke_url), type: r.undertype || undefined })),
     emner: (s.emne_liste || []).map((e: { navn: string }) => e.navn),
     kortvedtak: tekst(s.kortvedtak), vedtak: tekst(s.vedtakstekst)?.slice(0, 6000), innstilling: tekst(s.innstillingstekst)?.slice(0, 6000), parentes: tekst(s.parentestekst),
     relaterte: (s.sak_relasjon_liste || []).map((r: { relatert_sak_id: number; relatert_sak_korttittel?: string }) => ({ id: r.relatert_sak_id, tittel: r.relatert_sak_korttittel })),

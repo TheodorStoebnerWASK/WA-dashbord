@@ -250,6 +250,8 @@ export function SaksProfil({ id, r, side, foran }: { id: string; r: RTilstand; s
   const [versjon, setVersjon] = useState(0);
   const [visAlle, setVisAlle] = useState(false);
   useEffect(() => {
+    // På vei til en selskapsprofil er adressen alt byttet, og tredje ledd er selskapet, ikke en sak
+    if (/^#[^/]+\/p?profil\//.test(location.hash)) return;
     let av = false; if (!versjon) { setD(null); window.scrollTo({ top: 0 }); } setFeil('');
     fetch(`${api('radar')}?del=sak&id=${encodeURIComponent(id)}`).then(async (x) => { const j = await x.json(); if (!x.ok) throw new Error(j.feil || `Feil ${x.status}`); if (!av) setD(j); })
       .catch((e) => { if (!av) setFeil((e as Error).message); });

@@ -274,7 +274,9 @@ export async function lagPresentasjonsPng(spec: GrafSpec, grafUrl: string, grafB
 }
 
 export async function dataUrlTilBlob(url: string) {
-  return (await fetch(url)).blob();
+  // Ikke fetch(url): sikkerhetsreglene (connect-src) stopper data-adresser
+  const [hode, kropp] = url.split(',');
+  return new Blob([Uint8Array.from(atob(kropp), (t) => t.charCodeAt(0))], { type: /^data:([^;,]+)/.exec(hode)?.[1] });
 }
 
 export async function kopierBilde(dataUrl: string | Promise<string>) {
@@ -330,15 +332,17 @@ function leggTilGrafSlide(pptx: any, spec: GrafSpec, logo: string) {
     }));
     overlapp = true;
   }
+  const linje = spec.form === 'linje';
   const etiketter = spec.kategorier.map((k, i) => (spec.kategoriStil?.[i] === 'dempet' ? `${k} *` : k));
   // PowerPoint-grafer kan ikke ha tomme verdier i stolper; manglende tall blir tomme celler i linjer og 0 uten etikett i stolper
   const data = serier.map((s) => ({ name: s.navn, labels: etiketter, values: s.data.map((v) => (v == null ? (linje ? null : 0) : v)) }));
   const harDesimaler = spec.desimaler != null ? spec.desimaler > 0 : serier.some((s) => s.data.some((v) => v != null && !Number.isInteger(v)));
   const liggende = spec.form === 'liggende';
-  const linje = spec.form === 'linje';
   const visLegend = spec.serier.length > 1;
   const visVerdier = !linje && !stablet && spec.kategorier.length <= 24;
-  slide.addChart(linje ? pptx.ChartType.line : pptx.ChartType.bar, data, {
+  // Uten serier eller kategorier (for eksempel ingen møter i perioden) stopper PowerPoint-biblioteket hele filen
+  if (!data.length || !etiketter.length) slide.addText('Ingen data i perioden.', { x: 0.6, y: 3, w: 12.1, h: 0.5, fontFace: 'DM Sans', fontSize: 14, color: '4A4843', margin: 0 });
+  else slide.addChart(linje ? pptx.ChartType.line : pptx.ChartType.bar, data, {
     x: 0.6, y: spec.undertittel ? 1.65 : 1.35, w: 12.1, h: spec.undertittel ? 5.0 : 5.3,
     barDir: liggende ? 'bar' : 'col',
     barGrouping: stablet ? 'stacked' : 'clustered',
