@@ -60,7 +60,7 @@ function KommerTilNorge({ marked, acc, k }: { marked: MarkedData; acc: AccessDat
         <Chips valg={[{ id: 'opinion', navn: 'Positiv opinion' }, { id: 'godkjent', navn: 'Godkjent i EU' }]} valgt={typer} sett={(v) => setTyper(v.length ? v : typer)} />
         <Chips valg={[{ id: 'orphan', navn: 'Sjeldne (orphan)' }, { id: 'prime', navn: 'PRIME' }, { id: 'atmp', navn: 'Avansert terapi' }, { id: 'betinget', navn: 'Betinget' }]} valgt={flagg} sett={setFlagg} />
         <label className="bryter"><input type="checkbox" checked={kunUten} onChange={(e) => setKunUten(e.target.checked)} /> Bare de som ikke er i Nye metoder</label>
-        <input className="sokefelt" type="search" placeholder="Søk legemiddel, sykdom, selskap …" value={sok} onChange={(e) => setSok(e.target.value)} />
+        <input className="sokefelt" type="search" placeholder="Søk legemiddel, sykdom, selskap …" aria-label="Søk legemiddel, sykdom, selskap" value={sok} onChange={(e) => setSok(e.target.value)} />
       </div>
       <div className="stats kompakt">
         <Stat tall={liste.length} etikett="legemidler" />
@@ -148,7 +148,7 @@ function Pipeline({ marked, acc }: { marked: MarkedData; acc: AccessData | null 
         <Segment etikett="Rekkefølge" verdi={rekkefolge} sett={setRekkefolge} valg={[{ id: 'nar', navn: 'Nærmest markedet' }, { id: 'norge', navn: 'Norske sentre først' }]} />
         <label className="bryter"><input type="checkbox" checked={kunNorge} onChange={(e) => setKunNorge(e.target.checked)} /> Bare med norske sentre</label>
         <label className="bryter"><input type="checkbox" checked={skjulKjente} onChange={(e) => setSkjulKjente(e.target.checked)} /> Bare helt nye legemidler</label>
-        <input className="sokefelt" type="search" placeholder="Søk sykdom eller legemiddel, for eksempel «myelom», «Alzheimer»" value={sok} onChange={(e) => setSok(e.target.value)} />
+        <input className="sokefelt" type="search" placeholder="Søk sykdom eller legemiddel, for eksempel «myelom», «Alzheimer»" aria-label="Søk sykdom eller legemiddel" value={sok} onChange={(e) => setSok(e.target.value)} />
       </div>
       <Chips valg={pharma.map((s) => ({ id: s.nokkel, navn: s.navn.replace(/\s*\(.*\)/, '') }))} valgt={valgt} sett={setValgt} />
       <div className="rutenett-sidepanel">

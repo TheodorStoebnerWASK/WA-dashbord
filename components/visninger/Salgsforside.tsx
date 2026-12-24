@@ -1,6 +1,7 @@
 'use client';
 // Oversikt (WA Helse, Maritim og Kritisk infrastruktur): forsiden er en salgsforside. Møter fremover og avholdte møter, hvem i teamet som har booket
 // flest møter, og de aktive kundene med logo. Alt leses fra de samme kundedataene som «Kunder og salg» (ingen kopi).
+import { flertall } from '@/lib/tekst';
 import { erHoldt, erKommende, erPassert } from '@/lib/salgsregler';
 import { useMemo, useState } from 'react';
 import { Seksjon, Segment, Stat } from '../felles';
@@ -98,10 +99,10 @@ export function Salgsforside() {
     <>
       <div className="stats salg-stats">
         <Stat tall={denneUken.length} etikett="møter denne uken" hint={`uke ${ukenummer(new Date())}, ${denneUken.filter((m) => erKommende(m, idag)).length} gjenstår`} onClick={() => { location.hash = 'kunder/moter'; }} />
-        <Stat tall={kommende.length} etikett="møter booket fremover" onClick={() => { location.hash = 'kunder/moter'; }} />
-        <Stat tall={siste30.length - ubekreftet} etikett="gjennomførte møter siste 30 dager" hint={ubekreftet ? `${ubekreftet} passerte møter ikke bekreftet` : undefined} onClick={() => { location.hash = 'kunder/moter'; }} />
-        <Stat tall={aktiveKunder.length} etikett="aktive kunder" onClick={() => { location.hash = 'kunder/kontakter'; }} />
-        <Stat tall={prospekter.length} etikett="prospekter i oppfølging" hint={`${behov.length} selskaper trenger oppfølging`} onClick={() => { location.hash = 'kunder/pitch'; }} />
+        <Stat tall={kommende.length} etikett="møter booket fremover" en="møte booket fremover" onClick={() => { location.hash = 'kunder/moter'; }} />
+        <Stat tall={siste30.length - ubekreftet} etikett="gjennomførte møter siste 30 dager" en="gjennomført møte siste 30 dager" hint={ubekreftet ? `${ubekreftet} ${flertall(ubekreftet, 'passert møte', 'passerte møter')} ikke bekreftet` : undefined} onClick={() => { location.hash = 'kunder/moter'; }} />
+        <Stat tall={aktiveKunder.length} etikett="aktive kunder" en="aktiv kunde" onClick={() => { location.hash = 'kunder/kontakter'; }} />
+        <Stat tall={prospekter.length} etikett="prospekter i oppfølging" en="prospekt i oppfølging" hint={`${behov.length} ${flertall(behov.length, 'selskap', 'selskaper')} trenger oppfølging`} onClick={() => { location.hash = 'kunder/pitch'; }} />
       </div>
 
       <div className="rutenett-2 oversikt-rad">

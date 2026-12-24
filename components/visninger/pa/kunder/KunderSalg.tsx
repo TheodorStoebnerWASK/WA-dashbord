@@ -3,6 +3,7 @@
 // Alle visningene bygger på den felles saksmodellen fra serveren (lib/radar/sak.ts): én rad per politisk sak, med
 // redaksjonell tittel, fase, vurdering og berørte selskaper (bekreftet, sannsynlig eller uavklart). Handlinger per
 // selskap (tildel, notat, vurder, avvis, overfør) ligger i saksprofilen og skriver til de eksisterende registrene.
+import { flertall } from '@/lib/tekst';
 import { navnLogo } from '@/lib/navnLogo';
 import { api } from '@/lib/sektor';
 import { Metode } from '@/components/Metode';
@@ -551,7 +552,7 @@ function Kunder({ r }: { r: RTilstand }) {
     <div className="ks">
       <div className="lokale-filtre">
         <select value={ansvarlig} onChange={(e) => setAnsvarlig(e.target.value)} aria-label="Ansvarlig"><option value="">Alle ansvarlige</option>{ansvarlige.map((a) => <option key={a} value={a}>{a}</option>)}</select>
-        <span className="dempet liten-tekst">{liste.length} kunder · {liste.filter((k) => nye(k) > 0).length} med nye signaler</span>
+        <span className="dempet liten-tekst">{liste.length} {flertall(liste.length, 'kunde', 'kunder')} · {liste.filter((k) => nye(k) > 0).length} med nye signaler</span>
       </div>
       {!liste.length ? <p className="tomt">Ingen kunder registrert med status «kunde» i Kunder og salg.</p> : (
         <ul className="ks-kundeliste">{liste.map((k) => {
@@ -561,7 +562,7 @@ function Kunder({ r }: { r: RTilstand }) {
           return (
             <li key={k.orgnr} className={aapen === k.orgnr ? 'aapen' : ''}>
               <div className="ks-kunde-rad" onClick={() => setAapen(aapen === k.orgnr ? null : k.orgnr)}>
-                <a href={profil(k.orgnr)} onClick={(e) => e.stopPropagation()}><PaLogo navn={k.navn} logo={k.logo} str={32} /></a>
+                <a aria-label={k.navn} href={profil(k.orgnr)} onClick={(e) => e.stopPropagation()}><PaLogo navn={k.navn} logo={k.logo} str={32} /></a>
                 <span className="ks-kunde-navn"><a href={profil(k.orgnr)} onClick={(e) => e.stopPropagation()}><b>{k.navn}</b></a><span className="dempet liten-tekst">{k.ansvarlig ? `Ansvarlig: ${k.ansvarlig}` : 'Ingen ansvarlig'} · {temaer ? `${temaer} temaer fulgt` : 'ingen temaer fulgt'}</span></span>
                 <span className={`ks-teller${n ? ' ny' : ''}`}>{n ? `${n} ny${n === 1 ? '' : 'e'}` : saker.length ? `${saker.length} saker` : 'Ingen saker'}</span>
               </div>

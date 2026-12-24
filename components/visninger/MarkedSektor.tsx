@@ -130,7 +130,7 @@ function Selskaper({ data }: { data: Data }) {
               })}
             </ul>
           )}
-          <p className="dempet liten-tekst">Tall for det norske selskapet (ikke konsernet globalt), fra siste innleverte årsregnskap{data.oppdatert ? `, hentet ${new Date(data.oppdatert).toLocaleDateString('nb-NO')}` : ''}. Kommunale foretak og etater leverer ofte ikke regnskap til Regnskapsregisteret. Listen redigeres i <code>config/{S().id}/selskaper.json</code>.</p>
+          <p className="dempet liten-tekst">Tall for det norske selskapet (ikke konsernet globalt), fra siste innleverte årsregnskap{data.oppdatert ? `, hentet ${new Date(data.oppdatert).toLocaleDateString('nb-NO')}` : ''}. Kommunale foretak og etater leverer ofte ikke regnskap til Regnskapsregisteret.</p>
         </Seksjon>
         <aside>{spec && <Graf spec={spec} />}</aside>
       </div>

@@ -102,7 +102,8 @@ export function PersonLenke({ id, bilde = true }: { id: string; bilde?: boolean 
 }
 
 /** Nøkkeltall. Ikon og farge følger av etiketten (components/Ikon.tsx), med mindre siden oppgir egne. */
-export function Stat({ tall, etikett, hint, onClick, stil }: { tall: ReactNode; etikett: string; hint?: ReactNode; onClick?: () => void; stil?: Stil }) {
+/** «en» er etiketten når tallet er 1. Ikonet følger alltid «etikett». */
+export function Stat({ tall, etikett, en, hint, onClick, stil }: { tall: ReactNode; etikett: string; en?: string; hint?: ReactNode; onClick?: () => void; stil?: Stil }) {
   const Tag = onClick ? 'button' : 'div';
   const s = stil || etikettStil(etikett);
   const n = typeof tall === 'string' ? tall.length : 0;
@@ -111,7 +112,7 @@ export function Stat({ tall, etikett, hint, onClick, stil }: { tall: ReactNode; 
     <Tag className={`stat${onClick ? ' klikkbar' : ''}`} style={{ borderTopColor: s.farge }} onClick={onClick}>
       <IkonFlis {...s} str={36} />
       <div className={`stat-tall${str}`}>{tall}</div>
-      <div className="stat-etikett">{etikett}</div>
+      <div className="stat-etikett">{tall === 1 && en ? en : etikett}</div>
       {hint && <div className="stat-hint">{hint}</div>}
     </Tag>
   );

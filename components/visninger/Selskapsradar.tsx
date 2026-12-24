@@ -271,7 +271,7 @@ export function Selskapsradar({ fast }: { fast?: string } = {}) {
             <p className="dempet liten-tekst">
               Søker på «{sokenavn(s)}»{r.merker.length ? ` og ${r.merker.length} legemiddelnavn (${r.merker.slice(0, 6).join(', ')}${r.merker.length > 6 ? ' …' : ''})` : ''}{ekstra ? ' pluss egne søkeord' : ''} i Stortinget, regjeringen, høringsinnspill, debatter og nyheter.
             </p>
-            <input className="sokefelt bred" placeholder="Legg til egne søkeord, kommaseparert, for eksempel «Eurneffy, anafylaksi»" value={ekstra} onChange={(e) => lagreEkstra(e.target.value)} />
+            <input className="sokefelt bred" placeholder="Legg til egne søkeord, kommaseparert, for eksempel «Eurneffy, anafylaksi»" aria-label="Legg til egne søkeord, kommaseparert" value={ekstra} onChange={(e) => lagreEkstra(e.target.value)} />
             <Overvaking fast={r.liste} />
           </Seksjon>
         </>

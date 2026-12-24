@@ -71,7 +71,7 @@ export function Fasevisning({ marked, acc }: { marked: MarkedData; acc: AccessDa
     <>
       <div className="lokale-filtre">
         <Segment etikett="Fase" verdi={fase} sett={(x) => { setFase(x); setAntall(40); }} valg={valg.map(([id, navn]) => ({ id: id as string, navn: `${navn} (${grunn.filter((p) => i(id, p)).length})` }))} />
-        <input className="sokefelt" type="search" placeholder="Søk legemiddel, sykdom eller selskap" value={sok} onChange={(e) => setSok(e.target.value)} />
+        <input className="sokefelt" type="search" placeholder="Søk legemiddel, sykdom eller selskap" aria-label="Søk legemiddel, sykdom eller selskap" value={sok} onChange={(e) => setSok(e.target.value)} />
         <label className="velger"><span className="eyebrow">Terapiområde</span><select value={omrade} onChange={(e) => setOmrade(e.target.value)}><option value="">Alle</option>{OMRADE_REKKEFOLGE.map((o) => <option key={o}>{o}</option>)}</select></label>
         <label className="bryter"><input type="checkbox" checked={norge} onChange={(e) => setNorge(e.target.checked)} /> Norske studiesentre</label>
       </div>

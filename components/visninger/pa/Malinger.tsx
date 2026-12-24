@@ -100,7 +100,7 @@ export function MalingTabell({ malinger, partier, tittel = 'Alle målinger' }: {
       {enkelt && <div className="maling-valgt"><button className="lukk-knapp" onClick={() => setValgt(null)} aria-label="Lukk">×</button><Graf spec={enkelt} /></div>}
       <div className="tabell-rull">
         <table className="pa-tabell">
-          <thead><tr><th>Måling</th><th>Dato</th>{partier.map((x) => <th key={x} style={{ color: farge(x) }}>{partiKortNavn(x)}</th>)}</tr></thead>
+          <thead><tr><th>Måling</th><th>Dato</th>{partier.map((x) => <th key={x} style={{ color: `color-mix(in srgb, ${farge(x)} 60%, #1d1d1b)` }}>{partiKortNavn(x)}</th>)}</tr></thead>
           <tbody>
             {sortert.slice(0, antall).map((m, i) => (
               <tr key={i} className={`klikkbar${valgt === m ? ' valgt' : ''}`} onClick={() => { setValgt(m); }}>

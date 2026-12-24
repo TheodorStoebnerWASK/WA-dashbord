@@ -125,7 +125,7 @@ export function Kontaktinfo() {
   return (
     <>
       <div className="lokale-filtre">
-        <input className="sokefelt" type="search" placeholder="Søk etter selskap eller person …" value={sok} onChange={(e) => setSok(e.target.value)} />
+        <input className="sokefelt" type="search" placeholder="Søk etter selskap eller person …" aria-label="Søk etter selskap eller person" value={sok} onChange={(e) => setSok(e.target.value)} />
         <label className="velger">
           <span className="eyebrow">Sektor</span>
           <select value={sektor} onChange={(e) => setSektor(e.target.value)}>

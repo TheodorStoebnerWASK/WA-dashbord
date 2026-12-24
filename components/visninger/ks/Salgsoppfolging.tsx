@@ -148,7 +148,7 @@ export function Salgsoppfolging() {
       </div>
       {!meg && <div className="hvem-boks"><HvemErDu /><p className="dempet liten-tekst">Velg deg selv for å se «Mine selskaper» og få deg forhåndsvalgt når du registrerer.</p></div>}
       <div className="filterrad-kompakt">
-        <input className="sokefelt" type="search" placeholder="Søk i selskap eller neste steg …" value={sok} onChange={(e) => setSok(e.target.value)} />
+        <input className="sokefelt" type="search" placeholder="Søk i selskap eller neste steg …" aria-label="Søk i selskap eller neste steg" value={sok} onChange={(e) => setSok(e.target.value)} />
         <label className="velger"><span className="eyebrow">Salgsfase</span>
           <select value={fase} onChange={(e) => { setFase(e.target.value as Utvalg | ''); setAntall(40); slippAdressen(); }}>
             <option value="">Alle</option>{[...FASER_SALG, 'vent' as const].map((x) => <option key={x} value={x}>{faseNavn(x)}</option>)}<option value="moter">Kommende møte</option>
@@ -187,7 +187,7 @@ export function Salgsoppfolging() {
       )}
 
       <div className="stats kompakt">
-        <Stat tall={grunnlag.length} etikett="selskaper i oppfølging" hint={hvem} onClick={() => setHurtig(meg && valgt === 'mine' ? 'mine' : 'team')} />
+        <Stat tall={grunnlag.length} etikett="selskaper i oppfølging" en="selskap i oppfølging" hint={hvem} onClick={() => setHurtig(meg && valgt === 'mine' ? 'mine' : 'team')} />
         <Stat tall={moter.length} etikett="med avtalt møte" hint="se alle møter" onClick={() => { location.hash = 'kunder/moter'; }} />
         <Stat tall={oppgaver.length} etikett="trenger oppfølging" hint={`${oppgaver.filter((r) => r.o!.prio <= 2).length} haster`} onClick={() => setHurtig('oppfolging')} />
         <Stat tall={tilbud.length} etikett="tilbud sendt" onClick={() => setHurtig('tilbud')} />

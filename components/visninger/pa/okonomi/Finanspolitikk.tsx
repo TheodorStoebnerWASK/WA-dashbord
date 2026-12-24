@@ -119,7 +119,7 @@ function Innhold({ f, p }: { f: FinFil; p: PrioAar[] }) {
           <Sitat b={pr.finanspolitikk} aar={+valgt} />
         </> : <p className="dempet">Begrunnelsen er hentet fra nasjonalbudsjettene vi har (budsjettårene {p.length ? `${p[0].aar}-${p[p.length - 1].aar}` : 'ingen ennå'}).</p>}
         {s && fo && s.pstFond != null && fo.pstFond != null && <p className="dempet liten-tekst">Oljepengebruken var {fmt(s.pstFond)} prosent av fondet, mot {fmt(fo.pstFond)} prosent året før. {s.avvik != null ? `Det er ${fmt(Math.abs(s.avvik))} mrd. ${s.avvik < 0 ? 'under' : 'over'} 3-prosentbanen.` : ''}</p>}
-        {doc && <p className="dempet liten-tekst">Da budsjettet ble lagt fram ({doc.dokument}) var anslaget et oljekorrigert underskudd på {fmt(doc.oljekorrigert)} mrd. kroner{doc.spuVerdi ? ` og en fondsverdi på ${fmt(doc.spuVerdi, 0)} mrd.` : ''}.</p>}
+        {doc && <p className="dempet liten-tekst">Da budsjettet ble lagt fram ({doc.dokument}) var anslaget et oljekorrigert underskudd på {fmt(doc.oljekorrigert)} mrd. kroner{doc.spuVerdi ? ` og en fondsverdi på ${fmt(doc.spuVerdi, 0)} mrd.` : '.'}</p>}
       </Seksjon>
       <div className="rutenett-2 tett">
         <Graf spec={g.fond} hoyde={340} />

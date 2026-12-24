@@ -155,7 +155,7 @@ export function Byraer({ d, partier, parti, fra }: { d: MalingData; partier: str
       <Graf spec={spec} />
       <div className="tabell-rull">
         <table className="pa-tabell">
-          <thead><tr><th>Institutt</th><th>Målinger</th>{partier.map((p) => <th key={p} style={{ color: farge(p) }}>{partiKortNavn(p)}</th>)}</tr></thead>
+          <thead><tr><th>Institutt</th><th>Målinger</th>{partier.map((p) => <th key={p} style={{ color: `color-mix(in srgb, ${farge(p)} 60%, #1d1d1b)` }}>{partiKortNavn(p)}</th>)}</tr></thead>
           <tbody>{tabell.map((r) => <tr key={r.b}><td>{r.b}</td><td className="tall">{r.n}</td>{partier.map((p) => { const v = r.avvik[p]; return <td key={p} className={`tall ${v == null ? '' : v >= 0.5 ? 'opp' : v <= -0.5 ? 'ned' : ''}`}>{pp(v)}</td>; })}</tr>)}</tbody>
         </table>
       </div>
@@ -234,7 +234,7 @@ export function MalingMotResultat({ d, partier }: { d: MalingData; partier: stri
       <h3 className="underoverskrift">Avvik per parti ved hvert valg</h3>
       <div className="tabell-rull">
         <table className="pa-tabell">
-          <thead><tr><th>Valg</th><th>Målinger</th>{partier.map((p) => <th key={p} style={{ color: farge(p) }}>{partiKortNavn(p)}</th>)}<th>Snittavvik</th></tr></thead>
+          <thead><tr><th>Valg</th><th>Målinger</th>{partier.map((p) => <th key={p} style={{ color: `color-mix(in srgb, ${farge(p)} 60%, #1d1d1b)` }}>{partiKortNavn(p)}</th>)}<th>Snittavvik</th></tr></thead>
           <tbody>{alle.map((r) => <tr key={r.a} className={r.a === aar ? 'valgt' : ''}><td>{r.a}</td><td className="tall">{r.n}</td>{partier.map((p) => { const x = r.avvik[p]; return <td key={p} className={`tall ${x == null ? '' : x >= 1 ? 'opp' : x <= -1 ? 'ned' : ''}`}>{pp(x)}</td>; })}<td className="tall"><strong>{fmt(r.mae, 2)}</strong></td></tr>)}</tbody>
         </table>
       </div>

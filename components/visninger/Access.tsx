@@ -350,7 +350,7 @@ export function Access({ visning, gaTil }: { visning: AccessVisning; gaTil: (v: 
     <>
       {(visning === 'ema' || visning === 'metode') && (
         <div className="lokale-filtre">
-          <input className="sokefelt" type="search" placeholder={visning === 'ema' ? 'Søk legemiddel, virkestoff, område, selskap …' : 'Søk ID, legemiddel, selskap eller indikasjon …'} value={sok} onChange={(e) => setSok(e.target.value)} />
+          <input className="sokefelt" type="search" placeholder={visning === 'ema' ? 'Søk legemiddel, virkestoff, område, selskap …' : 'Søk ID, legemiddel, selskap eller indikasjon …'} aria-label="Søk i listen" value={sok} onChange={(e) => setSok(e.target.value)} />
         </div>
       )}
 

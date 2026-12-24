@@ -52,7 +52,7 @@ export function Temaer({ valgt, setValgt }: { valgt: string | null; setValgt: (t
         </Seksjon>
       ))}
       <Sammenligning liste={filtrert} standardDim="tema" etikett={S().politikken} enhet="spørsmål, saker og høringer" />
-      <p className="dempet liten-tekst">Tre nivåer: kategori → tema → undertema. Antall = spørsmål, saker, høringer og regjeringsdokumenter der temaet er blant de tre viktigste. Under hvert tema står de største undertemaene; klikk på et tema for å se og filtrere på alle undertemaene. Endring sammenligner siste 90 dager med de 90 dagene før. Temaene redigeres i <code>config/taksonomi.json</code>.</p>
+      <p className="dempet liten-tekst">Tre nivåer: kategori → tema → undertema. Antall = spørsmål, saker, høringer og regjeringsdokumenter der temaet er blant de tre viktigste. Under hvert tema står de største undertemaene; klikk på et tema for å se og filtrere på alle undertemaene. Endring sammenligner siste 90 dager med de 90 dagene før.</p>
     </>
   );
 }

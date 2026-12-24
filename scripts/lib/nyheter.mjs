@@ -92,6 +92,9 @@ const flere = (lister) => async () => {
   return [...ut.values()];
 };
 const pol = (id, navn, url, gruppe) => ({ id, navn, type: 'medie', gruppe, filtrer: true, finn: Array.isArray(url) ? flere(url) : rss(url) });
+/** WordPress legger «The post … appeared first on …» sist i ingressen i RSS */
+const utenFeedhale = (t) => t.replace(/\s*(?:The post|Innlegget) .{0,300}?(?:appeared first on|dukket først opp på) .*$/s, '').trim();
+
 // RSS gir tittel og ingress, men bare de 20–40 sakene som ligger på forsiden. «Siste 48 timer»-sitemapene (Google News)
 // har alle artikler med tittel og publiseringstidspunkt. Vi bruker begge: RSS først (med ingress), så sitemapet.
 const UTEN_SEKSJON = /\/(sport|rampelys|reise|mat|motor|tek|forbruker\/test|vektklubb|podkast|podcast|video|tv|spill|kryssord|horoskop|annonse|partnerinnhold)\//i;
@@ -145,7 +148,7 @@ function rssItems(tekst) {
   if (!Array.isArray(items)) items = [items];
   return items.map((it) => ({
     url: String((Array.isArray(it.link) ? it.link[0]?.href : typeof it.link === 'object' ? it.link?.href || txt(it.link) : it.link) || txt(it.id) || txt(it.guid) || '').trim(),
-    meta: { tittel: renTekst(txt(it.title)), ingress: renTekst(txt(it.description || it.summary || '')).slice(0, 400), dato: txt(it.pubDate || it['dc:date'] || it.published || it.updated) },
+    meta: { tittel: renTekst(txt(it.title)), ingress: utenFeedhale(renTekst(txt(it.description || it.summary || ''))).slice(0, 400), dato: txt(it.pubDate || it['dc:date'] || it.published || it.updated) },
   })).filter((x) => x.url.startsWith('http'));
 }
 

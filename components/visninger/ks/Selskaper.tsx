@@ -64,7 +64,7 @@ export function Selskaper() {
         <button className="knapp" onClick={() => registrer('selskap')}>+ Legg til selskap</button>
       </div>
       <div className="filterrad-kompakt">
-        <input className="sokefelt" type="search" placeholder="Søk etter selskap, org.nr., person eller e-post …" value={sok} onChange={(e) => setSok(e.target.value)} />
+        <input className="sokefelt" type="search" placeholder="Søk etter selskap, org.nr., person eller e-post …" aria-label="Søk etter selskap, org.nr., person eller e-post" value={sok} onChange={(e) => setSok(e.target.value)} />
         <label className="velger"><span className="eyebrow">Sektor</span>
           <select value={sektor} onChange={(e) => setSektor(e.target.value)}>
             <option value="">Alle sektorer</option>

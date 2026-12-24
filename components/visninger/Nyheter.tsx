@@ -129,7 +129,7 @@ function NyhetListe({ filter, ekstra, topp, enkel, tomt }: ListeValg = {}) {
   </>;
   const periodeValg = <Segment etikett="Periode" verdi={periode} sett={setPeriode} valg={[{ id: '7', navn: '7 dager' }, { id: '30', navn: '30 dager' }, { id: '180', navn: '6 måneder' }]} />;
   const endringValg = S().id !== 'pa' && <label className="bryter"><input type="checkbox" checked={kunEndring} onChange={(e) => setKunEndring(e.target.checked)} /> Kun store endringer</label>;
-  const sokefelt = <input className="sokefelt nyhetssok" type="search" placeholder="Søk i nyhetene" value={sok} onChange={(e) => setSok(e.target.value)} />;
+  const sokefelt = <input className="sokefelt nyhetssok" type="search" placeholder="Søk i nyhetene" aria-label="Søk i nyhetene" value={sok} onChange={(e) => setSok(e.target.value)} />;
   const stats = S().id !== 'pa' && <div className="stats">
     <Stat tall={siste7.length} etikett="saker siste 7 dager" stil={NYHET_STIL} />
     {kilder.filter((k) => k.type === 'medie' && liste.some((n) => n.k === k.id)).map((k) => (

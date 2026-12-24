@@ -1,6 +1,7 @@
 'use client';
 // WA Public Affairs › Oversikt › Politikkområder: de overordnede politikkområdene i et kompakt rutenett, og en egen
 // side per område med underkategorier, saker, høringer, aktører og utvikling over tid.
+import { flertall } from '@/lib/tekst';
 import { useMemo } from 'react';
 import { useData, Seksjon, PersonLenke, useUnderside } from '../../../felles';
 import { IkonFlis, temaStil } from '../../../Ikon';
@@ -46,8 +47,8 @@ function OmradeRutenett({ apne }: { apne: (id: string) => void }) {
         {kort.map(({ k, prosesser, horinger, nye }) => (
           <button key={k.id} className="pa-omrade-kort" style={{ ['--kf' as string]: k.farge }} onClick={() => apne(k.id)}>
             <span className="pa-omrade-navn med-ikon"><IkonFlis ikon={temaStil(k.navn).ikon} farge={k.farge || temaStil(k.navn).farge} str={34} />{k.navn}</span>
-            <span className="pa-omrade-tall"><b>{prosesser}</b> <span className="dempet">saker til behandling</span></span>
-            <span className="pa-omrade-store">{horinger} åpne innspillsfrister · {nye} nye forslag og høringer siste 30 dager</span>
+            <span className="pa-omrade-tall"><b>{prosesser}</b> <span className="dempet">{flertall(prosesser, 'sak', 'saker')} til behandling</span></span>
+            <span className="pa-omrade-store">{horinger} {flertall(horinger, 'åpen innspillsfrist', 'åpne innspillsfrister')} · {nye} {flertall(nye, 'nytt forslag eller høring', 'nye forslag og høringer')} siste 30 dager</span>
           </button>
         ))}
       </div>

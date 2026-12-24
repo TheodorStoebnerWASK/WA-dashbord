@@ -55,8 +55,8 @@ export function Anbud() {
   return (
     <>
       <div className="stats kompakt">
-        <Stat tall={unike.filter(erApen).length} etikett="åpne anbud" hint="kommunikasjon, rådgivning, beredskap og markedsføring" onClick={() => { setVis('apne'); setUtvalg('alle'); }} />
-        <Stat tall={apneKi} etikett={`åpne, ${merke.navn.toLowerCase()}`} onClick={() => { setVis('apne'); setUtvalg('ki'); }} />
+        <Stat tall={unike.filter(erApen).length} etikett="åpne anbud" en="åpent anbud" hint="kommunikasjon, rådgivning, beredskap og markedsføring" onClick={() => { setVis('apne'); setUtvalg('alle'); }} />
+        <Stat tall={apneKi} etikett={`åpne, ${merke.navn.toLowerCase()}`} en={`åpent, ${merke.navn.toLowerCase()}`} onClick={() => { setVis('apne'); setUtvalg('ki'); }} />
         <Stat tall={snart} etikett="med frist innen 14 dager" />
       </div>
       <div className="lokale-filtre">

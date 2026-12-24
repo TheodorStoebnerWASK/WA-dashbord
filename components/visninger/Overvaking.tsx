@@ -81,7 +81,7 @@ export function Overvaking({ fast, skjulStats }: { fast?: Overvakingsliste; skju
     };
   }, [treff, valgt, liste]);
 
-  if (!fast && !lister.length) return <p className="tomt">Ingen overvåkingslister er satt opp. Legg dem inn i <code>config/overvaking.json</code>.</p>;
+  if (!fast && !lister.length) return <p className="tomt">Ingen overvåkingslister er satt opp.</p>;
 
   return (
     <>
@@ -126,7 +126,7 @@ export function Overvaking({ fast, skjulStats }: { fast?: Overvakingsliste; skju
           <Graf spec={tidSpec} />
           <Seksjon tittel={fast ? 'Hva traff' : 'Søkeord'}>
             <div className="stikkord-sky">{ordTelling.map(([o, n]) => <span key={o} className="stikkord">{o} <b>{n}</b></span>)}</div>
-            {!fast && <p className="dempet liten-tekst">Listen har {liste?.ord.length} søkeord. De redigeres i <code>config/overvaking.json</code> på GitHub, der du også kan legge til nye kunder.</p>}
+            {!fast && <p className="dempet liten-tekst">Listen har {liste?.ord.length} søkeord.</p>}
           </Seksjon>
         </aside>
       </div>

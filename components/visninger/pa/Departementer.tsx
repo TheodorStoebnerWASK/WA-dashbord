@@ -1,6 +1,7 @@
 'use client';
 // WA Public Affairs: alle departementene som kort, og en profil per departement med interne faner: oversikt,
 // politisk ledelse, embetsverket, underliggende virksomheter, politiske prosesser, budsjett og dokumenter.
+import { flertall } from '@/lib/tekst';
 import { TittelIkon } from '../../Ikon';
 import { Metode } from '@/components/Metode';
 import { useEffect, useMemo, useState } from 'react';
@@ -82,9 +83,9 @@ export function Departementer() {
               <span className="dep-statsrad">{sr.map((p) => <span key={p.navn}>{p.navn} <span className="dempet">({partiKort(p.parti)})</span></span>)}</span>
               <span className="dep-nokkel">
                 {b && <span title={`Utgifter på departementets budsjettområde i ${budsjett!.navn}`}><b>{mrd(b.utgifter)}</b> budsjett</span>}
-                <span><b>{ves}</b> vesentlige saker</span>
-                <span><b>{hor}</b> åpne høringer</span>
-                {virk > 0 && <span><b>{virk}</b> virksomheter</span>}
+                <span><b>{ves}</b> {flertall(ves, 'vesentlig sak', 'vesentlige saker')}</span>
+                <span><b>{hor}</b> {flertall(hor, 'åpen høring', 'åpne høringer')}</span>
+                {virk > 0 && <span><b>{virk}</b> {flertall(virk, 'virksomhet', 'virksomheter')}</span>}
               </span>
             </span>
           </button>

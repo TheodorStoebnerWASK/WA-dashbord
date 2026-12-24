@@ -224,7 +224,7 @@ export function KsSelskaper() {
   return (
     <>
       <div className="lokale-filtre">
-        <input className="sokefelt" type="search" placeholder="Søk etter selskap, person eller e-post …" value={sok} onChange={(e) => setSok(e.target.value)} />
+        <input className="sokefelt" type="search" placeholder="Søk etter selskap, person eller e-post …" aria-label="Søk etter selskap, person eller e-post" value={sok} onChange={(e) => setSok(e.target.value)} />
         <PersonVelger person={person} sett={setPerson} kunder={kunder} />
         <SektorVelger verdi={sektor} sett={setSektor} sektorer={sektorer} />
         <StatusVelger verdi={status} sett={setStatus} />

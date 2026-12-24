@@ -363,7 +363,7 @@ html:has(.login) { background: var(--surface-inverse); }
 
 /* --- Nyheter og Access ---------------------------------------------------- */
 .ingress { font: var(--type-body); color: var(--text-secondary); max-width: 70ch; margin: 0 0 var(--space-5); }
-.pluss { color: var(--wa-red, #FD3B25); font-weight: 600; }
+.pluss { color: var(--wa-red-deep); font-weight: 600; }
 .lop { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; border-top: 1px solid var(--border-strong); }
 .lop li { position: relative; display: flex; flex-direction: column; gap: 4px; padding: var(--space-4) var(--space-4) var(--space-4) 0; border-bottom: 1px solid var(--border-hairline); }
 .lop li + li { padding-left: var(--space-4); border-left: 1px solid var(--border-hairline); }
@@ -402,7 +402,7 @@ html:has(.login) { background: var(--surface-inverse); }
 .selskap-rad .tall { display: flex; flex-direction: column; font: var(--type-body-sm); }
 .selskap-rad .tall b { font-weight: 600; font-size: 15px; }
 .selskap-rad .tall span { color: var(--text-muted); font-size: 12px; }
-.selskap-rad em { font-style: normal; } .selskap-rad em.opp { color: #2E9E6E; } .selskap-rad em.ned { color: #E5402A; }
+.selskap-rad em { font-style: normal; } .selskap-rad em.opp { color: #1F7A52; } .selskap-rad em.ned { color: #C4311D; }
 .selskap-detalj { padding: var(--space-3) var(--space-4) var(--space-5) 76px; }
 .selskap-detalj h4 { margin: var(--space-4) 0 var(--space-2); }
 .kortliste { list-style: none; margin: 0; padding: 0; font: var(--type-body-sm); }
@@ -506,7 +506,7 @@ html:has(.login) { background: var(--surface-inverse); }
 .logo.stor { width: 96px; height: 96px; object-fit: contain; background: #fff; border: 1px solid var(--border-hairline); padding: 8px; flex: none; }
 .logo.stor.tom { display: grid; place-items: center; font: var(--type-label); text-transform: uppercase; color: var(--text-secondary); }
 .kunde-lenker { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 0; font-size: 14px; }
-.opp { color: #2E9E6E; } .ned { color: #E5402A; }
+.opp { color: #1F7A52; } .ned { color: #C4311D; }
 .stats.seks { grid-template-columns: repeat(6, 1fr); }
 .anledninger { list-style: none; margin: 0 0 12px; padding: 0; }
 .anledninger li { border-left: 3px solid var(--af); padding: 8px 0 8px 14px; margin-bottom: 10px; background: color-mix(in srgb, var(--af) 6%, transparent); }
@@ -768,7 +768,7 @@ ul.brreg-treff button:disabled { opacity: .5; cursor: default; }
 .marked-rad { cursor: pointer; }
 .marked-rad:hover td { background: var(--surface-sunken, rgba(0,0,0,.03)); }
 .merke-boks { display: inline-block; font: var(--type-caption); padding: 1px 6px; border: 1px solid var(--border-hairline); color: var(--text-secondary); margin-left: 6px; white-space: nowrap; }
-.anbud-frist.snart { color: var(--wa-red, #E5402A); font-weight: 600; }
+.anbud-frist.snart { color: var(--wa-red-deep); font-weight: 600; }
 .panel .felt textarea { font: var(--type-body-sm); width: 100%; padding: 8px 10px; border: 1px solid var(--border-hairline); background: var(--surface-card); }
 .tabell .hoyre { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .marked-om { display: block; max-width: 46ch; margin-top: 2px; }
@@ -944,8 +944,8 @@ ul.brreg-treff button:disabled { opacity: .5; cursor: default; }
 .moterangering { list-style: none; margin: 0 0 var(--space-3); padding: 0; }
 .moterangering li { display: grid; grid-template-columns: 28px 56px minmax(180px, 280px) 1fr 48px; gap: var(--space-4); align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border-hairline); }
 .moterangering img { border-radius: 50%; object-fit: cover; }
-.moterangering .plass { font-family: var(--font-serif, serif); font-size: 22px; color: var(--text-muted, #8a877f); }
-.moterangering li.forst .plass { color: #3D99C7; }
+.moterangering .plass { font-family: var(--font-serif, serif); font-size: 22px; color: var(--text-secondary, #666); }
+.moterangering li.forst .plass { color: #22709E; }
 .moterangering li.forst img { box-shadow: 0 0 0 3px #3D99C7; }
 .rangering-navn { display: flex; flex-direction: column; min-width: 0; }
 .rangering-stolpe { height: 10px; background: var(--border-hairline); position: relative; }
@@ -995,8 +995,8 @@ ul.brreg-treff button:disabled { opacity: .5; cursor: default; }
 .metodeboks p, .metodeboks ul { margin: var(--space-2) 0 0; }
 .metodeboks.liten { margin-top: calc(-1 * var(--space-4)); border-top: 0; font-size: 12.5px; }
 .ingress-liten { font: var(--type-body-sm); color: var(--text-secondary); margin: 0 0 var(--space-4); }
-.partioversikt td.opp { color: #2E9E6E; } .partioversikt td.ned { color: #E5402A; }
-.tall-tabell td.opp { color: #2E9E6E; } .tall-tabell td.ned { color: #E5402A; }
+.partioversikt td.opp { color: #1F7A52; } .partioversikt td.ned { color: #C4311D; }
+.tall-tabell td.opp { color: #1F7A52; } .tall-tabell td.ned { color: #C4311D; }
 tr.rad-uthevet td { background: color-mix(in srgb, #3D99C7 14%, transparent); font-weight: 500; }
 .malingvisning { margin: 0 0 var(--space-4); }
 .funn-liste .datatype { margin: 0 6px 0 0; vertical-align: middle; }
@@ -1652,7 +1652,8 @@ details.laer[open] > summary::before { content: '−'; }
 .kal-blokk > span { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); margin-top: 3px; }
 .kal-blokk.snart { background: #FBF1EC; }
 .kal-blokk.omtrentlig { border-top-style: dashed; opacity: .85; }
-.pa-kal-type { font: var(--type-caption); color: var(--kal, var(--text-secondary)); font-weight: 600; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pa-kal-gruppering { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.pa-kal-type { font: var(--type-caption); color: color-mix(in srgb, var(--kal, #7D7A74) 60%, #1d1d1b); font-weight: 600; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .pa-kal-tittel { color: var(--text-primary); text-decoration: none; line-height: 1.35; font: var(--type-body-sm); font-weight: 600; }
 a.pa-kal-tittel:hover { text-decoration: underline; }
 .dato-merke { font-weight: 500; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; padding: 0 5px; border: 1px solid var(--border-hairline); color: var(--text-muted); }
@@ -2759,9 +2760,9 @@ body.pa-app .rd-prosess-felt dt { font-weight: 600; color: var(--text-primary); 
 .osam-prognose { display: flex; flex-direction: column; }
 .osam-prog-rad { display: grid; grid-template-columns: minmax(140px, 1.6fr) repeat(4, minmax(42px, .6fr)) 84px; align-items: center; gap: 6px; padding: 9px 0; border-bottom: 1px solid var(--border-hairline); font-size: 14px; }
 .osam-prog-hode { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary, #666); padding-top: 0; }
-.osam-prog-hode em { font-style: normal; text-transform: none; letter-spacing: 0; color: var(--text-tertiary, #8a877f); }
+.osam-prog-hode em { font-style: normal; text-transform: none; letter-spacing: 0; color: var(--text-secondary, #666); }
 .osam-prog-hode span, .osam-prog-tall { text-align: right; font-variant-numeric: tabular-nums; }
-.osam-prog-tall.faktisk { color: var(--text-tertiary, #8a877f); }
+.osam-prog-tall.faktisk { color: var(--text-secondary, #666); }
 .osam-prog-kurve { display: flex; justify-content: flex-end; }
 .osam-prog-kurve .osam-kurve { width: 80px; height: 24px; margin: 0; }
 .osam-datoliste { list-style: none; margin: 0; padding: 0; }
@@ -2891,9 +2892,9 @@ body.pa-app .rd-prosess-felt dt { font-weight: 600; color: var(--text-primary); 
 .frist-spor::after { content: ''; position: absolute; right: -1px; top: -3px; width: 2px; height: 12px; background: var(--text-primary); opacity: .55; }
 .frist-tekst { font: var(--type-caption); font-variant-numeric: tabular-nums; color: var(--frist-farge); font-weight: 600; white-space: nowrap; }
 .frist-god { --frist-farge: #2E7D4F; }
-.frist-naer { --frist-farge: #B07A12; }
+.frist-naer { --frist-farge: #8A5E0C; }
 .frist-snart { --frist-farge: #B4502D; }
-.frist-passert { --frist-farge: #8A877F; }
+.frist-passert { --frist-farge: #6F6B62; }
 .pa-kal-rad.stor { grid-template-columns: 56px minmax(0, 1fr) auto; }
 .pa-kal-rad.stor > .frist-linje { min-width: 0; align-self: center; }
 .pa-kal-frist .frist-linje { margin-top: 6px; }
@@ -3015,7 +3016,7 @@ body.pa-app .rd-prosess-felt dt { font-weight: 600; color: var(--text-primary); 
 .helse .kal-omrade-storting { --kf: #2F6F99; } .helse .kal-omrade-regjering { --kf: #B23A2A; } .helse .kal-omrade-legemiddel { --kf: #1F7A52; }
 .helse .kal-omrade-budsjett { --kf: #9A6D00; } .helse .kal-omrade-faste { --kf: #5B4B8A; }
 .helse .kal-kort-rad { grid-template-columns: 52px 1fr; align-items: center; }
-.helse .kal-kort-dato { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; padding: 6px 0; border-radius: 8px; color: var(--kf, var(--text-secondary)); background: color-mix(in srgb, var(--kf, #7D7A74) 12%, transparent); }
+.helse .kal-kort-dato { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; padding: 6px 0; border-radius: 8px; color: color-mix(in srgb, var(--kf, #7D7A74) 60%, #1d1d1b); background: color-mix(in srgb, var(--kf, #7D7A74) 12%, transparent); }
 .helse .kal-kort-dato b { font-size: 20px; font-weight: 700; }
 .helse .kal-kort-dato small { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; }
 .helse .kal-kort-dato.omtrentlig { background: none; border: 1px dashed var(--kf, var(--border-strong)); }

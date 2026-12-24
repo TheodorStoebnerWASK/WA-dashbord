@@ -32,7 +32,6 @@ export function StoreEndringer() {
         <p className="dempet">
           Under hver sak står <em>hvorfor</em> den er flagget. «Nøkkelord: …» betyr at et ord i teksten utløste flagget. Det gir noen falske treff,
           for eksempel et spørsmål som bare nevner en reform. Når KI-klassifiseringen er i gang, vurderer KI-en hver sak og gir en kort begrunnelse.
-          Nøkkelordene redigeres i <code>config/taksonomi.json</code>.
         </p>
       </div>
       <div className="rutenett-2">

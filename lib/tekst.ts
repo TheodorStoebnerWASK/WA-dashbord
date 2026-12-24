@@ -1,6 +1,9 @@
 // Setningsgrenser for analysetekster. Tekster kortes aldri midt i en setning: punktum i datoer («1. januar»),
 // forkortelser («jf.», «nr.», «bl.a.») og desimaltall regnes ikke som setningsslutt.
 
+/** Riktig bøyning etter antall: «1 aktiv kunde», «2 aktive kunder» */
+export const flertall = (n: number, en: string, flere: string) => (n === 1 ? en : flere);
+
 const MND = 'januar|februar|mars|april|mai|juni|juli|august|september|oktober|november|desember|jan|feb|mar|apr|jun|jul|aug|sep|sept|okt|nov|des';
 const FORKORTELSER = 'nr|kap|jf|mv|bl\\.a|m\\.m|pkt|ev|evt|ca|inkl|f\\.eks|St|Prop|Innst|Meld|Dok|vedr|bl|mill|mrd|kr|pst|ref|jfr|osv|dvs|mht|iht|ift|vs|prof|dr';
 const SKJULT = '․';

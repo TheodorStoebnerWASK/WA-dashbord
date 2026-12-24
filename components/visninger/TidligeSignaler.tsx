@@ -53,7 +53,7 @@ export function TidligeSignaler() {
     <>
       <div className="stats kompakt">
         <Stat tall={nye.filter((s) => s.fase <= 2).length} etikett="tidlige signaler siste 7 dager" hint="før høring, høringer og forslag" onClick={() => { setFase('tidlig'); setPeriode('7'); }} />
-        <Stat tall={apneHoringer.length} etikett="åpne EU-høringer" />
+        <Stat tall={apneHoringer.length} etikett="åpne EU-høringer" en="åpen EU-høring" />
         <Stat tall={nye.filter((s) => s.nivaa !== 'Norge').length} etikett="internasjonale saker siste 7 dager" onClick={() => { setNivaa('EU'); setFase('alle'); setPeriode('7'); }} />
       </div>
 

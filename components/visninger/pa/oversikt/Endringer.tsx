@@ -114,7 +114,7 @@ export function PaEndringer() {
         <Segment etikett="Periode" verdi={periode} sett={setPeriode} valg={[{ id: '7', navn: '7 dager' }, { id: '30', navn: '30 dager' }, { id: '90', navn: '90 dager' }, { id: 'alle', navn: 'Hele perioden' }]} />
       </div>
       <div className="lokale-filtre">
-        <input className="sokefelt" type="search" placeholder="Søk i sakene" value={sok} onChange={(e) => setSok(e.target.value)} />
+        <input className="sokefelt" type="search" placeholder="Søk i sakene" aria-label="Søk i sakene" value={sok} onChange={(e) => setSok(e.target.value)} />
         <label className="velger liten"><span className="eyebrow">Politikkområde</span>
           <select value={kat} onChange={(e) => setKat(e.target.value)}><option value="">Alle</option>{data.taksonomi.kategorier.map((k) => <option key={k.id} value={k.id}>{k.navn}</option>)}</select>
         </label>

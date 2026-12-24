@@ -1,5 +1,6 @@
 'use client';
 // WA Helse › Politikk › Politikk under utvikling: overvåkingsområdene for 2027, med egen side per område.
+import { flertall } from '@/lib/tekst';
 import { useMemo } from 'react';
 import { useData, Seksjon, PersonLenke, PartiMerke, useUnderside } from '../../felles';
 import { Metode } from '../../Metode';
@@ -51,7 +52,7 @@ function ProsessKort({ s, apne }: { s: ProsessStatus; apne: () => void }) {
         <b>Siste dokumenterte steg:</b>{' '}
         {s.status ? <>{datoKort(s.status.sist.slice(0, 10))}, {s.status.type.toLowerCase()}: {s.status.tittel}</> : 'ingen siste to år.'}
       </p>
-      <p className="dempet liten-tekst">{s.aktivitet90} saker, høringer og dokumenter siste 90 dager</p>
+      <p className="dempet liten-tekst">{s.aktivitet90} {flertall(s.aktivitet90, 'sak, høring eller dokument', 'saker, høringer og dokumenter')} siste 90 dager</p>
     </li>
   );
 }

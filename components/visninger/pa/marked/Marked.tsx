@@ -99,7 +99,7 @@ function Inngang({ d, velg }: { d: Oversikt; velg: (id: string) => void }) {
       merknad: 'Konserntall for morselskap med konsernregnskap; datterselskapene telles ikke i tillegg. Handel mellom ulike virksomheter er ikke eliminert. Hver virksomhet telles i én hovedsektor.',
       kategorier: l.map((s) => s.navn), serier: [{ navn: 'Omsetning', data: l.map((s) => Math.round(s.omsetning / 1e9)) }] };
   }, [d]);
-  if (!d.totalt.antall) return <p className="tomt">Markedsregisteret er ikke bygget ennå. Det lages av <code>scripts/pa-selskaper.mjs</code>.</p>;
+  if (!d.totalt.antall) return <p className="tomt">Markedsregisteret er ikke bygget ennå.</p>;
   return (
     <div className="pa-marked">
       <div className="stats kompakt">

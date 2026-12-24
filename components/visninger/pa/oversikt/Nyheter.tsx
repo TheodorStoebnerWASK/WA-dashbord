@@ -141,7 +141,7 @@ export function PaNyheter() {
         <Segment etikett="Mediekategori" verdi={gruppe} sett={(v) => { setGruppe(v); setMedier([]); }} valg={[{ id: '', navn: 'Alle medier' }, ...GRUPPER.map((g) => ({ id: g, navn: g }))]} />
       </div>
       <div className="lokale-filtre pa-nyhet-filtre">
-        <input className="sokefelt" type="search" placeholder="Søk i nyhetene" value={sok} onChange={(e) => setSok(e.target.value)} />
+        <input className="sokefelt" type="search" placeholder="Søk i nyhetene" aria-label="Søk i nyhetene" value={sok} onChange={(e) => setSok(e.target.value)} />
         <details className="nedtrekk">
           <summary>Medier{medier.length ? ` (${medier.length})` : ''}</summary>
           <div className="nedtrekk-panel">

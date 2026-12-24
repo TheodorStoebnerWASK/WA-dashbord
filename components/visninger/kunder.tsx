@@ -8,7 +8,7 @@ import { team } from '@/lib/team';
 import type { KundeData, KundeInfo, KundeKontakt, KundeMote, KundeStatus, PitchFase, Selskap } from '@/lib/types';
 
 export const STATUS_NAVN: Record<KundeStatus, string> = { kunde: 'Kunde', prospekt: 'Prospekt', tidligere: 'Tidligere kunde' };
-export const STATUS_FARGE: Record<KundeStatus, string> = { kunde: '#2E9E6E', prospekt: '#2F86B8', tidligere: '#8A877F' };
+export const STATUS_FARGE: Record<KundeStatus, string> = { kunde: '#1F7A52', prospekt: '#22709E', tidligere: '#6F6B62' };
 const NAVN = 'wa-helse-navn';
 export const mittNavn = () => { try { return localStorage.getItem(NAVN) || ''; } catch { return ''; } };
 
