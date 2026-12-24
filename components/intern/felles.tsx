@@ -19,7 +19,7 @@ export function useMeg() {
   const valgt = useValgtNavn();
   return bruker?.navn || valgt;
 }
-export type Lagre = (b: Record<string, unknown>) => Promise<{ ok: boolean; id?: string; fantes?: boolean; mulighet?: string; forslag?: { endringer: Forslagsrad[]; beholdes: number } | null }>;
+export type Lagre = (b: Record<string, unknown>) => Promise<{ ok: boolean; id?: string; fantes?: boolean; mulighet?: string; melding?: string; forslag?: { endringer: Forslagsrad[]; beholdes: number } | null }>;
 interface Ctx { d: InternSvar; lagre: Lagre; feil: string; settFeil: (t: string) => void; lagrer: boolean }
 const InternCtx = createContext<Ctx | null>(null);
 export const useIntern = () => useContext(InternCtx)!;
@@ -50,7 +50,7 @@ export function InternProvider({ topp, children }: { topp: (d: InternSvar | null
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { settFeil(j.feil || `Kunne ikke lagre (feil ${r.status}).`); return { ok: false }; }
       settFeil(''); setD(j.data);
-      return { ok: true, id: j.id, fantes: j.fantes, mulighet: j.mulighet, forslag: j.forslag };
+      return { ok: true, id: j.id, fantes: j.fantes, mulighet: j.mulighet, melding: j.melding, forslag: j.forslag };
     } catch { settFeil('Fikk ikke kontakt med serveren. Sjekk nettet og prøv igjen.'); return { ok: false }; }
     finally { setLagrer(false); }
   }, []);

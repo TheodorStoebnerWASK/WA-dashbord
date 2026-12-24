@@ -3,7 +3,7 @@
 // serveren og lagres ikke i repoet). Dashbordet viser møtene, hopper over dem som allerede finnes (samme selskap og
 // dato), og lagrer resten med den vanlige lagringen etter at brukeren har bekreftet.
 import { useState } from 'react';
-import { useKunder, ukedag } from './kunder';
+import { iso, useKunder, ukedag } from './kunder';
 import { datoKort } from '@/lib/analyse';
 
 interface ImportMote { n: string; s: string; d: string; a?: string; p?: string; t?: string }
@@ -24,7 +24,7 @@ export function MoteImport() {
   const { data, lagre, feil } = useKunder();
   const [status, setStatus] = useState<Record<number, 'ok' | 'feil'>>({});
   const [lagrer, setLagrer] = useState(false);
-  const [lukket, setLukket] = useState(false);
+  const [lukket, setLukket] = useState(false), [holdt, setHoldt] = useState(false), idag = iso(new Date());
   if (!moter.length || lukket) return null;
   const finnes = (m: ImportMote) => !!data?.kunder[m.n]?.moter?.some((x) => x.dato === m.d);
   const nye = moter.map((m, i) => ({ m, i })).filter(({ m, i }) => !finnes(m) && !status[i]);
@@ -51,18 +51,19 @@ export function MoteImport() {
           </ul>
         )}
         {feil && <p className="feilmelding">{feil}</p>}
+        {!ferdig && moter.some((m) => m.d < idag) && <label className="bryter"><input type="checkbox" checked={holdt} onChange={(e) => setHoldt(e.target.checked)} /> Møtene tilbake i tid ble gjennomført</label>}
         <div className="mote-import-knapper">
           {!ferdig && <button className="knapp" disabled={!data || lagrer || nye.length === 0} onClick={async () => {
             setLagrer(true);
             for (const { m, i } of nye) {
-              const ok = await lagre(m.n, { mote: { dato: m.d, tema: m.t || 'Møte', ansvarlig: m.a, deltakere: m.p } });
+              const ok = await lagre(m.n, { mote: { dato: m.d, tema: m.t || 'Møte', ansvarlig: m.a, deltakere: m.p, ...(m.d < idag && { gjennomfort: holdt || null }) } });
               setStatus((s) => ({ ...s, [i]: ok ? 'ok' : 'feil' }));
             }
             setLagrer(false);
           }}>{lagrer ? 'Legger inn …' : `Legg inn ${nye.length} ${nye.length === 1 ? 'møte' : 'møter'}`}</button>}
           <button className="knapp knapp--stille" onClick={lukk}>{ferdig ? 'Ferdig' : 'Avbryt'}</button>
         </div>
-        <p className="dempet liten-tekst">Tidligere møter lagres som avholdt og oppdaterer siste kontakt. Ansvarlig og kommentar beholdes.</p>
+        <p className="dempet liten-tekst">Uten avkryssing lagres møter tilbake i tid som ikke bekreftet. Gjennomførte møter oppdaterer siste kontakt. Ansvarlig og kommentar beholdes.</p>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 // Slår sammen kunderegistrene i dashbordene til én virksomhet per org.nr. (eller navn der org.nr. mangler).
 // Ren funksjon uten lesing og skriving, så den kan testes for seg.
 import type { KundeInfo, KundeStatus, PitchFase } from '../types';
-import { bookerAv, bookingdato, deltakereFra, erGjennomfort } from './moter';
+import { bookerAv, bookingdato, erGjennomfort } from './moter';
 import { erHoldt, erKommende, gjeldendeFase, iUtvalg, kundestatus, oppgave, uavklartMote, UTVALG } from '../salgsregler';
 import type { Del, InternLager, InternSektor, Virksomhet } from './typer';
 
@@ -63,7 +63,7 @@ export function samle(kilder: Kilde[], slaaOpp: (sektor: InternSektor, nokkel: s
       sistKontakt: seneste(deler.map((x) => x.sistKontakt)), nesteMote: tidligste(deler.map((x) => x.nesteMote)),
       avtaltMote: seneste(g.map((x) => x.k.avtaltMote)), nesteSteg: neste?.nesteSteg, nesteDato: neste?.nesteDato, endret: seneste(g.map((x) => x.k.endret)),
       kontakter: kontakter.filter((x, i) => kontakter.findIndex((y) => y.navn.toLowerCase() === x.navn.toLowerCase()) === i),
-      moter: g.flatMap(({ sektor, nokkel, k }) => (k.moter || []).map((m) => ({ id: m.id, dato: m.dato, tid: m.tid, tema: m.tema, deltakere: deltakereFra(m), eksterne: m.eksterne, ansvarlig: m.ansvarlig, sted: m.sted, nesteSteg: m.nesteSteg, sektor, nokkel, booketAv: bookerAv(m), booketDato: bookingdato(m), gjennomfort: erGjennomfort(m), moteansvarlig: m.moteansvarlig, felles: m.felles, ulike: m.ulike, utfall: m.utfall })))
+      moter: g.flatMap(({ sektor, nokkel, k }) => (k.moter || []).map((m) => ({ id: m.id, dato: m.dato, tid: m.tid, tema: m.tema, deltakere: m.deltakere, eksterne: m.eksterne, ansvarlig: m.ansvarlig, sted: m.sted, nesteSteg: m.nesteSteg, sektor, nokkel, booketAv: bookerAv(m), booketDato: bookingdato(m), gjennomfort: erGjennomfort(m), moteansvarlig: m.moteansvarlig, felles: m.felles, ulike: m.ulike, utfall: m.utfall })))
         .sort((a, b) => (b.dato + (b.tid || '')).localeCompare(a.dato + (a.tid || ''))),
       tilbudsverdi: t.tilbudsverdi, tilbudsfrist: t.tilbudsfrist, tjenester: t.tjenester || [], aktuelle: t.aktuelle || [],
     };

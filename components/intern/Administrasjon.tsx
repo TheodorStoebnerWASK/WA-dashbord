@@ -14,6 +14,7 @@ export function Administrasjon() {
   const { d } = useIntern();
   const [ny, setNy] = useState(false), adm = d.administrator;
   const rad = (navn: string, tekst: string, handling: ReactNode) => <li><span><b>{navn}</b><span className="dempet liten-tekst">{tekst}</span></span>{handling}</li>;
+  const punkt = (navn: string, ok: boolean) => <li><b>{navn}</b> <span className={ok ? 'wi-gronn' : 'wi-rod'}>{ok ? 'Satt opp' : 'Ikke satt opp'}</span></li>;
   return (
     <>
       <div className="wi-hode"><h1>Administrasjon</h1></div>
@@ -26,7 +27,14 @@ export function Administrasjon() {
           {rad('Markedsregisteret', 'Alle kjente virksomheter i fagområdene, også dem ingen arbeider med.', <a className="knapp knapp--sekundar" href={til('kunder', 'marked')}>Åpne registeret</a>)}
         </ul>
       </Seksjon>
-      {!adm && <p className="dempet liten-tekst">En administrator henter inn filer og slår sammen registreringer.</p>}
+      {!adm && <Seksjon tittel="Krever administrator" stil={{ ikon: 'skjold', farge: '#22709E' }}>
+        <p>Innhenting av filer, sammenslåing av registreringer og sikkerhetskopi krever at en administrator er logget inn med Microsoft.</p>
+        <ul className="wi-liste wi-sikkerhet">
+          {punkt('Microsoft-innlogging', d.oppsett.microsoft)}
+          {punkt('Administratorer', d.oppsett.administratorer)}
+          {punkt('Eget lager for sikkerhetskopi', d.oppsett.egenKopi)}
+        </ul>
+      </Seksjon>}
       <Kontroll />
       <ProfilMangler />
       {adm && <Sikkerhet />}

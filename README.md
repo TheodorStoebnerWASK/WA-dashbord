@@ -89,11 +89,12 @@ man alle fagområdene, og navnet kommer fra «Du er» eller den personlige koden
    `https://<adressen>/api/sso/svar`. Lag en «client secret».
 2. Sett `SSO_TENANT_ID`, `SSO_KLIENT_ID` og `SSO_KLIENT_HEMMELIGHET` i Vercel og publiser på nytt.
 3. Logg inn med minst to kontoer og kontroller navn, møter og oppgaver. Passordet virker ved siden av i testperioden.
-4. Sett `SSO_ADMINISTRATORER`, for eksempel `geiro;karen` (id-ene i `lib/team.ts`). Fra da kan bare de hente inn filer, slå sammen
-   registreringer, se sikkerhetsoppsettet og sette registre tilbake til en sikkerhetskopi. Alle andre er ordinære brukere, også de som bruker passord.
+4. Sett `SSO_ADMINISTRATORER`, for eksempel `geiro;karen` (id-ene i `lib/team.ts`). Bare de kan hente inn filer, slå sammen
+   registreringer, se sikkerhetsoppsettet og bruke sikkerhetskopiene, og bare når de er logget inn med Microsoft. Det felles passordet gir aldri
+   administratortilgang, heller ikke før dette er satt opp.
 5. Når alle kommer inn, settes `PASSORD_AV=1`. Da virker bare Microsoft-innloggingen.
 
-Endringer får merket «innlogget» når navnet kommer fra personlig innlogging. Navn valgt i «Du er» lagres uten merket.
+Endringer får merket «innlogget» når navnet kommer fra Microsoft-kontoen. Navn valgt i «Du er» og personlige koder lagres uten merket.
 
 Bare kontoer på wask.no slipper inn. Adressen kobles til rådgiveren på navn, og alle som er med i et team i `lib/team.ts`, får alle fire fagområdene. Den som ikke er med i noe team, slipper ikke inn.
 Avvik settes i `SSO_BRUKERE`, for eksempel `geiro=geiro:helse,pa;karen.g=karen:alle`. Personen etter likhetstegnet må finnes i `lib/team.ts`. Tom liste etter kolon sperrer kontoen
@@ -110,7 +111,7 @@ Duplikat-, konflikt- og fagområdekontrollen, filinnhenting og markedsregisteret
 
 WA Intern viser registreringene fra de fire fagdashbordene og har ingen egen pitchliste. Reglene for salgsfase, møtestatus og oppfølging står i
 `lib/salgsregler.ts` og brukes både av fagdashbordene og av Salgsoversikten, så tallene og listene de åpner, er like. Et tall åpner for eksempel
-`/helse#kunder/pitch/tilbud~Geiro` eller `/pa#marked/pselskaper/oppfolging`. «Møte avtalt» regnes som «Møte avholdt» når møtet er registrert og datoen er passert.
+`/helse#kunder/pitch/tilbud~Geiro` eller `/pa#marked/pselskaper/oppfolging`. «Møte avtalt» regnes som «Møte avholdt» når møtet er bekreftet gjennomført.
 Den lagrede verdien endres ikke. Kundestatus og salgsfase er to felt.
 Tjenester som er registrert på kunder tidligere, ligger fortsatt lagret.
 
@@ -144,7 +145,7 @@ fagområder artiklene gjelder. `/api/intern/nyheter` og søket leser bare delene
 Bildene på fagkortene ligger i `public/omrade/<id>.jpg` (960 × 600). Bruk bare bilder vi har rett til å bruke.
 Møtestatistikken beregnes i `lib/intern/moter.ts`. Hvert møte har egne felt for hvem som booket (`booketAv`), når (`booketDato`) og om det er gjennomført (`gjennomfort`).
 Møtet telles én gang, på den som booket. For møter uten `booketAv` brukes feltet «ansvarlig» på møtet, som i fagdashbordene. Kundeansvarlig brukes aldri.
-Et møte er avholdt når datoen er passert, med mindre det er merket som ikke gjennomført. «Deltatt» teller avholdte møter per deltaker.
+Et møte er gjennomført bare når en rådgiver har bekreftet det. «Deltatt» teller gjennomførte møter per registrert deltaker. Den som står som ansvarlig, telles ikke med uten å være ført som deltaker.
 «Neste steg» i Mine oppgaver lagres på salgsmuligheten, eller på virksomheten når oppgaven ikke gjelder et salg. Oppgavene ligger på
 rådgiverprofilen. Oppdateringer om kundene ligger under Kunder og hentes med `/api/intern/forslag?del=kunder`. De er regelbaserte.
 
@@ -162,7 +163,7 @@ og neste steg leses derfra. Når en koblet tid får tilbud eller blir booket, op
 Tider uten pris og booking regnes som «Ikke til salgs». Salgspresentasjon og intern plan ligger i Ressurser.
 
 Dokumenter legges inn som lenke eller fil (`components/intern/Dokumentvalg.tsx`). Filer lastes opp i deler til `intern/filer/` i det private lageret
-(`app/api/intern/fil`) og kan bare åpnes av innloggede med tilgang til stedet dokumentet er lagt inn. Grensen er 100 MB. Filene er ikke med i sikkerhetskopien.
+(`app/api/intern/fil`) og kan bare åpnes av innloggede med tilgang til stedet dokumentet er lagt inn. Grensen er 100 MB.
 
 ### Kunder og salg
 
@@ -178,6 +179,19 @@ Oppdrag heter fortsatt `prosjekter` i adresser og lagring.
 
 Referansekunder, casebeskrivelser og salgsmateriell lagres på tjenesten i `intern/data.json`. Kunden i et case vises bare for dem som har tilgang til kunden.
 
+## Sikkerhetskopi
+
+`lib/sikkerhetskopi.ts` kopierer alle registrene hver natt (`/api/cron/sikkerhetskopi`), før første endring hver dag og før hver sammenslåing, import
+og gjenoppretting. Opplastede dokumenter kopieres én gang, for en lagret fil endres aldri.
+
+- **I hovedlageret** ligger de siste 60 kopiene. De hjelper mot feilregistrering, men forsvinner hvis lageret slettes.
+- **I et eget lager** ligger de siste 120 og alle dokumentene. Opprett et nytt privat Blob-lager i Vercel, helst i et annet prosjekt med få
+  brukere, og legg nøkkelen i `SIKKERHETSKOPI_READ_WRITE_TOKEN`. Første natt fylles det opp.
+
+En administrator som er logget inn med Microsoft, kan ta kopi, prøve kopien og sette tilbake registre og dokumenter under Byrået › Administrasjon.
+Ingen rute gir nedlasting av kundedata eller kopier samlet. Trengs en fil ut av kopien, hentes den i Vercel av den som har tilgang til lageret.
+`npx tsx scripts/sikkerhetskopi-test.ts` prøver hele veien: kopi, tap av hovedlageret og gjenoppretting, byte for byte.
+
 ## Miljøvariabler
 
 Settes i Vercel (Settings → Environment Variables). Skriptene i Actions bruker GitHub-secrets med samme navn.
@@ -189,9 +203,10 @@ Settes i Vercel (Settings → Environment Variables). Skriptene i Actions bruker
 | `DASHBOARD_EGNE_PASSORD`, `DASHBOARD_PASSWORD_MARITIM`, `…_KRITISK`, `…_INTERN` | Valgfritt: med `DASHBOARD_EGNE_PASSORD=1` får hvert dashbord sitt eget passord, og man ser bare innhold fra dashbordene man er logget inn på |
 | `AUTH_SECRET` | Salt for innloggingen. Byttes den, logges alle ut |
 | `SSO_TENANT_ID`, `SSO_KLIENT_ID`, `SSO_KLIENT_HEMMELIGHET` | Innlogging med Microsoft |
-| `SSO_ADMINISTRATORER` | Valgfritt: hvem som er administrator |
+| `SSO_ADMINISTRATORER` | Hvem som er administrator. Uten den er ingen det |
 | `SSO_BRUKERE`, `SSO_DOMENE`, `SSO_ADRESSE`, `PASSORD_AV` | Valgfritt: avvik i tilgang, domene (wask.no), fast adresse, og sperre for passord |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob (egne data) |
+| `SIKKERHETSKOPI_READ_WRITE_TOKEN` | Eget Blob-lager for sikkerhetskopien. Må være et annet lager enn hovedlageret |
 | `ANTHROPIC_API_KEY` | KI-agenten |
 | `KI_MAANED_USD`, `KI_KJORING_USD` | Overstyrer KI-grensene (valgfritt) |
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `NEXT_PUBLIC_SUPABASE_*` | Supabase (settes av Vercel-integrasjonen) |

@@ -48,14 +48,14 @@ export function endre(k: KundeInfo, b: Record<string, any>, av: string, nokkel: 
     const liste = k.kontakter || [];
     const finnes = liste.find((x) => x.id === p.id || (tomme && x.navn.toLowerCase() === navn.toLowerCase()));
     if (tomme && finnes) return null;
-    const ny = { id: finnes?.id || tekst(p.id, 12) || crypto.randomUUID().slice(0, 8), navn, rolle: tekst(p.rolle, 120) || undefined, epost: tekst(p.epost, 160) || undefined, mobil: tekst(p.mobil, 40) || undefined, av, endret: new Date().toISOString() };
+    const ny = { id: finnes?.id || tekst(p.id, 12) || crypto.randomUUID().slice(0, 8), navn, rolle: tekst(p.rolle, 120) || undefined, epost: tekst(p.epost, 160) || undefined, mobil: tekst(p.mobil, 40) || undefined, av, innlogget, endret: new Date().toISOString() };
     k.kontakter = finnes ? liste.map((x) => (x.id === ny.id ? ny : x)) : [...liste, ny].slice(-50);
   }
   // Salgsmulighet vurdert eller avvist (eller angret). Hendelsen selv er automatisk innhentet og forsvinner ikke.
   if (b.mulighet && typeof b.mulighet.id === 'string') {
     const id = tekst(b.mulighet.id, 120)!;
     const m = { ...(k.muligheter || {}) };
-    if (b.mulighet.s === 'vurdert' || b.mulighet.s === 'avvist') m[id] = { s: b.mulighet.s, av, dato: new Date().toISOString() };
+    if (b.mulighet.s === 'vurdert' || b.mulighet.s === 'avvist') m[id] = { s: b.mulighet.s, av, innlogget, dato: new Date().toISOString() };
     else delete m[id];
     k.muligheter = Object.keys(m).length ? m : undefined;
   }
@@ -79,7 +79,7 @@ export function endre(k: KundeInfo, b: Record<string, any>, av: string, nokkel: 
       booketDato: m.booketDato === undefined ? gammel?.booketDato : /^\d{4}-\d{2}-\d{2}$/.test(booketDato) && booketDato <= dagens ? booketDato : undefined,
       moteansvarlig: m.moteansvarlig === undefined ? gammel?.moteansvarlig : tekst(m.moteansvarlig, 60) || undefined, felles: gammel?.felles, ulike: gammel?.ulike,
       gjennomfort: dato > dagens ? (m.gjennomfort === false || (m.gjennomfort === undefined && gammel?.gjennomfort === false && gammel.dato === dato) ? false : undefined) : m.gjennomfort === undefined ? gammel?.gjennomfort : typeof m.gjennomfort === 'boolean' ? m.gjennomfort : dato < dagens ? null : undefined,
-      av: gammel?.av || av, opprettet: gammel?.opprettet || new Date().toISOString() };
+      av: gammel?.av || av, innlogget: gammel ? gammel.innlogget : innlogget, opprettet: gammel?.opprettet || new Date().toISOString() };
     ny.utfall = ny.gjennomfort == null ? undefined : ny.gjennomfort === gammel?.gjennomfort ? gammel?.utfall : { av, dato: new Date().toISOString(), innlogget };
     k.moter = [...(k.moter || []).filter((x) => x.id !== ny.id), ny].sort((a, c) => (a.dato + (a.tid || '')).localeCompare(c.dato + (c.tid || ''))).slice(-300);
     // Avtalt møte følger møtelisten når møtet avlyses, eller når en avlysning tas tilbake
@@ -173,7 +173,7 @@ async function skriv(b: Record<string, any>, { navn: av, innlogget }: { navn: st
       // Et eget selskap er lagt inn i markedslisten: flytt pitch, kontakter, møter og notater over til org.nr.
       const til = tekst(b.flyttTil, 60);
       if (!til || !NOKKEL.test(til) || !nokkel!.startsWith('egen-')) throw new Brukerfeil('Ugyldig flytting');
-      flyttKunde(data, nokkel!, til, av);
+      flyttKunde(data, nokkel!, til, av, innlogget);
       svar = { ok: true, kunde: null, flyttet: data[til] ?? null };
     } else {
       const k: KundeInfo = data[nokkel!] || { notater: [] };

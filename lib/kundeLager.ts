@@ -31,7 +31,7 @@ export async function endreKunder<R>(f: (d: Data) => R, s: KundeSektor = 'helse'
 }
 
 /** Flytter pitch, kontakter, møter og notater fra ett selskap til et annet (felt som alt er fylt ut beholdes). */
-export function flyttKunde(data: Data, fra: string, til: string, av: string) {
+export function flyttKunde(data: Data, fra: string, til: string, av: string, innlogget?: true) {
   const f = data[fra];
   if (!f || fra === til) return;
   const t: KundeInfo = data[til] || { notater: [] };
@@ -41,7 +41,7 @@ export function flyttKunde(data: Data, fra: string, til: string, av: string) {
   t.notater = [...(t.notater || []), ...(f.notater || []).filter((x) => !(t.notater || []).some((y) => y.id === x.id))].sort((a, c) => c.dato.localeCompare(a.dato));
   t.moter = [...(t.moter || []), ...(f.moter || []).filter((x) => !(t.moter || []).some((y) => y.id === x.id))].sort((a, c) => a.dato.localeCompare(c.dato));
   t.kontakter = [...(t.kontakter || []), ...(f.kontakter || []).filter((x) => !(t.kontakter || []).some((y) => y.navn === x.navn))];
-  t.endret = new Date().toISOString(); t.endretAv = av;
+  t.endret = new Date().toISOString(); t.endretAv = av; t.endretInnlogget = innlogget;
   data[til] = t;
   delete data[fra];
 }
@@ -49,17 +49,17 @@ export function flyttKunde(data: Data, fra: string, til: string, av: string) {
 const FELTNAVN: Partial<Record<(typeof PITCHFELT)[number], string>> = { status: 'status', fase: 'salgsfase', ansvarlig: 'ansvarlig', kommentar: 'kommentar', nesteSteg: 'neste steg', nesteDato: 'følges opp' };
 /** Registreringen når en virksomhet flyttes til et annet fagområde. Er det alt registrert noe der, slås de sammen, og
  *  opplysninger som ikke er like, blir stående i et notat. */
-export function flyttTilOmrade(til: KundeInfo | undefined, fra: KundeInfo, fraNavn: string, av: string): KundeInfo {
+export function flyttTilOmrade(til: KundeInfo | undefined, fra: KundeInfo, fraNavn: string, av: string, innlogget?: true): KundeInfo {
   const f = structuredClone(fra);
-  if (!til) return { ...f, notater: f.notater || [], endret: new Date().toISOString(), endretAv: av };
+  if (!til) return { ...f, notater: f.notater || [], endret: new Date().toISOString(), endretAv: av, endretInnlogget: innlogget };
   const t = structuredClone(til);
   const ulikt = (Object.keys(FELTNAVN) as (keyof typeof FELTNAVN)[]).filter((n) => f[n] && t[n] && f[n] !== t[n]).map((n) => `${FELTNAVN[n]}: ${f[n]}`);
   const like = (f.kontakter || []).filter((x) => (t.kontakter || []).some((y) => y.navn === x.navn));
   t.kontakter = (t.kontakter || []).map((y) => ({ ...like.find((x) => x.navn === y.navn), ...y }));
   const d: Data = { fra: f, til: t };
-  flyttKunde(d, 'fra', 'til', av);
+  flyttKunde(d, 'fra', 'til', av, innlogget);
   const ut: KundeInfo = { ...f, ...d.til, muligheter: f.muligheter || t.muligheter ? { ...f.muligheter, ...t.muligheter } : undefined };
-  if (ulikt.length) ut.notater = [{ id: `flytt-${Date.now().toString(36)}`, tekst: `Fra ${fraNavn}: ${ulikt.join('. ')}`, av, dato: new Date().toISOString().slice(0, 10) }, ...ut.notater];
+  if (ulikt.length) ut.notater = [{ id: `flytt-${Date.now().toString(36)}`, tekst: `Fra ${fraNavn}: ${ulikt.join('. ')}`, av, innlogget, dato: new Date().toISOString().slice(0, 10) }, ...ut.notater];
   return ut;
 }
 

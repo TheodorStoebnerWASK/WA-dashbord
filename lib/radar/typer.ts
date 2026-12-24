@@ -76,7 +76,7 @@ export interface SignalVurdering { status: Vurdering; art?: VurderingArt; av: st
 export type MulighetStatus = 'ny' | 'lagret' | 'vurdert' | 'avvist' | 'overfort';
 /** Kontekstuell KI-vurdering av ett signal for ett selskap (de seks spørsmålene i oppdraget) */
 export interface MulighetKi { modell: string; dato: string; nytt: string; endres: string; hvem: string; avhengighet: string; hvorfor: string; milepael: string; behov: string; relevant: boolean; begrunnelse: string }
-export interface MulighetTilstand { status: MulighetStatus; ansvarlig?: string; notat?: string; av: string; dato: string; overfortTil?: string; behov?: string; navn?: string; ki?: MulighetKi; historikk?: { status: MulighetStatus; av: string; dato: string }[] }
+export interface MulighetTilstand { status: MulighetStatus; ansvarlig?: string; notat?: string; av: string; innlogget?: true; dato: string; overfortTil?: string; behov?: string; navn?: string; ki?: MulighetKi; historikk?: { status: MulighetStatus; av: string; innlogget?: true; dato: string }[] }
 export interface Profil {
   orgnr: string; navn?: string;
   nace?: string[]; bransjer?: string[]; produkter?: string; forretningsmodell?: string; markeder?: string;

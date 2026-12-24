@@ -4,9 +4,9 @@ import type { KundeInfo, KundeStatus, PitchFase } from './types';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-type Mote = { dato: string; gjennomfort?: boolean | null; opprettet?: string };
-/** Bekreftet av en rådgiver, eller registrert etter at møtet var holdt. At datoen er passert, er ikke nok. */
-export const erGjennomfort = (m: Mote): boolean | undefined => (m.gjennomfort === null ? undefined : m.gjennomfort ?? (m.opprettet && m.opprettet.slice(0, 10) > m.dato ? true : undefined));
+type Mote = { dato: string; gjennomfort?: boolean | null };
+/** Bare det en rådgiver har bekreftet. Verken passert møtedato eller registrering i etterkant er nok. */
+export const erGjennomfort = (m: Mote): boolean | undefined => m.gjennomfort ?? undefined;
 /** Møtestatusen, lik overalt. Avlyst gjelder også frem i tid. Er datoen passert uten bekreftelse, er utfallet ukjent. */
 export type Motestatus = 'kommende' | 'gjennomfort' | 'ubekreftet' | 'avlyst';
 export const MOTESTATUS: Record<Motestatus, string> = { kommende: 'Kommende', gjennomfort: 'Gjennomført', ubekreftet: 'Ikke bekreftet', avlyst: 'Avlyst' };

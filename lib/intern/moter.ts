@@ -8,8 +8,6 @@ export { erGjennomfort, motestatus, MOTESTATUS, type Motestatus };
 // Den som booket, sto i feltet «ansvarlig» på møtet før «booketAv» kom, og fagdashbordene teller fortsatt slik.
 // Fra 22. til 23. desember 2026 kunne WA Intern fylle ut feltet med kundeansvarlig, så for møter ført da er bookeren ukjent uten «booketAv».
 const USIKKER_FRA = '2026-12-22T14:35:00Z', USIKKER_TIL = '2026-12-23T11:04:00Z';
-// Før 8. desember 2026 var den som sto som ansvarlig for møtet, alltid regnet som deltaker.
-const EGNE_DELTAKERE_FRA = '2026-12-08T11:57:00Z';
 type Grunnlag = Partial<Pick<KundeMote, 'booketAv' | 'booketDato' | 'gjennomfort' | 'ansvarlig' | 'opprettet'>> & { dato: string };
 
 export const bookerAv = (m: Grunnlag) => m.booketAv || (m.opprettet && m.opprettet >= USIKKER_FRA && m.opprettet < USIKKER_TIL ? undefined : m.ansvarlig);
@@ -18,10 +16,6 @@ export const bookingdato = (m: Grunnlag) => m.booketDato || (m.opprettet && m.op
 
 /** Navnene i et fritekstfelt med komma, «og» eller lignende mellom. */
 export const navn = (t?: string) => (t || '').split(/[,;&/+\n]|\bog\b/).map((x) => x.trim()).filter(Boolean);
-export function deltakereFra(m: Grunnlag & { deltakere?: string }) {
-  const med = navn(m.deltakere), a = m.ansvarlig;
-  return a && !m.booketAv && m.opprettet && m.opprettet < EGNE_DELTAKERE_FRA && !med.some((x) => rent(x).startsWith(rent(a)) || rent(a).startsWith(rent(x))) ? [a, ...med].join(', ') : m.deltakere;
-}
 /** Hvem i teamet et navn gjelder. «Geiro H.» og «Geiro Harnes» er samme person som «Geiro», men ikke en annen med samme fornavn. */
 export function finnNavn<R extends { navn: string; fullt: string }>(finn: (t: string) => R | undefined, t: string) {
   const treff = finn(t), [fornavn, ...rest] = rent(t).split(/\s+/);
@@ -75,7 +69,7 @@ export function periodeFra(p: Periode, idag: string) {
 
 export interface Motetall { /** Alle kommende møter, uavhengig av perioden */ fremover: number; booket: number; /** Bookingdatoen er ikke kjent */ utenDato: number; gjennomfort: number; ubekreftet: number; avlyst: number; deltatt: number }
 /** Bookede møter følger bookingdatoen. Er den ukjent, telles møtet for seg. De andre tallene følger møtedatoen. Alt telles på den som booket
-    møtet, unntatt deltatt, som er de fra WA som var med på gjennomførte møter. Møter uten kjent booker ligger i «ukjent». */
+    møtet, unntatt deltatt, som bare er dem som er registrert som deltakere på gjennomførte møter. Booker og møteansvarlig regnes ikke som deltakere. Møter uten kjent booker ligger i «ukjent». */
 export function motestatistikk(virksomheter: Pick<Virksomhet, 'moter'>[], finn: (navn: string) => string | undefined, fra: string, idag: string) {
   const tom = (): Motetall => ({ fremover: 0, booket: 0, utenDato: 0, gjennomfort: 0, ubekreftet: 0, avlyst: 0, deltatt: 0 });
   const per: Record<string, Motetall> = {}, ut = { ...tom(), ukjent: tom(), /** Gjennomførte møter der ingen deltakere er ført */ utenDeltakere: 0, per };
@@ -86,8 +80,8 @@ export function motestatistikk(virksomheter: Pick<Virksomhet, 'moter'>[], finn: 
     const booker = navn(m.booketAv).map(finn).find(Boolean), rad = booker ? (felt.length ? (per[booker] ||= tom()) : tom()) : ut.ukjent;
     for (const f of felt) { ut[f]++; rad[f]++; }
     if (!felt.includes('gjennomfort')) continue;
-    const med = new Set([...navn(m.deltakere), ...navn(m.moteansvarlig)].map(finn).filter((x): x is string => !!x));
-    if (!m.deltakere && !m.moteansvarlig) ut.utenDeltakere++;
+    const med = new Set(navn(m.deltakere).map(finn).filter((x): x is string => !!x));
+    if (!m.deltakere) ut.utenDeltakere++;
     for (const id of med) (per[id] ||= tom()).deltatt++;
   }
   return ut;

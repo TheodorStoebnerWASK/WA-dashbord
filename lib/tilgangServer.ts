@@ -6,7 +6,7 @@ import { administratorer, COOKIE_OKT, lesOkt } from './sso';
 import { brukerFraCookie, COOKIE_BRUKER } from './overvaking/lager';
 import { finnTeam } from './team';
 import { INTERN_SEKTORER } from './intern/typer';
-import { passordprofil, type Bruker, type Tilgangsprofil } from './tilgang/modell';
+import { innloggetMerke, passordprofil, type Bruker, type Tilgangsprofil } from './tilgang/modell';
 
 type LesCookie = (navn: string) => string | undefined;
 const IDENTITETER: { kilde: Bruker['kilde']; les: (c: LesCookie) => Promise<string | null> | string | null }[] = [
@@ -33,10 +33,10 @@ export async function tilgangsprofil(): Promise<Tilgangsprofil> {
   // Kundene utenfor fagområdene er felles for alle som er logget inn på minst ett av dem
   return passordprofil(omrader.length ? [...omrader, 'annet'] : [], await lesIdentitet(les), administratorer());
 }
-/** Navnet som lagres på en endring. «innlogget» settes bare når identiteten er kjent. Et navn valgt i «Du er» viser ikke sikkert hvem som gjorde endringen. */
+/** Navnet som lagres på en endring. «innlogget» settes bare når navnet kommer fra Microsoft-kontoen. Et navn valgt i «Du er» viser ikke sikkert hvem som gjorde endringen. */
 export async function utforer(valgt?: string): Promise<{ navn: string; innlogget?: true }> {
   const lager = await cookies(), b = await lesIdentitet((n) => lager.get(n)?.value);
-  return b ? { navn: b.navn, innlogget: true } : { navn: valgt || 'Ukjent' };
+  return b ? { navn: b.navn, innlogget: innloggetMerke(b) } : { navn: valgt || 'Ukjent' };
 }
 /** Andre kontroll i rutene med kundedata, i tillegg til middleware. Gir et svar når tilgangen mangler. */
 export async function sperr(s: Tilgang): Promise<Response | null> {

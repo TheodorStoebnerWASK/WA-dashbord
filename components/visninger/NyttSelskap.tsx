@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLat, oppdaterLat } from './Innspill';
 import { useKunder, mittNavn, iso } from './kunder';
 import { TeamVelger, TeamFlervalg } from './Team';
+import { useValgtNavn } from '../plattform/meg';
 import { egenNokkel, finnSelskap } from '@/lib/newbiz';
 import type { KundeData, MarkedData, Selskap } from '@/lib/types';
 
@@ -98,7 +99,14 @@ export function NyttSelskap({ start, fra, sektorer, lukk, ferdig, tilPitch = tru
 }
 
 
-/** Nytt møte: selskap, dato, ansvarlig hos WA og kommentar. Pitch oppdateres automatisk (fase, avtalt møte, ansvarlig). */
+/** Status på et møte tilbake i tid. Den som registrerer, må velge, fordi en passert dato ikke viser at møtet ble holdt. */
+export type Utfall = '' | 'ja' | 'nei' | 'ukjent';
+export const UTFALL: Record<Utfall, boolean | null> = { ja: true, nei: false, ukjent: null, '': null };
+export function UtfallValg({ verdi, sett }: { verdi: Utfall; sett: (u: Utfall) => void }) {
+  return <label className="velger liten"><span className="eyebrow">Status</span><select required value={verdi} onChange={(e) => sett(e.target.value as Utfall)}><option value="">Velg status</option><option value="ja">Gjennomført</option><option value="ukjent">Ikke bekreftet</option><option value="nei">Avlyst</option></select></label>;
+}
+
+/** Nytt møte: selskap, dato, booker, møteansvarlig, deltakere og kommentar. Pitch oppdateres automatisk (fase, avtalt møte, ansvarlig). */
 export function NyttMote({ nokkel, ferdig }: { nokkel?: string; ferdig?: () => void }) {
   const { data: marked } = useLat<MarkedData>(api('marked'));
   const { data: kunder, lagre, feil } = useKunder();
@@ -106,7 +114,8 @@ export function NyttMote({ nokkel, ferdig }: { nokkel?: string; ferdig?: () => v
   const [tekst, setTekst] = useState('');
   const [valgt, setValgt] = useState(nokkel || '');
   const [dato, setDato] = useState(iso(new Date()));
-  const [ansvarlig, setAnsvarlig] = useState('');
+  const [ansvarlig, setAnsvarlig] = useState(''), [utfall, setUtfall] = useState<Utfall>('');
+  const valgtNavn = useValgtNavn(), [valgtBooker, setBooker] = useState<string | null>(null), booket = valgtBooker ?? valgtNavn, passert = dato < iso(new Date());
   const [kommentar, setKommentar] = useState('');
   const [med, setMed] = useState<string[]>([]);
   const [lagrer, setLagrer] = useState(false);
@@ -125,11 +134,11 @@ export function NyttMote({ nokkel, ferdig }: { nokkel?: string; ferdig?: () => v
       e.preventDefault();
       if (!valgt || !dato) return;
       setLagrer(true);
-      const deltakere = [...new Set([ansvarlig, ...med].filter(Boolean))].join(', ');
-      const lagret = await lagre(valgt, { mote: { dato, tema: kommentar.trim() || 'Møte', deltakere: deltakere || undefined, ansvarlig: ansvarlig || undefined, kommentar: kommentar.trim() || undefined } });
+      const deltakere = [...new Set(med.filter(Boolean))].join(', ');
+      const lagret = await lagre(valgt, { mote: { dato, tema: kommentar.trim() || 'Møte', deltakere: deltakere || undefined, ansvarlig: booket || undefined, booketAv: booket || undefined, moteansvarlig: ansvarlig || undefined, kommentar: kommentar.trim() || undefined, ...(passert && { gjennomfort: UTFALL[utfall] }) } });
       setLagrer(false);
       // Dato, ansvarlig og hvem som var med beholdes, så det går raskt å legge inn flere møter etter hverandre
-      if (lagret) { setOk(`Møtet med ${s?.navn} ${dato < iso(new Date()) ? 'er lagt inn som avholdt' : 'er lagt inn'}, og salgsoppfølgingen er oppdatert.`); setTekst(''); setValgt(nokkel || ''); setKommentar(''); ferdig?.(); }
+      if (lagret) { setOk(`Møtet med ${s?.navn} er lagt inn${!passert ? '' : utfall === 'ja' ? ' som gjennomført' : utfall === 'nei' ? ' som avlyst' : ', men ikke bekreftet'}, og salgsoppfølgingen er oppdatert.`); setTekst(''); setValgt(nokkel || ''); setKommentar(''); ferdig?.(); }
     }}>
       {!nokkel && (
         <label className="velger liten bred">
@@ -142,8 +151,10 @@ export function NyttMote({ nokkel, ferdig }: { nokkel?: string; ferdig?: () => v
         </label>
       )}
       <label className="velger liten"><span className="eyebrow">Dato for møtet</span><input type="date" value={dato} onChange={(e) => setDato(e.target.value)} required /></label>
-      <div className="velger liten"><span className="eyebrow">Ansvarlig hos WA</span><TeamVelger verdi={ansvarlig} sett={(v) => { setAnsvarlig(v); if (v && !med.includes(v)) setMed([...med, v]); }} /></div>
-      <div className="velger liten"><span className="eyebrow">Med fra WA</span><TeamFlervalg verdi={med} sett={setMed} /></div>
+      {passert && <UtfallValg verdi={utfall} sett={setUtfall} />}
+      <div className="velger liten"><span className="eyebrow">Booket av</span><TeamVelger verdi={booket} sett={setBooker} /></div>
+      <div className="velger liten"><span className="eyebrow">Møteansvarlig</span><TeamVelger verdi={ansvarlig} sett={setAnsvarlig} /></div>
+      <div className="velger liten"><span className="eyebrow">Deltakere fra WA</span><TeamFlervalg verdi={med} sett={setMed} /></div>
       <label className="velger liten bred"><span className="eyebrow">Tema eller kommentar</span><input value={kommentar} onChange={(e) => setKommentar(e.target.value)} placeholder="Valgfritt" /></label>
       <button className="knapp" disabled={lagrer || !valgt || !dato}>{lagrer ? 'Lagrer …' : 'Legg inn møte'}</button>
       {finn && <div className="mote-finn"><NyttSelskap start={tekst.trim()} sektorer={marked.sektorer} tilPitch={false} lukk={() => setFinn(false)} ferdig={(n) => { setValgt(n); setTekst(''); }} /></div>}

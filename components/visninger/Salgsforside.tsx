@@ -43,11 +43,11 @@ export function Salgsforside() {
     .sort((a, b) => (a.dato + (a.tid || '')).localeCompare(b.dato + (b.tid || ''))), [kunder]);
 
   // Den som booket møtet er den som står som ansvarlig på møtet (ellers den som la det inn).
-  // Deltakelse telles for seg: alle fra WA som var med, også den som booket.
+  // Deltakelse telles for seg, bare for dem som er registrert som deltakere.
   const t = team();
   const treff = (p: (typeof t)[number], f?: string) => ord(f).includes(p.navn.toLowerCase()) || ord(f).includes(p.fullt.toLowerCase());
   const booketAv = (m: Mote) => t.find((p) => treff(p, m.booketAv || m.ansvarlig)) || (!m.booketAv && !m.ansvarlig ? t.find((p) => treff(p, m.av)) : undefined);
-  const deltok = (m: Mote, p: (typeof t)[number]) => treff(p, m.deltakere) || treff(p, m.ansvarlig);
+  const deltok = (m: Mote, p: (typeof t)[number]) => treff(p, m.deltakere);
 
   if (!marked || !kunder) return <p className="laster"><span className="spinner" /> Laster …</p>;
   if (!kunder.aktivert) return <IkkeAktivert />;
@@ -127,7 +127,7 @@ export function Salgsforside() {
             </li>
           ))}
         </ol>
-        <p className="dempet liten-tekst">Tallet er møtene personen har booket, det vil si står som ansvarlig for. «Deltatt i» er gjennomførte møter personen var med på, også andres.</p>
+        <p className="dempet liten-tekst">Tallet er møtene personen har booket, det vil si står som ansvarlig for. Et møte er gjennomført når det er bekreftet. «Deltatt i» er gjennomførte møter der personen er registrert som deltaker.</p>
       </Seksjon>
 
       <Seksjon tittel={`Aktive kunder (${aktiveKunder.length})`} hoyre={<span className="seksjon-handlinger"><KildeMerke />{helse && <a className="lenkeknapp" href="#kunder/kontakter">Selskapsregisteret →</a>}</span>}>

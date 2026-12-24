@@ -52,10 +52,10 @@ export interface Salgsmulighet {
   ansvarlig?: string; tjenester: string[]; verdi?: number; frist?: string; nesteSteg?: string; nesteDato?: string; behov?: string;
   /** Den politiske saken muligheten kommer fra */
   kilde?: { id?: string; tittel: string; url?: string };
-  prosjekt?: string; historikk: { dato: string; av: string; hva: string; innlogget?: true }[]; opprettet: string; endret: string; endretAv: string;
+  prosjekt?: string; historikk: { dato: string; av: string; hva: string; innlogget?: true }[]; opprettet: string; endret: string; endretAv: string; endretInnlogget?: true;
 }
 /** Lagres i WA Intern per virksomhet. */
-export interface VirksomhetTillegg { tilbudsverdi?: number; tilbudsfrist?: string; tjenester?: string[]; aktuelle?: string[]; endret?: string; endretAv?: string }
+export interface VirksomhetTillegg { tilbudsverdi?: number; tilbudsfrist?: string; tjenester?: string[]; aktuelle?: string[]; endret?: string; endretAv?: string; endretInnlogget?: true }
 
 export const PROSJEKT_STATUS = { planlagt: 'Planlagt', pagar: 'Pågår', irute: 'I rute', risiko: 'Forsinket', pause: 'På pause', ferdig: 'Avsluttet' } as const;
 export type ProsjektStatus = keyof typeof PROSJEKT_STATUS;
@@ -69,7 +69,7 @@ export interface Prosjekt {
   team: { r: string; timer: number }[];
   beskrivelse?: string; /** Lenken med type «mappe» er prosjektmappen */
   start?: string; slutt?: string; status: ProsjektStatus; tjenester?: string[]; leveranser: Leveranse[]; lenker: Lenke[];
-  endret?: string; endretAv?: string;
+  endret?: string; endretAv?: string; endretInnlogget?: true;
 }
 export interface Fravaer { id: string; fra: string; til: string }
 /** Kompetansenivå: grunnleggende, god eller svært god */
@@ -78,7 +78,7 @@ export type Niva = 1 | 2 | 3;
 export interface Jobbet { id: string; kunde?: string; kundeNavn: string; sektor: InternSektor; hva: string; rolle?: string; /** Årstall */ fra?: string; til?: string; tjenester?: string[] }
 export interface RadgiverInfo {
   navn?: string; tittel?: string; timerUke?: number; kompetanse?: string[]; sektorer?: InternSektor[]; erfaring?: string;
-  referanser?: string[]; cv?: string; fravaer?: Fravaer[]; skjult?: boolean; endret?: string; endretAv?: string;
+  referanser?: string[]; cv?: string; fravaer?: Fravaer[]; skjult?: boolean; endret?: string; endretAv?: string; endretInnlogget?: true;
   /** Kort omtale, fagkompetanse og utdanning. «kompetanse» over er tjenestene i katalogen. */
   omtale?: string; fag?: string[]; utdanning?: string;
   /** Tekst som navngir kunder. Sendes bare til dem som har tilgang til alle fagområdene. */
@@ -90,7 +90,7 @@ export interface RadgiverInfo {
   jobbet?: Jobbet[];
 }
 export interface Radgiver extends RadgiverInfo { id: string; navn: string; fullt: string; bilde?: boolean; team: InternSektor[]; egen?: boolean }
-export interface TjenesteInfo { navn?: string; beskrivelse?: string; referanser?: string[]; lenker?: Lenke[]; skjult?: boolean; endret?: string; endretAv?: string }
+export interface TjenesteInfo { navn?: string; beskrivelse?: string; referanser?: string[]; lenker?: Lenke[]; skjult?: boolean; endret?: string; endretAv?: string; endretInnlogget?: true }
 export interface Tjeneste extends TjenesteInfo { id: string; navn: string; beskrivelse: string; ikon: string; farge: string; referanser: string[]; lenker: Lenke[] }
 
 export const RESSURS_KATEGORIER = [
@@ -103,14 +103,14 @@ export const RESSURS_KATEGORIER = [
   { id: 'arendalsuka', navn: 'Arendalsuka 2027', ikon: 'kalender', farge: '#2F6F99' },
 ] as const;
 /** «type» skiller salgspresentasjonen og den interne planen for Arendalsuka fra andre lenker. */
-export interface Ressurs { type?: 'presentasjon' | 'plan'; id: string; kategori: string; tittel: string; url: string; mappe?: boolean; sektor?: InternSektor; av?: string; dato?: string }
+export interface Ressurs { type?: 'presentasjon' | 'plan'; id: string; kategori: string; tittel: string; url: string; mappe?: boolean; sektor?: InternSektor; av?: string; innlogget?: true; dato?: string }
 
 export interface InternLager {
   virksomheter: Record<string, VirksomhetTillegg>;
   /** «sektor:nøkkel» → org.nr., for selskaper som mangler org.nr. i dashbordets egen liste */
   koblinger: Record<string, string>;
   prosjekter: Prosjekt[]; radgivere: Record<string, RadgiverInfo>; tjenester: Record<string, TjenesteInfo>;
-  tjenesterBekreftet?: { av: string; dato: string }; ressurser: Ressurs[];
+  tjenesterBekreftet?: { av: string; dato: string; innlogget?: true }; ressurser: Ressurs[];
   muligheter: Salgsmulighet[];
   /** «virksomhet~org.nr.» som en rådgiver har sagt at ikke er samme virksomhet */
   ikkeSamme: string[];
@@ -129,10 +129,11 @@ export interface InternSvar {
   aktivert: boolean; feil?: string; sektorer: InternSektor[]; idag: string;
   /** Den innloggede. null når det bare er brukt felles passord, da velges navnet i «Du er». */
   bruker: { id: string; navn: string; fullt: string } | null;
-  /** Kan hente inn filer og slå sammen registreringer. Gjelder alle til administratorene er satt opp */
+  /** Kan hente inn filer, slå sammen registreringer og gjenopprette. Krever Microsoft-innlogging */
   administrator: boolean;
+  oppsett: { microsoft: boolean; administratorer: boolean; egenKopi: boolean };
   muligheter: Salgsmulighet[];
-  virksomheter: Virksomhet[]; prosjekter: Prosjekt[]; radgivere: Radgiver[]; tjenester: Tjeneste[]; tjenesterBekreftet?: { av: string; dato: string };
+  virksomheter: Virksomhet[]; prosjekter: Prosjekt[]; radgivere: Radgiver[]; tjenester: Tjeneste[]; tjenesterBekreftet?: { av: string; dato: string; innlogget?: true };
   skjulteTjenester: { id: string; navn: string; beskrivelse: string }[];
   ressurser: Ressurs[]; caser: Case[]; kapasitet: KapasitetRad[]; uker: string[]; arendalsuka?: Dreiebok;
   /** Dashbord der kundedataene ikke lot seg lese, så tallene ikke ser komplette ut når de ikke er det */

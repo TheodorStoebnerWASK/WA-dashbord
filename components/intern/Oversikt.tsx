@@ -1,11 +1,11 @@
 'use client';
-// Forsiden i WA Intern: fagdashbordene øverst, tre nøkkeltall, bookede møter per rådgiver og møtelisten.
+// Forsiden i WA Intern: fagdashbordene øverst, tre nøkkeltall, møtestatistikken per rådgiver og møtelisten.
 import { useState, type CSSProperties } from 'react';
 import { Seksjon, Segment, Stat } from '../felles';
 import { Metode } from '../Metode';
 import { INTERN_SEKTORER, type InternSektor } from '@/lib/intern/typer';
 import { finnNavn, motestatistikk, motestatus, PERIODER, periodeFra, type Motestatus, type Periode } from '@/lib/intern/moter';
-import { manglerBooker, manglerDeltakere, Motemerke, NyttMote, VLogo } from './Kunder';
+import { manglerBooker, manglerBookingdato, manglerDeltakere, Motemerke, NyttMote, VLogo } from './Kunder';
 import { plussDager } from '@/lib/intern/kapasitet';
 import { datoKort, Dekning, dekning, finnR, ga, moterI, Person, til, Tomt, useIntern } from './felles';
 
@@ -70,7 +70,13 @@ export function Oversikt() {
   const flertall = (n: number, en: string, flere: string) => (n === 1 ? en : flere), hint = (...l: (string | false)[]) => l.filter(Boolean).join(', ') || undefined;
   const ub = antall('ubekreftet');
   // Samme tidsrom som møtelisten lenkene går til
-  const sisteAar = alle.filter((x) => x.m.dato >= plussDager(d.idag, -365)), utenBooker = sisteAar.filter((x) => manglerBooker(d, x)).length, utenDeltakere = sisteAar.filter((x) => manglerDeltakere(d, x)).length;
+  const sisteAar = alle.filter((x) => x.m.dato >= plussDager(d.idag, -365)), tell = (f: (x: (typeof alle)[number]) => boolean) => sisteAar.filter(f).length;
+  const mangler = [
+    { n: tell((x) => x.status === 'ubekreftet'), en: 'passert møte er ikke bekreftet', flere: 'passerte møter er ikke bekreftet', valg: 'ubekreftet', lenke: 'Bekreft møtene' },
+    { n: tell((x) => manglerBooker(d, x)), en: 'møte uten kjent booker', flere: 'møter uten kjent booker', valg: 'utenbooker', lenke: 'Fyll ut booker' },
+    { n: tell((x) => manglerBookingdato(d, x)), en: 'møte uten bookingdato', flere: 'møter uten bookingdato', valg: 'utendato', lenke: 'Fyll ut bookingdato' },
+    { n: tell((x) => manglerDeltakere(d, x)), en: 'gjennomført møte uten deltakere', flere: 'gjennomførte møter uten deltakere', valg: 'utendeltakere', lenke: 'Fyll ut deltakere' },
+  ].filter((x) => x.n > 0);
   return (
     <div className="wi-forside">
       <div className="wi-identitet"><div><h1>WA Intern</h1><p>{dato[0].toUpperCase() + dato.slice(1)}</p></div></div>
@@ -82,20 +88,19 @@ export function Oversikt() {
       </div>
       <Dekning hva="Kundetallene og møtestatistikken" />
       <div className="rutenett-2 oversikt-rad">
-        <Seksjon tittel="Bookede møter per rådgiver">
+        <Seksjon tittel="Møter per rådgiver">
           <Segment etikett="Periode" verdi={periode} sett={setPeriode} valg={PERIODER} />
           <ol className="moterangering">{rader.map(({ r, t }, i) => (
             <li key={r.id} className={i === 0 && t?.booket ? 'forst' : ''}>
               <span className="plass">{i + 1}</span>
               <Person t={r.id} str={48} navn={false} />
               <span className="rangering-navn"><b><a href={til('kapasitet', 'radgivere', r.id)}>{r.fullt}</a></b>
-                <span className="dempet liten-tekst">{[`${t?.fremover || 0} kommende`, `${t?.gjennomfort || 0} gjennomført`, t?.ubekreftet && `${t.ubekreftet} ikke bekreftet`, t?.avlyst && `${t.avlyst} avlyst`, t?.utenDato && `${t.utenDato} uten bookingdato`, `deltatt i ${t?.deltatt || 0}`].filter(Boolean).join(' · ')}</span>
+                <span className="dempet liten-tekst">{[`${t?.fremover || 0} kommende`, t?.ubekreftet && `${t.ubekreftet} ikke bekreftet`, t?.avlyst && `${t.avlyst} avlyst`, t?.utenDato && `${t.utenDato} uten bookingdato`].filter(Boolean).join(' · ')}</span>
                 <span className="rangering-stolpe"><span style={{ width: `${((t?.booket || 0) / topp) * 100}%` }} /></span></span>
-              <span className="tall">{t?.booket || 0}<small>booket</small></span>
+              <span className="wi-tretall">{([['booket', 'Booket'], ['gjennomfort', 'Gjennomført'], ['deltatt', 'Deltatt']] as const).map(([k, navn]) => <span key={k} className="tall">{t?.[k] || 0}<small>{navn}</small></span>)}</span>
             </li>))}</ol>
-          {(utenBooker > 0 || utenDeltakere > 0) && <div className="wi-mangler liten-tekst"><b>Møter som mangler opplysninger</b><ul>
-            {utenBooker > 0 && <li>{utenBooker} {flertall(utenBooker, 'møte', 'møter')} uten kjent booker, ikke med i listen over. <a href={til('kunder', 'moter', 'utenbooker')}>Fyll ut booker</a></li>}
-            {utenDeltakere > 0 && <li>{utenDeltakere} {flertall(utenDeltakere, 'gjennomført møte', 'gjennomførte møter')} uten deltakere. <a href={til('kunder', 'moter', 'utendeltakere')}>Fyll ut deltakere</a></li>}
+          {mangler.length > 0 && <div className="wi-mangler liten-tekst"><b>Manglende registreringer siste tolv måneder</b><ul>
+            {mangler.map((x) => <li key={x.valg}>{x.n} {flertall(x.n, x.en, x.flere)}. <a href={til('kunder', 'moter', x.valg)}>{x.lenke}</a></li>)}
           </ul></div>}
         </Seksjon>
         <Moter kommende={kommende} tidligere={tidligere} nytt={() => setNytt(true)} />
@@ -103,9 +108,9 @@ export function Oversikt() {
       {nytt && <NyttMote lukk={() => setNytt(false)} />}
       <Metode tittel="Om tallene">
         <p>Tallene hentes fra kunderegistrene i fagområdene du er logget inn på. En virksomhet telles én gang, også når den står i flere fagområder. Et møte som er ført i flere fagområder, telles én gang når klokkeslett og tema eller deltakere stemmer, eller når en rådgiver har bekreftet at det er samme møte. Andre mulige dobbeltføringer telles som to møter til de er avklart under Møter.</p>
-        <p>Et møte er gjennomført når en rådgiver har bekreftet det, eller når det ble registrert etter møtedatoen. Passerte møter uten bekreftelse telles for seg. Avlyste møter er verken kommende eller gjennomførte, men er med i tallet på bookede møter.</p>
-        <p>Rangeringen følger perioden du velger. Bookede møter følger datoen møtet ble booket. Er den ikke ført, brukes datoen møtet ble registrert. Møter registrert i etterkant har ingen kjent bookingdato og er ikke med i tallet, men vises som «uten bookingdato». Kommende møter er alle møter frem i tid, uavhengig av perioden.</p>
-        <p>Møtene telles på den som er registrert som booker. For eldre møter er det den som står som ansvarlig for møtet, slik fagdashbordene også teller. Kundeansvarlig brukes ikke. Møter uten kjent booker er ikke med i rangeringen, og nevnes under listen. Deltatt er gjennomførte møter personen var møteansvarlig for eller deltok i, også når andre booket.</p>
+        <p>Et møte er gjennomført når en rådgiver har bekreftet det. Passerte møter uten bekreftelse telles for seg. Avlyste møter er verken kommende eller gjennomførte, men er med i tallet på bookede møter.</p>
+        <p>Rangeringen følger perioden du velger, og er sortert etter bookede møter. Bookede møter følger datoen møtet ble booket. Er den ikke ført, brukes datoen møtet ble registrert. Møter registrert i etterkant har ingen kjent bookingdato og er ikke med i tallet, men vises som «uten bookingdato». Kommende møter er alle møter frem i tid, uavhengig av perioden.</p>
+        <p>Booket og gjennomført telles på den som er registrert som booker. For eldre møter er det den som står som ansvarlig for møtet, slik fagdashbordene også teller. Kundeansvarlig brukes ikke. Møter uten kjent booker er ikke med i rangeringen, og nevnes under listen. Deltatt er gjennomførte møter der personen er registrert som deltaker, også når andre booket. Booker og møteansvarlig regnes ikke som deltakere uten å være registrert som det.</p>
       </Metode>
     </div>
   );

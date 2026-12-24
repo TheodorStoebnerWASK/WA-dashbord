@@ -3462,14 +3462,14 @@ a.kunde-flis { color: inherit; text-decoration: none; }
 .wi-dekker { margin: 0 0 var(--space-5); } .wi-dekker.delvis { padding: 10px 14px; border-left: 4px solid #8A6100; background: var(--surface-card); }
 .wi-forside .wi-forsidetall { margin-bottom: var(--space-3); }
 .wi-forside .oversikt-rad .segment { margin-bottom: var(--space-3); }
-.wi-forside .moterangering li { grid-template-columns: 24px 48px minmax(0, 1fr) 58px; gap: 12px; padding: 9px 0; } .wi-forside .rangering-stolpe { display: block; height: 5px; margin-top: 5px; }
+.wi-forside .moterangering li { grid-template-columns: 24px 48px minmax(0, 1fr) auto; gap: 12px; padding: 9px 0; } .wi-tretall { display: grid; grid-template-columns: 52px 78px 52px; } .wi-tretall .tall { text-align: right; } .wi-tretall .tall + .tall { color: var(--text-secondary); } .wi-forside .moterangering .wi-tretall small { font-size: 11px; letter-spacing: 0; text-transform: none; } .wi-forside .rangering-stolpe { display: block; height: 5px; margin-top: 5px; }
 .wi-forside .forside-moter li { grid-template-columns: 150px 28px minmax(0, 1fr); align-items: start; padding: 13px 0; }
 .wi-blad { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-3); } .wi-blad button:disabled { opacity: .4; cursor: default; }
 .wi-motestatus { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin-top: 3px; } .wi-motestatus .s-gjennomfort { color: #1F7A52; } .wi-motestatus .s-ubekreftet { color: #8A6100; } .wi-motestatus .s-avlyst { color: #B23A2A; }
 .wi-admin li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; } .wi-admin li > span { flex: 1 1 260px; } .wi-admin li > span > * { display: block; } .wi-admin a.knapp { text-decoration: none; }
 .wi-salgsstatus dd small { display: block; font-size: 13.5px; font-weight: 400; color: var(--text-secondary); } .wi-pitch .dato { white-space: nowrap; } .kun-smal { display: none; }
 @media (max-width: 720px) {
-  .wi-forside .moterangering li { grid-template-columns: 22px 44px minmax(0, 1fr) 54px; gap: 10px; } .wi-forside .forside-moter li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .wi-forside .moterangering li { grid-template-columns: 22px 44px minmax(0, 1fr); gap: 4px 10px; } .wi-tretall { grid-column: 3; grid-template-columns: repeat(3, auto); justify-content: start; gap: 18px; } .wi-tretall .tall { text-align: left; } .wi-forside .forside-moter li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .wi-pitch .dato { grid-column: 1 / -1; } .wi-pitch .dato:not(:empty)::before { content: 'Følges opp '; } .wi-dagsplan th:nth-child(3), .wi-dagsplan .ansv { display: none; } .wi-dagsplan .kun-smal { display: inline; }
 }
 
@@ -3491,3 +3491,5 @@ a.kunde-flis { color: inherit; text-decoration: none; }
 .wi-liste + .wi-flere, * + .wi-flere--luft { margin-top: var(--space-4); }
 .wi-tilbake { margin-bottom: 0; }
 .wi-mangler ul { margin: 4px 0 0; padding-left: 18px; } .wi-mangler li { padding: 2px 0; }
+.wi-kopiknapper { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.wi-kopisvar { margin: 8px 0; padding: 10px 12px; border-radius: 8px; background: #f1f5ef; font-size: 14px; }

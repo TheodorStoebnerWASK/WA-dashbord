@@ -1,5 +1,5 @@
 // Kontroll av WA Intern: kapasitetsberegning og sammenslåing av kunderegistrene. Kjør: npx tsx scripts/intern-test.ts
-import { kanAdministrere, kanGjenopprette, passordprofil } from '../lib/tilgang/modell';
+import { innloggetMerke, kanAdministrere, passordprofil } from '../lib/tilgang/modell';
 import { INTERN_SEKTORER, TOMT_LAGER } from '../lib/intern/typer';
 import { kanApne } from '../lib/intern/fillager';
 import { alleCaser, relevanteCaser, tilUtklipp, tolkCase } from '../lib/intern/casebank';
@@ -15,7 +15,7 @@ import { fellesNyheter, type FellesNyhet } from '../lib/nyheter/felles';
 import { lesNyeste, lesNyheter } from '../lib/nyheter/les';
 import type { KundeInfo } from '../lib/types';
 import { gjeldendeFase, iUtvalg, kundestatus, lesUtvalg, oppgave, sisteKontakt, uavklartMote } from '../lib/salgsregler';
-import { bookerAv, bookingdato, deltakereFra, erGjennomfort, finnNavn, motestatistikk, motestatus, muligDobbelt, periodeFra, slaSammen } from '../lib/intern/moter';
+import { bookerAv, bookingdato, erGjennomfort, finnNavn, motestatistikk, motestatus, muligDobbelt, periodeFra, slaSammen } from '../lib/intern/moter';
 import { lesCvbank, tjenesterFraFag, tolkCv, utenKontakt } from '../lib/intern/cvbank';
 import { vaskDreiebok, foreslaEndringer, brukEndringer, beholdKoblinger, lesDreiebok, riggSum, summer, tidstype, vaskRad } from '../lib/intern/arendalsuka';
 
@@ -112,7 +112,7 @@ async function nyhetTest() {
 {
   const idag = '2026-12-23', k = (x: Partial<KundeInfo>) => ({ notater: [], ...x }) as KundeInfo, m = (dato: string, gjennomfort?: boolean) => ({ id: dato, dato, tema: 'x', av: 'x', opprettet: '', gjennomfort });
   lik('fase: bare bekreftet møte er avholdt', [true, undefined, false].map((x) => gjeldendeFase(k({ fase: 'mote', moter: [m('2026-12-01', x)] }), idag)), ['avholdt', 'mote', 'mote']);
-  lik('fase: møte registrert i etterkant er avholdt', gjeldendeFase(k({ fase: 'mote', moter: [{ ...m('2026-12-01'), opprettet: '2026-12-02T10:00:00Z' }] }), idag), 'avholdt');
+  lik('fase: møte registrert i etterkant er ikke bekreftet av seg selv', gjeldendeFase(k({ fase: 'mote', moter: [{ ...m('2026-12-01'), opprettet: '2026-12-02T10:00:00Z' }] }), idag), 'mote');
   lik('siste kontakt: bare gjennomførte møter', [true, undefined, false].map((x) => sisteKontakt(k({ sistKontakt: '2026-11-01', moter: [m('2026-12-01', x)] }), idag)), ['2026-12-01', '2026-11-01', '2026-11-01']);
   lik('oppfølging: ubekreftet møte kalles ikke avholdt', [true, undefined, false].map((x) => /er avholdt/.test(oppgave(k({ status: 'kunde', ansvarlig: 'A', moter: [m('2026-12-01', x)] }), idag)?.tekst || '')), [true, false, false]);
   lik('oppfølging: ubekreftet møte må avklares', oppgave(k({ status: 'kunde', ansvarlig: 'A', moter: [m('2026-12-01')] }), idag)?.type, 'etter-mote');
@@ -153,9 +153,10 @@ async function cvTest() {
 }
 { // Roller og filtilgang
   const alle = INTERN_SEKTORER.map((s) => s.id), bruker = (id: string, kilde: 'kode' | 'epost') => ({ id, navn: id, fullt: id, kilde });
-  const adm = (...a: Parameters<typeof passordprofil>) => { const p = passordprofil(...a); return [kanAdministrere(p), kanGjenopprette(p)]; };
-  lik('roller: før administratorene er satt opp', [adm(alle, null), adm(alle, bruker('a', 'epost'))], [[true, false], [true, false]]);
-  lik('roller: administrator må være logget inn med Microsoft', [adm(alle, bruker('a', 'epost'), ['a']), adm(alle, bruker('a', 'kode'), ['a']), adm(alle, bruker('b', 'epost'), ['a']), adm(alle, null, ['a'])], [[true, true], [false, false], [false, false], [false, false]]);
+  const adm = (...a: Parameters<typeof passordprofil>) => { const p = passordprofil(...a); return kanAdministrere(p); };
+  lik('roller: ingen er administrator før de er satt opp', [adm(alle, null), adm(alle, bruker('a', 'epost'))], [false, false]);
+  lik('merket «innlogget» krever Microsoft-kontoen', [innloggetMerke(bruker('a', 'epost')), innloggetMerke(bruker('a', 'kode')), innloggetMerke(null)], [true, undefined, undefined]);
+  lik('roller: administrator må være logget inn med Microsoft', [adm(alle, bruker('a', 'epost'), ['a']), adm(alle, bruker('a', 'kode'), ['a']), adm(alle, bruker('b', 'epost'), ['a']), adm(alle, null, ['a'])], [true, false, false, false]);
   const url = '/api/intern/fil/11111111-1111-4111-8111-111111111111/CV.pdf', l = (x: object) => ({ ...structuredClone(TOMT_LAGER), ...x }), nei = () => false;
   lik('filer: opplastet CV krever alle fagområdene', [kanApne(l({ radgivere: { a: { cv: url } } }), url, alle, nei), kanApne(l({ radgivere: { a: { cv: url } } }), url, ['helse', 'annet'], nei)], [true, false]);
   lik('filer: case knyttet til en kunde', [kanApne(l({ tjenester: { a: { lenker: [{ id: '1', tittel: '', url, kunde: 'k' }] } } }), url, alle, nei, (k) => k === 'k'), kanApne(l({ tjenester: { a: { lenker: [{ id: '1', tittel: '', url, kunde: 'k' }] } } }), url, alle, nei, nei)], [true, false]);
@@ -164,11 +165,10 @@ async function cvTest() {
   const gammel = { dato: '2026-12-15', ansvarlig: 'Ola', opprettet: '2026-12-10T10:00:00Z' };
   lik('møter: «Booket av» i eldre registreringer', bookerAv(gammel), 'Ola');
   lik('møter: ansvarlig for møtet er booker, unntatt da feltet kunne være fylt ut med kundeansvarlig', [bookerAv({ ...gammel, opprettet: '2026-12-22T20:00:00Z' }), bookerAv({ ...gammel, opprettet: '2026-12-04T10:00:00Z' }), bookerAv({ ...gammel, opprettet: '2027-01-04T10:00:00Z' })], [undefined, 'Ola', 'Ola']);
-  lik('møter: ansvarlig er med blant deltakerne i eldre registreringer', [deltakereFra({ ...gammel, deltakere: 'Kari', opprettet: '2026-12-04T10:00:00Z' }), deltakereFra({ ...gammel, deltakere: 'Ola N, Kari', opprettet: '2026-12-04T10:00:00Z' }), deltakereFra({ ...gammel, deltakere: 'Kari' })], ['Ola, Kari', 'Ola N, Kari', 'Kari']);
   const folk = [{ navn: 'Ola', fullt: 'Ola Fiktiv Normann' }], sok = (x: string) => folk.find((y) => [y.navn, y.fullt].some((z) => z.toLowerCase() === x.toLowerCase()));
   lik('møter: navn med etternavn eller initial', ['Ola', 'Ola N.', 'ola normann', 'Ola Hansen', 'Per'].map((x) => finnNavn(sok, x)?.navn), ['Ola', 'Ola', 'Ola', undefined, undefined]);
   lik('møter: bookingdato', [bookingdato(gammel), bookingdato({ ...gammel, dato: '2026-12-09' }), bookingdato({ ...gammel, booketDato: '2026-12-01' })], ['2026-12-10', undefined, '2026-12-01']);
-  lik('møter: passert dato er ikke gjennomført', [erGjennomfort(gammel), erGjennomfort({ ...gammel, dato: '2026-12-09' }), erGjennomfort({ ...gammel, dato: '2026-12-09', gjennomfort: false })], [undefined, true, false]);
+  lik('møter: verken passert dato eller registrering i etterkant er gjennomført', [erGjennomfort(gammel), erGjennomfort({ ...gammel, dato: '2026-12-09' }), erGjennomfort({ ...gammel, dato: '2026-12-09', gjennomfort: true }), erGjennomfort({ ...gammel, dato: '2026-12-09', gjennomfort: false })], [undefined, undefined, true, false]);
   lik('møter: registrert som ikke bekreftet', erGjennomfort({ ...gammel, dato: '2026-12-09', gjennomfort: null }), undefined);
   const m = (x: object) => ({ id: 'a', dato: '2026-12-15', tema: 'Tema', sektor: 'helse' as InternSektor, ...x }), tall = (x: object) => ({ fremover: 0, booket: 0, utenDato: 0, gjennomfort: 0, ubekreftet: 0, avlyst: 0, deltatt: 0, ...x });
   const stat = (...moter: ReturnType<typeof m>[]) => motestatistikk([{ moter }], (n) => n, '2026-12-01', '2026-12-23');
@@ -184,7 +184,8 @@ async function cvTest() {
     { ...tall({ fremover: 1, booket: 3, gjennomfort: 1, ubekreftet: 1, avlyst: 1 }), ukjent: tall({ booket: 1, ubekreftet: 1, avlyst: 1 }), utenDeltakere: 0, per: { Ola: tall({ booket: 1, gjennomfort: 1, deltatt: 1 }), Kari: tall({ booket: 1, fremover: 1, deltatt: 1 }) } });
   lik('møter: status', [m({}), m({ gjennomfort: true }), m({ gjennomfort: false }), m({ dato: '2026-12-23' }), m({ dato: '2027-01-05', gjennomfort: false }), m({ dato: '2026-12-23', gjennomfort: true })].map((x) => motestatus(x, '2026-12-23')), ['ubekreftet', 'gjennomfort', 'avlyst', 'kommende', 'avlyst', 'gjennomfort']);
   lik('møter: ukjent bookingdato telles for seg, avlyst er ikke kommende', stat(m({ dato: '2027-01-05', booketAv: 'Ola' }), m({ dato: '2027-01-06', booketAv: 'Ola', booketDato: '2026-12-20', gjennomfort: false })).per.Ola, tall({ fremover: 1, booket: 1, utenDato: 1, avlyst: 1 }));
-  lik('møter: møteansvarlig og deltakere teller ikke som booker', stat(m({ moteansvarlig: 'Ola', deltakere: 'Kari', gjennomfort: true })), { ...tall({ utenDato: 1, gjennomfort: 1 }), ukjent: tall({ utenDato: 1, gjennomfort: 1 }), utenDeltakere: 0, per: { Kari: tall({ deltatt: 1 }), Ola: tall({ deltatt: 1 }) } });
+  lik('møter: møteansvarlig er verken booker eller deltaker', stat(m({ moteansvarlig: 'Ola', deltakere: 'Kari', gjennomfort: true })), { ...tall({ utenDato: 1, gjennomfort: 1 }), ukjent: tall({ utenDato: 1, gjennomfort: 1 }), utenDeltakere: 0, per: { Kari: tall({ deltatt: 1 }) } });
+  lik('møter: bare møteansvarlig ført, da mangler deltakerne', (({ per, utenDeltakere }) => [Object.keys(per), utenDeltakere])(stat(m({ moteansvarlig: 'Ola', gjennomfort: true }))), [[], 1]);
   lik('møter: uten deltakere får ikke bookeren deltakelse', (({ per, utenDeltakere }) => [per.Ola.deltatt, utenDeltakere])(stat(m({ booketAv: 'Ola', gjennomfort: true }))), [0, 1]);
   lik('møter: booket før perioden, holdt i perioden', stat(m({ booketAv: 'Ola', booketDato: '2026-11-10', gjennomfort: true })).per.Ola, tall({ gjennomfort: 1 }));
   lik('møter: perioder', (['maned', 'kvartal', 'ar', 'ar12'] as const).map((p) => periodeFra(p, '2026-12-23')), ['2026-12-01', '2026-10-01', '2026-01-01', '2025-12-23']);

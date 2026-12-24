@@ -12,7 +12,7 @@ import { Dokumentvalg } from './Dokumentvalg';
 import { VLogo, type Treff } from './Kunder';
 import { RessursPanel } from './Ressurser';
 import { MulighetPanel, STATUSFARGE } from './Salg';
-import { dagerTil, datoKort, Felt, Handling, kr, Merke, muligheterFor, Panel, Person, PersonValg, StatusMerke, til, Tomt, useIntern } from './felles';
+import { dagerTil, datoKort, Felt, Handling, hvem, kr, Merke, muligheterFor, Panel, Person, PersonValg, StatusMerke, til, Tomt, useIntern } from './felles';
 
 const FARGE: Record<string, string> = { Ledig: '#8A6100', 'Tilbud sendt': '#22709E', Bekreftet: '#1F7A52', 'Kontrakt signert': '#14573A', Kontaktet: '#22709E', 'Ikke kontaktet': '#6F6B62', Nei: '#6F6B62', 'Venter bekreftelse': '#8A6100', Tidligfase: '#6F6B62' };
 const Status = ({ s }: { s?: string }) => (s ? <Merke tekst={s} farge={FARGE[s] || '#6F6B62'} /> : <span className="dempet">Ikke satt</span>);
@@ -113,7 +113,7 @@ export function Arendalsuka({ under }: { under: string }) {
       {program && <section className="wi-onsdag"><div><h2>Onsdag 18. august – Lille Andevinge</h2><p>WA leier lokalet denne onsdagen.{mal > 0 && ` ${TALLORD[mal] || mal} ${mal === 1 ? 'arrangementstid' : 'arrangementstider'} skal selges.`}</p></div><Dokumenter /></section>}
       {!a ? <div className="wi-tom-dreiebok"><p>Dreieboken er ikke hentet inn.</p>{d.administrator && <HentInn />}</div>
         : under === 'huset' ? <Huset a={a} /> : under === 'budsjett' ? <Budsjett a={a} rediger={setR} /> : <Program a={a} rediger={setR} koble={setKoble} salg={setSalg} />}
-      {a?.endret && <p className="dempet liten-tekst">Sist endret {datoKort(a.endret)}{a.endretAv && a.endretAv !== 'Ukjent' ? ` av ${a.endretAv}` : ''}</p>}
+      {a?.endret && <p className="dempet liten-tekst">Sist endret {datoKort(a.endret)}{a.endretAv && a.endretAv !== 'Ukjent' ? ` av ${hvem(a.endretAv, a.endretInnlogget)}` : ''}</p>}
       {r && <RadPanel r={r} lukk={() => setR(null)} koble={setKoble} salg={setSalg} />}
       {koble && a && <KoblePanel {...koble} a={a} lukk={() => setKoble(null)} />}
       {salg && <MulighetPanel v={salg.v} m={salg.m} lukk={() => setSalg(null)} />}

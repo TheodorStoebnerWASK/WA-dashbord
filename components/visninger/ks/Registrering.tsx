@@ -5,7 +5,7 @@
 import { S, api } from '@/lib/sektor';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLat, oppdaterLat } from '../Innspill';
-import { useAlleSelskaper } from '../NyttSelskap';
+import { useAlleSelskaper, UTFALL, UtfallValg, type Utfall } from '../NyttSelskap';
 import { useKunder, iso, STATUS_NAVN, STATUS_FARGE } from '../kunder';
 import { TeamVelger, TeamFlervalg } from '../Team';
 import { egenNokkel } from '@/lib/newbiz';
@@ -151,6 +151,7 @@ export function MoteSkjema({ nokkel, lukk }: { nokkel?: string; lukk?: () => voi
   const [eksterne, setEksterne] = useState('');
   const [tema, setTema] = useState('');
   const [neste, setNeste] = useState('');
+  const [utfall, setUtfall] = useState<Utfall>('');
   const [lagrer, setLagrer] = useState(false);
   const [melding, setMelding] = useState('');
   const [ok, setOk] = useState<{ tekst: string; nokkel: string } | null>(null);
@@ -170,12 +171,12 @@ export function MoteSkjema({ nokkel, lukk }: { nokkel?: string; lukk?: () => voi
       const s = await opprettSelskap(valg, sektor, navn.trim(), marked.sektorer.find((x) => x.id === sektor)?.navn || '', lagre, av);
       if (!s.nokkel) { setLagrer(false); setMelding(s.feil || 'Kunne ikke lagre.'); return; }
       const deltakere = [...new Set([...med].filter(Boolean))].join(', ');
-      const lagret = await lagre(s.nokkel, { mote: { dato, tid: tid || undefined, tema: tema.trim() || 'Møte', deltakere: deltakere || undefined, ansvarlig: booket || undefined, booketAv: booket || undefined, eksterne: eksterne.trim() || undefined, nesteSteg: neste.trim() || undefined } });
+      const lagret = await lagre(s.nokkel, { mote: { dato, tid: tid || undefined, tema: tema.trim() || 'Møte', deltakere: deltakere || undefined, ansvarlig: booket || undefined, booketAv: booket || undefined, eksterne: eksterne.trim() || undefined, nesteSteg: neste.trim() || undefined, ...(!fremtid && { gjennomfort: UTFALL[utfall] }) } });
       setLagrer(false);
       if (!lagret) return;
       const selskapNavn = alle.find((x) => x.nokkel === s.nokkel)?.navn || navn || s.nokkel;
-      setOk({ tekst: `Møtet med ${selskapNavn} ${datoTekst(dato)} er registrert${fremtid ? '' : ' som avholdt'}. Det vises på forsiden, under Møter og i selskapsprofilen.`, nokkel: s.nokkel });
-      setTema(''); setNeste(''); setEksterne(''); setTid('');
+      setOk({ tekst: `Møtet med ${selskapNavn} ${datoTekst(dato)} er registrert${fremtid ? '' : utfall === 'ja' ? ' som gjennomført' : utfall === 'nei' ? ' som avlyst' : ', men ikke bekreftet'}. Det vises på forsiden, under Møter og i selskapsprofilen.`, nokkel: s.nokkel });
+      setTema(''); setNeste(''); setEksterne(''); setTid(''); setUtfall('');
       if (!nokkel) setValg(null);
     }}>
       {ok && (
@@ -194,6 +195,7 @@ export function MoteSkjema({ nokkel, lukk }: { nokkel?: string; lukk?: () => voi
         <div className="reg-rad">
           <Felt etikett="Dato"><input type="date" value={dato} onChange={(e) => setDato(e.target.value)} required /></Felt>
           <Felt etikett="Klokkeslett (valgfritt)"><input type="time" value={tid} onChange={(e) => setTid(e.target.value)} /></Felt>
+          {!fremtid && <UtfallValg verdi={utfall} sett={setUtfall} />}
         </div>
         <div className="velger liten"><span className="eyebrow">Deltakere fra WA</span><TeamFlervalg verdi={med} sett={setMed} /></div>
         <div className="velger liten"><span className="eyebrow">Booket av</span><TeamVelger verdi={booket} sett={setBooket} /></div>
@@ -201,10 +203,10 @@ export function MoteSkjema({ nokkel, lukk }: { nokkel?: string; lukk?: () => voi
         <Felt etikett="Hva møtet gjelder (valgfritt)" bred><input value={tema} onChange={(e) => setTema(e.target.value)} placeholder="For eksempel «Strategi før Beslutningsforum»" /></Felt>
         <Felt etikett="Neste steg (valgfritt)" bred><input value={neste} onChange={(e) => setNeste(e.target.value)} placeholder={fremtid ? 'For eksempel «Sende agenda uken før»' : 'For eksempel «Sende tilbud innen 15. januar»'} /></Felt>
         <div className="reg-handling">
-          <button className="knapp" disabled={lagrer || !valg || !dato || trengerSektor}>{lagrer ? 'Lagrer …' : fremtid ? 'Registrer møtet' : 'Registrer avholdt møte'}</button>
+          <button className="knapp" disabled={lagrer || !valg || !dato || trengerSektor}>{lagrer ? 'Lagrer …' : fremtid ? 'Registrer møtet' : 'Registrer tidligere møte'}</button>
           {trengerSektor && <span className="dempet liten-tekst">Velg sektor for det nye selskapet.</span>}
         </div>
-        <p className="dempet liten-tekst">Møtet lagres i {S().navn} og knyttes til selskapet og rådgiverne. Det sendes ingen kalenderinvitasjon. Et nytt møte setter fasen til «Møte avtalt» eller «Møte avholdt», men endrer aldri kundestatus eller en fase som har kommet lenger (som «Tilbud sendt»).</p>
+        <p className="dempet liten-tekst">Møtet lagres i {S().navn} og knyttes til selskapet og rådgiverne. Det sendes ingen kalenderinvitasjon. Et nytt møte setter fasen til «Møte avtalt», eller «Møte avholdt» når det er gjennomført, men endrer aldri kundestatus eller en fase som har kommet lenger (som «Tilbud sendt»).</p>
         {(melding || feil) && <p className="feilmelding">{melding || feil}</p>}
       </>}
     </form>

@@ -175,7 +175,7 @@ export type KundeStatus = 'kunde' | 'prospekt' | 'tidligere';
 /** innlogget: navnet kommer fra personlig innlogging. Ellers er det valgt i nettleseren. */
 export interface KundeNotat { id: string; tekst: string; av: string; dato: string; innlogget?: true }
 /** Møte med et selskap. dato er YYYY-MM-DD, tid er HH:MM. */
-export interface KundeMote { id: string; dato: string; tid?: string; tema: string; deltakere?: string; ansvarlig?: string; sted?: string; av: string; opprettet: string;
+export interface KundeMote { id: string; dato: string; tid?: string; tema: string; deltakere?: string; ansvarlig?: string; sted?: string; av: string; innlogget?: true; opprettet: string;
   /** Deltakere fra selskapet (valgfritt) og neste steg etter møtet (valgfritt) */
   eksterne?: string; nesteSteg?: string;
   /** Hvem som booket møtet og når, og om møtet er bekreftet gjennomført (false: ble ikke holdt) */
@@ -190,7 +190,7 @@ export interface KundeMote { id: string; dato: string; tid?: string; tema: strin
   felles?: string;
   /** Møter en rådgiver har sagt at ikke er dette møtet */
   ulike?: string[] }
-export interface KundeKontakt { id: string; navn: string; rolle?: string; epost?: string; mobil?: string; av?: string; endret?: string }
+export interface KundeKontakt { id: string; navn: string; rolle?: string; epost?: string; mobil?: string; av?: string; innlogget?: true; endret?: string }
 export type PitchFase = 'aktuell' | 'kontaktet' | 'mote' | 'avholdt' | 'tilbud' | 'vunnet' | 'vent' | 'ikke-na';
 export interface KundeInfo {
   status?: KundeStatus; kontakt?: string; ansvarlig?: string; kontakter?: KundeKontakt[];
@@ -206,7 +206,7 @@ export interface KundeInfo {
   /** Neste steg i salgsarbeidet og dato for neste oppfølging (YYYY-MM-DD) */
   nesteSteg?: string; nesteDato?: string;
   /** Salgsmuligheter teamet har vurdert eller avvist (id → vurdering). Selve hendelsen beholdes. */
-  muligheter?: Record<string, { s: 'vurdert' | 'avvist'; av: string; dato: string }>;
+  muligheter?: Record<string, { s: 'vurdert' | 'avvist'; av: string; innlogget?: true; dato: string }>;
   /** Fra pitchlistene for maritim og kritisk infrastruktur */
   vinkel?: string; merknad?: string;
   notater: KundeNotat[]; moter?: KundeMote[]; endret?: string; endretAv?: string }

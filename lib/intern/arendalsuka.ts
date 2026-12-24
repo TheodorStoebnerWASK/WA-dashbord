@@ -24,7 +24,7 @@ export interface Natt { id: string; hvem: string; netter: string[] }
 export interface HusRad { id: string; hva: string; dager: string[] }
 export interface Dreiebok {
   tittel?: string; tider: Tid[]; muligheter: AMulighet[]; utgifter: Post[]; inntekter: Post[]; rigg: Rigg[];
-  overnatting: Natt[]; huset: HusRad[]; rom: string[]; avreise?: string; endret?: string; endretAv?: string;
+  overnatting: Natt[]; huset: HusRad[]; rom: string[]; avreise?: string; endret?: string; endretAv?: string; endretInnlogget?: true;
 }
 export type DListe = 'tider' | 'muligheter' | 'utgifter' | 'inntekter' | 'rigg' | 'overnatting' | 'huset';
 export const LISTER: DListe[] = ['tider', 'muligheter', 'utgifter', 'inntekter', 'rigg', 'overnatting', 'huset'];
