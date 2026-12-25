@@ -42,7 +42,12 @@
     "mannskap",
     "skipsfart",
     "*skipsfart",
-    "shipping"
+    "shipping",
+    "arbeidstakere til sjøs",
+    "arbeidstakarar til sjøs",
+    "sjøsysselsetting",
+    "tilskuddsordningen for sjøfolk",
+    "havarbeid"
    ]
   },
   {
@@ -77,7 +82,9 @@
     "hurtigrute",
     "kystrute",
     "*ferjeanbud",
-    "ferjefri"
+    "ferjefri",
+    "kystruten",
+    "kystruta"
    ]
   },
   {
@@ -121,7 +128,9 @@
     "produksjonsområde",
     "trafikklys",
     "lukkede anlegg",
-    "merd"
+    "merd",
+    "tillatt biomasse",
+    "\\bmtb\\b"
    ]
   },
   {
@@ -149,7 +158,8 @@
     "havressurslov",
     "fangst",
     "sel\\b",
-    "hval"
+    "hval",
+    "viltlevende marine"
    ]
   },
   {
@@ -167,7 +177,9 @@
     "fiskeindustri",
     "fiskeeksport",
     "eksport av fisk",
-    "sjømatråd"
+    "sjømatråd",
+    "bærekraftig fôr",
+    "fiskefôr"
    ]
   },
   {
@@ -195,7 +207,9 @@
     "offshore",
     "olje- og gass",
     "oljeindustri",
-    "subsea"
+    "subsea",
+    "offshoreskip",
+    "offshorefartøy"
    ]
   },
   {
@@ -270,7 +284,12 @@
     "industripolitikk",
     "statlig eierskap",
     "maritim strategi",
-    "*rammevilkår"
+    "*rammevilkår",
+    "skatter og avgifter 20",
+    "skattar og avgifter 20",
+    "formuesskatt",
+    "co2-avgift",
+    "co₂-avgift"
    ]
   },
   {
@@ -286,7 +305,8 @@
     "havplan",
     "plast i havet",
     "fjordvern",
-    "*havforsk"
+    "*havforsk",
+    "miljøfleksibilitet"
    ]
   }
  ],

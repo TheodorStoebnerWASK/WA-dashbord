@@ -1,4 +1,5 @@
 'use client';
+import { sykdomsliste } from '@/lib/sykdomsnavn';
 import { navnLogo } from '@/lib/navnLogo';
 import { S, api } from '@/lib/sektor';
 import { useEffect, useMemo, useState } from 'react';
@@ -101,7 +102,7 @@ const BF: Record<string, { navn: string; farge: string }> = {
   opprettholdt: { navn: 'Opprettholdt', farge: '#8A877F' }, orientering: { navn: 'Orientering', farge: '#8A877F' }, annet: { navn: 'Annet', farge: '#8A877F' },
 };
 const EMA_MERKE: Record<string, { navn: string; farge: string }> = {
-  godkjent: { navn: 'Godkjent i EU', farge: '#2E9E6E' }, opinion: { navn: 'Positiv CHMP', farge: '#8A5AB0' },
+  godkjent: { navn: 'Godkjent i EU', farge: '#2E9E6E' }, opinion: { navn: 'Anbefalt av CHMP', farge: '#8A5AB0' },
   avslag: { navn: 'Avslag', farge: '#E5402A' }, trukket: { navn: 'Trukket', farge: '#8A877F' },
 };
 const BLA_MERKE = (status?: string) =>
@@ -170,7 +171,7 @@ export function KundeOversikt({ utenMoter = false }: { utenMoter?: boolean } = {
     };
     ut.ema = perMaaned((acc.ema || []).filter((e) => e.dato >= fra && !e.generisk).map((e) => ({
       dato: e.dato, merke: EMA_MERKE[e.type], navn: e.navn, url: e.url,
-      tekst: [e.virkestoff, e.omrade.slice(0, 2).join(', ')].filter(Boolean).join(' · '),
+      tekst: [e.virkestoff, sykdomsliste(e.omrade.slice(0, 2)).join(', ')].filter(Boolean).join(' · '),
       s: finnSelskap(e.innehaver), firma: e.innehaver || '',
       ekstra: `${datoKort(e.dato)}${e.orphan ? ' · orphan' : ''}${e.biotilsvarende ? ' · biotilsvarende' : ''} · ${e.nm?.length ? `i Nye metoder (${e.nm.join(', ')})` : 'ikke i Nye metoder ennå'}`,
     })), 'EMA');

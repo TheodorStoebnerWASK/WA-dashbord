@@ -108,11 +108,14 @@ export function finnHoringsfrist(tekst, dokDato = '') {
   }
   return funn.sort((a, b) => a.dato.localeCompare(b.dato))[0];
 }
+const FRISTORD = /frist|innspill|innspel|høringssvar|høyringssvar|uttalelse|merknad|påmelding/i;
 /** Milepæler som faktisk står i teksten (ikke konstruerte). */
 export function finnMilepael(tekst) {
   const t = tekst;
   let m;
   if ((m = /(?:trer|tre) i kraft (?:fra )?(\d{1,2})\. ?(januar|februar|mars|april|mai|juni|juli|august|september|oktober|november|desember) (\d{4})/i.exec(t))) return { tekst: `Ikrafttredelse ${m[1]}. ${m[2]} ${m[3]}`, dato: `${m[3]}-${MÅNED[m[2].toLowerCase()]}-${m[1].padStart(2, '0')}` };
+  // «skal innen 1. januar 2027 innføre» er en gjennomføringsdato, ikke en frist for innspill
+  if (!FRISTORD.test(t) && (m = /(?:innen|senest) (?:den )?(\d{1,2})\. ?(januar|februar|mars|april|mai|juni|juli|august|september|oktober|november|desember) (\d{4})/i.exec(t))) return { tekst: `Innen ${m[1]}. ${m[2]} ${m[3]}`, dato: `${m[3]}-${MÅNED[m[2].toLowerCase()]}-${m[1].padStart(2, '0')}` };
   if ((m = /(?:frist|innen|senest)(?: for [a-zæøå ]{3,30})? (?:den )?(\d{1,2})\. ?(januar|februar|mars|april|mai|juni|juli|august|september|oktober|november|desember) (\d{4})/i.exec(t))) return { tekst: `Frist ${m[1]}. ${m[2]} ${m[3]}`, dato: `${m[3]}-${MÅNED[m[2].toLowerCase()]}-${m[1].padStart(2, '0')}` };
   if ((m = /(?:fra|med virkning fra) 1\. ?(januar|juli) (\d{4})/i.exec(t))) return { tekst: `Fra 1. ${m[1]} ${m[2]}`, dato: `${m[2]}-${MÅNED[m[1].toLowerCase()]}-01` };
   // Varslede tidsperioder får ingen konstruert dato («høsten 2026» er ikke 15. desember)

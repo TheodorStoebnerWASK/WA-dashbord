@@ -15,7 +15,8 @@ import { nokkeltallFra, type Nokkeltall } from './nokkeltall';
 import { analyseForSak } from '@/lib/ki/lager';
 import type { KiAnalyse } from '@/lib/ki/agent';
 import { analyseFor } from './visning';
-import { ARTFASE, FORMALITET, artFor, budsjett, fokusert, historisk, lagTittel, objekt, prosess, statusverbForDok, tittelFraDok, tittelFraSignal, tittelOk, type Art, type Kategori } from './kvalitet';
+import { stortingsstatus } from './rens';
+import { ARTFASE, FORMALITET, artFor, budsjett, fokusert, historisk, lagTittel, objekt, prosess, statusverbForDok, verbalforslagTittel, tittelFraDok, tittelFraSignal, tittelOk, type Art, type Kategori } from './kvalitet';
 import { hovedsektorerFor } from './sektorer';
 import { univers } from '@/lib/pa/univers';
 import saksgrupper from '@/config/pa/saksgrupper.json';
@@ -52,7 +53,9 @@ const ENDRINGSORD = /(?<![\p{L}])(?:endr|revider|gjennomg|oppheve|erstatte|fores
 /** Mindretall og enkeltpartier: ikke regjeringens politikk eller et vedtak */
 const MINDRETALL = /^(?:Dette medlem|Disse medlemmer|Medlemmene fra|Medlemmet fra|Et mindretall|Komiteens medlem)/u;
 /** Selskapet er bare nevnt (ikke vurdert av rådgiver eller KI): omtale alene gir ikke salgsmulighet */
-const bareOmtale = (x: Pick<SakSelskap, 'grunn' | 'tilstand'>) => /^Nevnt i kildeteksten/u.test(x.grunn) && !(x.tilstand && ['lagret', 'vurdert', 'overfort'].includes(x.tilstand));
+const vurdertManuelt = (x: Pick<SakSelskap, 'tilstand'>) => !!x.tilstand && ['lagret', 'vurdert', 'overfort'].includes(x.tilstand);
+// Omtale, brevveksling med myndighetene og høringssvar viser politisk interesse, ikke at virksomheten er en realistisk kunde
+const bareOmtale = (x: Pick<SakSelskap, 'grunn' | 'tilstand'>) => /^(?:Nevnt i kildeteksten|Tidligere myndighetsdialog|Omtalt i saksgangen|Har sendt høringssvar)/u.test(x.grunn) && !vurdertManuelt(x);
 /** Koblingen bygger bare på næringskode (bransjeord fra næringsprofilen) */
 const bareNaering = (x: Pick<SakSelskap, 'grunn' | 'tilstand'>) => /\(næringskode [\d.]+\)\)?$/u.test(x.grunn) && !(x.tilstand && ['lagret', 'vurdert', 'overfort'].includes(x.tilstand));
 /** Virksomheten er omtalt som høringsinstans eller aktør som uttaler seg, ikke som berørt */
@@ -65,6 +68,17 @@ function somAktor(navn: string, tekst: string): boolean {
 /** En salgsmulighet krever minst én virksomhet som ikke er kunde, med begrunnet kobling (ikke bare omtale) */
 export function harSalgsgrunnlag(selskaper: SakSelskap[]): boolean {
   return selskaper.some((x) => !x.kunde && x.status !== 'uavklart' && x.mulighet && !bareOmtale(x));
+}
+const IKKE_VURDERT = /^Kommersiell betydning ikke vurdert/u;
+/** En salgsmulighet må også ha en vurdert konsekvens, et reelt behov og et vindu som fortsatt er åpent. En rådgivers
+ *  egen vurdering av en virksomhet i saken går foran. Uten dette er saken et politisk signal, ikke en salgsmulighet. */
+function erSalgsmulighet(sak: Sak, behov?: string): boolean {
+  if (!harSalgsgrunnlag(sak.selskaper)) return false;
+  if (sak.selskaper.some((x) => !x.kunde && x.mulighet && vurdertManuelt(x))) return true;
+  if (!sak.betydning || IKKE_VURDERT.test(sak.betydning) || !behov) return false;
+  const etter = sak.ki?.vindu === 'etter beslutning';
+  if (sak.avgjort && sak.fase !== 'vedtatt' && !etter) return false;
+  return !(sak.type === 'Høringsforslag' && sak.frist?.dato && (sak.frist.dager ?? 0) < 0 && !etter);
 }
 
 /** Hvorfor virksomheten er med i saken. Høringsinstans eller omtale alene er ikke kommersiell berøring. */
@@ -153,6 +167,8 @@ export interface Sak {
   nokkeltall?: Nokkeltall[];
   /** Andre steg i samme politiske prosess som er egne saker (f.eks. anmodningsvedtaket før høringen) */
   relaterte?: { id: string; tittel: string; dato?: string; type: string }[];
+  /** Stortinget er ferdig med saken: status og lenke til saken på stortinget.no */
+  avgjort?: { tekst: string; url?: string };
   kategori: Kategori; vekt: number; politisk: number; kommersiell: number; prioritet: 'høy' | 'middels' | 'lav'; prioritert: boolean; tidskritisk: boolean;
   analyse: 'ki' | 'kontekst' | 'uavklart'; merknad?: string; salg: boolean; niva: string;
   dokTittel?: string; dokUrl?: string;
@@ -248,13 +264,16 @@ const RANG: Record<Fase, number> = { tidlig: 0, forslag: 1, vedtatt: 2 };
 const dokDato = (s: Signal, d?: DokInfo) => (d?.dato || s.dato || s.funnet || '').slice(0, 10);
 /** Beskjed når fristen er ute. Det er ikke et rådgivningsbehov, og gir ikke forslag i Kunder og salg. */
 export const AVSLUTTET_HORING = 'Høringen er avsluttet. Videre behandling må avklares før kontakt.';
+const UKJENT_FRIST = 'Høringsfristen er ikke registrert. Kontroller fristen i høringsbrevet.';
+/** Beskjeder om fristen er ikke rådgivningsbehov */
+const kunVurdering = (t?: string) => (t === AVSLUTTET_HORING || t === UKJENT_FRIST ? undefined : t);
 /** Typisk rådgivningsbehov ut fra hvor saken står, når den ikke er analysert */
 function behovFor(art: Art, fase: Fase, frist?: Sak['frist'], ikraft?: Sak['ikraft'], dato?: string, iDag = new Date()): string | undefined {
   // Avsluttet høring: ikke foreslå høringssvar. Uten registrert frist regnes en høring eldre enn seks uker som avsluttet.
   const avsluttet = art === 'Høringsforslag' && (frist?.dato ? (frist.dager ?? 0) < 0 : !!dato && (iDag.getTime() - new Date(dato).getTime()) / 864e5 > 42);
   if (avsluttet) return AVSLUTTET_HORING;
   // Ukjent frist: ingen standardforslag om høringssvar
-  if (art === 'Høringsforslag') return frist?.dato ? `Høringssvar innen ${new Date(frist.dato).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long' })} og dialog med departementet om utformingen.` : 'Høringsfristen er ikke registrert. Kontroller fristen i høringsbrevet.';
+  if (art === 'Høringsforslag') return frist?.dato ? `Høringssvar innen ${new Date(frist.dato).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long' })} og dialog med departementet om utformingen.` : UKJENT_FRIST;
   if (art === 'Lovforslag' || art === 'Forslag fra regjeringen') return 'Innspill til komiteen før innstillingen, og konsekvensvurdering for berørte virksomheter.';
   if (art === 'Representantforslag' || art === 'Verbalforslag' || art === 'Komitémerknad') return 'Avklar før komiteens innstilling om berørte virksomheter bør gi innspill.';
   if (art === 'Utvalg og mandat' || art === 'Utredning' || art === 'Faglig anbefaling') return 'Innspill mens saken utredes, før et forslag sendes på høring.';
@@ -342,7 +361,11 @@ export function byggSaker(aktuelle: Signal[], koblinger: Map<string, { liste: Ko
     // Administrative journalposter (utsatt frist o.l.) vises bare i historikken og styrer aldri dato, fase eller ansvarlig
     const sentrale = dokListe.filter((x) => x.art !== 'Administrativt');
     const sisteDok = sentrale[sentrale.length - 1] || dokListe[dokListe.length - 1];
-    const fase = (sentrale.length ? sentrale : dokListe).map((x) => x.fase).sort((a, b) => RANG[b] - RANG[a])[0];
+    // Fasen kontrolleres mot Stortingets egen status, så et ferdigbehandlet forslag ikke står som åpent
+    const behandlet = sentrale.filter((x) => x.fase !== 'tidlig').map((x) => stortingsstatus(x.dok, x.d?.tittel));
+    const avgjort = behandlet.length && behandlet.every((x) => x?.avgjort) ? behandlet[behandlet.length - 1] : undefined;
+    // Lovvedtaket gjelder lovforslaget og innstillingen, ikke verbalforslag og merknader i samme dokument
+    const fase = avgjort?.lovvedtak && behandlet.length === sentrale.length && sentrale.every((x) => x.art === 'Lovforslag' || x.art === 'Innstilling') ? 'vedtatt' : (sentrale.length ? sentrale : dokListe).map((x) => x.fase).sort((a, b) => RANG[b] - RANG[a])[0];
     // Hoveddokumentet: det mest formelle dokumentet som i seg selv er saken. Originalkilden (høringsnotat,
     // proposisjon) går foran journalposter av samme slag, slik at en nyere journalpost ikke overstyrer ansvarlig og dato.
     const erJp = (x: { d?: DokInfo }) => x.d?.dokType === 'Journalpost';
@@ -426,7 +449,7 @@ export function byggSaker(aktuelle: Signal[], koblinger: Map<string, { liste: Ko
         if (før && før.rang <= rang) continue;
         const info = U.per.get(orgnr);
         if (!info) continue;
-        per.set(orgnr, { orgnr, navn: info.navn, logo: info.logo, status, kunde: medKunder && (før?.kunde ?? false), grunn, mulighet: før?.mulighet || (svar ? undefined : `${s.id}~${orgnr}`), tilstand: før?.tilstand ?? radar.muligheter[`${s.id}~${orgnr}`]?.status, ansvarlig: før?.ansvarlig, rang });
+        per.set(orgnr, { orgnr, navn: info.navn, logo: info.logo, status, kunde: medKunder && (før?.kunde ?? false), grunn, mulighet: før?.mulighet || (radar.muligheter[`${s.id}~${orgnr}`] ? `${s.id}~${orgnr}` : undefined), tilstand: før?.tilstand ?? radar.muligheter[`${s.id}~${orgnr}`]?.status, ansvarlig: før?.ansvarlig ?? radar.muligheter[`${s.id}~${orgnr}`]?.ansvarlig, rang });
       }
     }
     const selskaper = [...per.values()].sort((x, y) => x.rang - y.rang || Number(y.kunde) - Number(x.kunde) || Number(!!y.logo) - Number(!!x.logo) || x.navn.localeCompare(y.navn, 'nb')).map(({ rang: _r, ...x }) => x);
@@ -443,9 +466,10 @@ export function byggSaker(aktuelle: Signal[], koblinger: Map<string, { liste: Ko
 
     // Frist: nærmeste dokumenterte milepæl fram i tid, ellers en varslet periode
     // Ikrafttredelse er ikke en frist: den vises for seg, og høringsfrist og innspillsfrist holdes adskilt
-    const erIkraft = (m: NonNullable<Signal['milepael']>) => /ikraft|i kraft|gjeldende fra|gjelder fra/iu.test(m.tekst);
+    const erIkraft = (m: NonNullable<Signal['milepael']>) => /ikraft|i kraft|gjeldende fra|gjelder fra|^fra \d/iu.test(m.tekst);
     const alleMil = liste.map((x) => x.milepael).filter((m): m is NonNullable<Signal['milepael']> => !!m);
-    const mil = alleMil.filter((m) => !erIkraft(m));
+    // «Fra 1. januar» og «innen 1. januar» er foreslått eller vedtatt gjennomføring, ikke frister for innspill
+    const mil = alleMil.filter((m) => !erIkraft(m) && !/^innen \d/iu.test(m.tekst));
     const ikraftMil = alleMil.filter((m) => erIkraft(m) && m.dato && m.dato >= (dokListe[0].dato || '0')).sort((x, y) => x.dato!.localeCompare(y.dato!))[0];
     const fram = mil.filter((m) => m.dato && m.dato >= idag).sort((x, y) => x.dato!.localeCompare(y.dato!))[0];
     // En varslet periode uten dato gjelder bare når den står i det nyeste dokumentet (ellers kan steget allerede ha skjedd)
@@ -463,7 +487,7 @@ export function byggSaker(aktuelle: Signal[], koblinger: Map<string, { liste: Ko
     const aarFør = Number((dokListe[0].dato || '0').slice(0, 4));
     const ik = liste.map((x) => ({ x, m: IKRAFT.exec(x.utdrag) })).find((y) => y.m && Number(y.m[1].slice(-4)) >= aarFør);
     const ikraft = ik ? { tekst: ik.m![1], vedtatt: ARTFASE[artFor(ik.x, dokumenter[ik.x.dok])] === 'vedtatt' }
-      : ikraftMil ? { tekst: ikraftMil.tekst.replace(/^Ikrafttredelse\s*/iu, ''), vedtatt: fase === 'vedtatt' } : undefined;
+      : ikraftMil ? { tekst: ikraftMil.tekst.replace(/^(?:Ikrafttredelse|Fra)\s*/iu, ''), vedtatt: fase === 'vedtatt' } : undefined;
 
     // Prioritet: politisk betydning og kommersiell relevans vurderes hver for seg
     const navngitt = !!(prosess(s) || objekt(s)) || tittelGod;
@@ -471,7 +495,7 @@ export function byggSaker(aktuelle: Signal[], koblinger: Map<string, { liste: Ko
     const teknisk = TEKNISK.test(`${tittel} ${hva}`);
     const konkret = (navngitt ? 12 : 0) + (s.ki?.hvaEndres ? 8 : 0) + (/\d[\d ,.]*\s*(?:prosent|kroner|mill|mrd)|\d{1,2}\.\s*\p{L}+\s*(?:19|20)\d{2}/u.test(s.utdrag) ? 5 : 0) - (teknisk ? 25 : 0) - (tittelGod ? 0 : 8);
     const dager = frist?.dager;
-    const paavirk = fase === 'tidlig' ? (navngitt ? 10 : 0) : fase === 'forslag' ? (dager != null && dager >= 0 && dager <= 60 ? 14 : 6) : (dager != null && dager >= 0 ? 4 : 0);
+    const paavirk = avgjort ? 0 : fase === 'tidlig' ? (navngitt ? 10 : 0) : fase === 'forslag' ? (dager != null && dager >= 0 && dager <= 60 ? 14 : 6) : (dager != null && dager >= 0 ? 4 : 0);
     const flertall = art === 'Komitémerknad' && /\b(?:flertallet|komiteen)\b/iu.test(s.utdrag.slice(0, 60)) ? 6 : 0;
     const politisk = Math.max(0, Math.min(100, formell + konkret + paavirk + flertall + Math.min(10, (dokListe.length - 1) * 5) - (kontekst.ok ? 0 : 25)));
     const dir = selskaper.filter((x) => x.status === 'bekreftet').length;
@@ -515,17 +539,25 @@ export function byggSaker(aktuelle: Signal[], koblinger: Map<string, { liste: Ko
     const sak: Sak = {
       id, tittel, tittelGod, type: art, fase, saertype: art === 'Utvalg og mandat' ? art : undefined, sektorer, avsender: ((hoved || sisteDok).d?.avsender || s.avsender || '').replace(/\s*\(.*\)$/, '').replace(/^Forslagsstillere:.*$/u, 'Stortingsrepresentanter'),
       publisert: (original || dokListe[0]).dato || undefined, tidligVarsel, dato: sisteDok.dato || undefined, funnet: funnetListe[0], sist: funnetListe[funnetListe.length - 1],
-      hva, betydning, vurdering: betydning || '', behov: behov || behovFor(art, fase, frist, ikraft, (hoved || sisteDok).dato, iDag), behovAnalysert: !!behov,
+      hva, betydning, vurdering: betydning || '', behov: behov || (avgjort && fase !== 'vedtatt' ? undefined : behovFor(fase === 'vedtatt' ? 'Vedtatt' : art, fase, frist, ikraft, (hoved || sisteDok).dato, iDag)), behovAnalysert: !!behov,
       signal: s.id, signaler: liste.length, ider: liste.map((x) => x.id), hendelser,
       selskaper: selskaper.slice(0, 40), antallSelskaper: selskaper.length, bransje, kunder: kundeSett.size,
-      frist, ikraft, kildegrunnlag, saksgang, nokkeltall: nokkeltall.length ? nokkeltall : undefined, kategori: a.kategori, vekt, politisk, kommersiell, prioritet: stopp && stopp !== 'Bredt dokument der koblingen bare bygger på næringskode' ? 'lav' : prioritet, prioritert: prioritet !== 'lav' && tittelGod && kontekst.ok && !(stopp && !bredt),
+      frist, ikraft, kildegrunnlag, saksgang, nokkeltall: nokkeltall.length ? nokkeltall : undefined, avgjort: avgjort && { tekst: avgjort.tekst, url: avgjort.url }, kategori: a.kategori, vekt, politisk, kommersiell, prioritet: stopp && stopp !== 'Bredt dokument der koblingen bare bygger på næringskode' ? 'lav' : prioritet, prioritert: prioritet !== 'lav' && tittelGod && kontekst.ok && !(stopp && !bredt),
       tidskritisk: dager != null && dager >= 0 && dager <= 45,
       analyse: liste.some((x) => x.ki) ? 'ki' : kontekst.ok ? 'kontekst' : 'uavklart', merknad: stopp || kontekst.merknad, salg, niva,
       dokTittel: d?.tittel, dokUrl: d?.url,
     };
     if (!utenKi) brukKi(sak, dokListe.map((x) => x.dok), iDag);
+    // Virksomheter analysen har bekreftet, skal kunne følges opp selv om reglene ikke fant koblingen først
+    if (sak.ki && !sak.ki.ingenFunn) for (const x of sak.selskaper) {
+      if (x.status === 'uavklart' || x.kunde || x.mulighet) continue;
+      // Rådgiverens status og ansvarlig kan være lagret på et annet signal i samme sak
+      const mid = [s.id, ...sak.ider].map((i) => `${i}~${x.orgnr}`).find((i) => radar.muligheter[i]) || `${s.id}~${x.orgnr}`, lagret = radar.muligheter[mid];
+      if (lagret) { x.tilstand ??= lagret.status; x.ansvarlig ??= lagret.ansvarlig; }
+      if (!bareOmtale(x) && lagret?.status !== 'avvist') x.mulighet = mid;
+    }
     // Statusverbet skal svare til hoveddokumentet, også når overskriften kommer fra en eldre lagret analyse
-    sak.tittel = statusverbForDok(sak.tittel, (hoved?.d || d)?.dokType);
+    sak.tittel = verbalforslagTittel(statusverbForDok(sak.tittel, (hoved?.d || d)?.dokType), art);
     brukKorreksjon(sak, radar.korreksjoner?.[sak.id]);
     // Myndigheter og interesseorganisasjoner er høringsinstanser i saken, ikke salgsmuligheter
     for (const x of sak.selskaper) {
@@ -537,7 +569,7 @@ export function byggSaker(aktuelle: Signal[], koblinger: Map<string, { liste: Ko
       }
       x.kategori = kategoriFor(x);
     }
-    sak.salg = sak.salg && harSalgsgrunnlag(sak.selskaper);
+    sak.salg = (sak.salg || (!!sak.ki?.salgsmulighet && !sak.ki.ingenFunn && !sak.korrigert?.includes('historisk referanse') && sak.tittelGod)) && erSalgsmulighet(sak, sak.behovAnalysert ? sak.behov : kunVurdering(sak.behov));
     ut.push(sak);
   }
   // Andre steg i samme prosess: saker med tre felles særpregede ord (fra den formelle sakens tittel).

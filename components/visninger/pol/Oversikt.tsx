@@ -45,7 +45,8 @@ export function PolOversikt() {
     const tilBeh = data.elementer.filter((e) => sakStatus(e) === 'til' && e.komite === data.komite.id);
     const om30 = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
     const frister = kal.filter((h) => ['horingsfrist', 'regfrist', 'innstilling', 'varslet'].includes(h.type) && dag(h.dato) >= na && dag(h.dato) <= om30);
-    return { viktige, horinger: horinger.length, tilBeh, frister };
+    const utenFrist = data.elementer.filter((e) => e.type === 'regjering' && e.dokType === 'Høring' && dag(e.dato || '') >= new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10) && !horingsfrist({ beskrivelse: e.beskrivelse, dato: e.dato! })).length;
+    return { viktige, horinger: horinger.length, tilBeh, frister, utenFrist };
   }, [data, kal, na]);
 
   // ---------- Viktigste politiske utvikling ----------
@@ -69,7 +70,7 @@ export function PolOversikt() {
         <Stat stil={{ ikon: 'stjerne', farge: TYPE_FARGE.regjering }} tall={tall.viktige.length} etikett="viktige saker siste 30 dager" hint="Strategier, utredninger, meldinger, lovforslag og høringer" onClick={() => gaTil('polalle', { type: 'viktige' })} />
         <Stat stil={{ ikon: 'mikrofon', farge: TYPE_FARGE.horing }} tall={tall.horinger} etikett="pågående stortingshøringer" hint={`I ${S().komite.toLowerCase()}`} onClick={() => gaTil('kalender', { vis: 'horinger' })} />
         <Stat stil={{ ikon: 'storting', farge: TYPE_FARGE.sak }} tall={tall.tilBeh.length} etikett="saker til behandling" hint={`I ${S().komite.toLowerCase()}`} onClick={() => gaTil('polalle', { type: 'sak', status: 'til' })} />
-        <Stat stil={{ ikon: 'klokke', farge: TYPE_FARGE.sporsmal }} tall={tall.frister.length} etikett="frister neste 30 dager" hint="Innspill, høringer og innstillinger" onClick={() => gaTil('kalender', { vis: 'frister' })} />
+        <Stat stil={{ ikon: 'klokke', farge: TYPE_FARGE.sporsmal }} tall={tall.frister.length} etikett="frister neste 30 dager" hint={tall.utenFrist ? `${tall.utenFrist} ${tall.utenFrist === 1 ? 'ny høring' : 'nye høringer'} uten oppgitt frist` : 'Innspill, høringer og innstillinger'} onClick={() => gaTil('kalender', { vis: 'frister' })} />
       </div>
 
       <div className="rutenett-sidepanel">

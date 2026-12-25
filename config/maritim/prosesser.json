@@ -5,8 +5,9 @@
    "id": "maritim-strategi",
    "navn": "Ny maritim strategi",
    "ansvarlig": "Nærings- og fiskeridepartementet",
-   "bakgrunn": "Regjeringen varslet ny maritim strategi i mars 2026, med innspillsmøter fra mai. Ingen bekreftet publiseringsdato.",
-   "inngang": "Innspill til strategien og posisjonering av rammevilkår før strategien er skrevet: flagg, sjøfolk, finansiering, grønn omstilling og verftspolitikk.",
+   "bakgrunn": "Regjeringen varslet ny maritim strategi i mars 2026, med innspillsmøter fra mai. Publiseringsdato er ikke bekreftet.",
+   "relevans": "Strategien kan endre vilkårene for flagg, sjøfolk, finansiering, grønn omstilling og verft.",
+   "inngang": "Innspill til departementet og møter med politisk ledelse før strategien er skrevet.",
    "re": "maritim(?:e)? strategi|strategi for (?:den )?maritime|maritim næringsstrategi|maritime meldinga|maritim melding"
   },
   {
@@ -14,7 +15,8 @@
    "navn": "Tilskuddsordningen for sjøfolk",
    "ansvarlig": "Nærings- og fiskeridepartementet",
    "bakgrunn": "Ordningen for sysselsetting av sjøfolk (nettolønnsordningen) er under vurdering og notifisering.",
-   "inngang": "Rederier med norske sjøfolk må forstå endringer i satser, vilkår og fartøygrupper, og kan trenge innspill og myndighetskontakt.",
+   "relevans": "Rederier med norske sjøfolk berøres av endringer i satser, vilkår og fartøygrupper.",
+   "inngang": "Innspill om satser og vilkår, og dialog med departementet under notifiseringen.",
    "re": "nettolønn|tilskudd(?:sordning(?:en)?)? (?:til|for) (?:sysselsetting av )?(?:sjøfolk|arbeidstakere til sjøs)|sysselsetting av (?:sjøfolk|arbeidstakere til sjøs)"
   },
   {
@@ -22,7 +24,8 @@
    "navn": "CO₂-avgift for skipsfart",
    "ansvarlig": "",
    "bakgrunn": "Følges sammen med EU ETS for skipsfart og klimaplanen for 2027.",
-   "inngang": "Rederier i innenriks fart får høyere kostnader; leverandører av lav- og nullutslippsteknologi får et sterkere marked.",
+   "relevans": "Rederier i innenriks fart får høyere kostnader. Leverandører av lav- og nullutslippsteknologi får et større marked.",
+   "inngang": "Analyse av kostnadsvirkningen og innspill til budsjettbehandlingen.",
    "re": "(?:co2|co₂)-?avgift\\w*[^.]{0,80}(?:skip|sjø|fartøy|innenriks|rederi)|(?:skip|sjøfart|skipsfart|fartøy|rederi)\\w*[^.]{0,80}(?:co2|co₂)-?avgift"
   },
   {
@@ -30,7 +33,8 @@
    "navn": "Ekspertutvalg om klimaomstilling av fiskeflåten",
    "ansvarlig": "",
    "bakgrunn": "Klimaomstilling av fiskeflåten står i klimaplanen for 2027.",
-   "inngang": "Fiskebåtrederier må posisjonere seg før utvalget anbefaler virkemidler; verft og teknologileverandører får et nytt marked.",
+   "relevans": "Fiskebåtrederier kan få nye krav eller avgifter. Verft og teknologileverandører får et nytt marked.",
+   "inngang": "Innspill til utvalget før det anbefaler virkemidler.",
    "re": "(?:ekspertutvalg|utvalg)\\w*[^.]{0,80}fiskeflåte|klimaomstilling\\w*[^.]{0,60}fiskeflåte|fiskeflåte\\w*[^.]{0,60}(?:klimaomstilling|omstilling|nullutslipp|lavutslipp)"
   },
   {
@@ -38,7 +42,8 @@
    "navn": "Klimakrav til havnefartøy",
    "ansvarlig": "",
    "bakgrunn": "Klimakrav til havnefartøy står i klimaplanen for 2027.",
-   "inngang": "Eiere av slepebåter og havnefartøy får nye krav; havner, verft og leverandører av elektrisk fremdrift får marked.",
+   "relevans": "Eiere av slepebåter og havnefartøy får nye krav. Havner, verft og leverandører av elektrisk fremdrift får et marked.",
+   "inngang": "Innspill til krav, overgangstid og støtteordninger før høring.",
    "re": "havnefartøy|(?:klima|nullutslipp|lavutslipp|utslipp)\\w*[^.]{0,40}(?:slepebåt|taubåt)"
   },
   {
@@ -46,7 +51,8 @@
    "navn": "Klimakrav til hurtigbåter",
    "ansvarlig": "",
    "bakgrunn": "Klimakrav til hurtigbåter står i klimaplanen for 2027.",
-   "inngang": "Fylkeskommuner og hurtigbåtoperatører må planlegge anbud med nye krav; verft og batteri- og fremdriftsleverandører får marked.",
+   "relevans": "Fylkeskommuner og hurtigbåtoperatører må planlegge anbud med nye krav. Verft og leverandører av batterier og fremdrift får et marked.",
+   "inngang": "Innspill til krav og finansiering, og dialog med fylkeskommunene om anbudene.",
    "re": "hurtigbåt\\w*[^.]{0,80}(?:klima|nullutslipp|lavutslipp|utslipp|elektrifiser|hydrogen)|(?:klima|nullutslipp|lavutslipp|utslipp|elektrifiser)\\w*[^.]{0,80}hurtigbåt|hurtigbåtprogram"
   },
   {
@@ -54,7 +60,8 @@
    "navn": "Klimakrav til akvakulturanlegg",
    "ansvarlig": "",
    "bakgrunn": "Klimakrav til akvakulturanlegg står i klimaplanen for 2027.",
-   "inngang": "Oppdrettere får krav til elektrifisering og utslipp; leverandører av landstrøm, batterier og fartøy får marked.",
+   "relevans": "Oppdrettere kan få krav til elektrifisering og utslipp. Leverandører av landstrøm, batterier og fartøy får et marked.",
+   "inngang": "Innspill til krav og overgangstid, og dialog med direktoratene.",
    "re": "(?:klima|utslipp|nullutslipp|lavutslipp|elektrifiser)\\w*[^.]{0,80}(?:akvakultur|havbruk|oppdrett)s?anlegg|(?:akvakultur|havbruk|oppdrett)s?anlegg\\w*[^.]{0,80}(?:klima|utslipp|elektrifiser)|klimakrav\\w*[^.]{0,40}(?:akvakultur|havbruk)"
   },
   {
@@ -62,7 +69,8 @@
    "navn": "Amerikanske havneavgifter",
    "ansvarlig": "",
    "bakgrunn": "USA har innført eller varslet havneavgifter på skip knyttet til byggeland og eierskap.",
-   "inngang": "Rederier med anløp i USA må vurdere ruter og flåte; verft utenfor Kina kan få ordrer. Gir behov for analyse og myndighetskontakt.",
+   "relevans": "Rederier med anløp i USA må vurdere ruter og flåte. Verft utenfor Kina kan få ordrer.",
+   "inngang": "Analyse av virkningen for rederiet og kontakt med norske myndigheter.",
    "re": "(?:amerikansk|usa|us)\\w*[^.]{0,60}(?:havneavgift|port fee)|port fees?\\b|\\bustr\\b|section 301"
   }
  ]

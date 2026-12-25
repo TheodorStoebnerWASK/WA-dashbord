@@ -43,7 +43,12 @@
     "*solkraft",
     "havvind",
     "vassdrag",
-    "konsesjon"
+    "konsesjon",
+    "energiloven",
+    "energilova",
+    "statkraft",
+    "kraftbransje",
+    "småkraft"
    ]
   },
   {
@@ -64,7 +69,12 @@
     "*nettselskap",
     "sentralnett",
     "regionalnett",
-    "elektrifiser"
+    "elektrifiser",
+    "flaskehalsinntekt",
+    "rme\\b",
+    "nettutbygging",
+    "kraftnett",
+    "systemansvar"
    ]
   },
   {
@@ -81,7 +91,16 @@
     "utenlandskabel",
     "kraftkrise",
     "straumpris",
-    "straumstøtte"
+    "straumstøtte",
+    "omsetningskonsesjon",
+    "sluttbrukermarked",
+    "strømforbruk",
+    "kraftforbruk",
+    "strømavtale",
+    "strømmarked",
+    "kraftmarked",
+    "kraftutveksling",
+    "acer\\b"
    ]
   },
   {
@@ -98,7 +117,14 @@
     "co₂",
     "hydrogen",
     "gassco",
-    "gasseksport"
+    "gasseksport",
+    "naturgass",
+    "fjernvarme",
+    "fakturering av varme",
+    "co₂-fjerning",
+    "overskuddsvarme",
+    "co2-håndtering",
+    "co₂-håndtering"
    ]
   },
   {
@@ -126,7 +152,15 @@
     "\\bbru\\b",
     "*brua\\b",
     "trafikksikkerhet",
-    "rassikring"
+    "rassikring",
+    "alternativt drivstoff",
+    "afir\\b",
+    "ladeinfrastruktur",
+    "kjøreseddel",
+    "vegtrafikk",
+    "veitrafikk",
+    "yrkestransport",
+    "tungtransport"
    ]
   },
   {
@@ -146,7 +180,10 @@
     "*bane\\b",
     "signalsystem",
     "ertms",
-    "jernbanedirektorat"
+    "jernbanedirektorat",
+    "togpendl",
+    "buss for tog",
+    "togkapasitet"
    ]
   },
   {
@@ -179,7 +216,10 @@
     "belønningsordning",
     "t-bane",
     "bybane",
-    "trikk"
+    "trikk",
+    "kjøreseddel",
+    "drosje",
+    "drosjenæring"
    ]
   },
   {
@@ -279,7 +319,20 @@
     "krisehåndtering",
     "sivilforsvar",
     "egenberedskap",
-    "drivstofflager"
+    "drivstofflager",
+    "etterretning",
+    "utenlandske investeringer",
+    "digitale angrep",
+    "digital sikkerhet",
+    "sikkerhetsklarering",
+    "objektsikr",
+    "forsvarssektor",
+    "langtidsplan for forsvar",
+    "forsvarsevne",
+    "nasjonal sikkerhet",
+    "nasjonale sikkerhet",
+    "cyber(?!truck)",
+    "drivstofflagr"
    ]
   },
   {
@@ -304,7 +357,16 @@
     "satellitt",
     "*satellitt",
     "mobildekning",
-    "nødnett"
+    "nødnett",
+    "datasentre",
+    "digital suverenitet",
+    "digital infrastruktur",
+    "skytjeneste",
+    "nasjonal sky",
+    "ikt-tjenester",
+    "datadeling",
+    "ki-infrastruktur",
+    "sjøfiber"
    ]
   },
   {

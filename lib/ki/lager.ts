@@ -12,12 +12,22 @@ const les = <T,>(f: string, d: T): T => { try { const p = join(KI_MAPPE, f); ret
 
 export interface AnalyseFil { analyser: Record<string, KiAnalyse>; ko?: { tid: string; antall: number; saker: string[] } }
 export const lesAnalyser = (): AnalyseFil => les<AnalyseFil>('analyser.json', { analyser: {} });
+const MND = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
+// Engelske fagord og maskindatoer i eldre analyser. Instruksen i agent.ts hindrer dem i nye.
+const NORSK: [RegExp, string][] = [[/\bworking interest\b/giu, 'eierandel'], [/\bbrutto proceeds\b/giu, 'bruttoproveny'], [/\bprivate placement\b/giu, 'rettet emisjon'], [/\bprivat plassering\b/giu, 'rettet emisjon'],
+  [/\bTCE-veiledning\b/gu, 'TCE-prognose'], [/\binterimistisk (?:CEO|konsernsjef)\b/gu, 'midlertidig konsernsjef'], [/\bmarket access\b/giu, 'markedsadgang'], [/\bUSD (?=\d)/gu, 'USD\u00a0']];
+export function norskKi(t: string): string {
+  let x = t.replace(/\b(20\d{2})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b/g, (_m, a, m, d) => `${+d}. ${MND[+m - 1]} ${a}`);
+  x = x.replace(/\((\d{4}), (\d{4})\)/g, '($1–$2)');
+  for (const [re, ny] of NORSK) x = x.replace(re, ny);
+  return x;
+}
 /** Analysene slik de vises: eldre analyser ble kortet ved et fast tegnantall, så en avbrutt setning på slutten
  *  fjernes (eller merkes). Kildegrunnlaget vises som egen indikator, ikke som tillegg i usikkerheten.
  *  Råanalysen på disk endres ikke. */
 export function visningsklar(a: KiAnalyse): KiAnalyse {
-  const f = utenHalvSetning;
-  return { ...a, hvaSkjer: f(a.hvaSkjer), konsekvenser: f(a.konsekvenser), behov: f(a.behov), hvorforNaa: a.hvorforNaa ? f(a.hvorforNaa) : a.hvorforNaa,
+  const f = (t?: string) => utenHalvSetning(norskKi(t || ''));
+  return { ...a, overskrift: norskKi(a.overskrift || ''), tidspunkt: norskKi(a.tidspunkt || ''), hvaSkjer: f(a.hvaSkjer), konsekvenser: f(a.konsekvenser), behov: f(a.behov), hvorforNaa: a.hvorforNaa ? f(a.hvorforNaa) : a.hvorforNaa,
     ingenFunnGrunn: a.ingenFunnGrunn ? f(a.ingenFunnGrunn) : a.ingenFunnGrunn, prioritetGrunn: f(a.prioritetGrunn),
     usikkerhet: a.usikkerhet && { fakta: f(a.usikkerhet.fakta), mulig: f(a.usikkerhet.mulig), vurdering: f((a.usikkerhet.vurdering || '').replace(/\s*Bare tittel og ingress er lest\.\s*$/u, '')) },
     selskaper: (a.selskaper || []).map((x) => ({ ...x, hvorfor: f(x.hvorfor) })),

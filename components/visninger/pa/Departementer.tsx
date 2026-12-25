@@ -58,13 +58,14 @@ export function Departementer() {
     const b = budsjett?.departementer.find((x) => x.navn === d.rent);
     const ves = d.rss ? grupper(pubs.filter((p) => p.dep === d.rss && p.dato >= for90)).filter((g) => vesentlig(g.hoved)).length : 0;
     const hor = d.rss ? horinger.filter((h) => h.p.dep === d.rss && h.status === 'apen').length : 0;
+    const utenFrist = d.rss ? horinger.filter((h) => h.p.dep === d.rss && h.status === 'ukjent' && h.p.dato >= for90).length : 0;
     const virk = sf && d.orgnr ? Object.values(sf.enheter).filter((e) => e.d === d.orgnr && e.t !== 'domstol').length : 0;
-    return { d, sr, b, ves, hor, virk };
+    return { d, sr, b, ves, hor, utenFrist, virk };
   }), [data.hod, budsjett, pubs, horinger, sf, for90]);
   const dep = DEPER.find((d) => d.nokkel === valgt.toLowerCase());
   if (dep) return <Departement key={dep.nokkel} dep={dep} lukk={() => setValgt('')} budsjett={budsjett} />;
   const vis = rader.filter((r) => sokTreff(`${r.d.rent} ${r.d.kort} ${r.sr.map((p) => p.navn).join(' ')} ${ledelse(r.d).map((p) => p.navn).join(' ')}`, sok))
-    .sort((a, b) => sort === 'budsjett' ? (b.b?.utgifter || 0) - (a.b?.utgifter || 0) : sort === 'horinger' ? b.hor - a.hor : sort === 'aktivitet' ? b.ves - a.ves : a.d.rent.localeCompare(b.d.rent, 'nb'));
+    .sort((a, b) => sort === 'budsjett' ? (b.b?.utgifter || 0) - (a.b?.utgifter || 0) : sort === 'horinger' ? b.hor + b.utenFrist - a.hor - a.utenFrist : sort === 'aktivitet' ? b.ves - a.ves : a.d.rent.localeCompare(b.d.rent, 'nb'));
   const bNavn = budsjett?.navn.replace(/ \(.*\)/, '');
 
   return (
@@ -75,7 +76,7 @@ export function Departementer() {
         <CsvKnapp onClick={() => lastNedCsv('departementer', ['Departement', 'Statsråd', 'Utgifter (mill. kr)', 'Vesentlige saker 90 d', 'Åpne høringer', 'Underliggende virksomheter'], vis.map((r) => [r.d.rent, r.sr.map((p) => p.navn).join(', '), r.b?.utgifter, r.ves, r.hor, r.virk]))} />
       </div>
       <div className="dep-rutenett">
-        {vis.map(({ d, sr, b, ves, hor, virk }) => (
+        {vis.map(({ d, sr, b, ves, hor, utenFrist, virk }) => (
           <button key={d.navn} className="dep-kort" onClick={() => setValgt(d.nokkel)}>
             <DepBilde personer={sr} />
             <span className="dep-tekst">
@@ -84,7 +85,8 @@ export function Departementer() {
               <span className="dep-nokkel">
                 {b && <span title={`Utgifter på departementets budsjettområde i ${budsjett!.navn}`}><b>{mrd(b.utgifter)}</b> budsjett</span>}
                 <span><b>{ves}</b> {flertall(ves, 'vesentlig sak', 'vesentlige saker')}</span>
-                <span><b>{hor}</b> {flertall(hor, 'åpen høring', 'åpne høringer')}</span>
+                {(hor > 0 || !utenFrist) && <span><b>{hor}</b> {flertall(hor, 'åpen høring', 'åpne høringer')}</span>}
+                {utenFrist > 0 && <span title="Publisert siste 90 dager. Kilden oppgir ikke fristen."><b>{utenFrist}</b> {flertall(utenFrist, 'høring', 'høringer')} uten oppgitt frist</span>}
                 {virk > 0 && <span><b>{virk}</b> {flertall(virk, 'virksomhet', 'virksomheter')}</span>}
               </span>
             </span>
@@ -92,7 +94,7 @@ export function Departementer() {
         ))}
       </div>
       {!vis.length && <p className="tomt">Ingen treff.</p>}
-      <Metode>Budsjett: utgifter på departementets budsjettområde i {bNavn || 'statsbudsjettet'} (Gul bok), inkludert lån og fond. Vesentlige saker: siste 90 dager. Åpne høringer: med kjent frist som ikke er passert. Virksomheter: direkte underliggende virksomheter i Enhetsregisteret, uten domstolene.</Metode>
+      <Metode>Budsjett: utgifter på departementets budsjettområde i {bNavn || 'statsbudsjettet'} (Gul bok), inkludert lån og fond. Vesentlige saker: siste 90 dager. Åpne høringer: med kjent frist som ikke er passert. Høringer uten oppgitt frist er publisert siste 90 dager og må kontrolleres på regjeringen.no. Virksomheter: direkte underliggende virksomheter i Enhetsregisteret, uten domstolene.</Metode>
     </>
   );
 }

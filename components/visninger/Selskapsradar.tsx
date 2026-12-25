@@ -1,4 +1,5 @@
 'use client';
+import { sykdomsliste } from '@/lib/sykdomsnavn';
 import { erKommende } from '@/lib/salgsregler';
 import { navnLogo } from '@/lib/navnLogo';
 import { useSendt } from '../GlobalSok';
@@ -213,7 +214,7 @@ export function Selskapsradar({ fast }: { fast?: string } = {}) {
                   <tbody>{(visAllePipeline ? r.pipeline : r.pipeline.slice(0, 10)).map((x) => (
                     <tr key={x.id}>
                       <td>{x.norge && <b className="norge" title="Norske sykehus er studiesentre">NO </b>}<a href={`https://clinicaltrials.gov/study/${x.id}`} target="_blank" rel="noreferrer">{x.legemiddel[0] || x.id}</a><br /><span className="dempet liten-tekst">{x.omrade}</span></td>
-                      <td className="liten-tekst">{x.tilstand.slice(0, 2).join(', ')}</td>
+                      <td className="liten-tekst">{sykdomsliste(x.tilstand.slice(0, 2)).join(', ')}</td>
                       <td className="liten-tekst">{x.veien.tekst}</td>
                     </tr>
                   ))}</tbody>

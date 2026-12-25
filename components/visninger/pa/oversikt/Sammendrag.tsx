@@ -36,8 +36,8 @@ export function PaSammendrag() {
       <div className="stats">
         <Stat tall={tall.nye7.length} etikett="nye politiske saker" hint="siste 7 dager" onClick={() => paGaTil('oversikt/endringer', { periode: '7', store: false })} />
         <Stat tall={tall.horinger.length} etikett="åpne høringer" en="åpen høring" hint={tall.depNye.length ? `med kjent frist, ${tall.depNye.length} til uten oppgitt frist` : 'med kjent frist'} onClick={() => paGaTil('oversikt/kalender', { type: 'frist' })} />
-        {radar && radar.signaler > 0 && <Stat tall={radar.signaler} etikett="Politiske signaler" hint={radar.analyserte ? `siste 14 dager, ${radar.analyserte} analysert` : 'siste 14 dager, regelbasert'} onClick={() => tilRadar('ovsignaler', {})} />}
-        {radar && radar.kandidater > 0 && <Stat tall={radar.kandidater} etikett="Salgsmuligheter til vurdering" hint="analysert, ikke behandlet" onClick={() => tilRadar('ovmuligheter', {})} />}
+        {radar && radar.signaler > 0 && <Stat tall={radar.signaler} etikett="politiske signaler" hint={radar.analyserte ? `siste 14 dager, ${radar.analyserte} analysert` : 'siste 14 dager, regelbasert'} onClick={() => tilRadar('ovsignaler', {})} />}
+        {radar && radar.kandidater > 0 && <Stat tall={radar.kandidater} etikett="salgsmuligheter" en="salgsmulighet" hint="politiske saker med berørte virksomheter" onClick={() => tilRadar('ovmuligheter', {})} />}
         {(!radar || !radar.kandidater) && <Stat tall={tall.tilBeh.length} etikett="saker til behandling" hint="på Stortinget" onClick={() => paGaTil('stortinget/saker', { status: 'Til behandling' })} />}
       </div>
 
@@ -403,7 +403,8 @@ function useRadarTall() {
     if (!r) return null;
     const grense = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
     const sig = r.saker.filter((s) => s.kategori !== 'folg' && s.analyse !== 'uavklart' && (s.sist || s.dato || '') >= grense);
-    const kandidater = new Set(r.saker.filter((s) => s.salg).flatMap((s) => s.selskaper.filter((x) => !x.kunde && x.mulighet && x.status !== 'uavklart' && (!x.tilstand || x.tilstand === 'ny')).map((x) => x.orgnr))).size;
+    // Samme utvalg som siden Salgsmuligheter: saker, ikke selskaper
+    const kandidater = r.saker.filter((s) => s.salg && s.selskaper.some((x) => !x.kunde && x.mulighet && x.status !== 'uavklart' && !['avvist', 'overfort'].includes(x.tilstand || ''))).length;
     return { signaler: sig.length, analyserte: sig.filter((s) => s.analyse === 'ki').length, kandidater };
   }, [r]);
 }

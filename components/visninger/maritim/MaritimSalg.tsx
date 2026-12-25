@@ -9,7 +9,7 @@ import { Metode } from '@/components/Metode';
 import { Seksjon, Segment, useUnderside } from '../../felles';
 import { useHusk } from '../../husk';
 import { MedRadar, tilSak, type RSak, type RTilstand } from '../pa/overvaking/radar/felles';
-import { Bokmerke, Frist, LogoRad, PaLogo, SaksProfil, forsteSetning, hvorforNaRegel, settProfilAdresse } from '../pa/kunder/KunderSalg';
+import { Bokmerke, Frist, LogoRad, PaLogo, SaksProfil, faseNavn, forsteSetning, hvorforNa, settProfilAdresse, vurdertBetydning } from '../pa/kunder/KunderSalg';
 import { dato } from '../pa/overvaking/felles';
 import type { Eksponering } from '@/lib/maritim/segment';
 import type { Utvikling } from '@/lib/maritim/utvikling';
@@ -21,7 +21,6 @@ type MTilstand = Omit<RTilstand, 'saker'> & { saker: MSak[]; utvikling?: Utvikli
 type Prio = 'høy' | 'middels' | 'følg' | 'ikke';
 const PRIONAVN: Record<Prio, string> = { høy: 'Høy', middels: 'Middels', følg: 'Følg med', ikke: 'Ikke relevant' };
 const PRIOREKKE: Prio[] = ['høy', 'middels', 'følg', 'ikke'];
-const FASENAVN: Record<string, string> = { tidlig: 'Tidlig signal', forslag: 'Forslag', vedtatt: 'Vedtatt' };
 const ROLLE: Record<string, string> = { kostnad: 'Får kostnaden', marked: 'Får et marked', berort: 'Berøres' };
 /** Korte navn på avsendere i etikettlinjen */
 const KORT: [RegExp, string][] = [[/nærings- og fiskeri/i, 'NFD'], [/klima- og miljø/i, 'KLD'], [/finansdep/i, 'FIN'], [/energidep/i, 'ED'], [/samferdsel/i, 'SD'], [/sjøfartsdirektoratet/i, 'Sjøfartsdirektoratet'], [/fiskeridirektoratet/i, 'Fiskeridirektoratet'], [/næringskomit/i, 'Næringskomiteen'], [/finanskomit/i, 'Finanskomiteen'], [/energi- og miljøkomit/i, 'Energi- og miljøkomiteen'], [/transport- og kommunikasjonskomit/i, 'Transportkomiteen']];
@@ -30,13 +29,15 @@ const kortAvsender = (a?: string) => (a ? KORT.find(([r]) => r.test(a))?.[1] || 
 /** Prioritet etter WA Maritims kriterier. Høy krever en vurdert, konkret konsekvens (KI-analyse eller rådgiver). */
 export function prioSak(s: MSak): Prio {
   if (s.ki?.ingenFunn || s.ki?.salgsmulighet === false) return 'ikke';
-  const harSelskap = s.selskaper.some((x) => !x.kunde && x.status !== 'uavklart') || !!s.maritim?.eksempler.some((e) => e.direkte);
-  if (!harSelskap && !s.maritim?.prosess) return 'ikke';
+  const direkte = !!s.maritim?.eksempler.some((e) => e.direkte);
+  if (!direkte && !s.selskaper.some((x) => !x.kunde && x.status !== 'uavklart') && !s.maritim?.prosess) return 'ikke';
+  // Salgsmulighet krever vurdert konsekvens og åpent vindu (saksmodellen). Virksomheten kan også komme fra segmentreglene.
+  const apen = !s.avgjort && (s.frist?.dager ?? 0) >= 0;
+  if (!s.salg && !(s.ki?.salgsmulighet && direkte && apen)) return 'følg';
   if (s.prioritet === 'høy') return s.ki || s.korrigert?.includes('prioritet') ? 'høy' : 'middels';
-  if (s.prioritet === 'middels') return 'middels';
-  return 'følg';
+  return s.prioritet === 'middels' ? 'middels' : 'følg';
 }
-export const prioUtvikling = (u: Utvikling): Prio => (u.ikkeRelevant ? 'ikke' : u.prioritet === 'høy' ? 'høy' : u.prioritet === 'middels' ? 'middels' : 'følg');
+export const prioUtvikling = (u: Utvikling): Prio => (u.ikkeRelevant ? 'ikke' : !u.ki ? 'følg' : u.prioritet === 'høy' ? 'høy' : u.prioritet === 'middels' ? 'middels' : 'følg');
 
 /** «Hvorfor relevant?» uten KI: hvem som får kostnaden og hvem som får et marked */
 function relevansRegel(s: MSak) {
@@ -67,16 +68,16 @@ function SakKortM({ s, r }: { s: MSak; r: MTilstand }) {
   const sel = eksempelSelskaper(s);
   return (
     <li className={`ks-sak ks-fase-${s.fase}`} onClick={() => tilSak(s.id, 'salg')}>
-      <Etikett deler={[FASENAVN[s.fase], omrade, kortAvsender(s.avsender)]} />
+      <Etikett deler={[faseNavn(s), omrade, kortAvsender(s.avsender)]} />
       <div className="ks-sak-hode">
         <h3 className="ks-sak-tittel"><button className="lenkeknapp" onClick={(e) => { e.stopPropagation(); tilSak(s.id, 'salg'); }}>{s.tittel}</button></h3>
         <Bokmerke id={s.id} r={r} />
       </div>
       <dl className="ks-fire">
         <dt>Hva skjer?</dt><dd>{forsteSetning(s.hva)}</dd>
-        <dt>Hvorfor relevant?</dt><dd>{s.betydning ? forsteSetning(s.betydning) : relevansRegel(s) || '—'}</dd>
-        <dt>Hva kan vi bistå med?</dt><dd>{s.behov ? forsteSetning(s.behov) : '—'}{s.ki?.tjenester?.length ? <span className="tilbud">{s.ki.tjenester.map((t) => <span key={t} className="tilbud-merke">{t}</span>)}</span> : null}</dd>
-        <dt>Hvorfor nå?</dt><dd>{s.ki?.hvorforNaa ? forsteSetning(s.ki.hvorforNaa) : hvorforNaRegel(s)}</dd>
+        {(vurdertBetydning(s) || relevansRegel(s)) && <><dt>Hvorfor relevant?</dt><dd>{forsteSetning(vurdertBetydning(s) || relevansRegel(s))}</dd></>}
+        {s.behov && s.behovAnalysert && <><dt>Hva kan vi bistå med?</dt><dd>{forsteSetning(s.behov)}{s.ki?.tjenester?.length ? <span className="tilbud">{s.ki.tjenester.map((t) => <span key={t} className="tilbud-merke">{t}</span>)}</span> : null}</dd></>}
+        <dt>{s.avgjort ? 'Status' : 'Hvorfor nå?'}</dt><dd>{hvorforNa(s)}</dd>
       </dl>
       {sel.length > 0 && <p className="eyebrow ms-eks">Eksempler på virksomheter som bør vurderes</p>}
       <LogoRad selskaper={sel} />
@@ -102,8 +103,8 @@ function UtviklingKort({ u }: { u: Utvikling }) {
       <dl className="ks-fire">
         <dt>Hva skjer?</dt><dd>{forsteSetning(u.hva)}</dd>
         <dt>Hvorfor relevant?</dt><dd>{forsteSetning(u.relevans)}</dd>
-        <dt>Hva kan vi bistå med?</dt><dd>{forsteSetning(u.behov)}<span className="tilbud">{u.tjenester.map((t) => <span key={t} className="tilbud-merke">{t}</span>)}</span></dd>
-        <dt>Hvorfor nå?</dt><dd>{forsteSetning(u.hvorforNaa)}</dd>
+        {u.behov && <><dt>Hva kan vi bistå med?</dt><dd>{forsteSetning(u.behov)}<span className="tilbud">{u.tjenester.map((t) => <span key={t} className="tilbud-merke">{t}</span>)}</span></dd></>}
+        {u.hvorforNaa && <><dt>Hvorfor nå?</dt><dd>{forsteSetning(u.hvorforNaa)}</dd></>}
       </dl>
       <LogoRad selskaper={u.selskaper} />
       <p className="ks-sak-meta"><PrioMerke p={p} /><span>{dato(u.dato)}</span>{!u.ki && <span className="ks-ki-merke ks-ki-usikker">Ikke vurdert</span>}</p>
@@ -141,8 +142,8 @@ function UtviklingProfil({ u }: { u: Utvikling }) {
       <div className="ks-deler">
         <section><h3>Hva skjer?</h3><p>{u.hva}</p></section>
         <section><h3>Hvorfor relevant?</h3><p>{u.relevans}</p></section>
-        <section><h3>Hva kan vi bistå med?</h3><p>{u.behov}</p><p className="tilbud">{u.tjenester.map((t) => <span key={t} className="tilbud-merke">{t}</span>)}</p></section>
-        <section><h3>Hvorfor nå?</h3><p>{u.hvorforNaa}</p></section>
+        {u.behov && <section><h3>Hva kan vi bistå med?</h3><p>{u.behov}</p><p className="tilbud">{u.tjenester.map((t) => <span key={t} className="tilbud-merke">{t}</span>)}</p></section>}
+        {u.hvorforNaa && <section><h3>Hvorfor nå?</h3><p>{u.hvorforNaa}</p></section>}
       </div>
       {u.ki && <p className="liten-tekst"><b>Vurdering:</b> {u.ki.prioritetGrunn}</p>}
       <Seksjon tittel="Virksomheter">
@@ -155,17 +156,7 @@ function UtviklingProfil({ u }: { u: Utvikling }) {
   );
 }
 
-/** «Hvorfor relevant?» for en fast prosess: hvem som får kostnaden og hvem som får et marked */
-function relevansProsess(p: MProsess) {
-  const seg = p.maritim?.segmenter || [];
-  const del = (r: string) => seg.filter((x) => x.rolle === r).map((x) => x.navn.toLowerCase());
-  const k = del('kostnad'), m = del('marked'), b = del('berort');
-  const t = [k.length && `Kan gi kostnader for ${k.join(' og ')}.`, m.length && `Kan gi et marked for ${m.join(' og ')}.`, b.length && `Berører ${b.join(' og ')}.`].filter(Boolean).join(' ');
-  return t || 'Kan endre rammevilkårene for maritim næring.';
-}
-const hvorforNaProsess = (p: MProsess) => (p.sist
-  ? `Nytt treff ${dato(p.sist)}: ${p.treff[0]?.tittel || 'se treff'}. Prosessen pågår; avklar hvor selskapene kan bidra.`
-  : 'Prosessen er varslet, men ingen dokumenter er funnet ennå. Avklar tidlig hvor selskapene kan bidra.');
+const hvorforNaProsess = (p: MProsess) => (p.sist ? `Siste treff ${dato(p.sist)}: ${p.treff[0]?.tittel || 'se treff'}` : 'Ingen dokumenter er publisert ennå.');
 
 function ProsessKort({ p }: { p: MProsess }) {
   const id = `p-${p.id}`;
@@ -175,7 +166,7 @@ function ProsessKort({ p }: { p: MProsess }) {
       <h3 className="ks-sak-tittel"><button className="lenkeknapp" onClick={(e) => { e.stopPropagation(); tilSak(id, 'salg'); }}>{p.navn}</button></h3>
       <dl className="ks-fire">
         <dt>Hva skjer?</dt><dd>{p.bakgrunn}</dd>
-        <dt>Hvorfor relevant?</dt><dd>{relevansProsess(p)}</dd>
+        <dt>Hvorfor relevant?</dt><dd>{p.relevans}</dd>
         <dt>Hva kan vi bistå med?</dt><dd>{p.inngang}</dd>
         <dt>Hvorfor nå?</dt><dd>{hvorforNaProsess(p)}</dd>
       </dl>
@@ -196,7 +187,7 @@ function ProsessProfil({ p }: { p: MProsess }) {
       <p className="ks-sak-meta"><PrioMerke p={prioProsess(p)} />{p.sist ? <span>Siste treff {dato(p.sist)}</span> : <span>Ingen treff ennå</span>}</p>
       <div className="ks-deler">
         <section><h3>Hva skjer?</h3><p>{p.bakgrunn}</p></section>
-        <section><h3>Hvorfor relevant?</h3><p>{relevansProsess(p)}</p></section>
+        <section><h3>Hvorfor relevant?</h3><p>{p.relevans}</p></section>
         <section><h3>Hva kan vi bistå med?</h3><p>{p.inngang}</p></section>
         <section><h3>Hvorfor nå?</h3><p>{hvorforNaProsess(p)}</p></section>
       </div>
@@ -222,8 +213,8 @@ const radId = (x: Rad) => (x.art === 'sak' ? x.s.id : x.art === 'utvikling' ? x.
 const radTittel = (x: Rad) => (x.art === 'sak' ? x.s.tittel : x.art === 'utvikling' ? x.u.tittel : x.pr.navn);
 const radType = (x: Rad) => (x.art === 'sak' ? 'Politikk' : x.art === 'utvikling' ? x.u.typeNavn : 'Fast overvåking');
 const radSelskaper = (x: Rad) => (x.art === 'sak' ? eksempelSelskaper(x.s) : x.art === 'utvikling' ? x.u.selskaper : x.pr.maritim?.eksempler || []);
-/** Faste prosesser: Følg med til det kommer nytt; Middels når det er treff siste 30 dager */
-const prioProsess = (p: MProsess): Prio => (p.sist && p.sist >= new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10) ? 'middels' : 'følg');
+/** Faste prosesser er noe å følge med på. Et konkret forslag i prosessen blir en egen sak. */
+const prioProsess = (_p: MProsess): Prio => 'følg';
 function useRader(r: MTilstand, medProsesser = false) {
   return useMemo(() => {
     const grense = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
@@ -250,7 +241,7 @@ function Salg({ r }: { r: MTilstand }) {
   const [ikke, setIkke] = useHusk('ms/salg:ikke', false);
   const [vist, setVist] = useState(20);
   const alle = useRader(r, true);
-  const liste = alle.filter((x) => (type === 'alle' || (type === 'politikk') === (x.art !== 'utvikling')) && (ikke || x.p !== 'ikke'));
+  const liste = alle.filter((x) => (type === 'alle' || (type === 'politikk') === (x.art !== 'utvikling')) && (ikke || x.p === 'høy' || x.p === 'middels'));
   useEffect(() => { setVist(20); }, [type, ikke]);
   if (id) {
     const u = r.utvikling?.find((x) => x.id === id);
@@ -264,9 +255,9 @@ function Salg({ r }: { r: MTilstand }) {
       <div className="lokale-filtre">
         <Segment verdi={type} sett={setType} valg={[{ id: 'alle', navn: 'Alle' }, { id: 'politikk', navn: 'Politikk og rammevilkår' }, { id: 'selskap', navn: 'Selskapsutvikling' }]} />
         <Segment etikett="Visning" verdi={visning} sett={setVisning} valg={[{ id: 'sak', navn: 'Per sak' }, { id: 'selskap', navn: 'Per selskap' }]} />
-        <label className="liten-tekst ks-avkrysning"><input type="checkbox" checked={ikke} onChange={(e) => setIkke(e.target.checked)} /> Vis også ikke relevante</label>
+        <label className="liten-tekst ks-avkrysning"><input type="checkbox" checked={ikke} onChange={(e) => setIkke(e.target.checked)} /> Vis også saker uten salgsgrunnlag</label>
       </div>
-      <p className="dempet liten-tekst">{PRIOREKKE.filter((p) => ikke || p !== 'ikke').map((p) => `${PRIONAVN[p]}: ${liste.filter((x) => x.p === p).length}`).join(' · ')}. Ingen kontaktes automatisk.</p>
+      <p className="dempet liten-tekst">{PRIOREKKE.filter((p) => ikke || p === 'høy' || p === 'middels').map((p) => `${PRIONAVN[p]}: ${liste.filter((x) => x.p === p).length}`).join(' · ')}. Ingen kontaktes automatisk.</p>
       {visning === 'selskap' ? <PerSelskap rader={liste} /> : <>
         {liste.length ? <ul className="ks-saker">{liste.slice(0, vist).map((x) => x.art === 'sak' ? <SakKortM key={x.s.id} s={x.s} r={r} /> : x.art === 'utvikling' ? <UtviklingKort key={x.u.id} u={x.u} /> : <ProsessKort key={x.pr.id} p={x.pr} />)}</ul> : <p className="tomt">Ingen salgsmuligheter med disse valgene.</p>}
         {vist < liste.length && <button className="knapp knapp--stille vis-flere" onClick={() => setVist(vist + 20)}>Vis flere ({liste.length - vist} til)</button>}
@@ -274,7 +265,7 @@ function Salg({ r }: { r: MTilstand }) {
       <Metode>
         Politikk og rammevilkår er saker fra den politiske radaren i WA Public Affairs som gjelder skipsfart, havner, havbruk og fiskeri, eller selskaper i WA Maritims register. Analysene deles med WA Public Affairs; samme dokument analyseres ikke to ganger. De åtte faste prosessene for 2027 vises som tidlige signaler fra første dag, også før noe er publisert.
         Selskapsutvikling er kommersielle hendelser i nyheter og fagmedier som nevner et selskap i registeret.
-        Prioritet: Høy krever konkret konsekvens, aktuelt rådgivningsbehov og en grunn til å ta kontakt nå (vurdert av KI-agenten eller en rådgiver). Middels er relevant, men behovet må undersøkes. Følg med er tidlig utvikling. Ikke relevant er generell omtale eller saker uten kommersiell betydning.
+        En salgsmulighet krever en vurdert konsekvens for konkrete virksomheter, et behov WA kan dekke og et vindu som fortsatt er åpent. Saker som ikke er vurdert, faste prosesser og generell omtale vises bare når du krysser av for saker uten salgsgrunnlag.
       </Metode>
     </div>
   );
@@ -321,7 +312,8 @@ function Radar2027({ r }: { r: MTilstand }) {
           <p className="ms-etikett">{p.ansvarlig || 'Fast overvåking'}{p.sist ? ` · siste treff ${dato(p.sist)}` : ' · ingen treff ennå'}</p>
           <h3 className="med-ikon"><IkonFlis {...temaStil(p.navn)} str={36} />{p.navn}</h3>
           <p className="liten-tekst">{p.bakgrunn}</p>
-          <p className="liten-tekst"><b>Rådgivningsinngang:</b> {p.inngang}</p>
+          <p className="liten-tekst"><b>Berører:</b> {p.relevans}</p>
+          <p className="liten-tekst"><b>Bistand:</b> {p.inngang}</p>
           {p.treff.length > 0 && <details className="ks-detaljer"><summary>Treff ({p.antall})</summary>
             <ul className="ms-treff">{p.treff.map((t, i) => (
               <li key={i}>{t.sak ? <button className="lenkeknapp" onClick={() => tilSak(t.sak!, 'salg')}>{t.tittel}</button> : t.url ? <a href={t.url} target="_blank" rel="noreferrer">{t.tittel}</a> : t.tittel} <span className="dempet liten-tekst">{t.kilde}{t.dato ? ` · ${dato(t.dato)}` : ''}</span></li>

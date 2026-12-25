@@ -18,7 +18,21 @@ const STERK = new Set(['tilskudd', 'finansiering', 'konsesjon', 'skatt', 'marked
 const BELØP = /bevilg|løyving|mill\.|millioner|mrd|milliard|kroner/i;
 export const navngittOrdning = (t: string, dims: string[]) => ORDNING.test(t) && dims.some((d) => STERK.has(d)) && !BELØP.test(t);
 
+const FRISTORD = /frist|innspill|innspel|høringssvar|høyringssvar|uttalelse|merknad|påmelding/i;
+const EGENNAVN: Record<string, string> = { eu: 'EU', eøs: 'EØS', nou: 'NOU', norge: 'Norge', norges: 'Norges', stortinget: 'Stortinget', co2: 'CO2', 'co₂': 'CO₂', ki: 'KI', nato: 'Nato' };
+/** Overskrifter i bare store bokstaver skrives som vanlig tekst */
+export function utenVersaler(t: string): string {
+  const b = t.match(/\p{L}/gu) || [], store = b.filter((c) => c !== c.toLowerCase()).length;
+  if (b.length < 25 || store / b.length < 0.8) return t;
+  const x = t.toLowerCase().replace(/[\p{L}\d₂]+/gu, (w) => EGENNAVN[w] || w);
+  return x.charAt(0).toUpperCase() + x.slice(1);
+}
+
 export function rensSignal(s: Signal): Signal {
+  s.utdrag = utenVersaler(s.utdrag);
+  if (s.tittel) s.tittel = utenVersaler(s.tittel);
+  // «skal innen 1. januar 2027 innføre» er en gjennomføringsdato, ikke en frist for innspill
+  if (s.milepael?.dato && /^Frist /.test(s.milepael.tekst) && !FRISTORD.test(`${s.utdrag} ${s.kontekst || ''}`)) s.milepael = { ...s.milepael, tekst: s.milepael.tekst.replace(/^Frist /, 'Innen ') };
   if (!s.ki) {
     const neg = NEGASJON.test(s.utdrag), avv = neg && AVVIST.test(s.utdrag);
     if (neg && !s.negert) s.negert = true;
@@ -51,11 +65,15 @@ export function aktorType(s: Pick<Signal, 'type' | 'regel' | 'utdrag' | 'avsende
 }
 
 // ---------- Politisk status mot Stortingets saker og voteringer ----------
-type Sak = { id: string; status?: string; henvisning?: string; url?: string };
+type Sak = { id: string; status?: string; henvisning?: string; url?: string; dato?: string };
 type Vot = { s: number; ty: string; tema: string; v: number };
-let saksindeks: Map<string, Sak> | null = null, voteringer: Map<number, Vot[]> | null = null;
+let saksindeks: Map<string, Sak[]> | null = null, voteringer: Map<number, Vot[]> | null = null;
 /** «dok8-202526-001s» → «Dokument 8:1 S (2025-2026)», «stortinget-inns-202627-007s» → «Innst. 7 S (2026-2027)» */
-function henvisningFor(dokId: string): string | null {
+const likStrek = (t: string) => t.replace(/[–‑]/g, '-').replace(/\s+/g, ' ').trim();
+function henvisningFor(dokId: string, dokTittel = ''): string | null {
+  // Proposisjoner ligger i KUDOS uten saksnummer i id-en; nummeret står først i tittelen
+  const prop = /^Prop\. \d+ [LS]{1,2} \(\d{4}-\d{4}\)/.exec(likStrek(dokTittel));
+  if (prop) return prop[0];
   const m = /(dok8|inns)-(\d{4})(\d{2})-0*(\d+)([a-z]+)$/.exec(dokId);
   if (!m) return null;
   const sesjon = `${m[2]}-${m[2].slice(0, 2)}${m[3]}`;
@@ -66,20 +84,28 @@ function lesSaker() {
   saksindeks = new Map(); voteringer = new Map();
   try {
     const d = JSON.parse(readFileSync(join(process.cwd(), 'data/pa/dashboard.json'), 'utf8')) as { elementer: (Sak & { type: string })[]; voteringer?: Vot[] };
-    for (const e of d.elementer) if (e.type === 'sak' && e.henvisning) for (const h of e.henvisning.split(/,\s*/)) saksindeks.set(h.trim(), e);
+    for (const e of d.elementer) if (e.type === 'sak' && e.henvisning) for (const h of likStrek(e.henvisning).split(/[,;]\s*/)) saksindeks.set(h.trim(), [...(saksindeks.get(h.trim()) || []), e]);
     for (const v of d.voteringer || []) { const l = voteringer.get(v.s) || []; l.push(v); voteringer.set(v.s, l); }
   } catch { /* uten saksdata */ }
 }
 /** Status for forslaget eller innstillingen signalet kommer fra, kontrollert mot Stortingets saker og voteringer */
-export function stortingsstatus(dokId: string): { tekst: string; url?: string } | undefined {
-  const h = henvisningFor(dokId); if (!h) return undefined;
+export interface Stortingsstatus { tekst: string; url?: string; /** Stortinget er ferdig med saken */ avgjort?: boolean; /** Loven er vedtatt (lovvedtak registrert) */ lovvedtak?: boolean }
+export function stortingsstatus(dokId: string, dokTittel?: string): Stortingsstatus | undefined {
+  const h = henvisningFor(dokId, dokTittel); if (!h) return undefined;
   lesSaker();
-  const sak = saksindeks!.get(h); if (!sak) return undefined;
-  if (sak.status !== 'Behandlet') return { tekst: sak.status === 'Trukket/bortfalt' ? 'Trukket eller bortfalt' : 'Til behandling i Stortinget', url: sak.url };
+  const saker = saksindeks!.get(h); if (!saker) return undefined;
+  // En proposisjon kan være delt på flere komiteer: den er ferdigbehandlet først når alle delene er det
+  const sak = saker.find((x) => x.status !== 'Behandlet') || saker[0];
+  if (sak.status === 'Behandlet' && (saker.length > 1 || h.startsWith('Prop.'))) {
+    const lovvedtak = saker.some((x) => /Lovvedtak/.test(x.henvisning || ''));
+    return { tekst: lovvedtak ? 'Behandlet i Stortinget, lovvedtak fattet' : 'Behandlet i Stortinget', url: sak.url, avgjort: true, lovvedtak };
+  }
+  if (sak.status !== 'Behandlet') return { tekst: sak.status === 'Trukket/bortfalt' ? 'Trukket eller bortfalt' : 'Til behandling i Stortinget', url: sak.url, avgjort: sak.status === 'Trukket/bortfalt' || undefined };
   const v = voteringer!.get(Number(sak.id.replace('sak-', ''))) || [];
   const forslag = v.filter((x) => x.ty === 'forslag'), innst = v.find((x) => x.ty === 'innstilling');
   const falt = forslag.filter((x) => !x.v).length, vedtatt = forslag.length - falt;
-  if (!v.length) return { tekst: 'Behandlet i Stortinget (ingen registrerte voteringer med navneopprop)', url: sak.url };
-  const deler = [innst ? `komiteens tilråding ${innst.v ? 'vedtatt' : 'ikke vedtatt'}` : '', forslag.length ? `${vedtatt ? `${vedtatt} forslag vedtatt, ` : ''}${falt} forslag falt` : ''].filter(Boolean);
-  return { tekst: `Behandlet: ${deler.join(', ')}`, url: sak.url };
+  if (!v.length) return { tekst: 'Behandlet i Stortinget', url: sak.url, avgjort: true };
+  const deler = [innst ? `komiteens tilråding ${innst.v ? 'vedtatt' : 'ikke vedtatt'}` : '', forslag.length ? `${vedtatt ? `${vedtatt} forslag vedtatt, ` : ''}${falt === 1 ? '1 forslag' : `${falt} forslag`} falt` : ''].filter(Boolean);
+  if (!deler.length) return { tekst: 'Behandlet i Stortinget', url: sak.url, avgjort: true };
+  return { tekst: `Behandlet: ${deler.join(', ')}`, url: sak.url, avgjort: true };
 }

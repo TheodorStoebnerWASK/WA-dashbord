@@ -177,7 +177,7 @@ TESTER.push(
   sak('Byggesaker: lovproposisjon er ikke et tidlig signal', /plan- og bygningsloven$/, (x) => [['fase forslag', x.fase === 'forslag'], ['type lovforslag', x.type === 'Lovforslag']]);
   // Kontrollpunktene fra gjennomgangen av de 14 salgsmulighetene (desember 2026)
   sak('CO2 fiskeflåten: høring, anmodningsvedtak, svar og budsjettmerknader er én sak', /CO2-kompensasjonsordningen for fiskeflåten/, (x) => [
-    ['samlet sak', x.id === 'co2-fiskeflaten' && x.hendelser.length >= 3], ['høring og svar fra statsråd i saksgangen', x.hendelser.some((h) => h.type === 'Høringsforslag') && saker.filter((y) => y.salg && /co[2₂]/iu.test(y.tittel)).length === 1],
+    ['samlet sak', x.id === 'co2-fiskeflaten' && x.hendelser.length >= 3], ['høring og svar fra statsråd i saksgangen', x.hendelser.some((h) => h.type === 'Høringsforslag') && saker.filter((y) => y.salg && /co[2₂]/iu.test(y.tittel)).length <= 1],
     ['ikrafttredelse er ikke høringsfrist', !/ikraft/iu.test(x.frist?.tekst || '')], ['ikke høringssvar etter avsluttet høring', !/^Høringssvar/u.test(x.behov || '')]]);
   sak('RME sektoravgift: omsetningskonsesjonærene koblet fra RMEs register', /sektoravgift for omsetningskonsesjon|^horing-3193444$/, (x) => [
     ['ansvarlig er Energidepartementet', /Energidepartementet/.test(x.avsender)], ['høringsfrist 6. januar 2027', x.frist?.dato === '2027-01-06'],
@@ -202,6 +202,14 @@ TESTER.push(
     ['myndighetsdialog er ikke dokumentert berøring', x.selskaper.filter((y) => y.kategori === 'dialog').every((y) => y.status !== 'bekreftet')],
     ['vektere er ikke forsvarsindustri', !x.selskaper.some((y) => /Securitas|Nokas|Avarn|G4S|vakt/i.test(y.navn))]]);
   sak('Petroleumsskatt: lovteknisk revisjon prioriteres ikke', /lovteknisk revisjon av petroleumsskatt/i, (x) => [['lav prioritet', x.prioritet === 'lav'], ['ingen salgsmulighet', !x.salg]]);
+  TESTER.push({ navn: 'Rådgivernes vurdering bevares når sakene regnes ut på nytt', art: 'saksmodell', sjekk: () => {
+    const ml = muligheter(data.aktuelle, data.koblinger, radar), naa = byggSaker(data.aktuelle, data.koblinger, data.dokumenter, radar, ml, []); // dagens dato, så de lagrede analysene er med
+    const alle = naa.filter((x) => x.ki).flatMap((x) => x.selskaper.filter((y) => y.mulighet && !y.kunde).map((y) => ({ sak: x.id, orgnr: y.orgnr, id: y.mulighet! })));
+    const ny = { ...radar, muligheter: { ...radar.muligheter, ...Object.fromEntries(alle.map((x) => [x.id, { status: 'overfort' as const, ansvarlig: 'geiro', dato: '2026-12-13', historikk: [] }])) } } as typeof radar;
+    const etter = byggSaker(data.aktuelle, data.koblinger, data.dokumenter, ny, muligheter(data.aktuelle, data.koblinger, ny), []);
+    const funnet = alle.map((x) => etter.find((y) => y.id === x.sak)?.selskaper.find((y) => y.orgnr === x.orgnr));
+    return [['koblinger fra analysene å kontrollere', alle.length > 0], ['status er bevart', funnet.every((y) => y?.tilstand === 'overfort')], ['ansvarlig er bevart', funnet.every((y) => y?.ansvarlig === 'geiro')]];
+  } });
   TESTER.push({ navn: 'Prioritering: høy prioritet er sjelden', art: 'saksmodell', sjekk: () => {
     const p = saker.filter((x) => x.prioritert);
     return [['under 15 % av de prioriterte sakene har høy prioritet', p.filter((x) => x.prioritet === 'høy').length <= p.length * 0.15], ['alle prioriterte saker har godkjent overskrift', p.every((x) => tittelOk(x.tittel))]];

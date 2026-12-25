@@ -83,7 +83,7 @@ export function SammenlignSelskaper({ marked, acc }: { marked: MarkedData; acc: 
         kilde: 'Kilde: Protokoller fra Bestillerforum og Beslutningsforum (nyemetoder.no), EMA. Bearbeidet av Wergeland Apenes.',
         kategorier: sel.map(kort), serier: typer.map(([id, navn, f]) => ({ navn, farge: f, data: telling.map((t) => t[id]) })),
       });
-      const emaTyper = [['opinion', 'Positiv opinion', '#2F86B8'], ['godkjent', 'Godkjent i EU', '#2E9E6E'], ['avslag', 'Avslag', '#E5402A'], ['trukket', 'Trukket', '#DDA21A']] as const;
+      const emaTyper = [['opinion', 'Anbefalt av CHMP', '#2F86B8'], ['godkjent', 'Godkjent i EU', '#2E9E6E'], ['avslag', 'Avslag', '#E5402A'], ['trukket', 'Trukket', '#DDA21A']] as const;
       const harEma = sel.some((s) => { const rx = rxAv(s.match); return (acc.ema || []).some((e) => rx && rx.test(e.innehaver || '')); });
       if (harEma) ut.push({
         id: `smp-ema-${valgt.join('_')}`, gruppe: 'klinisk', tittel: 'Saker hos EMA', undertittel: 'Siste to år', form: 'liggende', stablet: true, enhet: 'saker',

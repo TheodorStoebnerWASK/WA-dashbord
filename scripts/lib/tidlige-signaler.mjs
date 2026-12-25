@@ -116,6 +116,7 @@ async function haveYourSay(cfg) {
         const tema = (c.topics || []).map((t) => t.code);
         // Søkeordtreff utenfor fiskeri og hav må handle om sjøfart, havner eller havbruk i selve tittelen
         if (!tema.includes('MARE') && !ENGELSK.test(tittel || '')) continue;
+        if (st.frontEndStage === 'ABANDONED') continue; // henlagt
         const fase = { INIT_PLANNED: 'Planlagt', CFE_LAUNCHED: 'Innspill til initiativet', OPC_LAUNCHED: 'Offentlig høring', ADOPTION_WORKFLOW: 'Under vedtak', DRAFT_ACT: 'Utkast til rettsakt', ADOPTED: 'Vedtatt' }[st.frontEndStage] || st.frontEndStage;
         const dato = (st.feedbackStartDate || '').replace(/\//g, '-').replace(' ', 'T');
         ut.set(c.id, {

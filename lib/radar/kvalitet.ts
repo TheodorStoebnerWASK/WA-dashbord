@@ -369,6 +369,12 @@ export function tittelFraSignal(s: Signal, fase: 'tidlig' | 'forslag' | 'vedtatt
 /** Faglige dokumenter (rapporter, evalueringer, utredninger, NOU) beskriver alternativer og anbefalinger, ikke vedtatt
  *  politikk. En overskrift som sier at avsenderen «vil endre» noe, gjøres om til «vurderer å endre». */
 export const FAGLIG_DOKTYPE = /^(Evaluering|Studie|Kartlegging|Forhåndsutredning|Kunnskapsoppsummering|NOU|KVU\/KS1\/KS2|Riksrevisjonsrapport)$/u;
+/** Et verbalforslag er et forslag, ikke noe Stortinget har bedt om: «Stortinget ber regjeringen utrede …» →
+ *  «Forslag om at regjeringen skal utrede …». Vedtatte anmodninger (Anmodningsvedtak) beholder formen. */
+export function verbalforslagTittel(tittel: string, art: Art): string {
+  if (art !== 'Verbalforslag' && art !== 'Representantforslag' && art !== 'Komitémerknad') return tittel;
+  return tittel.replace(/^Stortinget ber regjeringen? (?:om å )?(?=\p{L})/u, 'Forslag om at regjeringen skal ');
+}
 export function statusverbForDok(tittel: string, dokType?: string): string {
   if (!dokType || !FAGLIG_DOKTYPE.test(dokType)) return tittel;
   return tittel.replace(/\b(vil|skal) (?=\p{L}+e\b)/u, 'vurderer å ');

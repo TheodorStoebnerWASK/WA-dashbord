@@ -1,4 +1,5 @@
 'use client';
+import { sykdomsliste } from '@/lib/sykdomsnavn';
 import { useSendt } from '../GlobalSok';
 import { useEffect, useMemo, useState } from 'react';
 import { useData, Seksjon, Stat, Segment, Chips, ElementListe } from '../felles';
@@ -29,7 +30,7 @@ const BF: Record<string, { navn: string; farge: string }> = {
   annet: { navn: 'Annet', farge: '#8A877F' },
 };
 const EMA: Record<EmaHendelse['type'], { navn: string; farge: string }> = {
-  opinion: { navn: 'Positiv CHMP-opinion', farge: '#2F86B8' },
+  opinion: { navn: 'Anbefalt av CHMP', farge: '#2F86B8' },
   godkjent: { navn: 'Markedsføringstillatelse', farge: '#2E9E6E' },
   avslag: { navn: 'Avslag', farge: '#E5402A' },
   trukket: { navn: 'Søknad trukket', farge: '#DDA21A' },
@@ -186,12 +187,12 @@ function BlaReseptSaker({ bla, norsk }: { bla: BlaResept; norsk: (n?: string) =>
 function KiVurdering({ a }: { a: AccessKi }) {
   return (
     <details className="ki-vurdering">
-      <summary><span className={`ki-prio ki-prio-${a.prioritet}`}>{a.prioritet === 'høy' ? 'Høy' : a.prioritet === 'middels' ? 'Middels' : 'Lav'} prioritet</span> Mulig betydning og rådgivningsbehov</summary>
+      <summary>Mulig betydning og rådgivningsbehov</summary>
       <dl className="ki-dl">
         {a.konsekvenser && <><dt>Konsekvenser</dt><dd>{a.konsekvenser}</dd></>}
         {a.behov && <><dt>Rådgivningsbehov</dt><dd>{a.behov}</dd></>}
         {a.tidspunkt && <><dt>Tidspunkt</dt><dd>{a.tidspunkt}</dd></>}
-        {a.prioritetGrunn && <><dt>Prioritet</dt><dd>{a.prioritetGrunn}</dd></>}
+        {a.prioritetGrunn && <><dt>Begrunnelse</dt><dd>{a.prioritetGrunn}</dd></>}
         <dt>Usikkerhet</dt><dd>{[a.usikkerhet.mulig, a.usikkerhet.vurdering].filter(Boolean).join(' ')}</dd>
       </dl>
       <p className="dempet liten-tekst">KI-vurdering {new Date(a.dato).toLocaleDateString('nb-NO')} basert på beslutningsteksten i protokollen. Ikke en rådgivervurdering.</p>
@@ -325,7 +326,7 @@ export function Access({ visning, gaTil }: { visning: AccessVisning; gaTil: (v: 
   const emaVis = useMemo(() => (acc?.ema || []).filter((e) =>
     (!emaType.length || emaType.includes(e.type)) &&
     emaFlagg.every((f) => (e as unknown as Record<string, unknown>)[f]) &&
-    (!sok || `${e.navn} ${e.virkestoff} ${e.omrade.join(' ')} ${e.innehaver}`.toLowerCase().includes(sok.toLowerCase()))), [acc, emaType, emaFlagg, sok]);
+    (!sok || `${e.navn} ${e.virkestoff} ${e.omrade.join(' ')} ${sykdomsliste(e.omrade).join(' ')} ${e.innehaver}`.toLowerCase().includes(sok.toLowerCase()))), [acc, emaType, emaFlagg, sok]);
 
   const metodeTreff = useMemo(() => {
     if (!acc?.metoder) return [];
@@ -390,7 +391,7 @@ export function Access({ visning, gaTil }: { visning: AccessVisning; gaTil: (v: 
                   <p className="element-tittel"><a href={e.url} target="_blank" rel="noreferrer">{e.navn}</a> <span className="dempet">({e.virkestoff})</span></p>
                   {e.indikasjon && <p className="dempet liten-tekst">{e.indikasjon.slice(0, 260)}{e.indikasjon.length > 260 ? ' …' : ''}</p>}
                   <div className="element-merker">
-                    {e.omrade.map((o) => <span key={o} className="stikkord">{o}</span>)}
+                    {sykdomsliste(e.omrade).map((o) => <span key={o} className="stikkord">{o}</span>)}
                     {e.orphan && <span className="stikkord">Orphan</span>}{e.prime && <span className="stikkord">PRIME</span>}{e.atmp && <span className="stikkord">ATMP</span>}
                     {e.betinget && <span className="stikkord">Betinget</span>}{e.biotilsvarende && <span className="stikkord">Biotilsvarende</span>}{e.generisk && <span className="stikkord">Generisk</span>}
                     {e.innehaver && <span className="dempet liten-tekst">{e.innehaver}{norsk(e.innehaver) ? ` · i Norge: ${norsk(e.innehaver)}` : ''}</span>}
@@ -401,7 +402,7 @@ export function Access({ visning, gaTil }: { visning: AccessVisning; gaTil: (v: 
             ))}
           </ul>
           {emaAntall < emaVis.length && <button className="knapp knapp-lys vis-flere" onClick={() => setEmaAntall(emaAntall + 80)}>Vis flere ({emaVis.length - emaAntall} igjen)</button>}{emaAntall > 40 && <button className="knapp knapp-lys vis-flere" onClick={() => setEmaAntall(40)}>Vis færre</button>}
-          <p className="dempet liten-tekst">Kilde: EMAs åpne legemiddeldata. Etter positiv opinion fra CHMP fatter EU-kommisjonen vedtak om markedsføringstillatelse, normalt innen 67 dager. Deretter kan legemidlet bestilles inn i Nye metoder.</p>
+          <p className="dempet liten-tekst">Kilde: EMAs åpne legemiddeldata. Etter positiv anbefaling fra CHMP fatter EU-kommisjonen vedtak om markedsføringstillatelse, normalt innen 67 dager. Deretter kan legemidlet bestilles inn i Nye metoder.</p>
         </Seksjon>
       )}
       {visning === 'metode' && (

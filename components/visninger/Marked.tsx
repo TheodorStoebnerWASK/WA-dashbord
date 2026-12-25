@@ -1,4 +1,5 @@
 'use client';
+import { sykdomsliste } from '@/lib/sykdomsnavn';
 import { useMemo, useState } from 'react';
 import { Metode } from '../Metode';
 import { Logo } from './Logo';
@@ -18,7 +19,7 @@ import { legemiddelNokkel, veienTilNorge } from '@/lib/studier';
 
 export { Logo };
 const regex = (s?: string) => { try { return s ? new RegExp(s, 'i') : null; } catch { return null; } };
-const EMA_NAVN: Record<EmaHendelse['type'], string> = { opinion: 'Positiv CHMP-opinion', godkjent: 'Markedsføringstillatelse', avslag: 'Avslag', trukket: 'Søknad trukket' };
+const EMA_NAVN: Record<EmaHendelse['type'], string> = { opinion: 'Anbefalt av CHMP', godkjent: 'Markedsføringstillatelse', avslag: 'Avslag', trukket: 'Søknad trukket' };
 
 /** Felles beregninger: EMA-hendelser og nyheter knyttet til hvert selskap. */
 function useKoblinger(marked: MarkedData | null, acc: AccessData | null) {
@@ -47,7 +48,7 @@ function KommerTilNorge({ marked, acc, k }: { marked: MarkedData; acc: AccessDat
   const liste = useMemo(() => (acc.ema || []).filter((e) =>
     e.dato >= fra && typer.includes(e.type) && !e.generisk && !e.biotilsvarende && (!kunUten || !e.nm?.length) &&
     flagg.every((f) => (e as unknown as Record<string, unknown>)[f]) &&
-    (!sok || `${e.navn} ${e.virkestoff} ${e.omrade.join(' ')} ${e.innehaver} ${e.indikasjon}`.toLowerCase().includes(sok.toLowerCase()))), [acc, typer, flagg, kunUten, sok, fra]);
+    (!sok || `${e.navn} ${e.virkestoff} ${e.omrade.join(' ')} ${sykdomsliste(e.omrade).join(' ')} ${e.innehaver} ${e.indikasjon}`.toLowerCase().includes(sok.toLowerCase()))), [acc, typer, flagg, kunUten, sok, fra]);
   const medNorsk = liste.filter((e) => k.finnSelskap(e.innehaver || '')).length;
 
   return (
@@ -57,7 +58,7 @@ function KommerTilNorge({ marked, acc, k }: { marked: MarkedData; acc: AccessDat
         <p>Godkjenning eller anbefaling i EU betyr ikke at legemiddelet er lansert eller tilgjengelig i Norge. Det krever også at selskapet markedsfører det her, og for de fleste nye legemidler en beslutning i Nye metoder eller om blå resept.</p>
       </Metode>
       <div className="lokale-filtre">
-        <Chips valg={[{ id: 'opinion', navn: 'Positiv opinion' }, { id: 'godkjent', navn: 'Godkjent i EU' }]} valgt={typer} sett={(v) => setTyper(v.length ? v : typer)} />
+        <Chips valg={[{ id: 'opinion', navn: 'Anbefalt av CHMP' }, { id: 'godkjent', navn: 'Godkjent i EU' }]} valgt={typer} sett={(v) => setTyper(v.length ? v : typer)} />
         <Chips valg={[{ id: 'orphan', navn: 'Sjeldne (orphan)' }, { id: 'prime', navn: 'PRIME' }, { id: 'atmp', navn: 'Avansert terapi' }, { id: 'betinget', navn: 'Betinget' }]} valgt={flagg} sett={setFlagg} />
         <label className="bryter"><input type="checkbox" checked={kunUten} onChange={(e) => setKunUten(e.target.checked)} /> Bare de som ikke er i Nye metoder</label>
         <input className="sokefelt" type="search" placeholder="Søk legemiddel, sykdom, selskap …" aria-label="Søk legemiddel, sykdom, selskap" value={sok} onChange={(e) => setSok(e.target.value)} />
@@ -79,7 +80,7 @@ function KommerTilNorge({ marked, acc, k }: { marked: MarkedData; acc: AccessDat
                 <td><a href={e.url} target="_blank" rel="noreferrer"><b>{e.navn}</b></a><br /><span className="dempet liten-tekst">{e.virkestoff}</span>
                   <div className="element-merker">{e.orphan && <span className="stikkord">Orphan</span>}{e.prime && <span className="stikkord">PRIME</span>}{e.atmp && <span className="stikkord">ATMP</span>}{e.betinget && <span className="stikkord">Betinget</span>}{e.nm?.map((id) => <span key={id} className="stikkord">Nye metoder {id}</span>)}</div>
                 </td>
-                <td className="liten-tekst">{e.omrade.join(', ')}</td>
+                <td className="liten-tekst">{sykdomsliste(e.omrade).join(', ')}</td>
                 <td className="liten-tekst">{e.innehaver}</td>
                 <td>{s ? <span className="selskap-mini"><Logo s={s} str={22} /> {s.navn}{s.ansatte ? <span className="dempet liten-tekst"> · {s.ansatte} registrerte ansatte</span> : null}</span> : e.innehaver ? <a className="liten-tekst" href={`https://virksomhet.brreg.no/nb/sok?q=${encodeURIComponent(e.innehaver.split(/[ ,]/)[0])}`} target="_blank" rel="noreferrer">Søk i Brønnøysund</a> : <span className="dempet liten-tekst">–</span>}</td>
               </tr>
@@ -126,7 +127,7 @@ function Pipeline({ marked, acc }: { marked: MarkedData; acc: AccessData | null 
   const grense = new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 7);
   const naerhet = (x: (typeof alle)[number]) => (!x.ferdig ? '9999' : x.ferdig.slice(0, 7) < grense ? `5${x.ferdig}` : x.ferdig);
   const liste = alle.filter((x) => (!valgt.length || valgt.includes(x.selskap.nokkel)) && (!kunNorge || x.norge) && (!skjulKjente || (!x.eu && !x.metode)) &&
-    (!sok || `${x.t} ${x.tilstand.join(' ')} ${x.legemiddel.join(' ')}`.toLowerCase().includes(sok.toLowerCase())))
+    (!sok || `${x.t} ${x.tilstand.join(' ')} ${sykdomsliste(x.tilstand).join(' ')} ${x.legemiddel.join(' ')}`.toLowerCase().includes(sok.toLowerCase())))
     .sort((a, b) => rekkefolge === 'norge'
       ? Number(!!b.norge) - Number(!!a.norge) || String(a.ferdig).localeCompare(String(b.ferdig))
       : naerhet(a).localeCompare(naerhet(b)));
@@ -158,7 +159,7 @@ function Pipeline({ marked, acc }: { marked: MarkedData; acc: AccessData | null 
             <tbody>{liste.slice(0, antall).map((x) => (
               <tr key={`${x.selskap.nokkel}-${x.id}`}>
                 <td>{x.norge && <b className="norge" title="Norske sykehus er studiesentre">NO </b>}<a href={`https://clinicaltrials.gov/study/${x.id}`} target="_blank" rel="noreferrer">{x.legemiddel[0] || x.id}</a><br /><span className="dempet liten-tekst">{x.t}</span></td>
-                <td className="liten-tekst">{x.tilstand.join(', ')}</td>
+                <td className="liten-tekst">{sykdomsliste(x.tilstand).join(', ')}</td>
                 <td className="liten-tekst">{x.selskap.navn}</td>
                 <td className="liten-tekst kol-vei">{x.veien.tekst}{x.veien.anslag && <span className="anslag">{x.veien.anslag}</span>}</td>
                 <td className="liten-tekst">

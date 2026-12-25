@@ -418,6 +418,7 @@
   },
   {
    "navn": "Statnett",
+   "kunAktor": true,
    "orgnr": "962986633",
    "kategori": "energi-stromnett",
    "under": "Transmisjon, systemdrift og kraftmarked",
@@ -427,6 +428,7 @@
   },
   {
    "navn": "Elhub",
+   "kunAktor": true,
    "orgnr": "915925529",
    "kategori": "energi-stromnett",
    "under": "Transmisjon, systemdrift og kraftmarked",
@@ -579,6 +581,7 @@
   },
   {
    "navn": "Gassco",
+   "kunAktor": true,
    "orgnr": "983452841",
    "kategori": "energi-gass-co2-og-hydrogen",
    "under": "Gass- og petroleumsinfrastruktur",
@@ -597,6 +600,7 @@
   },
   {
    "navn": "Petoro",
+   "kunAktor": true,
    "orgnr": "983382355",
    "kategori": "energi-gass-co2-og-hydrogen",
    "under": "Gass- og petroleumsinfrastruktur",
@@ -616,6 +620,7 @@
   },
   {
    "navn": "Gassnova",
+   "kunAktor": true,
    "orgnr": "991627626",
    "kategori": "energi-gass-co2-og-hydrogen",
    "under": "CO₂-håndtering (CCS)",
@@ -729,6 +734,7 @@
   },
   {
    "navn": "Norsk Helsenett",
+   "kunAktor": true,
    "orgnr": "994598759",
    "kategori": "digital-infrastruktur-nettverk",
    "under": "Sektornett",
@@ -889,6 +895,7 @@
   },
   {
    "navn": "Oslo kommune: Vann- og avløpsetaten",
+   "kunAktor": true,
    "orgnr": "971185589",
    "kategori": "vann-og-avlop",
    "under": "Kommunale VA-etater (store byer)",
@@ -899,6 +906,7 @@
   },
   {
    "navn": "Trondheim kommune: Kommunalteknikk VA",
+   "kunAktor": true,
    "orgnr": "942110464",
    "kategori": "vann-og-avlop",
    "under": "Kommunale VA-etater (store byer)",
@@ -984,6 +992,7 @@
   },
   {
    "navn": "Nye Veier",
+   "kunAktor": true,
    "orgnr": "915488099",
    "kategori": "samferdsel-vei",
    "under": "Utbyggere og drift",
@@ -1071,6 +1080,7 @@
   },
   {
    "navn": "Fjellinjen",
+   "kunAktor": true,
    "orgnr": "941856543",
    "kategori": "samferdsel-vei",
    "under": "Bompenge- og betalingsselskaper",
@@ -1080,6 +1090,7 @@
   },
   {
    "navn": "Ferde",
+   "kunAktor": true,
    "orgnr": "918012745",
    "kategori": "samferdsel-vei",
    "under": "Bompenge- og betalingsselskaper",
@@ -1090,6 +1101,7 @@
   },
   {
    "navn": "Vegamot",
+   "kunAktor": true,
    "orgnr": "935162718",
    "kategori": "samferdsel-vei",
    "under": "Bompenge- og betalingsselskaper",
@@ -1099,6 +1111,7 @@
   },
   {
    "navn": "Vegfinans",
+   "kunAktor": true,
    "orgnr": "983149499",
    "kategori": "samferdsel-vei",
    "under": "Bompenge- og betalingsselskaper",
@@ -1108,6 +1121,7 @@
   },
   {
    "navn": "Bompengeselskap Nord",
+   "kunAktor": true,
    "orgnr": "817919472",
    "kategori": "samferdsel-vei",
    "under": "Bompenge- og betalingsselskaper",
@@ -1182,6 +1196,7 @@
   },
   {
    "navn": "Bane NOR",
+   "kunAktor": true,
    "orgnr": "917082308",
    "kategori": "samferdsel-jernbane",
    "under": "Infrastruktur og forvaltning",
@@ -1191,6 +1206,7 @@
   },
   {
    "navn": "Norske tog",
+   "kunAktor": true,
    "orgnr": "917445060",
    "kategori": "samferdsel-jernbane",
    "under": "Infrastruktur og forvaltning",
@@ -1210,6 +1226,7 @@
   },
   {
    "navn": "Entur",
+   "kunAktor": true,
    "orgnr": "917422575",
    "kategori": "samferdsel-jernbane",
    "under": "Infrastruktur og forvaltning",
@@ -1326,6 +1343,7 @@
   },
   {
    "navn": "Ruter",
+   "kunAktor": true,
    "orgnr": "991609407",
    "kategori": "samferdsel-kollektivtransport",
    "under": "Kollektivselskaper (administrasjon)",
@@ -1335,6 +1353,7 @@
   },
   {
    "navn": "Kolumbus",
+   "kunAktor": true,
    "orgnr": "914749360",
    "kategori": "samferdsel-kollektivtransport",
    "under": "Kollektivselskaper (administrasjon)",
@@ -1345,6 +1364,7 @@
   },
   {
    "navn": "AtB",
+   "kunAktor": true,
    "orgnr": "994686011",
    "kategori": "samferdsel-kollektivtransport",
    "under": "Kollektivselskaper (administrasjon)",
@@ -1419,6 +1439,7 @@
   },
   {
    "navn": "Brakar",
+   "kunAktor": true,
    "orgnr": "995082454",
    "kategori": "samferdsel-kollektivtransport",
    "under": "Kollektivselskaper (administrasjon)",

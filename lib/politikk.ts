@@ -401,17 +401,26 @@ export function utviklingType(e: Element): UtviklingType | null {
   if (e.dokType === 'Rapport' || /rapport|evaluering/i.test(t)) return 'Rapport';
   return 'Nyhet';
 }
+const EGNE_DEP: Record<string, RegExp> = { kritisk: /(?:energi|samferdsels|forsvars|digitaliserings- og forvaltnings|justis- og beredskaps)departementet/i, maritim: /nærings- og fiskeridepartementet/i };
 const dagerTil = (iso?: string) => (iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 864e5) : 999);
 /** Politisk vekt 0–100+: dokumenttypen teller mest, så sektorrelevans og hvor nytt det er. */
 export function politiskVekt(e: Element): number {
   const ty = utviklingType(e);
   if (!ty) return 0;
+  // Maritim og Kritisk: dokumenter uten treff på et av sektorens temaer hører ikke hjemme blant de viktigste sakene
+  // (budsjettet og regelverket til sektorens egne departementer gjelder alltid)
+  if (EGNE_DEP[S().id] && !e.temaer?.some((t) => t !== 'annet') && !EGNE_DEP[S().id].test(e.tittel)) return 0;
   let v = UTVIKLING_VEKT[ty];
   if (RUTINE.test(e.tittel)) v -= 40;
   if (e.storEndring) v += 10;
   if (!e.temaer?.some((t) => t !== 'annet')) v -= 20;
   if (e.type === 'sak' && sakStatus(e) !== 'til') v -= 30;
   return v - Math.min(30, Math.max(0, dagerTil(e.dato)) / 3);
+}
+/** «Samtykke til godkjenning av EØS-komiteens beslutning nr. …» sier ikke hva saken gjelder. Da brukes lovdelen av den fulle tittelen. */
+export function visTittel(e: Element): string {
+  if (!/^samtykke til (?:godkjen|inngåels|deltak)/i.test(e.tittel) || !e.fullTittel || /^samtykke/i.test(e.fullTittel)) return e.tittel;
+  return e.fullTittel.replace(/\)? og samtykke til .*$/i, (m) => (m.startsWith(')') ? ')' : ''));
 }
 /** Viktig sak: tydelig politisk dokument (strategi, utredning, melding, lovforslag, høring) som er nytt eller til behandling. */
 export const erViktig = (e: Element) => politiskVekt(e) >= 50;
@@ -440,7 +449,7 @@ function nokkelord(e: Element) {
 const nynorsk = (s: string) => /\b(frå|ikkje|eit|ein|korleis|høyring|utvalet|regjeringa|leiar|utgreiing|saman)\b/i.test(s);
 const visningsTittel = (l: Element[], hoved: Element) => {
   const nyhet = l.filter((x) => utviklingType(x) !== 'Presseinvitasjon' && x.dokType === 'Nyhet');
-  return (nyhet.find((x) => !nynorsk(x.tittel)) || nyhet[0] || hoved).tittel;
+  return (nyhet.find((x) => !nynorsk(x.tittel)) || nyhet[0])?.tittel || visTittel(hoved);
 };
 /**
  * Politiske utviklinger siste «dager»: elementer om samme prosess (felles sjeldne ord eller forkortelser innen tre uker)

@@ -10,7 +10,7 @@ import reg from '@/config/maritim/selskaper.json';
 import { univers } from '@/lib/pa/univers';
 import { registerSelskap, SEGMENTER } from './segment';
 import { lesAnalyserForVisning } from '@/lib/ki/lager';
-import { helSetning } from '@/lib/tekst';
+import { helSetning, setninger } from '@/lib/tekst';
 
 type Nyhet = { k: string; t: string; i?: string; d?: string; utsteder?: string };
 type Signal = { kilde: string; tittel: string; utdrag?: string; dato?: string; url: string; utsteder?: string };
@@ -26,7 +26,12 @@ const GENERISK = /^(?:Norge|Norway|Norwegian|marine|Nor\w*)$/i;
 const NAVN = ((reg as unknown as { selskaper: { navn: string; orgnr: string; kategori: string; under: string }[] }).selskaper).filter((s) => !UTEN.has(s.kategori) && !UTEN.has(s.under)).flatMap((s) => {
   const hoved = s.navn.replace(/\s*\(.*\)\s*/, '').trim();
   const i = s.navn.match(/\((?:tidl\.\s*)?([^)]+)\)/)?.[1]?.trim();
-  return [hoved, ...(i && /^[A-ZÆØÅ]/.test(i) && !/[,]/.test(i) && !GENERISK.test(i) ? [i] : [])].filter((n) => n.length >= 3).map((n) => ({ orgnr: s.orgnr, rx: new RegExp(`(?<![\\p{L}\\d])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d])`, 'u') }));
+  return [hoved, ...(i && /^[A-ZÆØÅ]/.test(i) && !/[,]/.test(i) && !GENERISK.test(i) ? [i] : [])].filter((n) => n.length >= 3).map((n) => {
+    const e = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Navn som også inngår i fartøys- og prosjektnavn må stå alene («Viking», ikke «Seven Viking» eller «Viking Wind Power»)
+    const alene = (cfg as unknown as { flertydige?: string[] }).flertydige?.includes(n);
+    return { orgnr: s.orgnr, rx: new RegExp(alene ? `(?<![\\p{L}\\d-]|\\p{Lu}\\p{L}+ )${e}(?![\\p{L}\\d-]| \\p{Lu})` : `(?<![\\p{L}\\d])${e}(?![\\p{L}\\d])`, 'u'), kjopt: new RegExp(`\\b[Kk]jøper ${e}(?![\\p{L}\\d-])`, 'u') };
+  });
 });
 
 export interface Utvikling {
@@ -52,10 +57,13 @@ export function utvikling(): Utvikling[] {
   for (const [url, n] of [...bors, ...Object.entries(nyheter as unknown as Record<string, Nyhet>)]) {
     if (!n.d || dager(n.d) > 60 || !n.t) continue;
     const tekst = `${n.utsteder ? n.utsteder + ': ' : ''}${n.t}. ${n.i || ''}`;
-    const type = TYPER.find((t) => t.rx.test(tekst));
-    if (!type) continue;
     const orgnr = [...new Set(NAVN.filter((x) => x.rx.test(tekst)).map((x) => x.orgnr))];
     if (!orgnr.length) continue;
+    // Hendelsen må stå i tittelen, eller i en setning der selskapet er nevnt. Ord et annet sted i ingressen er ikke nok.
+    const ledd = [n.t, ...setninger(n.i || '').filter((x) => NAVN.some((y) => y.rx.test(x)))].join(' ');
+    // «Kjøper Color Line» er et oppkjøp når det kjøpte er et selskap i registeret, ikke når det kjøpes båter eller utstyr
+    const type = NAVN.some((x) => x.kjopt.test(tekst)) ? TYPER.find((t) => t.id === 'oppkjop') : TYPER.find((t) => t.rx.test(ledd)) || (analyser[`maritim:u-${hash(url)}`] ? TYPER.find((t) => t.rx.test(tekst)) : undefined);
+    if (!type) continue;
     // Samme hendelse i flere medier: én rad (type og selskaper innenfor samme uke)
     const nøkkel = `${type.id}|${orgnr.sort().join(',')}|${n.d.slice(0, 8)}${Math.floor(+n.d.slice(8, 10) / 7)}`;
     if (sett.has(nøkkel)) continue;
@@ -67,10 +75,11 @@ export function utvikling(): Utvikling[] {
     ut.push({
       id, type: type.id, typeNavn: type.navn, tittel: a?.overskrift || n.t, ingress: n.i ? helSetning(n.i, 300) : undefined, dato: n.d, kilde, url,
       selskaper,
-      hva: a?.hvaSkjer || (n.i ? helSetning(n.i, 260) : `${kilde} har bare publisert overskriften. Les saken før selskapet vurderes.`),
+      hva: a?.hvaSkjer || (n.i ? helSetning(n.i, 260) : 'Bare overskriften er tilgjengelig.'),
       relevans: a?.konsekvenser || type.relevans,
-      behov: a?.behov || (n.k === 'newsweb' ? `Vurder om ${selskaper[0].navn} trenger bistand. Børsmeldingen er selskapets egen kunngjøring; behovet må vurderes.` : `Vurder om ${selskaper[0].navn} trenger bistand. Fagmediet er et signal som må undersøkes videre.`),
-      hvorforNaa: a?.hvorforNaa || `Kjent fra ${kilde} ${new Date(n.d).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long' })}. Behovet er størst de første ukene.`,
+      // Uten vurdering er hendelsen et signal: behov og tidspunkt fylles ikke ut med standardtekst
+      behov: a && !/^ikke oppgitt/iu.test(a.behov) ? a.behov : '',
+      hvorforNaa: a?.hvorforNaa || '',
       tjenester: a?.tjenester?.length ? a.tjenester : type.tjenester,
       prioritet: a && !a.ingenFunn ? a.prioritet : type.prioritet,
       ikkeRelevant: a ? a.ingenFunn || a.salgsmulighet === false : undefined,

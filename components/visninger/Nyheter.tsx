@@ -42,7 +42,7 @@ export function NyhetRad({ n, ekstra }: { n: NyhetMedUrl; ekstra?: React.ReactNo
         <p className="element-tittel"><a href={n.url} target="_blank" rel="noreferrer">{n.t}</a>{n.p && <span className="pluss" title="Krever abonnement"> +</span>}</p>
         {n.i && <p className="dempet liten-tekst">{n.i}</p>}
         <div className="element-merker">
-          {n.kat && <KategoriMerke id={n.kat} />}
+          {n.kat && n.tem?.some((t) => t !== 'annet') && <KategoriMerke id={n.kat} />}
           {n.tem?.filter((t) => t !== 'annet').map((t) => <button key={t} className="tema-merke" onClick={() => visTema(t)}>{temaNavn(t)}</button>)}
           {n.und?.map((u) => <button key={u} className="tema-merke under" onClick={() => visTema(u)}>› {undertemaNavn(u)}</button>)}
           {n.s && n.k !== 'dagensmedisin' && n.k !== 'healthtalk' && <span className="stikkord">{n.s}</span>}

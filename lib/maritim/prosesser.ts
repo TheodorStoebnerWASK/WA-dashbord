@@ -2,20 +2,20 @@
 // Treff i PA-radarens saker, de maritime kildene (direktorater, EU, IMO, postjournaler) og nyhetene.
 // Ingen antatte frister: en dato vises bare når kilden har den.
 import cfg from '@/config/maritim/prosesser.json';
-import signaler from '@/data/maritim/signaler.json';
+import { MARITIME_SIGNALER } from './signalfase';
 import nyheter from '@/data/maritim/nyheter.json';
 
-export interface Prosess { id: string; navn: string; ansvarlig: string; bakgrunn: string; inngang: string; re: string }
+export interface Prosess { id: string; navn: string; ansvarlig: string; bakgrunn: string; /** Hvem som berøres, og hvordan */ relevans: string; /** Hva WA kan bistå med */ inngang: string; re: string }
 export interface ProsessTreff { kilde: string; tittel: string; dato?: string; url?: string; sak?: string; art: 'sak' | 'kilde' | 'nyhet' }
 export const PROSESSER = (cfg.prosesser as Prosess[]).map((p) => ({ ...p, rx: new RegExp(p.re, 'iu') }));
 
 type Sig = { kildeNavn: string; gruppe: string; tittel: string; utdrag?: string; dato?: string; url?: string };
 type Nyhet = { k: string; t: string; i?: string; d?: string };
-const KILDER = new Map((signaler as unknown as { kilder: { id: string; navn: string }[] }).kilder.map((k) => [k.id, k.navn]));
+const KILDER = new Map(MARITIME_SIGNALER.kilder.map((k) => [k.id, k.navn]));
 
 /** Prosessene med treff, nyeste først. `saker` er PA-radarens saker (alle, ikke bare de maritime). */
 export function prosesser(saker: { id: string; tittel: string; hva: string; dato?: string; dokUrl?: string; avsender?: string; type: string }[]) {
-  const sig = (signaler as unknown as { signaler: Sig[] }).signaler;
+  const sig: Sig[] = MARITIME_SIGNALER.signaler;
   const ny = Object.entries(nyheter as unknown as Record<string, Nyhet>);
   return PROSESSER.map(({ rx, re: _r, ...p }) => {
     const treff: ProsessTreff[] = [];

@@ -84,6 +84,11 @@ async function hent(url, { json = true, forsøk = 4 } = {}) {
   for (let i = 0; i < forsøk; i++) {
     try {
       const res = await fetch(url, { headers: { Accept: json ? 'application/json' : 'application/rss+xml, application/xml' } });
+      // 429: kilden ber oss vente. Følg Retry-After, ellers 15, 30 og 60 sekunder.
+      if (res.status === 429 && i < forsøk - 1) {
+        await new Promise((r) => setTimeout(r, Math.min(90, Number(res.headers.get('retry-after')) || 15 * 2 ** i) * 1000));
+        continue;
+      }
       if (!res.ok) throw new Error(`${res.status} ${url}`);
       return json ? await res.json() : await res.text();
     } catch (e) {

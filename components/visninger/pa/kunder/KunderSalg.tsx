@@ -17,6 +17,10 @@ import { Notater } from '../../kunder';
 import { useHusk } from '../../../husk';
 
 const FASE: Record<RSak['fase'], string> = { tidlig: 'Tidlig signal', forslag: 'Til behandling', vedtatt: 'Vedtatt' };
+/** Fasen slik den vises: et forslag Stortinget er ferdig med, er ikke lenger til behandling */
+export const faseNavn = (s: Pick<RSak, 'fase' | 'avgjort'>) => (s.avgjort && s.fase !== 'vedtatt' ? 'Behandlet i Stortinget' : FASE[s.fase]);
+/** Konsekvensen når den er vurdert; standardteksten for uvurderte saker vises ikke i kortene */
+export const vurdertBetydning = (s: RSak) => (s.betydning && !/^Kommersiell betydning ikke vurdert/.test(s.betydning) ? s.betydning : '');
 const STATUS: Record<string, string> = { bekreftet: 'Dokumentert kobling', sannsynlig: 'Sannsynlig kobling', uavklart: 'Mulig bransjetreff' };
 /** Tre synlige prioritetsnivåer */
 const PRIO: Record<string, string> = { høy: 'Høy prioritet', middels: 'Relevant for oppfølging', lav: 'Til orientering' };
@@ -30,11 +34,18 @@ const grenseFor = (dager: number) => new Date(Date.now() - dager * 864e5).toISOS
 const nylig = (s: RSak, dager: number) => (s.dato || '') >= grenseFor(dager);
 /** «Hvorfor nå?» uten KI-analyse: ut fra frist og hvor saken står. Ikrafttredelse er aldri en frist. */
 export function hvorforNaRegel(s: RSak): string {
+  if (s.avgjort && s.fase !== 'vedtatt') return `${s.avgjort.tekst}.`;
   if (s.frist?.dato && (s.frist.dager ?? -1) >= 0) return `${s.frist.tekst}${s.frist.omtrentlig ? ' (omtrentlig)' : ''}. Innspill må komme før det.`;
-  if (s.fase === 'tidlig') return 'Saken er i en tidlig fase. Innspill kan fortsatt påvirke hvordan et forslag utformes.';
-  if (s.fase === 'vedtatt') return `Endringen er vedtatt${s.ikraft ? ` og gjelder fra ${s.ikraft.tekst}` : ''}. Virksomhetene må tilpasse seg, og gjennomføringen kan fortsatt påvirkes.`;
-  if (s.type === 'Høringsforslag') return 'Høringen er trolig avsluttet. Departementet arbeider med endelig utforming, og posisjonene er ikke låst før vedtak.';
-  return 'Saken er til behandling. Posisjonene er ikke låst før vedtak.';
+  if (s.fase === 'tidlig') return 'Saken er i en tidlig fase, før et forslag er utformet.';
+  if (s.fase === 'vedtatt') return `Endringen er vedtatt${s.ikraft ? ` og gjelder fra ${s.ikraft.tekst}` : ''}.`;
+  if (s.type === 'Høringsforslag') return s.frist?.dato ? `Høringsfristen gikk ut ${dato(s.frist.dato)}. Forslaget er til vurdering hos avsenderen.` : 'Høringsfristen er ikke oppgitt i kildene.';
+  return 'Saken er ikke avgjort.';
+}
+/** «Hvorfor nå?»: analysens begrunnelse, så lenge den ikke er passert av fristen eller Stortingets behandling */
+export function hvorforNa(s: RSak, hele = false): string {
+  const k = s.ki?.hvorforNaa;
+  const utdatert = !k || s.ki?.utdatert || (s.avgjort && s.fase !== 'vedtatt') || (s.frist?.dato && ((s.frist.dager ?? 0) < 0 || /frist\p{L}*\s+er ikke oppgitt/iu.test(k)));
+  return utdatert ? hvorforNaRegel(s) : hele ? k! : forsteSetning(k!);
 }
 export const forsteSetning = (t: string) => (t.match(/^.+?[.!?](?=\s+\p{Lu}|$)/u)?.[0] || t).trim();
 
@@ -101,15 +112,15 @@ export function SakKort({ s, side = 'ovsignaler', visBehov, bareSalg, merknad, r
         // Salgsmuligheter: de fire spørsmålene, én kort linje hver
         <dl className="ks-fire">
           <dt>Hva skjer?</dt><dd>{forsteSetning(s.hva)}</dd>
-          {s.betydning && <><dt>Hvorfor relevant?</dt><dd>{forsteSetning(s.betydning)}</dd></>}
+          {vurdertBetydning(s) && <><dt>Hvorfor relevant?</dt><dd>{forsteSetning(vurdertBetydning(s))}</dd></>}
           {s.behov && <><dt>Hva kan vi bistå med?</dt><dd>{forsteSetning(s.behov)}{s.ki?.tjenester?.length ? <span className="tilbud">{s.ki.tjenester.map((t) => <span key={t} className="tilbud-merke">{t}</span>)}</span> : null}</dd></>}
-          <dt>Hvorfor nå?</dt><dd>{s.ki?.hvorforNaa ? forsteSetning(s.ki.hvorforNaa) : hvorforNaRegel(s)}</dd>
+          <dt>Hvorfor nå?</dt><dd>{hvorforNa(s)}</dd>
         </dl>
       ) : <p className="ks-sak-tekst">{forsteSetning(s.hva)}</p>}
       {merknad && <p className="ks-sak-tekst dempet liten-tekst">{merknad}</p>}
       <LogoRad selskaper={selskaper} />
       <p className="ks-sak-meta">
-        <span className={`ks-fase ks-fase-${s.fase}`}><i aria-hidden />{FASE[s.fase]}</span>
+        <span className={`ks-fase ks-fase-${s.fase}`}><i aria-hidden />{faseNavn(s)}</span>
         <span>{s.type}</span>
         {s.avsender && <span>{s.avsender}</span>}
         {s.dato && <span>{dato(s.dato)}</span>}
@@ -301,7 +312,7 @@ export function SaksProfil({ id, r, side, foran }: { id: string; r: RTilstand; s
       </div>
       {/* 2. Politisk status, avsender og datoer */}
       <p className="ks-sak-meta">
-        <span className={`ks-fase ks-fase-${s.fase}`}><i aria-hidden />{FASE[s.fase]}</span><span>{s.type}</span>{s.avsender && <span>{s.avsender}</span>}
+        <span className={`ks-fase ks-fase-${s.fase}`}><i aria-hidden />{faseNavn(s)}</span><span>{s.type}</span>{s.avsender && <span>{s.avsender}</span>}
         {s.publisert && <span>Publisert {dato(s.publisert)}</span>}
         {s.dato && s.dato !== s.publisert && <span>Siste utvikling {dato(s.dato)}</span>}
         {s.prioritet === 'høy' && <span className="ks-prio">{PRIO.høy}</span>}
@@ -326,10 +337,10 @@ export function SaksProfil({ id, r, side, foran }: { id: string; r: RTilstand; s
           {!!k?.endringer?.length && <ul className="ks-endringer">{k.endringer.map((e, i) => <li key={i}><span className="ks-endring-type">{e.type[0].toUpperCase() + e.type.slice(1)}</span>{e.tekst}</li>)}</ul>}
         </section>
         <section><h3>Kommersiell betydning</h3><p>{s.betydning || <span className="dempet">Kommersiell betydning ikke vurdert.</span>}</p></section>
-        <section><h3>Hva kan vi bistå med?</h3><p>{s.behov}</p>
+        <section><h3>Hva kan vi bistå med?</h3><p>{s.behov || <span className="dempet">Ikke vurdert.</span>}</p>
           {!!k?.tjenester?.length && <p className="tilbud">{k.tjenester.map((t) => <span key={t} className="tilbud-merke">{t}</span>)}</p>}
         </section>
-        <section><h3>Hvorfor nå?</h3><p>{k?.hvorforNaa || hvorforNaRegel(s)}</p></section>
+        <section><h3>Hvorfor nå?</h3><p>{hvorforNa(s, true)}{s.avgjort?.url && <> <a href={s.avgjort.url} target="_blank" rel="noreferrer">Saken på stortinget.no</a></>}</p></section>
       </div>
       {s.merknad && <p className="dempet liten-tekst">Merknad: {s.merknad}</p>}
       {foran?.(s)}
@@ -431,7 +442,7 @@ function Signaler({ r, alle }: { r: RTilstand; alle?: boolean }) {
   const n = alle ? 'ks/alle' : 'ks/prio';
   const [q, setQ] = useHusk(`${n}:q`, '');
   const [periode, setPeriode] = useHusk(`${n}:periode`, alle ? '0' : '7');
-  const [fase, setFase] = useHusk<'' | RSak['fase']>(`${n}:fase`, '');
+  const [fase, setFase] = useHusk<'' | RSak['fase'] | 'behandlet'>(`${n}:fase`, '');
   const [sektor, setSektor] = useHusk(`${n}:sektor`, '');
   const [type, setType] = useHusk(`${n}:type`, '');
   const [flere, setFlere] = useHusk(`${n}:flere`, false);
@@ -444,7 +455,7 @@ function Signaler({ r, alle }: { r: RTilstand; alle?: boolean }) {
   const { liste, eldre } = useMemo(() => {
     const t = q.trim().toLowerCase();
     const grense = Number(periode) ? grenseFor(Number(periode)) : '';
-    const passer = (s: RSak) => (!t || `${s.tittel} ${s.hva} ${s.avsender} ${s.dokTittel || ''}`.toLowerCase().includes(t)) && (!fase || s.fase === fase) && (!sektor || s.sektorer.includes(sektor)) && (!type || s.type === type)
+    const passer = (s: RSak) => (!t || `${s.tittel} ${s.hva} ${s.avsender} ${s.dokTittel || ''}`.toLowerCase().includes(t)) && (!fase || (fase === 'behandlet' ? !!s.avgjort && s.fase !== 'vedtatt' : s.fase === fase && (fase !== 'forslag' || !s.avgjort))) && (!sektor || s.sektorer.includes(sektor)) && (!type || s.type === type)
       && (!prio || s.prioritet === prio) && (kun !== 'selskaper' || s.selskaper.some((x) => x.status !== 'uavklart')) && (kun !== 'folger' || folger.has(s.id)) && (kun !== 'kunder' || s.kunder > 0);
     const grunn = r.saker.filter((s) => (alle || s.prioritert) && passer(s));
     const iPerioden = grunn.filter((s) => !grense || (s.dato || '') >= grense);
@@ -468,7 +479,7 @@ function Signaler({ r, alle }: { r: RTilstand; alle?: boolean }) {
       </div>
       {flere && (
         <div className="filterrad-kompakt">
-          <label className="velger"><span className="eyebrow">Fase</span><select value={fase} onChange={(e) => setFase(e.target.value as '' | RSak['fase'])}><option value="">Alle</option><option value="tidlig">Tidlige signaler</option><option value="forslag">Til behandling</option><option value="vedtatt">Vedtatt</option></select></label>
+          <label className="velger"><span className="eyebrow">Fase</span><select value={fase} onChange={(e) => setFase(e.target.value as '' | RSak['fase'] | 'behandlet')}><option value="">Alle</option><option value="tidlig">Tidlige signaler</option><option value="forslag">Til behandling</option><option value="behandlet">Behandlet i Stortinget</option><option value="vedtatt">Vedtatt</option></select></label>
           <label className="velger"><span className="eyebrow">Sakstype</span><select value={type} onChange={(e) => setType(e.target.value)}><option value="">Alle</option>{typer.map((x) => <option key={x} value={x}>{x}</option>)}</select></label>
           <label className="velger"><span className="eyebrow">Prioritet</span><select value={prio} onChange={(e) => setPrio(e.target.value)}><option value="">Alle</option><option value="høy">{PRIO.høy}</option><option value="middels">{PRIO.middels}</option><option value="lav">{PRIO.lav}</option></select></label>
           <label className="velger"><span className="eyebrow">Vis</span><select value={kun} onChange={(e) => setKun(e.target.value)}><option value="">Alle saker</option><option value="selskaper">Med berørte virksomheter</option><option value="kunder">Berører kunder</option>{r.meg && <option value="folger">Saker jeg følger</option>}</select></label>

@@ -13,7 +13,7 @@ import { DEPER, sokTreff, usePubliseringer, grupper, vesentlig, PubListe, Kilde,
 import { useHusk } from '../../../husk';
 
 export const slug = (navn: string) => navn.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/å/g, 'a').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-export const rolleGruppe = (p: HodPerson) => (/^statsminister$/i.test(p.rolle) ? 'Statsminister' : p.statsraad ? 'Statsråd' : p.radgiver || /rådgiver/i.test(p.rolle) ? 'Politisk rådgiver' : 'Statssekretær');
+export const rolleGruppe = (p: HodPerson) => (/^statsminister$/i.test(p.rolle) ? 'Statsminister' : p.statsraad ? 'Statsråd' : /politisk rådgiver/i.test(p.rolle) || (p.radgiver && !/^statssekretær/i.test(p.rolle)) ? 'Politisk rådgiver' : 'Statssekretær');
 export const depFor = (p: HodPerson): Dep | undefined => DEPER.find((d) => (p.departement || '').startsWith(d.rent));
 const RANG: Record<string, number> = { Statsminister: 0, Statsråd: 1, Statssekretær: 2, 'Politisk rådgiver': 3 };
 const aarTekst = (u: { fra?: number; til?: number }) => (u.fra ? `${u.fra}${u.til ? `-${u.til}` : '-'}` : '');

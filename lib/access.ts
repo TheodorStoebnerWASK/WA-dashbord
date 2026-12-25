@@ -21,43 +21,47 @@ const DAG = 864e5;
 const dager = (iso: string) => (iso ? Math.round((Date.parse(iso.slice(0, 10)) - Date.parse(new Date().toISOString().slice(0, 10))) / DAG) : NaN);
 const mnd = (iso: string) => new Date(iso).toLocaleDateString('nb-NO', { month: 'long', year: 'numeric' });
 
+/** Hva som er kjent om norsk tilgang når EU-prosessen er ferdig eller nær ferdig */
+const norskSak = (a: Anledning, ledd: string) => (a.sak === 'nm' ? 'Legemiddelet har sak i Nye metoder. Følg vurderingsløpet der.'
+  : a.sak === 'bla' ? 'Legemiddelet har sak om blå resept hos DMP. Følg den videre behandlingen.'
+  : a.sak === 'vaksine' ? `${ledd} Avklar om vaksinen er aktuell for et offentlig vaksinasjonsprogram, og hvem som skal finansiere den.`
+  : `${ledd} Vi finner ingen norsk sak. Avklar om selskapet planlegger Nye metoder eller blå resept, og når.`);
+
 export function accessVurdering(a: Anledning): AccessVurdering {
   const d = dager(a.dato);
   const siden = -d;
   const t = a.type;
   if (t === 'Fase 3-resultat snart') {
     const passert = d < 0;
-    return { fase: 'pre', kategori: passert ? 'folg' : 'tidlig', tilgangslop: 'Før markedsføringstillatelse',
+    // Uten norske studiesentre er det bare nær forestående resultater som gir grunn til kontakt
+    const aktuell = !passert && (a.vekt > 1.5 || d <= 120);
+    return { fase: 'pre', kategori: aktuell ? 'tidlig' : 'folg', tilgangslop: 'Før markedsføringstillatelse',
       hvorforNa: passert
         ? `Forventet ferdigdato (${mnd(a.dato)}) er passert. Resultat ikke registrert. Følg resultatpublisering og eventuell EMA-søknad.`
         : `Resultatet ventes ${mnd(a.dato)}. Avklar norske tilgangsplaner før eventuell søknad og bestilling.`,
       tilbud: ['Kartlegging av norsk klinisk praksis', 'KOL-kartlegging', 'Kjernebudskap om sykdom og pasientbehov'] };
   }
-  if (t === 'Positiv CHMP-opinion') {
+  if (t === 'Anbefalt av CHMP') {
     // CHMP er en anbefaling, ikke markedsføringstillatelse. Etter ca. 67 dager er EU-vedtaket normalt fattet.
     const fersk = siden <= 90;
     const kontakt = a.vekt >= 2 && fersk;
     return { fase: 'pre', kategori: kontakt ? 'kontakt' : 'folg', tilgangslop: 'Positiv CHMP-anbefaling, ikke markedsføringstillatelse ennå',
-      hvorforNa: a.vekt < 2
-        ? 'Saken er allerede i Nye metoder. Avklar behov for bistand i vurderingsløpet.'
-        : fersk
-          ? 'Positiv CHMP-anbefaling. Ingen registrert sak i Nye metoder. Avklar norsk tilgangsløp og behov for tidlig forarbeid.'
+      hvorforNa: a.vekt < 2 || fersk
+        ? norskSak(a, 'EU-vedtak ventes normalt om lag to måneder etter CHMP-anbefalingen.')
           : 'CHMP-anbefalingen er over tre måneder gammel. EU-vedtak og norsk tilgangsstatus må kontrolleres.',
       tilbud: a.vekt >= 2 ? ['Analyse av tidligere metodevurderinger og avslagsbegrunnelser', 'Interessentkartlegging', 'Saksmonitorering'] : ['Saksmonitorering'] };
   }
   if (t === 'Ny EU-godkjenning') {
     const fersk = siden <= 120;
     return { fase: 'pre', kategori: a.vekt >= 2 && fersk ? 'kontakt' : 'folg', tilgangslop: 'Markedsføringstillatelse i EU, norsk tilgangsløp ikke kjent',
-      hvorforNa: a.vekt >= 2
-        ? `Godkjent i EU${fersk ? ' nylig' : ''}. Ingen sak registrert i Nye metoder. Norsk tilgangsløp må avklares.`
-        : 'Saken ligger allerede i Nye metoder.',
-      tilbud: a.vekt >= 2 ? ['Analyse av tidligere metodevurderinger og avslagsbegrunnelser', 'Interessentkartlegging', 'Koordinering med market access-teamet'] : ['Saksmonitorering'] };
+      hvorforNa: norskSak(a, 'Legemiddelet kan markedsføres, men finansieringen i Norge er ikke avklart.'),
+      tilbud: a.vekt >= 2 ? ['Analyse av tidligere metodevurderinger og avslagsbegrunnelser', 'Interessentkartlegging', 'Samarbeid med selskapets ansvarlige for markedsadgang'] : ['Saksmonitorering'] };
   }
   if (t.startsWith('På sakslisten')) {
     const bf = /Beslutningsforum/.test(t);
     return { fase: 'under', kategori: 'kontakt', tilgangslop: 'Sykehuslegemiddel i Nye metoder',
       hvorforNa: bf ? `Beslutningsforum behandler saken ${new Date(a.dato).toLocaleDateString('nb-NO')}. Avklar beredskap for utfallet.` : `Saken er på sakslisten i Bestillerforum ${new Date(a.dato).toLocaleDateString('nb-NO')}. Avklar planlagt vurderingsløp.`,
-      tilbud: bf ? ['Kommunikasjonsberedskap og politisk plan ved avslag', 'Kronikker og medieinnsalg', 'Dialog med pasientorganisasjoner'] : ['Analyse av tidligere metodevurderinger og avslagsbegrunnelser', 'Saksmonitorering', 'Koordinering med market access-teamet'] };
+      tilbud: bf ? ['Kommunikasjonsberedskap og politisk plan ved avslag', 'Kronikker og medieinnsalg', 'Dialog med pasientorganisasjoner'] : ['Analyse av tidligere metodevurderinger og avslagsbegrunnelser', 'Saksmonitorering', 'Samarbeid med selskapets ansvarlige for markedsadgang'] };
   }
   if (t === 'Venter på beslutning') {
     return { fase: 'under', kategori: 'folg', tilgangslop: 'Sykehuslegemiddel i Nye metoder',

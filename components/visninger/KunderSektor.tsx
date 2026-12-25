@@ -2,6 +2,7 @@
 // Aktuelt, Salgsmuligheter og Selskapsprofil for WA Maritim og WA Kritisk infrastruktur.
 // Bygd på samme mønster som i WA Helse, men med kildene som finnes her: fagmediene, Stortinget og departementet,
 // høringsinnspill, anbud, tidlige signaler (maritim) og tall fra Brønnøysund.
+import { Metode } from '../Metode';
 import { useEffect, useMemo, useState } from 'react';
 import { useData, Seksjon, Segment, Stat } from '../felles';
 import { useLat } from './Innspill';
@@ -152,7 +153,10 @@ export function SektorAktuelt() {
   );
 }
 
-/** Salgsmuligheter: selskaper som ikke er kunder, rangert etter hvor mye som skjer rundt dem. */
+/** Offentlige organer og interesseorganisasjoner er aktører i sakene, ikke kundeemner. De kan fortsatt vises med «Alle selskaper». */
+const erAktor = (s: Selskap) => /organisasjon|interkommunalt/i.test(s.eierskap || '') || !!s.kunAktor;
+
+/** Selskaper med aktivitet: ikke kunder, rangert etter hvor mye som skjer rundt dem. Omtale alene er ikke en vurdert salgsmulighet. */
 export function SektorSalg() {
   const { marked, signaler, klar } = useSignaler();
   const { data: kunder } = useKunder();
@@ -161,10 +165,13 @@ export function SektorSalg() {
   const [antall, setAntall] = useState(25);
   if (!klar || !marked || !signaler) return <p className="laster"><span className="spinner" /> Laster …</p>;
   const k = (s: Selskap) => kunder?.kunder[s.nokkel];
+  // Samme juridiske selskap kan stå i to kategorier i registeret, men skal bare telle én gang her
+  const sett = new Set<string>();
   const liste = [...signaler.values()]
-    .filter((x) => x.poeng > 0 && (!kat || x.s.sektor === kat) && (vis === 'alle' || (k(x.s)?.status !== 'kunde' && !k(x.s)?.fase)))
-    .sort((a, b) => b.poeng - a.poeng || (b.s.omsetningNok || 0) - (a.s.omsetningNok || 0));
-  const storeUten = marked.selskaper.filter((s) => (!kat || s.sektor === kat) && !k(s)?.status && !k(s)?.fase && s.omsetningNok)
+    .filter((x) => x.poeng > 0 && (!kat || x.s.sektor === kat) && (vis === 'alle' || (k(x.s)?.status !== 'kunde' && !k(x.s)?.fase && (!erAktor(x.s) || !!k(x.s)?.status))))
+    .sort((a, b) => b.poeng - a.poeng || (b.s.omsetningNok || 0) - (a.s.omsetningNok || 0))
+    .filter((x) => !x.s.orgnr || (!sett.has(x.s.orgnr) && !!sett.add(x.s.orgnr)));
+  const storeUten = marked.selskaper.filter((s) => (!kat || s.sektor === kat) && !k(s)?.status && !k(s)?.fase && !erAktor(s) && s.omsetningNok)
     .sort((a, b) => b.omsetningNok! - a.omsetningNok!).slice(0, 12);
 
   return (
@@ -186,7 +193,7 @@ export function SektorSalg() {
         <Stat tall={liste.filter((x) => x.treff.some((t) => t.type === 'regnskap')).length} etikett="store regnskapsendringer" />
       </div>
       <div className="rutenett-sidepanel">
-        <Seksjon tittel="Mulige inngangsvinkler">
+        <Seksjon tittel="Selskaper med aktivitet">
           {liste.length === 0 ? <p className="tomt">Ingen selskaper med aktivitet i utvalget.</p> : (
             <ul className="salg-liste">{liste.slice(0, antall).map((x, i) => <SalgRad key={x.s.nokkel} x={x} nr={i + 1} />)}</ul>
           )}
@@ -199,7 +206,10 @@ export function SektorSalg() {
           <p className="dempet liten-tekst">Rangert etter omsetning i Norge. Ikke registrert som kunde, prospekt eller i pitch.</p>
         </Seksjon>
       </div>
-      <p className="dempet liten-tekst">Poeng: høringsinnspill teller mest, deretter omtale i Stortinget og fra departementet, anbud{S().id === 'maritim' ? ', tidlige signaler' : ''}, store endringer i regnskapet og saker i fagmediene. Treffene er på selskapsnavnet.</p>
+      <Metode tittel="Om listen">
+        <p>Listen viser hvem det skjer noe rundt, ikke vurderte salgsmuligheter. Høringsinnspill teller mest, deretter omtale i Stortinget og fra departementet, anbud, store endringer i regnskapet og saker i fagmediene. Treffene er på selskapsnavnet.</p>
+        <p>Offentlige organer, bompenge- og kollektivselskaper, interkommunale selskaper og interesseorganisasjoner er tatt ut så lenge de ikke er registrert som kunde eller prospekt. Velg «Alle selskaper» for å se dem.</p>
+      </Metode>
     </>
   );
 }

@@ -162,6 +162,8 @@ export interface Selskap {
   lagtTil?: { av: string; dato: string };
   /** WA Maritim og WA Kritisk infrastruktur: underkategori, eierskap, kort om og om selskapet også står i det andre dashbordet */
   under?: string; eierskap?: string; om?: string; ogsaI?: string;
+  /** Offentlig organ eller forvaltningsselskap: aktør i sakene, ikke kundeemne */
+  kunAktor?: boolean;
 }
 export interface MarkedData { oppdatert?: string; sektorer: { id: string; navn: string; kategori: string }[]; selskaper: Selskap[] }
 

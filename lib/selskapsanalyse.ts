@@ -5,6 +5,7 @@ type NyhetMedUrl = Nyhet & { url: string };
 import { legemiddelNokkel, veienTilNorge, terapiomrade } from './studier';
 import { sakslisteTreff, blaresept, konkurrenter, merkenavn, rxAv, BLA_STATUS_FORKLARING } from './kundesignal';
 import { datoKort } from './analyse';
+import { norskSykdom } from './sykdomsnavn';
 import { tilNok } from './valuta';
 
 export const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -47,17 +48,28 @@ export const FASER: { id: Fase; navn: string; farge: string; hjelp: string }[] =
 ];
 
 /** En anledning til kontakt. «navn» vises i fet skrift foran teksten. */
-export interface Anledning { type: string; farge: string; dato: string; vekt: number; navn: string; tekst: string; url?: string; urlTekst?: string }
+export interface Anledning { type: string; farge: string; dato: string; vekt: number; navn: string; tekst: string; url?: string; urlTekst?: string;
+  /** Norsk sak som allerede finnes for legemiddelet, eller vaksine som følger et annet løp */ sak?: 'nm' | 'bla' | 'vaksine' }
 export interface Hendelse { dato: string; type: string; farge: string; navn?: string; tekst: string; url?: string }
 
 const BSF_TEKST: Record<string, string> = { innfort: 'innført', 'ikke-innfort': 'ikke innført', utsatt: 'utsatt' };
 const BF_TEKST: Record<string, string> = { full: 'full metodevurdering bestilt', forenklet: 'forenklet vurdering bestilt', prisnotat: 'prisnotat bestilt', avsluttet: 'avsluttet', 'ikke-oppdrag': 'ikke gitt oppdrag', utsatt: 'utsatt' };
-const EMA_TEKST: Record<string, string> = { opinion: 'positiv CHMP-opinion', godkjent: 'godkjent i EU', avslag: 'avslag', trukket: 'søknad trukket' };
+const EMA_TEKST: Record<string, string> = { opinion: 'anbefalt av CHMP', godkjent: 'godkjent i EU', avslag: 'avslag', trukket: 'søknad trukket' };
 
 /** Ordene selskapet omtales med: søkenavn, merkenavn og egne ord. */
 export function selskapsOrd(s: Selskap, merker: string[], ekstra = '') {
   return [esc(sokenavn(s)) + '\\b', ...merker.map((m) => esc(m) + '\\b'), ...ekstra.split(',').map((x) => x.trim()).filter(Boolean)];
 }
+/** Indikasjonen inne i en setning: første ledd, uten avkorting midt i et ord. Navn og forkortelser beholder store bokstaver. */
+function kortIndikasjon(t: string) {
+  const forste = t.split(/[.;]\s|\s[-–]\s/)[0].trim();
+  const kort = forste.length <= 110 ? forste : `${forste.slice(0, forste.lastIndexOf(' ', 100)).replace(/[,\s]+$/u, '')} …`;
+  return /^\p{Lu}(?:\p{Ll}|\s)/u.test(kort) ? kort.charAt(0).toLowerCase() + kort.slice(1) : kort;
+}
+/** Diagnostika (V04, V08, V09) og legemidler med samme virkestoff som et eldre (generika, biotilsvarende) trenger ikke
+ *  egen metodevurdering på samme måte som nye virkestoffer, og er derfor ikke en tilgangsmulighet i seg selv. */
+const nyttVirkestoff = (e: { atc?: string; generisk?: boolean; biotilsvarende?: boolean }) => !e.generisk && !e.biotilsvarende && !/^V0[489]/.test(e.atc || '');
+
 export function ordRegex(ord: string[]) {
   return new RegExp(ord.map((o) => o.replaceAll('\\b', '(?![\\p{L}\\d])')).map((o) => `(?<![\\p{L}\\d])${o}`).join('|'), 'iu');
 }
@@ -87,30 +99,42 @@ export function analyserSelskap(s: Selskap, acc: AccessData, opts: { nyheter?: N
   const anl: Anledning[] = [];
   for (const x of metoder) {
     if (x.fase === 'ikke-innfort' && x.dato >= dagerFra(-540)) {
-      anl.push({ type: 'Ikke innført', farge: '#E5402A', dato: x.dato, vekt: 3, navn: x.navn, tekst: `ble ikke innført i Beslutningsforum ${datoKort(x.dato)} (${x.id}${x.indikasjon ? `, ${x.indikasjon.slice(0, 90).toLowerCase()}` : ''}).` });
+      anl.push({ type: 'Ikke innført', farge: '#E5402A', dato: x.dato, vekt: 3, navn: x.navn, tekst: `ble ikke innført i Beslutningsforum ${datoKort(x.dato)} (${x.id}${x.indikasjon ? `, ${kortIndikasjon(x.indikasjon)}` : ''}).` });
     }
     if (x.fase === 'vurdering' && x.bestilt && x.bestilt >= dagerFra(-730)) {
       anl.push({ type: 'Venter på beslutning', farge: '#2F86B8', dato: x.bestilt, vekt: 2, navn: x.navn, tekst: `metodevurdering bestilt ${datoKort(x.bestilt)}, ${mndSiden(x.bestilt)} ${mndSiden(x.bestilt) === 1 ? "måned" : "måneder"} siden (${x.id}).${nesteMote ? ` Neste møte i Beslutningsforum er ${datoKort(nesteMote)}.` : ''}` });
     }
   }
-  for (const e of ema.filter((e) => e.dato >= aarSiden && (e.type === 'godkjent' || e.type === 'opinion'))) {
-    const iNm = metoder.some((x) => x.m.tittel.toLowerCase().includes(e.navn.toLowerCase()));
-    anl.push({ type: e.type === 'godkjent' ? 'Ny EU-godkjenning' : 'Positiv CHMP-opinion', farge: '#8A5AB0', dato: e.dato, vekt: iNm ? 1 : 2.5, navn: e.navn, tekst: `${e.type === 'godkjent' ? 'fikk markedsføringstillatelse i EU' : 'fikk positiv anbefaling fra EMA'} ${datoKort(e.dato)}${e.omrade.length ? ` (${e.omrade.slice(0, 2).join(', ')})` : ''}. ${iNm ? 'Ligger allerede i Nye metoder.' : 'Ingen sak funnet i Nye metoder ennå.'}`, url: e.url });
+  // Samme virkestoff under to merkenavn på samme dag er én mulighet, ikke to
+  const emaNye = new Map<string, (typeof ema)[number] & { alle?: string[] }>();
+  for (const e of ema.filter((e) => e.dato >= aarSiden && (e.type === 'godkjent' || e.type === 'opinion') && nyttVirkestoff(e))) {
+    const n = `${e.virkestoff || e.navn}|${e.type}|${e.dato}`; const x = emaNye.get(n);
+    emaNye.set(n, x ? { ...x, nm: x.nm || e.nm, alle: [...(x.alle || [x.navn]), e.navn] } : e);
+  }
+  for (const e of emaNye.values()) {
+    // Saken kan stå på virkestoffnavnet, eller hos et annet selskap enn EMA-innehaveren
+    const stoff = (e.virkestoff || '').toLowerCase().split(/[\s;,]/)[0];
+    const har = (t?: string) => !!t && (t.toLowerCase().includes(e.navn.toLowerCase()) || (stoff.length > 6 && t.toLowerCase().includes(stoff)));
+    const nmId = e.nm?.[0] || Object.entries(acc.metoder || {}).find(([, m]) => har(m.tittel))?.[0];
+    const iBla = !nmId && (acc.blaresept?.status || []).some((b) => har(b.preparat));
+    const iNm = !!nmId || iBla;
+    const vaksine = /^J07/.test(e.atc || '');
+    anl.push({ type: e.type === 'godkjent' ? 'Ny EU-godkjenning' : 'Anbefalt av CHMP', farge: '#8A5AB0', dato: e.dato, vekt: iNm ? 1 : 2.5, sak: nmId ? 'nm' : iBla ? 'bla' : vaksine ? 'vaksine' : undefined, navn: (e.alle || [e.navn]).join(' og '), tekst: `${e.type === 'godkjent' ? 'fikk markedsføringstillatelse i EU' : 'fikk positiv anbefaling fra EMA'} ${datoKort(e.dato)}${e.omrade.length ? ` (${[...new Set(e.omrade.slice(0, 2).map(norskSykdom))].join(', ')})` : ''}. ${nmId ? `Har sak i Nye metoder (${nmId}).` : iBla ? 'Har sak om blå resept hos DMP.' : vaksine ? 'Vaksine: tilgangen avgjøres normalt utenom Nye metoder.' : 'Ingen sak funnet i Nye metoder eller blant blåreseptsakene hos DMP.'}`, url: e.url });
   }
   const snart = pipeline.filter((x) => x.ferdig && x.ferdig >= idag.slice(0, 7) && x.ferdig.slice(0, 7) <= omAar);
   for (const x of [...snart].sort((a, b) => Number(!!b.norge) - Number(!!a.norge)).slice(0, 3)) {
     // Forventet ferdigdato er ikke et publisert resultat. Er datoen passert, sier vi det rett ut.
     const passert = x.ferdig! < idag;
     const naar = new Date(x.ferdig!).toLocaleDateString('nb-NO', { month: 'long', year: 'numeric' });
-    anl.push({ type: 'Fase 3-resultat snart', farge: '#DDA21A', dato: x.ferdig!, vekt: x.norge ? 1.8 : 1.2, navn: x.legemiddel[0] || x.id, tekst: `fase 3-studie mot ${x.tilstand[0]?.toLowerCase()}: ${passert ? `forventet ferdig ${naar} ifølge ClinicalTrials.gov, resultat ikke registrert` : `hovedresultat forventet ${naar} ifølge ClinicalTrials.gov`}.${x.norge ? ' Norske sykehus deltar.' : ''}`, url: `https://clinicaltrials.gov/study/${x.id}` });
+    anl.push({ type: 'Fase 3-resultat snart', farge: '#DDA21A', dato: x.ferdig!, vekt: x.norge ? 1.8 : 1.2, navn: x.legemiddel[0] || x.id, tekst: `fase 3-studie ${x.tilstand[0] ? `på ${norskSykdom(x.tilstand[0])}` : ''}: ${passert ? `forventet ferdig ${naar} ifølge ClinicalTrials.gov, resultat ikke registrert` : `hovedresultat forventet ${naar} ifølge ClinicalTrials.gov`}.${x.norge ? ' Norske sykehus deltar.' : ''}`, url: `https://clinicaltrials.gov/study/${x.id}` });
   }
   const saksliste = sakslisteTreff(s, acc, merker);
   for (const t of saksliste) anl.push({ type: `På sakslisten: ${t.forum}`, farge: '#B5651D', dato: t.dato, vekt: 5, navn: t.tittel.split(/\s+(?:til|som|i kombinasjon)\s/)[0], tekst: `(${t.id}) skal opp i ${t.forum} ${datoKort(t.dato)}.`, url: t.url, urlTekst: 'Se sakslisten' });
   const bla = blaresept(s, acc, merker);
-  for (const b of bla.saker.filter((b) => !b.avsluttet)) anl.push({ type: 'Blå resept under behandling', farge: '#3D99C7', dato: b.akseptert || b.mt || '', vekt: b.status === 'Klokkestopp' ? 3.5 : 2.2, navn: b.preparat, tekst: `(${b.sykdom?.toLowerCase()}): ${b.status?.toLowerCase()}${BLA_STATUS_FORKLARING[b.status || ''] ? `, ${BLA_STATUS_FORKLARING[b.status || ''].toLowerCase()}` : ''}. ${b.dager ? `${b.dager} dager totalt hos DMP så langt.` : ''}` });
+  for (const b of bla.saker.filter((b) => !b.avsluttet)) anl.push({ type: 'Blå resept under behandling', farge: '#3D99C7', dato: b.akseptert || b.mt || '', vekt: b.status === 'Klokkestopp' ? 3.5 : 2.2, navn: b.preparat, tekst: `(${b.sykdom}): ${b.status?.toLowerCase()}${BLA_STATUS_FORKLARING[b.status || ''] ? `, ${BLA_STATUS_FORKLARING[b.status || ''].toLowerCase()}` : ''}. ${b.dager ? `${b.dager} dager totalt hos DMP så langt.` : ''}` });
   for (const b of bla.saker.filter((b) => b.avsluttet && b.avsluttet >= aarSiden)) {
     const avslag = /avslag/i.test(b.status || '');
-    anl.push({ type: avslag ? 'Avslag blå resept' : 'Blå resept avgjort', farge: avslag ? '#E5402A' : '#2E9E6E', dato: b.avsluttet!, vekt: avslag ? 3 : 1.5, navn: b.preparat, tekst: `(${b.sykdom?.toLowerCase()}): ${BLA_STATUS_FORKLARING[b.status || '']?.toLowerCase() || b.status} ${datoKort(b.avsluttet!)}.` });
+    anl.push({ type: avslag ? 'Avslag blå resept' : 'Blå resept avgjort', farge: avslag ? '#E5402A' : '#2E9E6E', dato: b.avsluttet!, vekt: avslag ? 3 : 1.5, navn: b.preparat, tekst: `(${b.sykdom}): ${BLA_STATUS_FORKLARING[b.status || '']?.toLowerCase() || b.status} ${datoKort(b.avsluttet!)}.` });
   }
   anl.sort((a, b) => b.vekt - a.vekt || b.dato.localeCompare(a.dato));
 

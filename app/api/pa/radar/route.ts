@@ -13,7 +13,7 @@ import { analyseFor, bygg, endreRadar, kortSignal, kundeoppfolging, lesRadar, mu
 import { hentBrreg, hentFinanstilsynet, SEKTORNAVN } from '@/lib/radar/selskaper';
 import { lagRapport, periode, type RapportArt } from '@/lib/radar/rapport';
 import type { Sak } from '@/lib/radar/sak';
-import { alleSaker } from '@/lib/radar/saker';
+import { alleSaker, muligheterFraSaker } from '@/lib/radar/saker';
 import { radarData } from '@/lib/radar/data';
 import { SEKTORER, HOVEDSEKTORER, POLITIKKOMRADER } from '@/lib/radar/sektorer';
 import { univers } from '@/lib/pa/univers';
@@ -116,7 +116,7 @@ export async function GET(req: NextRequest) {
   const alleK = meg ? kundeoppfolging(aktuelle, koblinger, radar) : [];
   // WA Maritim: bare signalene i maritimt relevante saker
   const iMaritim = maritim ? new Set(alleSaker(data, radar, !!meg, alleM, alleK || undefined).filter(erMaritim).flatMap((x) => x.ider)) : null;
-  const muligeListe = iMaritim ? alleM.filter((m) => iMaritim.has(m.signal)) : alleM;
+  const muligeListe = muligheterFraSaker(alleSaker(data, radar, !!meg, alleM, alleK), alleM, radar).filter((m) => !iMaritim || iMaritim.has(m.signal));
   const kundeListe = iMaritim ? alleK.filter((k) => iMaritim.has(k.signal)) : alleK;
   const brukt = new Set([...muligeListe.map((m) => m.signal), ...kundeListe.map((k) => k.signal), ...Object.keys(radar.vurderinger)]);
   // Listen begrenses til signaler med en viss prioritet (eller som er brukt/vurdert); resten finnes via søk i dokumentene
@@ -155,7 +155,7 @@ export async function GET(req: NextRequest) {
   const maritimEkstra = maritim ? {
     utvikling: utvikling().map((u) => ({ ...u, selskaper: u.selskaper.map((y) => ({ ...y, kunde: !!meg && selskaper.find((z) => z.orgnr === y.orgnr)?.kunde.some((k) => k.status === 'kunde') })) })),
     // Eksempler på virksomheter per prosess (faste regler på prosessbeskrivelsen, ingen KI)
-    prosesser: prosesser(alleSaker(data, radar, !!meg, alleM, alleK)).map((p) => ({ ...p, maritim: eksponering(`${p.navn}. ${p.bakgrunn} ${p.inngang}`) })),
+    prosesser: prosesser(alleSaker(data, radar, !!meg, alleM, alleK)).map((p) => ({ ...p, maritim: eksponering(`${p.navn}. ${p.bakgrunn} ${p.relevans} ${p.inngang}`) })),
     nokler: NOKLER,
   } : {};
   // Alle eksisterende kunder (status «kunde» i Kunder og salg), med fulgte temaer fra eksponeringsprofilen

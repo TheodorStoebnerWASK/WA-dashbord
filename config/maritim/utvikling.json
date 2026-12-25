@@ -28,7 +28,7 @@
   {
    "id": "oppkjop",
    "navn": "Oppkjøp og fusjon",
-   "re": "kjøper (?:\\p{Lu}|aksje|majoritet|selskap|halvparten|resten)|kjøpt av|oppkjøp|fusjon|fusjonerer|slår seg sammen|sammenslåing|selger seg ut|solgt til|bud på|acquires|acquisition|merger|takeover|to acquire",
+   "re": "kjøper (?:seg inn|seg opp|opp |aksje|majoritet|selskapet|rederiet|verftet|halvparten av|resten av aksj|\\d+ (?:prosent|%))|kjøpt opp|oppkjøp|(?<!\\p{L})fusjon|fusjonerer|slår seg sammen|sammenslåing av (?:selskap|konsern|rederi)|selger seg ut|bud på (?:aksje|selskap)|øker eierandel|increases ownership|acquires (?:shares|majority|stake|\\d+ ?%)|acquisition of (?:shares|a majority|all|the company|\\d+ ?%)|merger|takeover",
    "prioritet": "middels",
    "relevans": "Oppkjøp og fusjoner gir behov for posisjonering overfor ansatte, kunder, investorer og myndigheter, og kan kreve godkjenning.",
    "tjenester": [
@@ -40,7 +40,7 @@
   {
    "id": "lederskifte",
    "navn": "Lederskifte",
-   "re": "ny (?:konsern|administrerende |daglig )?(?:sjef|leder|direktør)|ny ceo|ansatt som|går av|trer av|fratrer|ny styreleder|appointed|new ceo|steps down|to step down|tar over etter|blir ny (?:ceo|sjef|leder|direktør|styreleder)",
+   "re": "ny (?:konsern|administrerende |daglig )?(?:sjef|leder|direktør)|ny ceo|ansatt som|går av|trer av|fratrer|ny styreleder|appointed|new ceo|steps down|to step down|tar over etter|blir ny (?:ceo|sjef|leder|direktør|styreleder)|overtar som|tiltrer som|takes over as|new managing director|appoints",
    "prioritet": "middels",
    "relevans": "En ny leder legger ofte ny strategi og bygger egne relasjoner til myndigheter og presse.",
    "tjenester": [
@@ -88,7 +88,7 @@
   {
    "id": "kontrakt",
    "navn": "Kontrakt og investering",
-   "re": "kontrakt|ordre|signerer|signert|tildelt|kontrahert|kontraherer|investerer|investering|letter of intent|intensjonsavtale|contract|order|awarded|signs|invests",
+   "re": "kontrakt|ordre|signerer|signert|tildelt|kontrahert|kontraherer|investerer|investering|letter of intent|intensjonsavtale|contract|order|awarded|signs|invests|bestiller|kjøper (?:[\\p{L}\\d]+ ){0,3}(?:fartøy|skip|\\p{L}*båt|nybygg|\\p{L}*merder)|to acquire (?:[\\p{L}\\d]+ ){0,3}(?:vessel|newbuild)|newbuildings?",
    "prioritet": "lav",
    "relevans": "En kontrakt er ikke en mulighet i seg selv. Den blir det når den gir lokal motstand, krav om myndighetskontakt eller behov for posisjonering.",
    "tjenester": [
@@ -109,5 +109,8 @@
   "Interessent- og maktkartlegging",
   "Høringsinnspill",
   "Rapporter, faktaark og kommunikasjonsunderlag"
+ ],
+ "flertydige": [
+  "Viking"
  ]
 }

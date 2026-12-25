@@ -95,6 +95,6 @@ export function lagRapport(art: RapportArt, filter: RapportFilter, data: { aktue
   })() : [];
   const fristSaker = sakene.filter((x) => x.frist?.dato && (x.frist.dager ?? -1) >= 0 && (x.frist.dager ?? 99) <= 60 && x.niva === 'kommersiell').sort((a, b) => a.frist!.dato!.localeCompare(b.frist!.dato!)).slice(0, 10);
   return { art, periode: p, filter, laget: new Date().toISOString(), antallSignaler: iPerioden.length, antallSaker: aktive.length,
-    ukensSaker, tidligeSaker, salgSaker, kundeSaker, fristSaker, viktigste: viktigste.map(kort), muligheter: nyeMuligheter, kunder, milepaler: milepælListe.map(({ selskaper: _s, ...x }) => x), videreført: videreført.map(({ selskaper: _s, ...x }) => x), tidlige: tidlige.map(({ selskaper: _s, ...x }) => x), perOmrade };
+    ukensSaker, tidligeSaker, salgSaker, kundeSaker, fristSaker, viktigste: viktigste.map(kort), muligheter: nyeMuligheter.filter((m) => m.tilstand || sakene.some((x) => x.salg && x.ider.includes(m.signal.id) && x.selskaper.some((y) => y.orgnr === m.orgnr && y.mulighet && y.status !== 'uavklart'))), kunder, milepaler: milepælListe.map(({ selskaper: _s, ...x }) => x), videreført: videreført.map(({ selskaper: _s, ...x }) => x), tidlige: tidlige.map(({ selskaper: _s, ...x }) => x), perOmrade };
 }
 export type Rapport = ReturnType<typeof lagRapport>;

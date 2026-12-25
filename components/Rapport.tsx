@@ -1,5 +1,6 @@
 'use client';
 // Selskapsrapport på A4: alt WA Helse vet om ett selskap, klar til å lagres som PDF før et møte.
+import { sykdomsliste } from '@/lib/sykdomsnavn';
 import { erKommende } from '@/lib/salgsregler';
 import { navnLogo } from '@/lib/navnLogo';
 import { useEffect, useMemo, useState } from 'react';
@@ -153,7 +154,7 @@ export function Rapport() {
           <table>
             <thead><tr><th>Legemiddel</th><th>Sykdom</th><th>Veien til Norge</th></tr></thead>
             <tbody>{r.pipeline.slice(0, 8).map((x) => (
-              <tr key={x.id}><td><b>{x.legemiddel[0] || x.id}</b>{x.norge ? ' (norske sentre)' : ''}</td><td>{x.tilstand.slice(0, 2).join(', ')}</td><td>{x.veien.tekst}</td></tr>
+              <tr key={x.id}><td><b>{x.legemiddel[0] || x.id}</b>{x.norge ? ' (norske sentre)' : ''}</td><td>{sykdomsliste(x.tilstand.slice(0, 2)).join(', ')}</td><td>{x.veien.tekst}</td></tr>
             ))}</tbody>
           </table>
         </section>

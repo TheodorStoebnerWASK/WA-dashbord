@@ -44,7 +44,9 @@ export async function hentAnbud({ logg = console.log, dager = 365 } = {}) {
     'estimated-value-proc', 'estimated-value-cur-proc', 'description-proc', 'winner-name', 'tender-value'];
   const ut = [];
   for (let side = 1; side <= 10; side++) {
-    const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ query, fields, limit: 100, page: side, scope: 'ALL' }) });
+    const be = () => fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ query, fields, limit: 100, page: side, scope: 'ALL' }) });
+    let res = await be();
+    for (let i = 0; i < 3 && res.status === 429; i++) { await vent(Math.min(90, Number(res.headers.get('retry-after')) || 20 * 2 ** i) * 1000); res = await be(); }
     if (!res.ok) throw new Error(`TED svarte ${res.status}`);
     const d = await res.json();
     for (const n of d.notices || []) {

@@ -117,7 +117,7 @@ export function TidligeSignaler() {
       {liste.length > 200 && <p className="dempet liten-tekst">Viser de 200 nyeste av {liste.length}. Snevre inn med filtrene.</p>}
 
       <Metode tittel="Kilder og metode">
-        <p>Oppdatert {datoKort(data.oppdatert)}. Hentes to ganger i døgnet uten KI. Fasen sier hvor tidlig i prosessen kilden normalt ligger: postjournaler, utredninger, planlagte EU-initiativer og forskningsråd kommer før høring; høringer og forslag deretter; Lovdata og EUR-Lex viser vedtatt regelverk; fagmediene viser omtale.</p>
+        <p>Oppdatert {datoKort(data.oppdatert)}. Hentes to ganger i døgnet uten KI. Fasen følger dokumenttypen: postjournaler, utredninger og planlagte EU-initiativer kommer før høring, Lovdata og EUR-Lex viser vedtatt regelverk. Direktoratene, EU-byråene, IMO og forskningsmiljøene publiserer alt i samme strøm, så der avgjør tittelen fasen. Vanlige nyheter og fagmedier står som omtale.</p>
         <p>eInnsyn søkes etter maritime ord i dokumenttitler hos statlige virksomheter, med kommuner og svar på stortingsspørsmål holdt utenfor. Lovdata, EUR-Lex og KUDOS for brede aktører filtreres på maritime ord. Kilder uten dato (IMO, Sjøfartsdirektoratets nyheter) får datoen da saken ble sett første gang.</p>
         <table className="tabell liten-tekst">
           <thead><tr><th>Kilde</th><th>Nivå</th><th>Saker</th></tr></thead>
