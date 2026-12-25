@@ -297,13 +297,18 @@ for (const [guid, r] of Object.entries(arkiv)) {
 const cacheFil = DATA + 'klassifisering.json';
 const cache = await lesJson(cacheFil, {});
 const trengerKi = [];
+// Statsråden eller departementet gir temaet når teksten ikke treffer noe nøkkelord (S.kildeTema, for eksempel forsvar)
+const medKildeTema = (r, k) => {
+  const t = r.temaer[0] === 'annet' && k.direkte && S.kildeTema?.[k.data.tilId || k.data.dep];
+  return t ? { ...r, temaer: [t], kategori: kategoriAv[t] } : r;
+};
 for (const k of kandidater) {
   const h = hashTekst(k.tittel + (k.kontekst || ''));
   const c = cache[k.id];
   // Regelbaserte resultater regnes ut på nytt hver gang, så endrede nøkkelord slår inn med en gang
   // Før komitéfilteret ble KI-svaret lagret som relevant for alt fra komiteen; de klassifiseres på nytt
   const utdatert = KOMITE_FILTRER && c?.kilde === 'ki' && !c.v2;
-  if (!c || c.h !== h || c.kilde !== 'ki' || utdatert) cache[k.id] = { ...regelKlassifiser(k, regler, kategoriAv), h };
+  if (!c || c.h !== h || c.kilde !== 'ki' || utdatert) cache[k.id] = { ...medKildeTema(regelKlassifiser(k, regler, kategoriAv), k), h };
   if (BRUK_KI && cache[k.id].kilde !== 'ki' && !(ER_HELSE && k.data.sesjon < KI_FRA)) trengerKi.push(k);
 }
 let kiStatus = BRUK_KI ? 'ikke kjørt' : 'av';

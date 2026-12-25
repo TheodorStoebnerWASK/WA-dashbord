@@ -22,10 +22,14 @@ export const SEKTORER = {
     navn: 'WA Kritisk infrastruktur', data: 'data/kritisk/', taksonomi: 'config/kritisk/taksonomi.json', ledelse: 'config/kritisk/ledelse.json', bilder: 'ledelse',
     // Samferdselskomiteen, samferdselsministeren og energiministeren. Justis- og beredskapsdepartementet tas med
     // når saken gjelder kritisk infrastruktur (nøkkelordene), ellers ville politi og domstoler fylt opp alt.
-    komite: 'SAM', ministre: ['SD', 'END'], depEier: [791, 750, { id: 463, filtrer: true }],
-    // Samferdsel, ferger, vegvesen, jernbaner, vegtrafikk, havner, luftfart, kommunikasjonsteknologi, elektrisitet, samfunnssikkerhet
-    emner: [2, 111, 189, 107, 47, 147, 109, 179, 71, 181],
-    ministerRx: /samferdselsminister|energiminister/i,
+    // Forsvar: forsvarsministeren og Forsvarsdepartementet. Utenriks- og forsvarskomiteen dekker også utenrikspolitikk, så
+    // derfra kommer sakene inn via Stortingets emner for forsvar og Nato, eller nøkkelordene.
+    komite: 'SAM', ministre: ['SD', 'END', 'FD'], depEier: [791, 750, 380, { id: 463, filtrer: true }],
+    // Samferdsel, ferger, vegvesen, jernbaner, vegtrafikk, havner, luftfart, kommunikasjonsteknologi, elektrisitet, samfunnssikkerhet,
+    // forsvar, forsvarsmateriell, militært personell, Nato
+    emner: [2, 111, 189, 107, 47, 147, 109, 179, 71, 181, 59, 60, 193, 177],
+    kildeTema: { FD: 'forsvar', 380: 'forsvar' },
+    ministerRx: /samferdselsminister|energiminister|forsvarsminister/i,
   },
   pa: {
     navn: 'WA Public Affairs', data: 'data/pa/', taksonomi: 'config/pa/taksonomi.json', ledelse: null, bilder: 'ledelse',

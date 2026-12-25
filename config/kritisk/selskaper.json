@@ -1,5 +1,5 @@
 {
- "_kommentar": "Selskapene i markedslisten for dette dashbordet. Bare offentlige fakta; vinkler, merknader, status og kontaktpersoner lagres privat. Bare selskaper med norsk organisasjonsnummer (orgnr) er med; tallene hentes fra Brønnøysund. Rediger fritt. Et selskap står bare i én av listene (maritim eller kritisk infrastruktur).",
+ "_kommentar": "Selskapene i markedslisten for dette dashbordet. Bare offentlige fakta; vinkler, merknader, status og kontaktpersoner lagres privat. Bare selskaper med norsk organisasjonsnummer (orgnr) er med; tallene hentes fra Brønnøysund. Rediger fritt. Et selskap står bare i én av listene (maritim eller kritisk infrastruktur). Unntak: Kongsberg Defence & Aerospace står i begge, fordi selskapet leverer til både Sjøforsvaret og resten av Forsvaret. Listene kobles på organisasjonsnummer.",
  "kategorier": [
   {
    "id": "energi-kraftproduksjon",
@@ -207,6 +207,33 @@
    "om": "Fylkeskommunale selskaper, operatører",
    "vinkler": "Fylkeskommunal økonomi og takster, byvekstavtaler, elektrifisering av busser",
    "myndigheter": "Samferdselsdepartementet, fylkeskommunene, storbykommunene"
+  },
+  {
+   "id": "forsvar-og-sikkerhet",
+   "navn": "Forsvar og sikkerhet",
+   "under": [
+    {
+     "navn": "Våpen, ammunisjon og systemer"
+    },
+    {
+     "navn": "Elektronikk, samband og sensorer"
+    },
+    {
+     "navn": "Droner og ubemannede systemer"
+    },
+    {
+     "navn": "Militær luftfart og vedlikehold"
+    },
+    {
+     "navn": "Kjøretøy, beskyttelse og utstyr"
+    },
+    {
+     "navn": "Bransjeorganisasjoner"
+    }
+   ],
+   "om": "Forsvarsindustri, samband, droner, vedlikehold",
+   "vinkler": "Langtidsplanen for forsvarssektoren, anskaffelser og industrisamarbeid, eksportkontroll, sikkerhetsloven og klareringer, produksjonskapasitet og tilskudd, arealer til industri",
+   "myndigheter": "Forsvarsdepartementet, Forsvarsmateriell, Forsvarsbygg, Forsvaret, NSM, Utenriksdepartementet"
   }
  ],
  "selskaper": [
@@ -1455,6 +1482,252 @@
    "eierskap": "Organisasjon",
    "om": "Samarbeidsorgan for fylkeskommunenes kollektivselskaper.",
    "id": "kollektivtrafikkforeningen"
+  },
+  {
+   "navn": "Kongsberg Gruppen",
+   "orgnr": "943753709",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Våpen, ammunisjon og systemer",
+   "eierskap": "Børsnotert",
+   "om": "Morselskap for Kongsberg Defence & Aerospace. Staten eier halvparten.",
+   "id": "kongsberg-gruppen",
+   "domene": "kongsberg.com"
+  },
+  {
+   "navn": "Kongsberg Defence & Aerospace",
+   "orgnr": "978614582",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Våpen, ammunisjon og systemer",
+   "eierskap": "Del av Kongsberg Gruppen (staten 50 %)",
+   "om": "Missiler, luftvern og våpenstasjoner.",
+   "id": "kongsberg-defence-aerospace",
+   "domene": "kongsberg.com"
+  },
+  {
+   "navn": "Nammo",
+   "orgnr": "979984731",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Våpen, ammunisjon og systemer",
+   "eierskap": "Blandet offentlig/privat",
+   "om": "Ammunisjon og rakettmotorer. Eies av den norske staten og finske Patria.",
+   "id": "nammo",
+   "domene": "nammo.com"
+  },
+  {
+   "navn": "Chemring Nobel",
+   "orgnr": "991191984",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Våpen, ammunisjon og systemer",
+   "eierskap": "Privat (utenlandsk)",
+   "om": "Sprengstoff og energetiske materialer til ammunisjon.",
+   "id": "chemring-nobel",
+   "domene": "chemringnobel.no"
+  },
+  {
+   "navn": "Rheinmetall Nordic",
+   "orgnr": "943828008",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Kjøretøy, beskyttelse og utstyr",
+   "eierskap": "Privat (utenlandsk)",
+   "om": "Forsvarsmateriell og kjøretøy.",
+   "id": "rheinmetall-nordic",
+   "domene": "rheinmetall.no"
+  },
+  {
+   "navn": "Fjord Defence",
+   "orgnr": "918699856",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Våpen, ammunisjon og systemer",
+   "om": "Våpenfester og annet forsvarsmateriell.",
+   "id": "fjord-defence"
+  },
+  {
+   "navn": "Kitron",
+   "orgnr": "976605713",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Elektronikk, samband og sensorer",
+   "eierskap": "Børsnotert",
+   "om": "Elektronikkproduksjon for forsvar og industri.",
+   "id": "kitron",
+   "domene": "kitron.com"
+  },
+  {
+   "navn": "Thales Norway",
+   "orgnr": "979485190",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Elektronikk, samband og sensorer",
+   "eierskap": "Privat (utenlandsk)",
+   "om": "Krypto- og kommunikasjonssystemer til forsvar og sivil sektor.",
+   "id": "thales-norway",
+   "domene": "thales.no"
+  },
+  {
+   "navn": "Saab Technologies Norway",
+   "orgnr": "989660934",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Elektronikk, samband og sensorer",
+   "eierskap": "Privat (utenlandsk)",
+   "om": "Forsvarselektronikk og systemer.",
+   "id": "saab-technologies-norway"
+  },
+  {
+   "navn": "Comrod",
+   "orgnr": "934335724",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Elektronikk, samband og sensorer",
+   "om": "Antenner og master til militære kjøretøy og fartøy.",
+   "id": "comrod"
+  },
+  {
+   "navn": "Radionor Communications",
+   "orgnr": "882136752",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Elektronikk, samband og sensorer",
+   "om": "Radiokommunikasjon til forsvar og beredskap.",
+   "id": "radionor-communications",
+   "domene": "radionor.com"
+  },
+  {
+   "navn": "Eidel",
+   "orgnr": "929054849",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Elektronikk, samband og sensorer",
+   "om": "Elektronikk og instrumentering til forsvar og romfart.",
+   "id": "eidel",
+   "domene": "eidel.no"
+  },
+  {
+   "navn": "Galleon Embedded Computing",
+   "orgnr": "994608177",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Elektronikk, samband og sensorer",
+   "om": "Robuste datamaskiner til forsvarsbruk.",
+   "id": "galleon-embedded-computing",
+   "domene": "galleonembedded.no"
+  },
+  {
+   "navn": "Squarehead Technology",
+   "orgnr": "987307749",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Elektronikk, samband og sensorer",
+   "om": "Akustiske sensorer, blant annet til å oppdage droner.",
+   "id": "squarehead-technology"
+  },
+  {
+   "navn": "Maritime Robotics",
+   "orgnr": "888003142",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Droner og ubemannede systemer",
+   "om": "Ubemannede fartøy og droner.",
+   "id": "maritime-robotics",
+   "domene": "maritimerobotics.com"
+  },
+  {
+   "navn": "Eelume",
+   "orgnr": "915649912",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Droner og ubemannede systemer",
+   "om": "Undervannsroboter til inspeksjon og overvåking.",
+   "id": "eelume"
+  },
+  {
+   "navn": "Robot Aviation",
+   "orgnr": "926016555",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Droner og ubemannede systemer",
+   "om": "Ubemannede luftfartøysystemer.",
+   "id": "robot-aviation"
+  },
+  {
+   "navn": "Six Robotics",
+   "orgnr": "932478102",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Droner og ubemannede systemer",
+   "om": "Programvare til robotikk og droner.",
+   "id": "six-robotics"
+  },
+  {
+   "navn": "UBIQ Aerospace",
+   "orgnr": "920207766",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Droner og ubemannede systemer",
+   "om": "Avisingssystemer til droner.",
+   "id": "ubiq-aerospace"
+  },
+  {
+   "navn": "Kongsberg Aviation Maintenance Services",
+   "orgnr": "917648689",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Militær luftfart og vedlikehold",
+   "om": "Vedlikehold av militære luftfartøy.",
+   "id": "kongsberg-aviation-maintenance-services",
+   "domene": "kongsbergams.com"
+  },
+  {
+   "navn": "GKN Aerospace Norway",
+   "orgnr": "943771030",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Militær luftfart og vedlikehold",
+   "eierskap": "Privat (utenlandsk)",
+   "om": "Produksjon og vedlikehold av flymotordeler.",
+   "id": "gkn-aerospace-norway",
+   "domene": "gknaerospace.com"
+  },
+  {
+   "navn": "Pratt & Whitney Military Norway",
+   "orgnr": "981648447",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Militær luftfart og vedlikehold",
+   "eierskap": "Privat (utenlandsk)",
+   "om": "Montering og vedlikehold av militære flymotorer.",
+   "id": "pratt-whitney-military-norway"
+  },
+  {
+   "navn": "Norwegian Special Mission",
+   "orgnr": "985974799",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Militær luftfart og vedlikehold",
+   "om": "Systemer til overvåkingsfly.",
+   "id": "norwegian-special-mission"
+  },
+  {
+   "navn": "Bertel O. Steen Defence & Security",
+   "orgnr": "946183253",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Kjøretøy, beskyttelse og utstyr",
+   "eierskap": "Privat (norsk)",
+   "om": "Kjøretøy og service til Forsvaret og beredskapsetatene.",
+   "id": "bertel-o-steen-defence-security",
+   "domene": "bos.no"
+  },
+  {
+   "navn": "NFM Group",
+   "orgnr": "915546684",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Kjøretøy, beskyttelse og utstyr",
+   "om": "Personlig verneutstyr og annet forsvarsmateriell.",
+   "id": "nfm-group",
+   "domene": "nfm.no"
+  },
+  {
+   "navn": "Nordic Shelter",
+   "orgnr": "991872108",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Kjøretøy, beskyttelse og utstyr",
+   "om": "Shelter- og containerløsninger til feltbruk.",
+   "id": "nordic-shelter",
+   "domene": "nordicshelter.com"
+  },
+  {
+   "navn": "Forsvars- og sikkerhetsindustriens forening (FSI)",
+   "orgnr": "992931183",
+   "kategori": "forsvar-og-sikkerhet",
+   "under": "Bransjeorganisasjoner",
+   "eierskap": "Organisasjon",
+   "om": "Interesseorganisasjon for forsvars- og sikkerhetsindustrien.",
+   "id": "fsi",
+   "kunAktor": true,
+   "domene": "fsi.no"
   }
  ]
 }

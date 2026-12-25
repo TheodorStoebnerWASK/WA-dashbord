@@ -75,6 +75,7 @@ export const KILDER_KRITISK = [
   { id: 'energiogklima', navn: 'Energi og Klima', type: 'medie', finn: rss('https://www.energiogklima.no/feed/') },
   { id: 'tu', navn: 'Teknisk Ukeblad', type: 'medie', filtrer: true, finn: rss('https://www.tu.no/rss') },
   { id: 'digi', navn: 'Digi.no', type: 'medie', filtrer: true, finn: rss('https://www.digi.no/rss') },
+  { id: 'forsvaretsforum', navn: 'Forsvarets forum', type: 'medie', finn: rss('https://www.forsvaretsforum.no/?lab_viewport=rss') },
   { id: 'bygg', navn: 'Byggeindustrien', type: 'medie', filtrer: true, finn: () => fraSitemap('https://www.bygg.no/sitemap.xml', /bygg\.no\/[a-z0-9-]+\/\d{5,}$/) },
   { id: 'kommunalrapport', navn: 'Kommunal Rapport', type: 'medie', filtrer: true, finn: () => fraSitemap('https://www.kommunal-rapport.no/sitemap.xml', /kommunal-rapport\.no\/[a-z0-9-]+\/[a-z0-9-]+\/\d{5,}$/) },
 ];

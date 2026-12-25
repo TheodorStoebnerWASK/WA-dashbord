@@ -1,7 +1,7 @@
 {
  "_kommentar": "Tre nivåer: kategori → tema → undertema. Ordregler som i config/taksonomi.json: ordet matcher fra ordstart, «*ord» også inni sammensatte ord, «\\b» på slutten krever helt ord. «sektorord» avgjør hva som regnes som relevant for dashbordet.",
- "kiRolle": "kritisk infrastruktur (energi og strømnett, vei, jernbane, luftfart, havner, kollektivtransport, vann og avløp, digital infrastruktur og samfunnssikkerhet)",
- "kiRelevant": "kritisk infrastruktur: kraft og strømnett, gass og CO2, vei, jernbane, lufthavner, havner, kollektivtransport, vann og avløp, digital infrastruktur (ekom, fiber, datasentre), beredskap og samfunnssikkerhet, og offentlige anskaffelser og kommunal økonomi knyttet til dette",
+ "kiRolle": "kritisk infrastruktur (energi og strømnett, vei, jernbane, luftfart, havner, kollektivtransport, vann og avløp, digital infrastruktur, forsvar og sikkerhet og samfunnssikkerhet)",
+ "kiRelevant": "kritisk infrastruktur: kraft og strømnett, gass og CO2, vei, jernbane, lufthavner, havner, kollektivtransport, vann og avløp, digital infrastruktur (ekom, fiber, datasentre), forsvar, forsvarsindustri og nasjonal sikkerhet, beredskap og samfunnssikkerhet, og offentlige anskaffelser og kommunal økonomi knyttet til dette",
  "kategorier": [
   {
    "id": "energi",
@@ -17,6 +17,11 @@
    "id": "vann",
    "navn": "Vann, avløp og klima",
    "farge": "#2E9E6E"
+  },
+  {
+   "id": "forsvar",
+   "navn": "Forsvar og sikkerhet",
+   "farge": "#4A5A7A"
   },
   {
    "id": "regulering",
@@ -303,6 +308,56 @@
    ]
   },
   {
+   "id": "forsvar",
+   "navn": "Forsvar og sikkerhet",
+   "kategori": "forsvar",
+   "ord": [
+    "forsvars(?!minister|departement|advokat|sal|komit)",
+    "\\bforsvaret\\b",
+    "\\bforsvarets\\b",
+    "langtidsplan(?:en)? for forsvar",
+    "militær",
+    "heimevern",
+    "\\bnato\\b",
+    "\\bnatos\\b",
+    "nato-",
+    "ammunisjonsproduksjon",
+    "ammunisjonsfabrikk",
+    "våpensystem",
+    "våpeneksport",
+    "våpenindustri",
+    "luftvern",
+    "fregatt",
+    "ubåt",
+    "kampfly",
+    "missil",
+    "verneplikt",
+    "eksportkontroll",
+    "sikkerhetsgradert",
+    "sikkerhetsloven",
+    "\\bnsm\\b",
+    "skjermingsverdig",
+    "etterretning",
+    "sikkerhetsklarering",
+    "objektsikr",
+    "nasjonal sikkerhet",
+    "nasjonale sikkerhet",
+    "førstegangstjeneste",
+    "\\bf-35",
+    "\\bf-16",
+    "maritime droner",
+    "ukrainske droner",
+    "kampdroner",
+    "luftforsvar",
+    "sjøforsvar",
+    "\\bhæren\\b",
+    "\\bhærens\\b",
+    "spesialstyrke",
+    "kystvakt",
+    "\\bforsvar\\b"
+   ]
+  },
+  {
    "id": "beredskap",
    "navn": "Samfunnssikkerhet og beredskap",
    "kategori": "regulering",
@@ -320,17 +375,9 @@
     "sivilforsvar",
     "egenberedskap",
     "drivstofflager",
-    "etterretning",
     "utenlandske investeringer",
     "digitale angrep",
     "digital sikkerhet",
-    "sikkerhetsklarering",
-    "objektsikr",
-    "forsvarssektor",
-    "langtidsplan for forsvar",
-    "forsvarsevne",
-    "nasjonal sikkerhet",
-    "nasjonale sikkerhet",
     "cyber(?!truck)",
     "drivstofflagr"
    ]
@@ -416,7 +463,8 @@
    "ny ordning",
    "tilskuddsordning",
    "grunnrenteskatt",
-   "konsesjonsordning"
+   "konsesjonsordning",
+   "langtidsplan"
   ],
   "sporsmalOrd": [
    "lovendring",
@@ -507,6 +555,20 @@
   "*havner\\b",
   "*havnene\\b",
   "*hamn\\b",
-  "*hamna\\b"
+  "*hamna\\b",
+  "\\bforsvaret\\b",
+  "forsvarssektor",
+  "forsvarsmateriell",
+  "forsvarsindustri",
+  "forsvarsteknologi",
+  "forsvarsbygg",
+  "forsvarsevne",
+  "forsvarsbudsjett",
+  "forsvarsanskaffelse",
+  "langtidsplan(?:en)? for forsvar",
+  "heimevern",
+  "eksportkontroll",
+  "sikkerhetsloven",
+  "sikkerhetsgradert"
  ]
 }

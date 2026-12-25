@@ -1,5 +1,5 @@
 {
- "_kommentar": "Politisk ledelse i Samferdselsdepartementet, Energidepartementet og Justis- og beredskapsdepartementet. «departement» styrer grupperingen på siden. Bilder hentes automatisk (Stortinget, Wikipedia) eller legges i public/ledelse/ med filnavnet i «bilde».",
+ "_kommentar": "Politisk ledelse i Samferdselsdepartementet, Energidepartementet, Justis- og beredskapsdepartementet og Forsvarsdepartementet. «departement» styrer grupperingen på siden. Bilder hentes automatisk (Stortinget, Wikipedia) eller legges i public/ledelse/ med filnavnet i «bilde».",
  "sistKontrollert": "2026-12-02",
  "kilde": "https://www.regjeringen.no/no/dep/sd/id791/",
  "personer": [
@@ -106,6 +106,36 @@
    "parti": "A",
    "departement": "Justis- og beredskapsdepartementet",
    "url": "https://www.regjeringen.no/no/dep/jd/org/ovrig-politisk-ledelse/politisk-radgiver-herman-hogby-robertsen/id3086526/"
+  },
+  {
+   "navn": "Tore O. Sandvik",
+   "rolle": "Forsvarsminister",
+   "parti": "A",
+   "departement": "Forsvarsdepartementet",
+   "url": "https://www.regjeringen.no/no/dep/fd/organisering-og-ledelse/forsvarsminister-tore-o.-sandvik/id3086270/",
+   "statsraad": true
+  },
+  {
+   "navn": "Marte Gerhardsen",
+   "rolle": "Statssekretær",
+   "parti": "A",
+   "departement": "Forsvarsdepartementet",
+   "url": "https://www.regjeringen.no/no/dep/fd/organisering-og-ledelse/politisk_ledelse/statssekretar-marte-gerhardsen/id3093412/"
+  },
+  {
+   "navn": "Eivind Vad Petersson",
+   "rolle": "Statssekretær",
+   "parti": "A",
+   "departement": "Forsvarsdepartementet",
+   "url": "https://www.regjeringen.no/no/aktuelt/endringar-blant-statssekretarane18/id3195789/",
+   "fra": "2026-12-04"
+  },
+  {
+   "navn": "Mathias Solli",
+   "rolle": "Politisk rådgiver",
+   "parti": "A",
+   "departement": "Forsvarsdepartementet",
+   "url": "https://www.regjeringen.no/no/dep/fd/organisering-og-ledelse/politisk_ledelse/politisk-radgiver-mathias-solli/id3143388/"
   }
  ]
 }

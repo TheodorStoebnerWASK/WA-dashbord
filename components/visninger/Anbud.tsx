@@ -16,7 +16,7 @@ interface Anbud {
 interface AnbudData { oppdatert: string; kilde: string; anbud: Anbud[] }
 // Merket som settes ut fra oppdragsgiver og ord i kunngjøringen: «ki» i Kritisk infrastruktur, «maritim» i WA Maritim (lagt i samme felt)
 const MERKE: Record<string, { navn: string; forklaring: string }> = {
-  kritisk: { navn: 'Kritisk infrastruktur', forklaring: '«Kritisk infrastruktur» settes ut fra oppdragsgiver (for eksempel Statens vegvesen, Avinor, Statnett, VA-selskaper og havner) og ord i kunngjøringen.' },
+  kritisk: { navn: 'Kritisk infrastruktur', forklaring: '«Kritisk infrastruktur» settes ut fra oppdragsgiver (for eksempel Statens vegvesen, Avinor, Statnett, Forsvarsmateriell, VA-selskaper og havner) og ord i kunngjøringen.' },
   maritim: { navn: 'Maritimt', forklaring: '«Maritimt» settes ut fra oppdragsgiver (for eksempel Sjøfartsdirektoratet, Kystverket, Fiskeridirektoratet, Mattilsynet, havner og ferjeselskaper) og maritime ord i tittelen.' },
 };
 

@@ -45,8 +45,8 @@ export const SEKTORER: Record<SektorId, Sektor> = {
     id: 'kritisk', navn: 'WA Kritisk infrastruktur', sti: '/kritisk', feltet: 'kritisk infrastruktur', politikken: 'Infrastrukturpolitikken',
     sp: 'infrastrukturspørsmål', Sp: 'Infrastrukturspørsmål', saker: 'infrastruktursaker', Saker: 'Infrastruktursaker', debattene: 'infrastrukturdebattene', horingene: 'infrastrukturhøringene', relevante: 'infrastrukturrelevante',
     komite: 'Samferdselskomiteen', komiteKort: 'Samferdselskomiteen', komiteId: 'SAM',
-    dep: 'Samferdselsdepartementet, Energidepartementet og Justis- og beredskapsdepartementet', depKort: 'Departementet', depUrl: 'https://www.regjeringen.no/no/dep/sd/id791/',
-    ministeren: 'samferdselsministeren og energiministeren', slagord: ['Bedre kommunikasjon gir ', 'tryggere infrastruktur'],
+    dep: 'Samferdselsdepartementet, Energidepartementet, Forsvarsdepartementet og Justis- og beredskapsdepartementet', depKort: 'Departementet', depUrl: 'https://www.regjeringen.no/no/dep/sd/id791/',
+    ministeren: 'samferdselsministeren, energiministeren og forsvarsministeren', slagord: ['Bedre kommunikasjon gir ', 'tryggere infrastruktur'],
   },
   pa: {
     id: 'pa', navn: 'WA Public Affairs', sti: '/pa', feltet: 'norsk politikk', politikken: 'Norsk politikk',

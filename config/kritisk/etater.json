@@ -30,6 +30,13 @@
    "orgnr": "972417831"
   },
   {
+   "navn": "Forsvarsdepartementet",
+   "type": "Departement",
+   "rolle": "Forsvarspolitikken, langtidsplanen og forsvarssektoren.",
+   "url": "https://www.regjeringen.no/no/dep/fd/id380/",
+   "orgnr": "972417823"
+  },
+  {
    "navn": "Digitaliserings- og forvaltningsdepartementet",
    "type": "Departement",
    "rolle": "Ekom, digital infrastruktur og offentlige anskaffelser.",

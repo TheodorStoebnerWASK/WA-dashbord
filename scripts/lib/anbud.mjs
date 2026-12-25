@@ -14,8 +14,8 @@ export const CPV = {
 const TYPER = { 'cn-standard': 'Kunngjøring', 'cn-social': 'Kunngjøring', 'cn-desg': 'Kunngjøring', 'pin-only': 'Forhåndskunngjøring', 'pin-cfc-standard': 'Forhåndskunngjøring', 'pin-rtl': 'Forhåndskunngjøring', 'can-standard': 'Tildeling', 'can-social': 'Tildeling', 'veat': 'Direkte tildeling', 'can-modif': 'Endring' };
 
 // Kritisk infrastruktur: oppdragsgivere og ord i tittel/beskrivelse (beskrivelsene er på engelsk i TED)
-const KI_KJOPER = /statens vegvesen|nye veier|bane ?nor|jernbanedirektorat|avinor|statnett|kystverket|\bnve\b|\b(\w+ )?energi\b|\bkraft|elvia|\blnett|glitre|\bvann\b|vannverk|avløp|\biks\b|\bhavn\b|\bhamn\b|ruter\b|skyss|kolumbus|\batb\b|brakar|\bdsb\b|sikkerhetsmyndighet|\bnkom\b|sporveien|bybanen|vegforum|enova|gassco|gassnova/i;
-const KI_ORD = /\b(road|roads|highway|tunnel|bridge|railway|airport|harbour|ferry|ferries|public transport|water supply|drinking water|wastewater|waste water|sewage|power grid|electricity|grid|energy|hydropower|wind power|district heating|broadband|data cent(re|er)s?|preparedness|crisis management|civil protection|critical infrastructure|security of supply|flood|landslide|climate adaptation)\b/i;
+const KI_KJOPER = /statens vegvesen|nye veier|bane ?nor|jernbanedirektorat|avinor|statnett|kystverket|\bnve\b|\b(\w+ )?energi\b|\bkraft|elvia|\blnett|glitre|\bvann\b|vannverk|avløp|\biks\b|\bhavn\b|\bhamn\b|ruter\b|skyss|kolumbus|\batb\b|brakar|\bdsb\b|sikkerhetsmyndighet|\bnkom\b|sporveien|bybanen|vegforum|enova|gassco|gassnova|forsvarsmateriell|forsvarsbygg|forsvaret|forsvarets|forsvarsdepartementet/i;
+const KI_ORD = /\b(road|roads|highway|tunnel|bridge|railway|airport|harbour|ferry|ferries|public transport|water supply|drinking water|wastewater|waste water|sewage|power grid|electricity|grid|energy|hydropower|wind power|district heating|broadband|data cent(re|er)s?|preparedness|crisis management|civil protection|critical infrastructure|security of supply|defen[cs]e materiel|armed forces|military|ammunition|flood|landslide|climate adaptation)\b/i;
 
 // WA Maritim: maritime oppdragsgivere og ord (norsk og engelsk)
 const MAR_KJOPER = /kystverket|maritime authority|coastal administration|directorate of fisheries|institute of marine research|seafood council|food safety authority|sjøfartsdirektorat|fiskeridirektorat|havforskningsinstitutt|mattilsynet|kystvakt|redningsselskap|\bhavn\b|\bhamn\b|havnevesen|port of|ferje|ferge|hurtigbåt|fjord1|norled|torghatten|boreal sjø|sjømatråd|nofima|sintef ocean|fiskeri/i;
@@ -90,7 +90,7 @@ const OMRADER_NO = [
   ['Arrangement og konferanser', /arrangement|konferanse|seminar|messe|utstilling/i],
 ];
 const UTENFOR_NO = /renhold|bedriftshelse|tolk|oversett|rekrutter|vikar|juridisk|advokat|revisjon|regnskap|lønn|forsikring|trykk|arkitekt|prosjektering|byggeledelse|catering|hotell|programvareutvikling|skadedyr/i;
-const KI_ORD_NO = /\b(vei|veg|tunnel|bru|jernbane|havn|hamn|ferje|kollektiv|drikkevann|vannforsyning|avløp|strømnett|kraft|energi|fjernvarme|bredbånd|datasenter|beredskap|flom|skred|klimatilpasning|samferdsel)/i;
+const KI_ORD_NO = /\b(vei|veg|tunnel|bru|jernbane|havn|hamn|ferje|kollektiv|drikkevann|vannforsyning|avløp|strømnett|kraft|energi|fjernvarme|bredbånd|datasenter|beredskap|flom|skred|klimatilpasning|samferdsel|forsvaret|forsvarsmateriell|militær)/i;
 const vent = (ms) => new Promise((r) => setTimeout(r, ms));
 const forstStr = (...v) => v.find((x) => typeof x === 'string' && x.trim()) || '';
 

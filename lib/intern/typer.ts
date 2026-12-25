@@ -9,7 +9,7 @@ export type InternSektor = 'helse' | 'maritim' | 'kritisk' | 'pa' | 'annet';
 export const INTERN_SEKTORER: { id: InternSektor; navn: string; kort: string; sti: string; om: string; ikon: string; farge: string }[] = [
   { id: 'helse', navn: 'WA Helse', kort: 'Helse', sti: '/helse', om: 'Legemidler, markedsadgang og helsepolitikk', ikon: 'hjerte', farge: '#1F7A52' },
   { id: 'maritim', navn: 'WA Maritim', kort: 'Maritim', sti: '/maritim', om: 'Shipping, offshore, sjømat og havbruk', ikon: 'skip', farge: '#22709E' },
-  { id: 'kritisk', navn: 'WA Kritisk infrastruktur', kort: 'Kritisk', sti: '/kritisk', om: 'Energi, samferdsel, beredskap og digital infrastruktur', ikon: 'skjold', farge: '#A35714' },
+  { id: 'kritisk', navn: 'WA Kritisk infrastruktur', kort: 'Kritisk', sti: '/kritisk', om: 'Energi, samferdsel, forsvar, beredskap og digital infrastruktur', ikon: 'skjold', farge: '#A35714' },
   { id: 'pa', navn: 'WA Public Affairs', kort: 'PA', sti: '/pa', om: 'Politisk analyse og myndighetskontakt', ikon: 'storting', farge: '#5B4B8A' },
 ];
 /** Kunder som ikke hører til noe fagdashbord. De har sitt eget register og vises bare i WA Intern. */

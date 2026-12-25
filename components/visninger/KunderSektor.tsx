@@ -4,7 +4,8 @@
 // høringsinnspill, anbud, tidlige signaler (maritim) og tall fra Brønnøysund.
 import { Metode } from '../Metode';
 import { useEffect, useMemo, useState } from 'react';
-import { useData, Seksjon, Segment, Stat } from '../felles';
+import dynamic from 'next/dynamic';
+import { useData, Seksjon, Segment, Stat, useUnderside } from '../felles';
 import { useLat } from './Innspill';
 import { useNyheter, kildeFarge } from './Nyheter';
 import { useKunder, Notater, IkkeAktivert, STATUS_NAVN, STATUS_FARGE, alleMoter, periodeGrenser, gjelder, ukenummer, ukedag, iso } from './kunder';
@@ -18,6 +19,8 @@ import { signalerFor, TREFF_FARGE, TREFF_NAVN, type AnbudKort, type Signaler, ty
 import type { InnspillData, KundeStatus, MarkedData, Selskap } from '@/lib/types';
 import type { SektorKategori } from '@/lib/sektorMarked';
 import { helSetning } from '@/lib/tekst';
+
+const ForsvarSaker = dynamic(() => import('./kritisk/ForsvarSaker').then((m) => m.ForsvarSaker), { loading: () => <p className="laster"><span className="spinner" /> Laster …</p> });
 
 type Data = MarkedData & { kategorier: SektorKategori[] };
 const mill = (n?: number | null) => (n == null ? '–' : `${(n / 1e6).toLocaleString('nb-NO', { maximumFractionDigits: Math.abs(n) >= 1e10 ? 0 : 1 })} mill.`);
@@ -160,9 +163,11 @@ const erAktor = (s: Selskap) => /organisasjon|interkommunalt/i.test(s.eierskap |
 export function SektorSalg() {
   const { marked, signaler, klar } = useSignaler();
   const { data: kunder } = useKunder();
+  const [sak] = useUnderside();
   const [vis, setVis] = useState<'nye' | 'alle'>('nye');
   const [kat, setKat] = useState('');
   const [antall, setAntall] = useState(25);
+  if (sak && S().id === 'kritisk') return <ForsvarSaker id={sak} />;
   if (!klar || !marked || !signaler) return <p className="laster"><span className="spinner" /> Laster …</p>;
   const k = (s: Selskap) => kunder?.kunder[s.nokkel];
   // Samme juridiske selskap kan stå i to kategorier i registeret, men skal bare telle én gang her
@@ -206,6 +211,7 @@ export function SektorSalg() {
           <p className="dempet liten-tekst">Rangert etter omsetning i Norge. Ikke registrert som kunde, prospekt eller i pitch.</p>
         </Seksjon>
       </div>
+      {S().id === 'kritisk' && <ForsvarSaker />}
       <Metode tittel="Om listen">
         <p>Listen viser hvem det skjer noe rundt, ikke vurderte salgsmuligheter. Høringsinnspill teller mest, deretter omtale i Stortinget og fra departementet, anbud, store endringer i regnskapet og saker i fagmediene. Treffene er på selskapsnavnet.</p>
         <p>Offentlige organer, bompenge- og kollektivselskaper, interkommunale selskaper og interesseorganisasjoner er tatt ut så lenge de ikke er registrert som kunde eller prospekt. Velg «Alle selskaper» for å se dem.</p>
