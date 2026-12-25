@@ -59,8 +59,8 @@
     },
     {
      "id": "einnsyn-jp_01m8rw3af0ebdsedcyabgvc6sw",
-     "versjon": "2",
-     "hash": "6e6fd860032cba54"
+     "versjon": "3",
+     "hash": "c1ed31a723e3dfee"
     },
     {
      "id": "einnsyn-jp_01m7mpzckweszv8w2d53fnnsxc",
@@ -70,62 +70,141 @@
    ],
    "grunnlag": "fulltekst",
    "modell": "claude-haiku-5-5",
-   "dato": "2026-12-23",
-   "ingenFunn": true,
-   "ingenFunnGrunn": "",
-   "overskrift": "Lovforslag om hvitvasking: kontantgrenser og rapportering til FIU",
-   "hvaSkjer": "Prop. 37 L (2026, 2027) foreslår endringer i hvitvaskingsloven, finansforetaksloven og finansavtaleloven. Forslaget tydeliggjør at taushetsplikt ikke hindrer frivillig rapportering til FIU.",
-   "konsekvenser": "For e-pengeforetak og betalingsforetak kan endringene påvirke kundetiltak, rapportering og kontantrutiner. En beløpsgrense for kontanter er vurdert, ikke foreslått.",
-   "behov": "Myndighetskontakt mot Finansdepartementet og Finanstilsynet om konsekvensene for betalingsforetak før Stortinget behandler proposisjonen.",
-   "hvorforNaa": "Proposisjonen er datert 11. desember 2026 og er nå i Stortinget.",
-   "tidspunkt": "ikke oppgitt",
+   "dato": "2026-12-25",
+   "ingenFunn": false,
+   "overskrift": "",
+   "hvaSkjer": "Finansdepartementet foreslår i Prop. 37 L (2026, 2027) endringer i hvitvaskingsloven, finansforetaksloven og finansavtaleloven. Forslaget tydeliggjør at taushetsplikt ikke hindrer frivillig rapportering til FIU-en og gir unntak fra rapporteringsplikten for advokater underlagt hvitvaskingsloven.",
+   "konsekvenser": "Betalingsforetak og e-pengeforetak har rapporteringsplikt for kontanttransaksjoner, og en eventuell beløpsgrense for kontanter vil endre kostnadene ved kontanthåndtering og kundetiltak. Ny registreringsplikt og endret virkeområde gir økte etterlevelseskostnader og krav til dokumentasjon av lagring av kundeopplysninger.",
+   "behov": "Analyse av hvilke rutiner for kundetiltak og lagring som berøres, og myndighetskontakt mot Finansdepartementet om kontantgrensen og rapporteringsplikten.",
+   "hvorforNaa": "Proposisjonen er datert 11. desember 2026 og ligger til behandling i Stortinget, mens arbeidsgruppen fortsatt vurderer om og på hvilket nivå en beløpsgrense skal innføres.",
+   "tidspunkt": "Høringsfrist ikke oppgitt i kilden. Proposisjonen er datert 11. desember 2026. Ikrafttredelse ikke oppgitt.",
    "tjenester": [
     "Myndighetskontakt",
-    "Interessent- og maktkartlegging"
+    "Analyse av politiske og regulatoriske rammevilkår"
    ],
    "vindu": "aktuell mulighet",
-   "endringstype": "enkeltsak",
+   "endringstype": "konkret forslag",
    "foreslatteSelskaper": [],
-   "salgsmulighet": false,
+   "salgsmulighet": true,
    "status": "formelt forslag",
-   "aktor": "annen",
-   "selskaper": [],
-   "avviste": [
-    "920428959",
-    "997523814",
-    "919041021",
-    "917351538",
-    "920970931",
-    "831247592"
+   "aktor": "departement eller direktorat",
+   "selskaper": [
+    {
+     "orgnr": "918713867",
+     "navn": "Vipps Mobilepay AS",
+     "hvorfor": "E-pengeforetak som er rapportpliktig for kontanttransaksjoner etter forslaget, og som berøres av endrede kundetiltak.",
+     "art": "risiko",
+     "kobling": "dokumentert"
+    },
+    {
+     "orgnr": "919932465",
+     "navn": "Firi AS",
+     "hvorfor": "E-pengeforetak med CASP-lisens, berørt av endrede kundetiltak og rapporteringsplikt.",
+     "art": "risiko",
+     "kobling": "dokumentert"
+    },
+    {
+     "orgnr": "920428959",
+     "navn": "Norgesgruppen Finans AS",
+     "hvorfor": "E-pengeforetak og finansieringsforetak med rapportplikt for kontanter og kundetiltak.",
+     "art": "risiko",
+     "kobling": "dokumentert"
+    },
+    {
+     "orgnr": "997523814",
+     "navn": "Lendo AS",
+     "hvorfor": "Betalingsforetak som er rapportpliktig etter hvitvaskingsloven og berørt av endringene i kundetiltak.",
+     "art": "risiko",
+     "kobling": "dokumentert"
+    },
+    {
+     "orgnr": "921695322",
+     "navn": "Horde AS",
+     "hvorfor": "Betalingsforetak som er rapportpliktig etter hvitvaskingsloven og berørt av endringene i kundetiltak.",
+     "art": "risiko",
+     "kobling": "dokumentert"
+    },
+    {
+     "orgnr": "919041021",
+     "navn": "Neonomics AS",
+     "hvorfor": "Betalingsforetak som er rapportpliktig etter hvitvaskingsloven og berørt av endringene i kundetiltak.",
+     "art": "risiko",
+     "kobling": "dokumentert"
+    },
+    {
+     "orgnr": "917351538",
+     "navn": "Aera Payment & Identification AS",
+     "hvorfor": "Betalingsforetak som er rapportpliktig etter hvitvaskingsloven og berørt av endringene i kundetiltak.",
+     "art": "risiko",
+     "kobling": "dokumentert"
+    },
+    {
+     "orgnr": "920970931",
+     "navn": "ZTL Payment Solution AS",
+     "hvorfor": "Betalingsforetak som er rapportpliktig etter hvitvaskingsloven og berørt av endringene i kundetiltak.",
+     "art": "risiko",
+     "kobling": "dokumentert"
+    },
+    {
+     "orgnr": "831247592",
+     "navn": "Forex Norge AS",
+     "hvorfor": "Finansierings- og betalingsforetak som er rapportpliktig etter hvitvaskingsloven og berørt av endringene.",
+     "art": "risiko",
+     "kobling": "dokumentert"
+    }
    ],
+   "avviste": [],
    "berorteTyper": [
-    "e-pengeforetak",
     "betalingsforetak",
-    "finansforetak"
+    "e-pengeforetak",
+    "finansforetak",
+    "advokater og skatterådgivere"
    ],
-   "prioritet": "lav",
-   "prioritetGrunn": "Konkret lovforslag med mulige plikter for betalingsaktører, men ikke vedtatt, og koblingen til enkeltselskaper er ikke kontrollert mot lovteksten.",
+   "prioritet": "middels",
+   "prioritetGrunn": "Konkret lovforslag med betydning for betalings- og e-pengeforetak, men kontantgrensen er ikke vedtatt og konsekvensen per selskap er uavklart.",
    "betydning": "middels",
    "hast": "middels",
    "sikkerhet": "middels",
    "kilde": {
-    "utdrag": "7a189008cb07",
-    "sitat": "Arbeidsgruppen mener kostnadene med kontanthåndtering og etterlevelse av ulike beløpsgrenser, herunder eventuelle særregler om kundetiltak, også er relevante i vurderingen av om en beløpsgrense kan og bør innføres, og på hvilket nivå, på samme måte som i Prop. 76 L (2016– 2017) Endringer i hvitvaskingsloven og verdipapirhandelloven (beløpsgrense for kontantvederlag mv.).",
+    "utdrag": "c64cfad2f51a",
+    "sitat": "De viser til at Finland, som tidligere har hatt tilsvarende regulering, foreslår å oppheve den.",
     "dok": "kudos-a36f7c35-fb54-4b06-a30e-2a22c0b1825c",
-    "side": 17,
-    "kapittel": "55 L (2023–2024) Endringer i finansavtaleloven",
-    "avsnitt": 67
+    "side": 12,
+    "kapittel": "3.1.4 Høringsinstansenes syn",
+    "avsnitt": 44
    },
    "usikkerhet": {
-    "fakta": "Prop. 37 L (2026, 2027) er datert 11.12.2026 og omtaler beløpsgrense for kontanter, rapportering til FIU og registrering av skatterådgivere.",
-    "mulig": "Kandidatene kan få utvidede kundetiltak eller rapporteringsplikter.",
-    "vurdering": "Dokumentet er bare delvis lest, og det er ikke kontrollert hvilke bestemmelser som endelig foreslås. Beløpsgrensen er vurdert, ikke foreslått."
+    "fakta": "Proposisjonen er datert 11. desember 2026. Utdragene viser forslag om ny registreringsplikt for skatterådgivere, endring i § 26 tredje ledd første punktum, og en bestemmelse i finansforetaksloven om frivillig rapportering til FIU-en. Kontantgrensen er omtalt som noe arbeidsgruppen vurderer, ikke som et konkret forslag. Høringsfrist og ikrafttredelse er ikke oppgitt.",
+    "mulig": "Betalings- og e-pengeforetak kan få økte kostnader til kundetiltak, kontanthåndtering og dokumentasjon. En beløpsgrense for kontanter kan endre forretningsmodeller for kontantnære tjenester. Klargjøringen av taushetsplikt kan gjøre frivillig rapportering til FIU-en enklere.",
+    "vurdering": "Kandidatenes berørthet er sannsynlig for betalings- og e-pengeforetak, men ikke dokumentert for hvert selskap. Originaldokumentet må kontrolleres for beløpsgrense, frister og detaljer i ny § 16-2 a og § 3-1 før rådgivning."
    },
    "historisk": false,
    "varsle": false,
-   "endringer": [],
-   "nokkeltall": [],
-   "kostnad": 0.002179
+   "endringer": [
+    {
+     "type": "forbud eller ny plikt",
+     "tekst": "Ny antihvitvaskingslov § 3-1 skal gi registreringsplikt for skatterådgivere og andre som yter rettslig bistand."
+    },
+    {
+     "type": "unntak og avgrensning",
+     "tekst": "Endring i § 26 tredje ledd første punktum gir unntak fra rapporteringsplikt også for advokater underlagt hvitvaskingsloven på grunn av skatterådgivning."
+    },
+    {
+     "type": "unntak og avgrensning",
+     "tekst": "Ny bestemmelse i finansforetaksloven tydeliggjør at taushetsplikt ikke hindrer frivillig rapportering til FIU-en."
+    }
+   ],
+   "nokkeltall": [
+    {
+     "verdi": "20 000 kroner",
+     "hva": "Kontantbetalinger over dette beløpet kan næringsdrivende allerede nekte å ta imot, ifølge proposisjonen."
+    },
+    {
+     "verdi": "10 000 euro",
+     "hva": "Rapporteringsplikt til FIU-en for innskudd og kontantbetalinger i lokalene til kredittinstitusjoner, betalingstjenestetilbydere og e-pengeutstedere gjelder for transaksjoner over dette beløpet."
+    }
+   ],
+   "kostnad": 0.005657
   },
   "pa:innfrakt-melk": {
    "sak": "innfrakt-melk",
@@ -6191,7 +6270,7 @@
   }
  },
  "ko": {
-  "tid": "2026-12-24T20:10:37.719Z",
+  "tid": "2026-12-25T11:03:24.920Z",
   "antall": 0,
   "saker": []
  }
