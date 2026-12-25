@@ -20,7 +20,7 @@ import { univers } from '@/lib/pa/univers';
 import { bransjerForNace, type RadarFil, type MulighetStatus, type Profil, type Varsling, type Vurdering, type VurderingArt } from '@/lib/radar/typer';
 import maritimCfg from '@/config/maritim/selskaper.json';
 import { erMaritim, MARITIME_SEKTORER, NOKLER } from '@/lib/maritim/radar';
-import { erForsvar, FORSVARSSEKTORER, NOKLER as NOKLER_KRITISK } from '@/lib/kritisk/radar';
+import { erKritisk, KRITISKE_SEKTORER, omradeFor, NOKLER as NOKLER_KRITISK } from '@/lib/kritisk/radar';
 import { eksponering } from '@/lib/maritim/segment';
 import { prosesser, prosessFor } from '@/lib/maritim/prosesser';
 import { utvikling } from '@/lib/maritim/utvikling';
@@ -42,10 +42,10 @@ const maritimInfo = (x: Pick<Sak, 'tittel' | 'hva' | 'betydning' | 'behov' | 'se
   return { ...eksponering(tekst, { utelat: new Set(x.selskaper.filter((y) => y.status !== 'uavklart').map((y) => y.orgnr)) }), prosess: prosessFor(tekst) };
 };
 
-/** Fagområdene som bruker samme rute, avgrenset til egne saker: WA Maritim og WA Kritisk infrastruktur (forsvar) */
+/** Fagområdene som bruker samme rute, avgrenset til egne saker: WA Maritim og WA Kritisk infrastruktur (forsvar, energi og samferdsel) */
 const AVGRENSNING = {
   maritim: { sektor: 'maritim' as KundeSektor, er: erMaritim, sektorer: MARITIME_SEKTORER, nokler: NOKLER },
-  kritisk: { sektor: 'kritisk' as KundeSektor, er: erForsvar, sektorer: FORSVARSSEKTORER, nokler: NOKLER_KRITISK },
+  kritisk: { sektor: 'kritisk' as KundeSektor, er: erKritisk, sektorer: KRITISKE_SEKTORER, nokler: NOKLER_KRITISK },
 };
 const avgrensningFor = (sti: string) => (sti.startsWith('/api/maritim') ? AVGRENSNING.maritim : sti.startsWith('/api/kritisk') ? AVGRENSNING.kritisk : null);
 
@@ -159,7 +159,7 @@ export async function GET(req: NextRequest) {
     .filter((x, i) => x.prioritert || (x.dato || '') >= grense90 || (x.frist?.dager ?? -1) >= 0 || i < 400).slice(0, 1500)
     .map(({ ider: _i, ...x }) => ({ ...x, ki: x.ki ? { status: x.ki.status, prioritetGrunn: x.ki.prioritetGrunn, betydning: x.ki.betydning, hast: x.ki.hast, sikkerhet: x.ki.sikkerhet, varsle: x.ki.varsle, ingenFunn: x.ki.ingenFunn, grunnlag: x.ki.grunnlag, utdatert: x.ki.utdatert, dato: x.ki.dato, tidspunkt: x.ki.tidspunkt, hvorforNaa: x.ki.hvorforNaa, salgsmulighet: x.ki.salgsmulighet, tjenester: x.ki.tjenester, vindu: x.ki.vindu } : undefined, // Hele saksgangen hentes når saken åpnes (del=sak); listene viser bare siste utvikling
       hendelser: x.hendelser.slice(-2).map((h) => ({ ...h, utdrag: [] })), antallHendelser: x.hendelser.length, saksgang: undefined, selskaper: x.selskaper.filter((y) => y.status !== 'uavklart').slice(0, 12), bransjetreff: x.selskaper.filter((y) => y.status === 'uavklart').length,
-      ...(maritim ? { maritim: maritimInfo(x) } : {}) }));
+      ...(maritim ? { maritim: maritimInfo(x) } : avg === AVGRENSNING.kritisk ? { omrade: omradeFor(x) } : {}) }));
   // WA Maritim: selskapsutvikling (kommersielle hendelser) og de faste prosessene for 2027
   const maritimEkstra = maritim ? {
     utvikling: utvikling().map((u) => ({ ...u, selskaper: u.selskaper.map((y) => ({ ...y, kunde: !!meg && selskaper.find((z) => z.orgnr === y.orgnr)?.kunde.some((k) => k.status === 'kunde') })) })),

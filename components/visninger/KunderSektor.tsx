@@ -20,7 +20,7 @@ import type { InnspillData, KundeStatus, MarkedData, Selskap } from '@/lib/types
 import type { SektorKategori } from '@/lib/sektorMarked';
 import { helSetning } from '@/lib/tekst';
 
-const ForsvarSaker = dynamic(() => import('./kritisk/ForsvarSaker').then((m) => m.ForsvarSaker), { loading: () => <p className="laster"><span className="spinner" /> Laster …</p> });
+const PolitiskeSaker = dynamic(() => import('./kritisk/PolitiskeSaker').then((m) => m.PolitiskeSaker), { loading: () => <p className="laster"><span className="spinner" /> Laster …</p> });
 
 type Data = MarkedData & { kategorier: SektorKategori[] };
 const mill = (n?: number | null) => (n == null ? '–' : `${(n / 1e6).toLocaleString('nb-NO', { maximumFractionDigits: Math.abs(n) >= 1e10 ? 0 : 1 })} mill.`);
@@ -167,7 +167,7 @@ export function SektorSalg() {
   const [vis, setVis] = useState<'nye' | 'alle'>('nye');
   const [kat, setKat] = useState('');
   const [antall, setAntall] = useState(25);
-  if (sak && S().id === 'kritisk') return <ForsvarSaker id={sak} />;
+  if (sak && S().id === 'kritisk') return <PolitiskeSaker id={sak} />;
   if (!klar || !marked || !signaler) return <p className="laster"><span className="spinner" /> Laster …</p>;
   const k = (s: Selskap) => kunder?.kunder[s.nokkel];
   // Samme juridiske selskap kan stå i to kategorier i registeret, men skal bare telle én gang her
@@ -181,6 +181,7 @@ export function SektorSalg() {
 
   return (
     <>
+      {S().id === 'kritisk' && <PolitiskeSaker />}
       <div className="lokale-filtre">
         <Segment etikett="Vis" verdi={vis} sett={setVis} valg={[{ id: 'nye', navn: 'Ikke kunde eller i pitch' }, { id: 'alle', navn: 'Alle selskaper' }]} />
         <label className="velger">
@@ -211,7 +212,6 @@ export function SektorSalg() {
           <p className="dempet liten-tekst">Rangert etter omsetning i Norge. Ikke registrert som kunde, prospekt eller i pitch.</p>
         </Seksjon>
       </div>
-      {S().id === 'kritisk' && <ForsvarSaker />}
       <Metode tittel="Om listen">
         <p>Listen viser hvem det skjer noe rundt, ikke vurderte salgsmuligheter. Høringsinnspill teller mest, deretter omtale i Stortinget og fra departementet, anbud, store endringer i regnskapet og saker i fagmediene. Treffene er på selskapsnavnet.</p>
         <p>Offentlige organer, bompenge- og kollektivselskaper, interkommunale selskaper og interesseorganisasjoner er tatt ut så lenge de ikke er registrert som kunde eller prospekt. Velg «Alle selskaper» for å se dem.</p>

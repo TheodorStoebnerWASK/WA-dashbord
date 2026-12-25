@@ -1,7 +1,7 @@
 // Politiske og kommersielle signaler til Kunder og salg. Bruker sakene, analysene og selskapskoblingene som WA Public
 // Affairs alt har laget. Ingen KI-kjøring og ingen ny innhenting. WA Public Affairs ser alle sakene, WA Maritim de maritime
-// og WA Kritisk infrastruktur sakene om forsvar og sikkerhet.
-import { erForsvar } from '../kritisk/radar';
+// og WA Kritisk infrastruktur sakene om forsvar, energi og samferdsel.
+import { erKritisk } from '../kritisk/radar';
 import { erMaritim } from '../maritim/radar';
 import { alleSaker } from '../radar/saker';
 import { AVSLUTTET_HORING, FASENAVN, type KoblingStatus, type Sak, type SakSelskap } from '../radar/sak';
@@ -36,7 +36,7 @@ export async function politiskeSaker(har: InternSektor[]) {
   if (!harPolitikk(har)) return null;
   const radar = await lesRadar(), data = await bygg(radar);
   // Kundekoblingene bygger på registrene i alle fagområdene. De vises bare der brukeren ser virksomheten fra før.
-  const saker = alleSaker(data, radar, har.includes('pa')).filter((s) => har.includes('pa') || (har.includes('maritim') && erMaritim(s)) || (har.includes('kritisk') && erForsvar(s)));
+  const saker = alleSaker(data, radar, har.includes('pa')).filter((s) => har.includes('pa') || (har.includes('maritim') && erMaritim(s)) || (har.includes('kritisk') && erKritisk(s)));
   return { radar, data, saker };
 }
 

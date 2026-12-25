@@ -35,7 +35,7 @@ const nylig = (s: RSak, dager: number) => (s.dato || '') >= grenseFor(dager);
 /** «Hvorfor nå?» uten KI-analyse: ut fra frist og hvor saken står. Ikrafttredelse er aldri en frist. */
 export function hvorforNaRegel(s: RSak): string {
   if (s.avgjort && s.fase !== 'vedtatt') return `${s.avgjort.tekst}.`;
-  if (s.frist?.dato && (s.frist.dager ?? -1) >= 0) return `${s.frist.tekst}${s.frist.omtrentlig ? ' (omtrentlig)' : ''}. Innspill må komme før det.`;
+  if (s.frist?.dato && (s.frist.dager ?? -1) >= 0) return `${/\d/.test(s.frist.tekst) ? s.frist.tekst : `${s.frist.tekst} ${dato(s.frist.dato)}`}${s.frist.omtrentlig ? ' (omtrentlig)' : ''}. Innspill må komme før det.`;
   if (s.fase === 'tidlig') return 'Saken er i en tidlig fase, før et forslag er utformet.';
   if (s.fase === 'vedtatt') return `Endringen er vedtatt${s.ikraft ? ` og gjelder fra ${s.ikraft.tekst}` : ''}.`;
   if (s.type === 'Høringsforslag') return s.frist?.dato ? `Høringsfristen gikk ut ${dato(s.frist.dato)}. Forslaget er til vurdering hos avsenderen.` : 'Høringsfristen er ikke oppgitt i kildene.';
