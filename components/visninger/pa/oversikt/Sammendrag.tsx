@@ -13,7 +13,7 @@ import { CalendarClock, Coins, FileText, Gavel, MessagesSquare, Scale, Send, Vot
 import { tilRadar, tilSak, useRadar, type RSak } from '../overvaking/radar/felles';
 import { LogoRad } from '../kunder/KunderSalg';
 import {
-  utvikling, UTVIKLING_NAVN, ansvarlig, kildeNavn, apneHoringer, paGaTil, dagerSiden, grupperProsess, utenRef, kortSakstittel, type Utvikling,
+  utvikling, UTVIKLING_NAVN, ansvarlig, kildeNavn, apneHoringer, fristFor, paGaTil, dagerSiden, grupperProsess, utenRef, kortSakstittel, type Utvikling,
 } from './felles';
 
 export function PaSammendrag() {
@@ -25,7 +25,7 @@ export function PaSammendrag() {
     const horinger = apneHoringer(data);
     const tilBeh = el.filter((e) => e.type === 'sak' && (e.status === 'Til behandling' || e.status === 'Varslet'));
     // Departementenes høringer: fristen står sjelden i ingressen vi har, så de nye telles for seg
-    const depNye = el.filter((e) => e.type === 'regjering' && e.dokType === 'Høring' && dagerSiden(e.dato) <= 30 && dagerSiden(e.dato) >= -1);
+    const depNye = el.filter((e) => e.type === 'regjering' && e.dokType === 'Høring' && dagerSiden(e.dato) <= 30 && dagerSiden(e.dato) >= -1 && !fristFor(e));
     return { nye7, store30, horinger, tilBeh, depNye };
   }, [el, data]);
   const radar = useRadarTall();
@@ -35,7 +35,7 @@ export function PaSammendrag() {
       <ForsinketData />
       <div className="stats">
         <Stat tall={tall.nye7.length} etikett="nye politiske saker" hint="siste 7 dager" onClick={() => paGaTil('oversikt/endringer', { periode: '7', store: false })} />
-        <Stat tall={tall.horinger.length} etikett="åpne høringer" en="åpen høring" hint={tall.depNye.length ? `med kjent frist, ${tall.depNye.length} til uten oppgitt frist` : 'med kjent frist'} onClick={() => paGaTil('oversikt/kalender', { type: 'frist' })} />
+        <Stat tall={tall.horinger.length} etikett="åpne innspillsfrister" en="åpen innspillsfrist" hint={tall.depNye.length ? `pluss ${tall.depNye.length} ${tall.depNye.length === 1 ? 'departementshøring' : 'departementshøringer'} uten oppgitt frist` : 'Stortinget og departementene'} onClick={() => paGaTil('oversikt/kalender', { type: 'frist' })} />
         {radar && radar.signaler > 0 && <Stat tall={radar.signaler} etikett="politiske signaler" hint={radar.analyserte ? `siste 14 dager, ${radar.analyserte} analysert` : 'siste 14 dager, regelbasert'} onClick={() => tilRadar('ovsignaler', {})} />}
         {radar && radar.kandidater > 0 && <Stat tall={radar.kandidater} etikett="salgsmuligheter" en="salgsmulighet" hint="politiske saker med berørte virksomheter" onClick={() => tilRadar('ovmuligheter', {})} />}
         {(!radar || !radar.kandidater) && <Stat tall={tall.tilBeh.length} etikett="saker til behandling" hint="på Stortinget" onClick={() => paGaTil('stortinget/saker', { status: 'Til behandling' })} />}

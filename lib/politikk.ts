@@ -410,6 +410,8 @@ export function politiskVekt(e: Element): number {
   // Maritim og Kritisk: dokumenter uten treff på et av sektorens temaer hører ikke hjemme blant de viktigste sakene
   // (budsjettet og regelverket til sektorens egne departementer gjelder alltid)
   if (EGNE_DEP[S().id] && !e.temaer?.some((t) => t !== 'annet') && !EGNE_DEP[S().id].test(e.tittel)) return 0;
+  // Stortinget merker utlendingssaker med «Samfunnssikkerhet». Det gjør dem ikke til infrastrukturpolitikk.
+  if (S().id === 'kritisk' && e.emner?.[0] === 'Innvandrere' && e.temaer?.every((t) => t === 'beredskap' || t === 'annet')) return 0;
   let v = UTVIKLING_VEKT[ty];
   if (RUTINE.test(e.tittel)) v -= 40;
   if (e.storEndring) v += 10;
