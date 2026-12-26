@@ -4344,48 +4344,41 @@
    "sak": "horing-3197713",
    "plattform": "pa",
    "signaler": [
-    "b5c8da88afa5"
+    "32d41f6935d8",
+    "8b4b7f26d88f"
    ],
    "dokumenter": [
     {
      "id": "horing-3197713",
-     "versjon": "ei-2026-51",
-     "hash": "d6610a8aa0cbb604"
+     "versjon": "ei-2026-53",
+     "hash": "e5733f4c8453295e"
     },
     {
      "id": "einnsyn:horing-3197713",
      "versjon": "1"
     }
    ],
-   "grunnlag": "ingress",
+   "grunnlag": "fulltekst",
    "modell": "claude-haiku-5-5",
-   "dato": "2026-12-18",
-   "ingenFunn": false,
-   "overskrift": "Høring foreslår at vindkraftverk unntas fra naturskadeforsikringsordningen",
-   "hvaSkjer": "Justis- og beredskapsdepartementet sender på høring forslag om at vindkraftverk unntas fra naturskadeforsikringsordningen, mv. Kun tittel og ingress er lest, og det er ikke oppgitt hva unntaket innebærer for eksisterende forsikringer.",
-   "konsekvenser": "Vindkraftverk kan miste dekning gjennom naturskadeordningen, noe som kan øke egenrisiko og forsikringskostnader for eierne. Statkraft er eneste kandidat med dokumenterte vindkraftaktiviteter, mens øvrige kandidater er kraftselskaper uten dokumenterte vindparker.",
-   "behov": "Lese høringsnotatet og avklare om Statkraft eller andre vindkraftverkseiere har kjent eksponering mot naturskadeordningen.",
-   "hvorforNaa": "Departementsforeleggelsen i november 2026 og høringsnotatet datert 18. desember 2026 viser at forslaget er nær høringsstart.",
-   "tidspunkt": "ikke oppgitt",
-   "tjenester": [
-    "Analyse av politiske og regulatoriske rammevilkår"
-   ],
+   "dato": "2026-12-26",
+   "ingenFunn": true,
+   "ingenFunnGrunn": "Forslaget presiserer at vindkraftverk allerede er utenfor naturskadeerstatningsloven i gjeldende rett. Det innebærer ingen ny endring med konkret betydning for kraftselskapene.",
+   "overskrift": "Forslag om å presisere at vindkraftverk er unntatt naturskadeerstatning",
+   "hvaSkjer": "Justis- og beredskapsdepartementet foreslår å utvide unntaksregelen i naturskadeforsikringsloven til vindkraftverk, inkludert tårn og bakkefundament. Departementet sier at dette er i samsvar med gjeldende rett.",
+   "konsekvenser": "Ingen ny konsekvens for kraftselskapene er identifisert, siden forslaget beskrives som en presisering av gjeldende rett.",
+   "behov": "ikke relevant",
+   "hvorforNaa": "Høringsnotatet er datert 18. desember 2026 og er under høring.",
+   "tidspunkt": "Høringsfrist 18. mars 2027.",
+   "tjenester": [],
    "vindu": "aktuell mulighet",
    "endringstype": "konkret forslag",
    "foreslatteSelskaper": [],
    "salgsmulighet": false,
    "status": "høring",
    "aktor": "departement eller direktorat",
-   "selskaper": [
-    {
-     "orgnr": "987059729",
-     "navn": "Statkraft",
-     "hvorfor": "Virksomhetsbeskrivelsen nevner vind som produksjonsform, så forslaget kan påvirke forsikringsvilkårene for vindparker.",
-     "art": "risiko",
-     "kobling": "sannsynlig"
-    }
-   ],
+   "selskaper": [],
    "avviste": [
+    "987059729",
     "962986633",
     "930187240",
     "882973972",
@@ -4397,35 +4390,32 @@
     "976894677"
    ],
    "berorteTyper": [
-    "vindkraftverkseiere"
+    "vindkraftverk",
+    "kraftprodusenter"
    ],
-   "prioritet": "middels",
-   "prioritetGrunn": "Relevant for oppfølging, men kobling og omfang må avklares i fulltekst.",
-   "betydning": "middels",
+   "prioritet": "lav",
+   "prioritetGrunn": "Presisering av gjeldende rett uten ny byrde for kandidatene.",
+   "betydning": "lav",
    "hast": "lav",
-   "sikkerhet": "lav",
+   "sikkerhet": "middels",
    "kilde": {
-    "utdrag": "b5c8da88afa5",
-    "sitat": "Høring – forslag om at vindkraftverk unntas fra naturskadeforsikringsordningen, mv.",
+    "utdrag": "32d41f6935d8",
+    "sitat": "Departementet foreslår å presisere at vindkraftverk (inkludert tårn og bakkefundament) ikke er omfattet av naturskadeerstatningsloven.",
     "dok": "horing-3197713",
-    "kapittel": "Tittel og ingress (RSS)",
-    "avsnitt": 1
+    "side": 7,
+    "kapittel": "5 Merknader til de enkelte paragrafene",
+    "avsnitt": 11
    },
    "usikkerhet": {
-    "fakta": "Kun tittel og ingress er lest. Høringsfrist er ikke oppgitt i kilden.",
-    "mulig": "Vindkraftverkseiere kan få økte forsikrings- og egenrisikokostnader ved unntak fra naturskadeordningen.",
-    "vurdering": "Koblingen til Statkraft er sannsynlig, ikke dokumentert. Må kontrolleres i fulltekst: hvilke anlegg som omfattes, eventuelle overgangsregler og om unntaket gjelder alle vindkraftverk."
+    "fakta": "Høringsnotatet foreslår å presisere unntaket for vindkraftverk i naturskadeforsikringsloven og sier at dette samsvarer med gjeldende rett.",
+    "mulig": "Presiseringen kan tydeliggjøre at vindkraftverk må forsikres i alminnelige forsikringsordninger.",
+    "vurdering": "Ingen ny endring er identifisert. Kandidatene er primært vannkraftprodusenter, og tilknytningen til vindkraft er ikke dokumentert i utdragene."
    },
    "historisk": false,
    "varsle": false,
-   "endringer": [
-    {
-     "type": "unntak og avgrensning",
-     "tekst": "Forslag om at vindkraftverk unntas fra naturskadeforsikringsordningen, mv."
-    }
-   ],
+   "endringer": [],
    "nokkeltall": [],
-   "kostnad": 0.002776
+   "kostnad": 0.002221
   },
   "pa:horing-3197948": {
    "sak": "horing-3197948",
@@ -5383,8 +5373,8 @@
    "dokumenter": [
     {
      "id": "horing-3194982",
-     "versjon": "ei-2026-52",
-     "hash": "fb0269311322906b"
+     "versjon": "ei-2026-53",
+     "hash": "a7094bedf887926e"
     },
     {
      "id": "einnsyn:horing-3194982",
@@ -5393,50 +5383,73 @@
    ],
    "grunnlag": "ingress",
    "modell": "claude-haiku-5-5",
-   "dato": "2026-12-21",
-   "ingenFunn": true,
-   "ingenFunnGrunn": "Kilden er bare tittel og ingress. Høringsnotatet er ikke lest, så innholdet i forskriften kan ikke vurderes for kommersiell betydning.",
-   "overskrift": "",
-   "hvaSkjer": "",
-   "konsekvenser": "",
-   "behov": "",
-   "hvorforNaa": "",
-   "tidspunkt": "ikke oppgitt",
-   "tjenester": [],
+   "dato": "2026-12-26",
+   "ingenFunn": false,
+   "overskrift": "Ny forskrift om beredskapslagring av petroleumsprodukter sendt på høring",
+   "hvaSkjer": "Nærings- og fiskeridepartementet sender forslag til ny forskrift om beredskapslagring av petroleumsprodukter på høring. Forskriften skal erstatte forskriften fra 2006 og har som formål å øke beredskapslagringen av drivstoff.",
+   "konsekvenser": "Økt krav til beredskapslagring kan gi kostnader og investeringsbehov for aktører som oppbevarer eller omsetter drivstoff. Det kan samtidig skape marked for lagringskapasitet og logistikk, men kilden oppgir ikke omfang eller krav per aktør.",
+   "behov": "Analyse av hvilke lagrings- og omsetningskrav forskriften stiller til Af Gruppen og Asko Norge, og innspill til høringen dersom kravene rammer dem.",
+   "hvorforNaa": "Forslaget er sendt på høring 10. desember 2026, etter departementsforeleggelse og flere høringsuttalelser fra departementene.",
+   "tidspunkt": "Høringsfrist ikke oppgitt i kilden",
+   "tjenester": [
+    "Analyse av politiske og regulatoriske rammevilkår",
+    "Høringsinnspill"
+   ],
    "vindu": "aktuell mulighet",
-   "endringstype": "forslag fra opposisjonen",
-   "foreslatteSelskaper": [],
-   "salgsmulighet": false,
+   "endringstype": "konkret forslag",
+   "foreslatteSelskaper": [
+    {
+     "navn": "Air BP Norway AS",
+     "hvorfor": "Oppført som høringsmottaker i saken og omsetter petroleumsprodukter, så forskriften kan påvirke lagringsplikter og rapportering."
+    }
+   ],
+   "salgsmulighet": true,
    "status": "høring",
    "aktor": "departement eller direktorat",
-   "selskaper": [],
-   "avviste": [
-    "938702675",
-    "929228723"
+   "selskaper": [
+    {
+     "orgnr": "938702675",
+     "navn": "Af Gruppen ASA",
+     "hvorfor": "Af Gruppen ASA er oppført som høringsmottaker; virksomhetsbeskrivelsen gir ikke tilknytning til petroleumsprodukter, så koblingen er ikke dokumentert.",
+     "art": "risiko",
+     "kobling": "sannsynlig"
+    },
+    {
+     "orgnr": "929228723",
+     "navn": "Asko Norge AS",
+     "hvorfor": "Asko Norge AS er engroshandler med nærings- og nytelsesmidler, og koblingen til beredskapslagring av petroleumsprodukter er ikke dokumentert.",
+     "art": "risiko",
+     "kobling": "sannsynlig"
+    }
    ],
-   "berorteTyper": [],
-   "prioritet": "lav",
-   "prioritetGrunn": "Kun tittel og ingress er lest; kan ikke vurderes før originaldokumentet er kontrollert.",
-   "betydning": "lav",
-   "hast": "lav",
+   "avviste": [],
+   "berorteTyper": [
+    "Drivstoffomsettere",
+    "Lagringsaktører",
+    "Høringsmottakere"
+   ],
+   "prioritet": "middels",
+   "prioritetGrunn": "Forslaget er konkret og gjelder en ny forskrift, men kravene, omfanget og kobling til kandidatene må avklares i originaldokumentet.",
+   "betydning": "middels",
+   "hast": "middels",
    "sikkerhet": "lav",
    "kilde": {
     "utdrag": "cff3ea989b3e",
     "sitat": "Høring av forslag til ny forskrift om beredskapslagring av petroleumsprodukter",
     "dok": "horing-3194982",
-    "kapittel": "Tittel og ingress (RSS)",
+    "kapittel": "Tittel og ingress",
     "avsnitt": 1
    },
    "usikkerhet": {
-    "fakta": "Forslaget skal erstatte forskrift av 1. september 2006 nr. 1019 og har som hovedformål å øke nivået på beredskapslagringen av drivstoff. Svarfrist er ikke oppgitt i kilden.",
-    "mulig": "Endret lagringskrav kan berøre drivstoffdistributører, importører og lagerbedrifter, men dette er ikke dokumentert.",
-    "vurdering": "Må kontrolleres i originalhøringsnotatet: beløpsgrense, lagringsplikt, frist og hvem som pålegges plikten. Kandidatene er nevnt kun fordi de har dukket opp i myndighetsdialog, ikke fordi koblingen er dokumentert.Dato i saksgang som forslag fra opposisjonen er ikke relevant; endringstype er satt uten grunnlag i kilden og bør kontrolleres.Den politiske prosessen (tidligere steg) er ikke kjent."
+    "fakta": "Forslag til ny forskrift om beredskapslagring av petroleumsprodukter er sendt på høring 10. desember 2026. Hovedformålet er å øke beredskapslagringen av drivstoff. Høringsfrist er ikke oppgitt.",
+    "mulig": "Lagringskrav kan gi investeringsbehov og kostnader for omsettere og lagringsaktører.",
+    "vurdering": "Kilden er kun tittel og ingress. Krav, beløp, frist og aktørkrets må kontrolleres i originaldokumentet før rådgivning vurderes."
    },
    "historisk": false,
    "varsle": false,
    "endringer": [],
    "nokkeltall": [],
-   "kostnad": 0.000613
+   "kostnad": 0.001147
   },
   "pa:horing-3184604": {
    "sak": "horing-3184604",
@@ -6267,10 +6280,397 @@
    "endringer": [],
    "nokkeltall": [],
    "kostnad": 0.0017
+  },
+  "pa:kudos-a38d6311-a9bc-433e-bd28-095f3f55cb60": {
+   "sak": "kudos-a38d6311-a9bc-433e-bd28-095f3f55cb60",
+   "plattform": "pa",
+   "signaler": [
+    "ea49d05d3025",
+    "ea3b9f9567b7",
+    "b9907863145c",
+    "0bc03d503d1f",
+    "2136f8acc759",
+    "928c820266b6"
+   ],
+   "dokumenter": [
+    {
+     "id": "kudos-a38d6311-a9bc-433e-bd28-095f3f55cb60",
+     "versjon": "4e2d0211cb1da254ca2959f885d01da988825ffa902457ea2e692b684414627b",
+     "hash": "4e2d0211cb1da254"
+    }
+   ],
+   "grunnlag": "fulltekst",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-26",
+   "ingenFunn": false,
+   "overskrift": "Utredning av tiltak for økologisk melk, korn og helkjedeavtaler",
+   "hvaSkjer": "Landbruksdirektoratet foreslår å utrede midlertidig fjerning av overproduksjonsavgiften på økologisk melk, et pilotprosjekt med tilskudd til kornprodusenter og en ny helkjedeavtale begrenset til grønt sektor. Direktoratet foreslår også at Felleskjøpet Agri vurderer kontraktsdyrking av økologisk korn.",
+   "konsekvenser": "Forslagene kan påvirke volum og råvareinnkjøp for meierier, kraftfôrprodusenter og kjøttprodusenter. Pilotordningen kan flytte kornkjøp fra kraftfôrfabrikkene til lokale produsenter.",
+   "behov": "WA kan bistå med politisk posisjonering og myndighetskontakt mot Landbruksdirektoratet og avtalepartene før utredningen er ferdig.",
+   "hvorforNaa": "Forhåndsutredningen er datert 22. desember 2026 og er tidlig i prosessen, før tiltakene er konkretisert.",
+   "tidspunkt": "ikke oppgitt",
+   "tjenester": [
+    "Interessent- og maktkartlegging",
+    "Analyse av politiske og regulatoriske rammevilkår",
+    "Myndighetskontakt"
+   ],
+   "vindu": "tidlig mulighet",
+   "endringstype": "faglig anbefaling",
+   "foreslatteSelskaper": [
+    {
+     "navn": "Felleskjøpet Agri",
+     "hvorfor": "Utredningen foreslår at selskapet vurderer å etablere praksis for kontraktsdyrking av økologisk korn."
+    }
+   ],
+   "salgsmulighet": true,
+   "status": "anbefaling",
+   "aktor": "departement eller direktorat",
+   "selskaper": [
+    {
+     "orgnr": "947942638",
+     "navn": "Tine SA",
+     "hvorfor": "Midlertidig fjerning av overproduksjonsavgift på økologisk melk kan påvirke melketilførsel og markedsbalanse for meieriet.",
+     "art": "mulighet",
+     "kobling": "sannsynlig"
+    },
+    {
+     "orgnr": "982423767",
+     "navn": "Q-Meieriene AS",
+     "hvorfor": "Meieriproduksjon. Tiltaket om økologisk melk og markedsbalanse berører råvaretilgangen.",
+     "art": "mulighet",
+     "kobling": "sannsynlig"
+    },
+    {
+     "orgnr": "875778722",
+     "navn": "Synnøve Finden AS",
+     "hvorfor": "Meieriproduksjon. Tiltaket om økologisk melk og markedsbalanse berører råvaretilgangen.",
+     "art": "mulighet",
+     "kobling": "sannsynlig"
+    },
+    {
+     "orgnr": "983973736",
+     "navn": "Rørosmeieriet AS",
+     "hvorfor": "Formålet er økologiske meieriprodukter med lokale råvarer, og tiltaket berører tilgangen på økologisk melk.",
+     "art": "mulighet",
+     "kobling": "sannsynlig"
+    },
+    {
+     "orgnr": "938752648",
+     "navn": "Nortura SA",
+     "hvorfor": "Storfekjøttproduksjon er nevnt i pilotforslaget om lokalt korn til storfe, og kjøttproduksjon påvirkes av kraftfôrtilgangen.",
+     "art": "mulighet",
+     "kobling": "sannsynlig"
+    }
+   ],
+   "avviste": [
+    "971142138",
+    "936560288",
+    "894759372",
+    "916146337",
+    "964118191"
+   ],
+   "berorteTyper": [
+    "meierier",
+    "kornhandel",
+    "kraftfôrproduksjon",
+    "kjøttproduksjon"
+   ],
+   "prioritet": "middels",
+   "prioritetGrunn": "Konkrete forslag fra direktoratet med mulige volumeffekter, men omfang og finansiering er ikke avklart.",
+   "betydning": "middels",
+   "hast": "lav",
+   "sikkerhet": "lav",
+   "kilde": {
+    "utdrag": "928c820266b6",
+    "sitat": "Tiltaket bør utredes.",
+    "dok": "kudos-a38d6311-a9bc-433e-bd28-095f3f55cb60",
+    "side": 20,
+    "avsnitt": 118
+   },
+   "usikkerhet": {
+    "fakta": "Dokumentet er en forhåndsutredning der Landbruksdirektoratet foreslår å utrede tiltakene. Direktoratet skriver at det per i dag ikke kan gjennomføre tiltaket om melk på grunn av tekniske begrensninger.",
+    "mulig": "Fjerning av overproduksjonsavgift kan gi mer økologisk melk til meierier. Pilotordning for korn kan endre innkjøp fra kraftfôrfabrikker.",
+    "vurdering": "Beløp, frister og endelig omfang er ikke oppgitt. Kobling mot hvert selskap er sannsynlig, ikke dokumentert i kilden."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [
+    {
+     "type": "skatt eller avgift",
+     "tekst": "Midlertidig fjerning av overproduksjonsavgiften på økologisk melk i perioder med underdekning foreslås utredet."
+    },
+    {
+     "type": "finansieringsmulighet",
+     "tekst": "Pilotprosjekt for geografisk avgrenset tilskudd til kornprodusenter tilsvarende prisnedskrivingstilskuddet foreslås utredet."
+    }
+   ],
+   "nokkeltall": [],
+   "kostnad": 0.002221
+  },
+  "pa:horing-3197165": {
+   "sak": "horing-3197165",
+   "plattform": "pa",
+   "signaler": [
+    "8ffca8886ea9",
+    "74d47c75b304",
+    "058838acad9c",
+    "b793df7d1c02",
+    "c7531c4431e0",
+    "1804f6980eb4"
+   ],
+   "dokumenter": [
+    {
+     "id": "horing-3197165",
+     "versjon": "ei-2026-53",
+     "hash": "d115fb0802bc84ae"
+    },
+    {
+     "id": "einnsyn:horing-3197165",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "fulltekst",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-26",
+   "ingenFunn": true,
+   "ingenFunnGrunn": "Endringene gjelder registreringsregler for frivillige organisasjoner og dokumentasjon for mottakere av grasrotandelen. Ingen konkret endring rammer kommersielle aktører, og kandidatene har ingen dokumentert rolle i ordningen.",
+   "overskrift": "Ny lov om Frivillighetsregisteret med gratis registrering og dokumentasjonskrav",
+   "hvaSkjer": "Kultur- og likestillingsdepartementet foreslår ny lov om Frivillighetsregisteret og nye forskrifter. Forslaget opphever hjemmelen for gebyr ved registrering og innfører dokumentasjonskrav i ny forskrift om grasrotandelen.",
+   "konsekvenser": "Ingen konkret konsekvens for kommersielle selskaper er identifisert i utdragene. Dokumentasjonskravene gjelder mottakerorganisasjoner.",
+   "behov": "ikke relevant",
+   "hvorforNaa": "Høringsnotatet er datert 18. desember 2026 og er under høring.",
+   "tidspunkt": "Høringsfrist 18. mars 2027.",
+   "tjenester": [],
+   "vindu": "aktuell mulighet",
+   "endringstype": "konkret forslag",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
+   "status": "høring",
+   "aktor": "departement eller direktorat",
+   "selskaper": [],
+   "avviste": [
+    "925836613",
+    "956444586",
+    "976925130",
+    "965985166",
+    "982791952",
+    "921349890",
+    "977102278",
+    "943545634",
+    "984027737",
+    "931469851"
+   ],
+   "berorteTyper": [
+    "frivillige organisasjoner",
+    "mottakere av grasrotandel"
+   ],
+   "prioritet": "lav",
+   "prioritetGrunn": "Endringene retter seg mot organisasjoner, ikke kommersielle selskaper.",
+   "betydning": "lav",
+   "hast": "lav",
+   "sikkerhet": "lav",
+   "kilde": {
+    "utdrag": "c7531c4431e0",
+    "sitat": "Departementet foreslår en ny bestemmelse om krav til dokumentasjon i § 8 i ny forskrift om grasrotandelen.",
+    "dok": "horing-3197165",
+    "side": 174,
+    "kapittel": "14.3.2 Merknader til bestemmelsene som foreslås i forskrift",
+    "avsnitt": 390
+   },
+   "usikkerhet": {
+    "fakta": "Høringsnotatet foreslår å oppheve hjemmel for gebyr og avgifter ved registrering og å innføre dokumentasjonskrav for grasrotandelen. Registrering er i dag gratis.",
+    "mulig": "Dokumentasjonskravet kan gi mer rapportering for organisasjoner med store grasrotandeler.",
+    "vurdering": "Definisjonen av ideelle velferdsaktører hører til en annen høring. Kandidatene i pengespill og helse har ingen dokumentert rolle i endringene."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [],
+   "nokkeltall": [],
+   "kostnad": 0.002221
+  },
+  "pa:horing-3197947": {
+   "sak": "horing-3197947",
+   "plattform": "pa",
+   "signaler": [
+    "d3ee658d88d9",
+    "4aadc85bbbe2",
+    "a9dce9907079",
+    "cda38aad8ef6",
+    "dcccf92f99da",
+    "e978f28391c5"
+   ],
+   "dokumenter": [
+    {
+     "id": "horing-3197947",
+     "versjon": "ei-2026-53",
+     "hash": "29ab8bf497606a40"
+    },
+    {
+     "id": "einnsyn:horing-3197947",
+     "versjon": "12"
+    }
+   ],
+   "grunnlag": "fulltekst",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-26",
+   "ingenFunn": false,
+   "overskrift": "Høring om forvaltningslovens overprøvingsterskel og gebyrhjemler i sektorlover",
+   "hvaSkjer": "Justis- og beredskapsdepartementet sender på høring endringer i sektorlovgivningen i forbindelse med ikraftsetting av ny forvaltningslov. Forslaget omfatter blant annet ny gebyrhjemmel i deltakerloven og havressurslova, og vurderer om «stor vekt»-terskelen for kommunalt selvstyre bør beholdes for helse- og omsorgssektoren.",
+   "konsekvenser": "Nye gebyrhjemler gir departementet adgang til å innføre forskriftsfestet gebyr for behandling av tillatelser og dispensasjoner, noe som kan øke kostnadene for søkere i fiskeri- og havbruksrelatert virksomhet. Forslaget om å beholde overprøvingsterskelen i helse- og omsorgssektoren kan påvirke hvor sterkt kommunale vedtak står i konflikt med nasjonale mål.",
+   "behov": "Analyse av hvordan gebyrhjemlene i deltakerloven og havressurslova påvirker kostnader og tillatelsesrutiner for berørte selskaper, og innspill til høringen.",
+   "hvorforNaa": "Høringsnotatet er datert 18. desember 2026 og har høringsfrist 19. mars 2027, slik at tiden for innspill er åpen.",
+   "tidspunkt": "Høringsfrist 19. mars 2027",
+   "tjenester": [
+    "Analyse av politiske og regulatoriske rammevilkår",
+    "Høringsinnspill"
+   ],
+   "vindu": "aktuell mulighet",
+   "endringstype": "konkret forslag",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": true,
+   "status": "høring",
+   "aktor": "departement eller direktorat",
+   "selskaper": [
+    {
+     "orgnr": "997037375",
+     "navn": "Fiskerstrand Verft",
+     "hvorfor": "Fiskerstrand Verft er en ferje- og fiskefartøyverft; gebyrhjemmel i havressurslova og deltakerloven kan påvirke kostnader ved tillatelser knyttet til fartøy og flåtefornyelse, men omfanget er ikke oppgitt i kilden.",
+     "art": "risiko",
+     "kobling": "sannsynlig"
+    }
+   ],
+   "avviste": [],
+   "berorteTyper": [
+    "Fiskeflåte",
+    "Verft",
+    "Søkere om tillatelser etter deltakerloven og havressurslova"
+   ],
+   "prioritet": "lav",
+   "prioritetGrunn": "Gebyrhjemler er konkrete, men beløp og omfang er ikke oppgitt i utdragene, og koblingen til selskapet er sannsynlig.",
+   "betydning": "lav",
+   "hast": "middels",
+   "sikkerhet": "lav",
+   "kilde": {
+    "utdrag": "d3ee658d88d9",
+    "sitat": "Departementet har sett på behovet for å beholde overprøvingsterskelen i forvaltningsloven 1967, «stor vekt», på særskilte områder, og har særlig vurdert en om særregler bør innføres for vedtak på helse- og omsorgssektoren.",
+    "dok": "horing-3197947",
+    "side": 26,
+    "kapittel": "5.2 Departementets vurdering",
+    "avsnitt": 42
+   },
+   "usikkerhet": {
+    "fakta": "Høringsnotat datert 18. desember 2026 foreslår ny gebyrhjemmel i deltakerloven § 30 b og i havressurslova § 67 andre ledd. Høringsfrist 19. mars 2027.",
+    "mulig": "Gebyrer for tillatelser kan øke kostnadene for søkere; forslaget om overprøvingsterskel kan påvirke kommunale vedtak i helsesektoren.",
+    "vurdering": "Gebyrsatser er ikke oppgitt. Det må kontrolleres i originaldokumentet om forskriftsadgangen gir vesentlige kostnadsøkninger. Koblingen til Fiskerstrand Verft er ikke dokumentert i kilden."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [
+    {
+     "type": "rapporteringskrav",
+     "tekst": "Ny hjemmel i havressurslova § 67 andre ledd gir departementet adgang til å gi forskrift om gebyr for behandling av tillatelser etter hele loven."
+    },
+    {
+     "type": "beløpsgrense eller sats",
+     "tekst": "Ny hjemmel i deltakerloven § 30 b gir departementet adgang til å gi forskrift om betaling for behandling av søknader om tillatelser og dispensasjoner."
+    }
+   ],
+   "nokkeltall": [],
+   "kostnad": 0.001147
+  },
+  "pa:horing-3197982": {
+   "sak": "horing-3197982",
+   "plattform": "pa",
+   "signaler": [
+    "343e9dbcfb3f",
+    "1c1d03c37de2",
+    "323a766367a4",
+    "aa4484dcfdbc",
+    "793fd61ae1cd",
+    "46c0eedd43f9"
+   ],
+   "dokumenter": [
+    {
+     "id": "horing-3197982",
+     "versjon": "ei-2026-53",
+     "hash": "347baef23cfc3bd3"
+    },
+    {
+     "id": "einnsyn:horing-3197982",
+     "versjon": "1"
+    }
+   ],
+   "grunnlag": "fulltekst",
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-26",
+   "ingenFunn": false,
+   "overskrift": "Forslag om forskrift til mineralloven om nasjonal sikkerhet og investeringskontroll",
+   "hvaSkjer": "Nærings- og fiskeridepartementet sender forslag om forskrift til mineralloven om nasjonal sikkerhet på høring. Forslaget innfører blant annet meldeplikt for utenlandske investeringer i strategiske råvarer, automatisk gjennomføringsforbud og kontrollmyndighet med adgang til å gripe inn.",
+   "konsekvenser": "Utenlandske investorer i utvinning og lagring av strategiske råvarer må melde investeringer på forhånd og kan ikke gjennomføre dem før godkjenning. Forslaget kan påvirke kvoter, eierskap og strukturer i fiskeflåten, men kilden nevner ikke fiskeri direkte.",
+   "behov": "Vurdering av hvordan meldeplikt og gjennomføringsforbud påvirker kjøp og eierskap i fiskeflåten, og innspill til høringen.",
+   "hvorforNaa": "Høringen er offentliggjort 18. desember 2026 og følger opp NOU 2023: 28 om investeringskontroll, samtidig som ny lov om kontroll med utenlandske investeringer er sendt på høring.",
+   "tidspunkt": "Høringsfrist 18. februar 2027",
+   "tjenester": [
+    "Analyse av politiske og regulatoriske rammevilkår",
+    "Interessent- og maktkartlegging"
+   ],
+   "vindu": "aktuell mulighet",
+   "endringstype": "konkret forslag",
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
+   "status": "høring",
+   "aktor": "departement eller direktorat",
+   "selskaper": [
+    {
+     "orgnr": "986392858",
+     "navn": "Lerøy Havfisk",
+     "hvorfor": "Lerøy Havfisk er et trålrederi med torskekvoter; forslaget gjelder investeringer i strategiske råvarer og utvinning, og fiskeri er ikke omfattet, så koblingen er ikke dokumentert.",
+     "art": "risiko",
+     "kobling": "sannsynlig"
+    }
+   ],
+   "avviste": [],
+   "berorteTyper": [
+    "Utenlandske investorer i strategiske råvarer",
+    "Mineralselskaper",
+    "Kontrollmyndighet"
+   ],
+   "prioritet": "lav",
+   "prioritetGrunn": "Forslaget har stor betydning for investeringer i mineral- og råvaresektoren, men kobling til fiskeflåten er ikke dokumentert.",
+   "betydning": "middels",
+   "hast": "middels",
+   "sikkerhet": "lav",
+   "kilde": {
+    "utdrag": "343e9dbcfb3f",
+    "sitat": "Lovforslaget innebærer blant annet en obligatorisk meldeplikt til kontrollmyndigheten før investeringer som gir utenlandske investorer kontroll eller innflytelse over foretak eller virksomhet knyttet til strategiske råvarer, herunder utvinning og lagring.",
+    "dok": "horing-3197982",
+    "side": 4,
+    "kapittel": "4 Nærmere om tilgrensende regelverk",
+    "avsnitt": 7
+   },
+   "usikkerhet": {
+    "fakta": "Høringsnotat datert 18. desember 2026 foreslår meldeplikt, automatisk gjennomføringsforbud og adgang til inngripen. Høringsfrist 18. februar 2027.",
+    "mulig": "Begrenset relevans for Lerøy Havfisk dersom eierskapsendringer i fiskeflåten faller utenfor forskriftens virkeområde.",
+    "vurdering": "Det er ikke oppgitt om fiskerirettigheter eller kvoter er omfattet av strategiske råvarer. Dette må kontrolleres i originaldokumentet før det vurderes som risiko for selskapet."
+   },
+   "historisk": false,
+   "varsle": false,
+   "endringer": [
+    {
+     "type": "forbud eller ny plikt",
+     "tekst": "Obligatorisk meldeplikt til kontrollmyndigheten før investeringer som gir utenlandske investorer kontroll eller innflytelse over virksomhet knyttet til strategiske råvarer."
+    },
+    {
+     "type": "forbud eller ny plikt",
+     "tekst": "Automatisk gjennomføringsforbud for meldepliktige investeringer."
+    }
+   ],
+   "nokkeltall": [],
+   "kostnad": 0.001147
   }
  },
  "ko": {
-  "tid": "2026-12-25T20:10:16.658Z",
+  "tid": "2026-12-26T13:12:15.819Z",
   "antall": 0,
   "saker": []
  }

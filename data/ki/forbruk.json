@@ -1,6 +1,58 @@
 {
  "kjoringer": [
   {
+   "id": "2026-12-26T13:12:15.820Z-automatisk",
+   "tid": "2026-12-26T13:12:15.820Z",
+   "plattform": "felles",
+   "jobb": "automatisk",
+   "pott": "lopende",
+   "kostnad": 0.010105,
+   "kall": [
+    {
+     "tid": "2026-12-26T13:12:20.555Z",
+     "modell": "claude-haiku-5-5",
+     "kostnad": 0.006664,
+     "inn": 14141,
+     "ut": 8186,
+     "anslag": 0.0104815,
+     "dokumenter": [
+      "kudos-a38d6311-a9bc-433e-bd28-095f3f55cb60",
+      "horing-3197165",
+      "einnsyn:horing-3197165",
+      "horing-3197713",
+      "einnsyn:horing-3197713"
+     ],
+     "formaal": "løpende",
+     "pott": "lopende"
+    },
+    {
+     "tid": "2026-12-26T13:12:56.915Z",
+     "modell": "claude-haiku-5-5",
+     "kostnad": 0.003441,
+     "inn": 11773,
+     "ut": 4342,
+     "anslag": 0.010253125,
+     "dokumenter": [
+      "horing-3197947",
+      "einnsyn:horing-3197947",
+      "horing-3197982",
+      "einnsyn:horing-3197982",
+      "horing-3194982",
+      "einnsyn:horing-3194982"
+     ],
+     "formaal": "løpende",
+     "pott": "lopende"
+    }
+   ],
+   "analyserteDokumenter": 11,
+   "funn": 4,
+   "ingenFunn": 2,
+   "gjenbrukt": 29,
+   "iKo": 0,
+   "hoppetOver": 0,
+   "feil": []
+  },
+  {
    "id": "2026-12-25T11:03:24.922Z-automatisk",
    "tid": "2026-12-25T11:03:24.922Z",
    "plattform": "felles",
