@@ -942,6 +942,11 @@
      "hash": "ec3e5e3df242a77b"
     },
     {
+     "id": "einnsyn-jp_01m8bgdbc5e0p8a8e0am9xwp9g",
+     "versjon": "10",
+     "hash": "1b97a22f471741c7"
+    },
+    {
      "id": "einnsyn-jp_01m9cvbewaevnsqk3qddqm8ah3",
      "versjon": "1",
      "hash": "7486a68cd4bd1ac6"
@@ -997,41 +1002,23 @@
     }
    ],
    "grunnlag": "fulltekst",
-   "modell": "claude-opus-5-5",
-   "dato": "2026-12-27",
-   "dyp": true,
+   "modell": "claude-haiku-5-5",
+   "dato": "2026-12-28",
    "ingenFunn": false,
-   "overskrift": "Forslag om forbud mot bruk av gjeldsopplysninger til markedsføring av kreditt",
-   "hvaSkjer": "Barne- og familiedepartementet foreslår en ny § 12 a i gjeldsinformasjonsloven med forbud mot å bruke gjeldsopplysninger til markedsføring, inkludert segmentering og målrettede lånetilbud. Forbudet skal også gjelde når opplysningene kommer fra den registrerte selv via innsynsløsningen.",
-   "konsekvenser": "Låneformidlere og refinansieringstjenester som bruker samtykkebasert innhenting av gjeldsdata til å målrette tilbud, kan miste en sentral del av kundeinngangen. Konkurransetilsynet mener samtykkebasert innsyn styrker mindre kredittytere, mens gjeldsinformasjonsforetakene og de store bankene har andre interesser.",
-   "behov": "Høringsinnspill og myndighetskontakt mot departementet om avgrensningen av markedsføringsbegrepet og unntak i forskriften, med Konkurransetilsynets vurdering som støtte.",
-   "hvorforNaa": "Høringsnotatet ble publisert 4. desember 2026 med høringsfrist 15. januar 2027, og innholdet i forskriftshjemmelen og eventuelle unntak er ikke låst.",
+   "overskrift": "Forslag om forbud mot bruk av gjeldsopplysninger til markedsføring",
+   "hvaSkjer": "Barne- og familiedepartementet sendte 4. desember 2026 ut høringsnotat om endringer i gjeldsinformasjonsloven og -forskriften. Forslaget er ny § 12 a andre ledd, som forbyr bruk av gjeldsopplysninger til segmentering og målrettet markedsføring av lån og kredittprodukter, også når opplysningene kommer fra den registrerte.",
+   "konsekvenser": "Låneformidlere og kredittytere som bruker gjeldsdata til målrettet markedsføring eller leadgenerering mister dette grunnlaget. Forbudet kan også begrense hvordan innsynsløsningen kan brukes kommersielt, og omfanget avhenger av unntakene i forskriften.",
+   "behov": "WA kan levere høringsinnspill om avgrensningen av forbudet og unntaksadgangen, og støtte myndighetskontakt mot departementet før høringsfristen 15. januar 2027.",
+   "hvorforNaa": "Høringsfristen 15. januar 2027 gir kort tid til å påvirke avgrensningen før forslaget fastlegges.",
    "tidspunkt": "Høringsfrist 15. januar 2027.",
    "tjenester": [
     "Høringsinnspill",
     "Myndighetskontakt",
-    "Alliansebygging og bransjesamarbeid"
+    "Analyse av politiske og regulatoriske rammevilkår"
    ],
    "vindu": "aktuell mulighet",
    "endringstype": "konkret forslag",
-   "foreslatteSelskaper": [
-    {
-     "navn": "Gjeldsregisteret AS",
-     "hvorfor": "Gjeldsinformasjonsforetak som driver utlevering og innsynsløsning og berøres direkte av nye bruksregler."
-    },
-    {
-     "navn": "Norsk Gjeldsinformasjon AS",
-     "hvorfor": "Gjeldsinformasjonsforetak som berøres av reglene for utlevering og bruk av gjeldsopplysninger."
-    },
-    {
-     "navn": "Sambla",
-     "hvorfor": "Låneformidler i Norge med forbrukslån og refinansiering som kjerne, avhengig av målretting mot låntakere."
-    },
-    {
-     "navn": "Axo Finans",
-     "hvorfor": "Låneformidler med refinansiering som sentral tjeneste, berøres av forbud mot målretting basert på gjeldsdata."
-    }
-   ],
+   "foreslatteSelskaper": [],
    "salgsmulighet": true,
    "status": "høring",
    "aktor": "departement eller direktorat",
@@ -1039,28 +1026,40 @@
     {
      "orgnr": "997523814",
      "navn": "Lendo AS",
-     "hvorfor": "Lendo har låneformidlingskonsesjon og kontoinformasjonstjenester, og forbudet mot segmentering og målrettede lånetilbud basert på gjeldsdata treffer kjernen i formidlingsmodellen.",
+     "hvorfor": "Lisens for låneformidling; forretningsmodellen avhenger av målrettet formidling av lån.",
      "art": "risiko",
-     "kobling": "sannsynlig"
-    },
-    {
-     "orgnr": "921320639",
-     "navn": "Uno Finans AS",
-     "hvorfor": "Uno Finans driver ren formidling av finansielle tjenester med låneformidlingskonsesjon og er avhengig av å kunne målrette refinansieringstilbud.",
-     "art": "risiko",
-     "kobling": "sannsynlig"
+     "kobling": "dokumentert"
     },
     {
      "orgnr": "921695322",
      "navn": "Horde AS",
-     "hvorfor": "Horde kombinerer programvare, betalingstjenester og låneformidlingskonsesjon, og forbudet mot bruk av data fra den registrerte kan begrense lånetilbud i appen.",
+     "hvorfor": "Lisens for låneformidling; direkte berørt ved målrettet markedsføring av lån.",
+     "art": "risiko",
+     "kobling": "dokumentert"
+    },
+    {
+     "orgnr": "921320639",
+     "navn": "Uno Finans AS",
+     "hvorfor": "Låneformidler; formidling av finansielle tjenester er kjernevirksomheten.",
+     "art": "risiko",
+     "kobling": "dokumentert"
+    },
+    {
+     "orgnr": "831247592",
+     "navn": "Forex Norge AS",
+     "hvorfor": "Finansieringsforetak; kreditt er kjerneproduktet og lånemarkedsføring berøres trolig.",
+     "art": "risiko",
+     "kobling": "sannsynlig"
+    },
+    {
+     "orgnr": "920428959",
+     "navn": "Norgesgruppen Finans AS",
+     "hvorfor": "Finansieringsforetak med kredittgivning; kan bruke gjeldsdata i markedsføring av lån.",
      "art": "risiko",
      "kobling": "sannsynlig"
     }
    ],
    "avviste": [
-    "831247592",
-    "920428959",
     "917351538",
     "919041021",
     "920970931",
@@ -1068,14 +1067,12 @@
     "919932465"
    ],
    "berorteTyper": [
-    "Låneformidlere",
-    "Refinansierings- og rentesammenligningstjenester",
-    "Mindre kredittytere",
-    "Gjeldsinformasjonsforetak",
-    "Kontoinformasjonstjenester"
+    "låneformidlere",
+    "kredittytere",
+    "forbrukere"
    ],
-   "prioritet": "høy",
-   "prioritetGrunn": "Konkret lovforslag på høring som rammer kundeinngangen til låneformidlere direkte, med kort høringsfrist.",
+   "prioritet": "middels",
+   "prioritetGrunn": "Konkret forslag med betydning for låneformidlere, men omfang per selskap og unntak er ikke avklart.",
    "betydning": "høy",
    "hast": "høy",
    "sikkerhet": "middels",
@@ -1088,28 +1085,24 @@
     "avsnitt": 96
    },
    "usikkerhet": {
-    "fakta": "Departementet foreslår ny § 12 a med forbud mot markedsføringsbruk, også av opplysninger fra den registrerte, og forskriftshjemmel for nærmere regler og unntak. Konkurransetilsynet ba om at andre tiltak og PSD2/FIDA vurderes.",
-    "mulig": "Forbudet kan stenge samtykkebasert målretting av refinansieringstilbud, mens unntak i forskrift kan bevare deler av modellen.",
-    "vurdering": "Det er uklart hvor grensen går mellom markedsføring og ordinær lånesøknadsbehandling, og hvor stor andel av hvert selskaps inntekter som bygger på slik bruk. Det må kontrolleres i høringsnotatet og hos selskapene."
+    "fakta": "Forslaget står i høringsnotat fra 4. desember 2026 med høringsfrist 15. januar 2027. Ny § 12 a andre, fjerde ledd og en forskriftshjemmel i femte ledd er foreslått.",
+    "mulig": "Låneformidlere med leadbasert markedsføring kan miste sentrale inntektskanaler. Konkurransetilsynet mener samtykkebasert innsyn kan styrke mindre kredittytere.",
+    "vurdering": "Vi har ikke lest hele høringsnotatet. Unntakene i forskriften og virkningen for innsynsløsningen må kontrolleres. Det er uavklart hvor stor del av hvert selskaps inntekter som bygger på slik bruk."
    },
    "historisk": false,
    "varsle": true,
    "endringer": [
     {
      "type": "forbud eller ny plikt",
-     "tekst": "Ny § 12 a forbyr bruk av gjeldsopplysninger til markedsføring, inkludert segmentering og selektering for målrettede lånetilbud og annen bruk for å fremme kredittformidling."
-    },
-    {
-     "type": "forbud eller ny plikt",
-     "tekst": "Forbudet skal også gjelde når opplysningene kommer fra den registrerte selv gjennom innsynsløsningen, ikke bare fra gjeldsinformasjonsforetaket."
+     "tekst": "Forbud mot bruk av gjeldsopplysninger til segmentering, selektering og målrettet markedsføring av lån og kredittprodukter, også når opplysningene kommer fra den registrerte."
     },
     {
      "type": "unntak og avgrensning",
-     "tekst": "Forskriftshjemmel i femte ledd skal kunne definere hva som regnes som markedsføring og åpne for unntak fra forbudet."
+     "tekst": "Forskriftshjemmel til å fastsette nærmere regler om hva som anses som markedsføring og eventuelle unntak fra forbudet."
     }
    ],
    "nokkeltall": [],
-   "kostnad": 0.129113
+   "kostnad": 0.002761
   },
   "pa:konsesjonskraft-pris": {
    "sak": "konsesjonskraft-pris",
@@ -5433,60 +5426,42 @@
     },
     {
      "id": "einnsyn:horing-3194982",
-     "versjon": "2"
+     "versjon": "1"
     }
    ],
    "grunnlag": "ingress",
    "modell": "claude-haiku-5-5",
-   "dato": "2026-12-26",
+   "dato": "2026-12-28",
    "ingenFunn": false,
-   "overskrift": "Ny forskrift om beredskapslagring av petroleumsprodukter sendt på høring",
-   "hvaSkjer": "Nærings- og fiskeridepartementet sender forslag til ny forskrift om beredskapslagring av petroleumsprodukter på høring. Forskriften skal erstatte forskriften fra 2006 og har som formål å øke beredskapslagringen av drivstoff.",
-   "konsekvenser": "Økt krav til beredskapslagring kan gi kostnader og investeringsbehov for aktører som oppbevarer eller omsetter drivstoff. Det kan samtidig skape marked for lagringskapasitet og logistikk, men kilden oppgir ikke omfang eller krav per aktør.",
-   "behov": "Analyse av hvilke lagrings- og omsetningskrav forskriften stiller til Af Gruppen og Asko Norge, og innspill til høringen dersom kravene rammer dem.",
-   "hvorforNaa": "Forslaget er sendt på høring 10. desember 2026, etter departementsforeleggelse og flere høringsuttalelser fra departementene.",
-   "tidspunkt": "Høringsfrist ikke oppgitt i kilden",
+   "overskrift": "Forslag til ny forskrift om beredskapslagring av petroleumsprodukter",
+   "hvaSkjer": "Nærings- og fiskeridepartementet sendte 1. desember 2026 ut forslag til ny forskrift om beredskapslagring av petroleumsprodukter på høring. Forskriften skal erstatte forskriften fra 2006 og har som hovedformål å øke beredskapslagringen av drivstoff.",
+   "konsekvenser": "Kravene til lagring kan endre investerings- og lagringsbehov for drivstoffimportører og lagerdrift. Konkret virkning på enkeltselskaper er ikke kjent, fordi forslagets innhold ikke er lest i fulltekst.",
+   "behov": "Ikke oppgitt",
+   "hvorforNaa": "Journalposter viser høringsuttalelse registrert 14. desember 2026, men det er ikke dokumentert hvilke virksomheter som er berørt.",
+   "tidspunkt": "ikke oppgitt",
    "tjenester": [
-    "Analyse av politiske og regulatoriske rammevilkår",
-    "Høringsinnspill"
+    "Løpende politisk monitorering"
    ],
    "vindu": "aktuell mulighet",
    "endringstype": "konkret forslag",
-   "foreslatteSelskaper": [
-    {
-     "navn": "Air BP Norway AS",
-     "hvorfor": "Oppført som høringsmottaker i saken og omsetter petroleumsprodukter, så forskriften kan påvirke lagringsplikter og rapportering."
-    }
-   ],
-   "salgsmulighet": true,
+   "foreslatteSelskaper": [],
+   "salgsmulighet": false,
    "status": "høring",
    "aktor": "departement eller direktorat",
-   "selskaper": [
-    {
-     "orgnr": "938702675",
-     "navn": "Af Gruppen ASA",
-     "hvorfor": "Af Gruppen ASA er oppført som høringsmottaker; virksomhetsbeskrivelsen gir ikke tilknytning til petroleumsprodukter, så koblingen er ikke dokumentert.",
-     "art": "risiko",
-     "kobling": "sannsynlig"
-    },
-    {
-     "orgnr": "929228723",
-     "navn": "Asko Norge AS",
-     "hvorfor": "Asko Norge AS er engroshandler med nærings- og nytelsesmidler, og koblingen til beredskapslagring av petroleumsprodukter er ikke dokumentert.",
-     "art": "risiko",
-     "kobling": "sannsynlig"
-    }
+   "selskaper": [],
+   "avviste": [
+    "938702675",
+    "929228723"
    ],
-   "avviste": [],
    "berorteTyper": [
-    "Drivstoffomsettere",
-    "Lagringsaktører",
-    "Høringsmottakere"
+    "drivstoffimportører",
+    "lagerdrift",
+    "engroshandel"
    ],
-   "prioritet": "middels",
-   "prioritetGrunn": "Forslaget er konkret og gjelder en ny forskrift, men kravene, omfanget og kobling til kandidatene må avklares i originaldokumentet.",
+   "prioritet": "lav",
+   "prioritetGrunn": "Til orientering. Kandidatene har kun høringsmottak eller ikke dokumentert kobling til ordningen.",
    "betydning": "middels",
-   "hast": "middels",
+   "hast": "lav",
    "sikkerhet": "lav",
    "kilde": {
     "utdrag": "cff3ea989b3e",
@@ -5496,15 +5471,15 @@
     "avsnitt": 1
    },
    "usikkerhet": {
-    "fakta": "Forslag til ny forskrift om beredskapslagring av petroleumsprodukter er sendt på høring 10. desember 2026. Hovedformålet er å øke beredskapslagringen av drivstoff. Høringsfrist er ikke oppgitt.",
-    "mulig": "Lagringskrav kan gi investeringsbehov og kostnader for omsettere og lagringsaktører.",
-    "vurdering": "Kilden er kun tittel og ingress. Krav, beløp, frist og aktørkrets må kontrolleres i originaldokumentet før rådgivning vurderes."
+    "fakta": "Høringsnotatet fra 1. desember 2026 er kjent via ingress og tittel. Høringsfrist er ikke oppgitt i kilden. Af Gruppen ASA og Asko Norge AS er nevnt i journalposter.",
+    "mulig": "Lagringskrav kan skape behov for lagerkapasitet, transport og investeringer hos drivstoffimportører og lagerdrift.",
+    "vurdering": "Originaldokumentet må leses for beløp, lagringsplikt, frister og unntak. Af Gruppen ASA og Asko Norge AS har ikke dokumentert kobling til ordningen. Journalposten viser høringsmottak, ikke kommersiell berørthet."
    },
    "historisk": false,
    "varsle": false,
    "endringer": [],
    "nokkeltall": [],
-   "kostnad": 0.001147
+   "kostnad": 0.002761
   },
   "pa:horing-3184604": {
    "sak": "horing-3184604",
@@ -6725,7 +6700,7 @@
   }
  },
  "ko": {
-  "tid": "2026-12-28T13:09:44.116Z",
+  "tid": "2026-12-28T20:12:09.982Z",
   "antall": 0,
   "saker": []
  }
