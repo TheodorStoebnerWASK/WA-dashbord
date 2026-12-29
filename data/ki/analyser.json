@@ -942,14 +942,14 @@
      "hash": "ec3e5e3df242a77b"
     },
     {
-     "id": "einnsyn-jp_01m9t0tykkebyrshak9j4d2pag",
+     "id": "einnsyn-jp_01m8bgdbc5e0p8a8e0am9xwp9g",
      "versjon": "9",
      "hash": "4aab37425913a00a"
     },
     {
-     "id": "einnsyn-jp_01m8bgdbc5e0p8a8e0am9xwp9g",
-     "versjon": "10",
-     "hash": "1b97a22f471741c7"
+     "id": "einnsyn-jp_01m9t0tykkebyrshak9j4d2pag",
+     "versjon": "9",
+     "hash": "4aab37425913a00a"
     },
     {
      "id": "einnsyn-jp_01m9cvbewaevnsqk3qddqm8ah3",
@@ -1011,12 +1011,12 @@
    "dato": "2026-12-29",
    "dyp": true,
    "ingenFunn": false,
-   "overskrift": "BFD foreslår forbud mot markedsføringsbruk av gjeldsopplysninger, også ved samtykkebasert innsyn",
-   "hvaSkjer": "Barne- og familiedepartementet foreslår en ny § 12 a i gjeldsinformasjonsloven. Den forbyr bruk av gjeldsopplysninger til segmentering, målrettede lånetilbud og annen fremme av kredittformidling, også når opplysningene kommer fra kunden selv. Forslaget åpner for forskrift med nærmere regler og mulige unntak.",
-   "konsekvenser": "Låneformidlere som bruker kundens gjeldsdata til å finne og varsle om refinansieringsmuligheter, kan miste en sentral kilde til kundeanskaffelse og provisjonsinntekt. Konkurransetilsynet mener at samtykkebasert innsyn styrker mindre kredittytere. Det gir en tydelig konflikt mellom forbrukervernet til departementet og Datatilsynet og konkurransehensyn som formidlere kan bygge på.",
-   "behov": "Et høringssvar og møter med BFD som dokumenterer konkurransevirkningene og konkretiserer forslag til unntak i den varslede forskriften, eventuelt samordnet med andre låneformidlere.",
-   "hvorforNaa": "Høringsfristen er 15. januar 2027. Utformingen av unntakene i forskriftshjemmelen er fortsatt åpen.",
-   "tidspunkt": "Høringsfrist 15. januar 2027. Tidspunkt for lovproposisjon og forskrift er ikke oppgitt.",
+   "overskrift": "Forslag om forbud mot markedsføring med gjeldsopplysninger, også ved samtykkebasert innsyn",
+   "hvaSkjer": "Barne- og familiedepartementet foreslår en ny § 12 a i gjeldsinformasjonsloven som forbyr bruk av gjeldsopplysninger til segmentering, målrettede tilbud og annen bruk for å fremme kredittformidling. Forbudet skal også gjelde når opplysningene kommer fra den registrerte selv, altså via innsynsløsningen.",
+   "konsekvenser": "Låneformidlere som bruker kundens gjeldsdata til å målrette tilbud om refinansiering eller samlelån, mister et sentralt verktøy for kundeanskaffelse og konvertering. Konkurransetilsynet advarer om at forslaget kan svekke mindre kredittytere og formidlere mot de store bankene, så interessene i markedet spriker.",
+   "behov": "Høringsinnspill med konkrete forslag til avgrensning og unntak i forskriftshjemmelen, kombinert med møter med BFD og Finansdepartementet og bruk av Konkurransetilsynets og EU-argumentene (PSD2, FIDA).",
+   "hvorforNaa": "Høringsfristen er 15. januar 2027, og forskriftshjemmelen for unntak gir rom for å påvirke hva som regnes som markedsføring.",
+   "tidspunkt": "Høringsfrist 15. januar 2027. Videre fremdrift og planlagt ikrafttredelse er ikke oppgitt.",
    "tjenester": [
     "Høringsinnspill",
     "Myndighetskontakt",
@@ -1027,19 +1027,19 @@
    "foreslatteSelskaper": [
     {
      "navn": "Sambla",
-     "hvorfor": "Selskapet er en stor låneformidler i Norge med refinansiering basert på gjeldsdata som en sentral del av tilbudet."
+     "hvorfor": "Låneformidler i det norske markedet med forretningsmodell basert på refinansiering av forbrukslån."
     },
     {
      "navn": "Axo Finans",
-     "hvorfor": "Selskapet er en låneformidler som er avhengig av å kunne målrette refinansieringstilbud."
-    },
-    {
-     "navn": "Gjeldsregisteret AS",
-     "hvorfor": "Selskapet er et gjeldsinformasjonsforetak som leverer innsynsløsningen forbudet skal regulere."
+     "hvorfor": "Norsk låneformidler som formidler refinansiering og samlelån, der målretting basert på gjeld er sentralt."
     },
     {
      "navn": "Norsk Gjeldsinformasjon AS",
-     "hvorfor": "Selskapet er et gjeldsinformasjonsforetak, og bruken av utleverte data endres."
+     "hvorfor": "Gjeldsinformasjonsforetak som drifter innsynsløsningen; forslaget endrer hvordan data fra løsningen kan brukes videre."
+    },
+    {
+     "navn": "Gjeldsregisteret AS",
+     "hvorfor": "Gjeldsinformasjonsforetak hvis innsynsløsning er kanalen forslaget retter seg mot."
     }
    ],
    "salgsmulighet": true,
@@ -1049,21 +1049,21 @@
     {
      "orgnr": "997523814",
      "navn": "Lendo AS",
-     "hvorfor": "Lendo har lisens som låneformidler og konsesjon for kontoinformasjonstjenester, og forbudet mot å målrette lånetilbud basert på gjeldsdata rammer formidlingsmodellen direkte.",
+     "hvorfor": "Lendo formidler lån og har konsesjon for kontoinformasjonstjenester, og målrettede refinansieringstilbud basert på kundens gjeldsdata er kjernen i modellen.",
      "art": "risiko",
      "kobling": "sannsynlig"
     },
     {
      "orgnr": "921320639",
      "navn": "Uno Finans AS",
-     "hvorfor": "Uno Finans lever av formidling av finansielle tjenester og har lisens som låneformidler, så det blir vanskeligere å bruke gjeldsdata til å segmentere og følge opp kunder med refinansieringstilbud.",
+     "hvorfor": "Uno Finans lever av låneformidling, der segmentering og tilbud basert på kundens samlede gjeld rammes direkte av forslaget.",
      "art": "risiko",
      "kobling": "sannsynlig"
     },
     {
      "orgnr": "921695322",
      "navn": "Horde AS",
-     "hvorfor": "Horde har lisens som låneformidler og betalingsforetak, og varsler og tilbud om lån basert på kundens gjeldsdata vil kunne rammes av forbudet.",
+     "hvorfor": "Horde har konsesjon for låneformidling og betalingstjenester, og bruk av gjeldsopplysninger hentet med kundens samtykke for å formidle kreditt omfattes av forbudet.",
      "art": "risiko",
      "kobling": "sannsynlig"
     }
@@ -1079,46 +1079,46 @@
    ],
    "berorteTyper": [
     "Låneformidlere",
-    "Refinansierings- og sammenligningstjenester",
-    "Mindre kredittytere",
-    "Gjeldsinformasjonsforetak"
+    "Mindre kredittytere og forbruksbanker",
+    "Gjeldsinformasjonsforetak",
+    "Fintech med samtykkebasert datainnhenting"
    ],
    "prioritet": "høy",
-   "prioritetGrunn": "Forslaget er konkret og på høring med kort frist, og det rammer en kjernefunksjon i forretningsmodellen til et identifiserbart sett låneformidlere.",
+   "prioritetGrunn": "Konkret lovforslag på høring som kan ramme kjernen i låneformidleres forretningsmodell, med høringsfrist om drøyt to uker.",
    "betydning": "høy",
    "hast": "høy",
    "sikkerhet": "middels",
    "kilde": {
     "utdrag": "8fdc4feb4357",
-    "sitat": "forbudet omfatter blant annet segmentering og selektering av personer for å målrette anbefalinger, varsler eller tilbud om lån eller andre kredittprodukter",
+    "sitat": "forbudet omfatter blant annet segmentering og selektering av personer for å målrette anbefalinger, varsler eller tilbud om lån eller andre kredittprodukter, samt annen bruk med sikte på å fremme formidling av kreditt",
     "dok": "horing-3195787",
     "side": 45,
     "kapittel": "6 Retten til dataportabilitet | Datatilsynet",
     "avsnitt": 96
    },
    "usikkerhet": {
-    "fakta": "Høringsnotatet er datert 4. desember 2026. Forbudet skal gjelde også når opplysningene kommer fra den registrerte (ny § 12 a fjerde ledd). Konkurransetilsynet har tatt til orde for andre tiltak, og Datatilsynet er positiv til forslaget.",
-    "mulig": "Refinansieringsvarsler og målrettede tilbud kan bli ulovlige. Den varslede forskriften kan enten avbøte eller skjerpe virkningen gjennom definisjonen av markedsføring og eventuelle unntak.",
-    "vurdering": "Selskapenes faktiske bruk av gjeldsdata er ikke dokumentert i kilden og må kontrolleres. Det er også uklart hvordan forbudet forholder seg til PSD2/FIDA og til bruk i kredittvurdering som ikke er markedsføring."
+    "fakta": "BFD foreslår ny § 12 a med forbud mot markedsføringsbruk, også av opplysninger fra den registrerte, og en forskriftshjemmel som åpner for unntak. Konkurransetilsynet er kritisk, mens Datatilsynet er positivt.",
+    "mulig": "Formidlere kan miste muligheten til å bruke gjeldsdata i kundereiser og varsler, noe som kan styrke store bankers stilling. Unntak i forskrift kan dempe virkningen.",
+    "vurdering": "Omfanget avhenger av hvordan markedsføring defineres og hvilke unntak som gis. Det er ikke kontrollert hvor mye hver kandidat i dag bruker gjeldsdata fra innsynsløsningen. Betalingsforetak uten låneformidling er utelatt fordi koblingen ikke er dokumentert."
    },
    "historisk": false,
    "varsle": true,
    "endringer": [
     {
      "type": "forbud eller ny plikt",
-     "tekst": "Ny § 12 a forbyr bruk av gjeldsopplysninger til markedsføring, blant annet segmentering og selektering for målrettede anbefalinger, varsler eller tilbud om kreditt."
-    },
-    {
-     "type": "forbud eller ny plikt",
-     "tekst": "Forbudet skal også gjelde når opplysningene kommer fra den registrerte selv gjennom innsynsløsningen."
+     "tekst": "Ny § 12 a forbyr bruk av gjeldsopplysninger til segmentering, målrettede anbefalinger, varsler og tilbud om lån og annen bruk som fremmer kredittformidling."
     },
     {
      "type": "unntak og avgrensning",
-     "tekst": "Forslaget gir en forskriftshjemmel til å fastsette hva som regnes som markedsføring, og til å gi eventuelle unntak fra forbudet."
+     "tekst": "Forbudet utvides til opplysninger som kommer fra den registrerte selv via innsynsløsningen, slik at samtykkebasert innhenting ikke lenger gir et smutthull."
+    },
+    {
+     "type": "unntak og avgrensning",
+     "tekst": "Forskriftshjemmel i femte ledd skal gi nærmere regler om hva som regnes som markedsføring og åpner for eventuelle unntak."
     }
    ],
    "nokkeltall": [],
-   "kostnad": 0.135553
+   "kostnad": 0.133133
   },
   "pa:konsesjonskraft-pris": {
    "sak": "konsesjonskraft-pris",
@@ -3822,23 +3822,30 @@
     },
     {
      "id": "einnsyn:horing-3178089",
-     "versjon": "1"
+     "versjon": "2"
     }
    ],
    "grunnlag": "fulltekst",
    "modell": "claude-haiku-5-5",
-   "dato": "2026-12-15",
+   "dato": "2026-12-29",
    "ingenFunn": false,
-   "overskrift": "Høring om forenklinger i eiendomsmeglingsregelverket: kurskrav og rapportering",
-   "hvaSkjer": "Finanstilsynet foreslår å fjerne godkjenningskravet for etterutdanningskurs fra andre arrangører og å endre rapporteringen av KRT-1012 fra halvårlig til årlig. For utleiemegling skal foretak sende melding med politiattest i stedet for søknad om personlig tillatelse.",
-   "konsekvenser": "Kursarrangører som i dag søker godkjenning slipper søknadsplikten, men emnekravet i forskriftens § 4-2 består. Eiendomsmeglingsforetak får lavere rapporteringsbyrde, mens dokumentasjonsplikten for vandel og egnethet skjerpes ved utleiemegling.",
-   "behov": "Høringsinnspill om kurs- og rapporteringskrav innen 4. januar 2027, dersom kunder er berørt.",
-   "hvorforNaa": "Høringen er åpen til 4. januar 2027, og forslaget er sendt ut for høring i oktober 2026.",
-   "tidspunkt": "Høringsfrist 2027-01-04; ikrafttredelse ikke oppgitt.",
-   "tjenester": [],
+   "overskrift": "Forslag om lavere rapporteringsfrekvens og færre godkjenningskrav for eiendomsmeglere",
+   "hvaSkjer": "Finanstilsynet foreslår at KRT-1012 går fra halvårlig til årlig rapportering, mens KRT-1010 beholdes halvårlig. Kurs for etterutdanning trenger ikke lenger godkjenning fra Finanstilsynet, og ved utleiemegling sender foretaket melding med politiattest i stedet for at personen søker om tillatelse.",
+   "konsekvenser": "Eiendomsmeglingsforetak får lavere administrativ byrde, og kursarrangører slipper søknadsprosessen. Ved utleiemegling blir ansvaret for vandel og egnethet tydeligere lagt hos foretaket. Virkningen for konkurransen er begrenset.",
+   "behov": "Ingen konkret behov er dokumentert; en kort analyse av rammevilkårene kan vurderes dersom en kursarrangør eller meglerforetak melder interesse før 4. januar 2027.",
+   "hvorforNaa": "Høringsfristen er 4. januar 2027, og notatet er datert 16. oktober 2026. Flere høringssvar er allerede mottatt.",
+   "tidspunkt": "Høringsfrist 4. januar 2027. Ikrafttredelse ikke oppgitt.",
+   "tjenester": [
+    "Analyse av politiske og regulatoriske rammevilkår"
+   ],
    "vindu": "aktuell mulighet",
    "endringstype": "konkret forslag",
-   "foreslatteSelskaper": [],
+   "foreslatteSelskaper": [
+    {
+     "navn": "Utleiemegleren AS",
+     "hvorfor": "Utleiemegler; endret ansvars- og vandelskrav i utleiemegling gjelder virksomheten direkte."
+    }
+   ],
    "salgsmulighet": false,
    "status": "høring",
    "aktor": "departement eller direktorat",
@@ -3847,45 +3854,46 @@
     "871281602"
    ],
    "berorteTyper": [
-    "eiendomsmeglingsforetak",
-    "kursarrangører"
+    "Eiendomsmeglingsforetak",
+    "Kursarrangører",
+    "Utleiemeglere"
    ],
    "prioritet": "lav",
-   "prioritetGrunn": "Ingen identifiserte kandidater er kommersielt berørt; endringene gjelder bransjen generelt.",
+   "prioritetGrunn": "Forenklinger med begrenset kommersiell effekt, og ingen kandidat er dokumentert kommersielt berørt.",
    "betydning": "lav",
    "hast": "middels",
    "sikkerhet": "middels",
    "kilde": {
-    "utdrag": "86b6e32f4f7f",
-    "sitat": "Finanstilsynet foreslår å fjerne kravet i eiendomsmeglingsforskriften § 4-10 tredje ledd, om at andre arrangører må søke Finanstilsynet om godkjenning av kurs som relevant etterutdanning.",
+    "utdrag": "ae57e6fa77d6",
+    "sitat": "Finanstilsynet foreslår å endre hyppigheten av rapporteringen slik at plikten til å sende inn KRT-1010 videreføres som halvårlig rapportering, og plikten til å sende inn KRT-1012 endres fra halvårlig til årlig rapportering.",
     "dok": "horing-3178089",
-    "side": 8,
-    "kapittel": "4.3 Finanstilsynets vurderinger",
-    "avsnitt": 21
+    "side": 13,
+    "kapittel": "6.3 Finanstilsynets vurderinger",
+    "avsnitt": 37
    },
    "usikkerhet": {
-    "fakta": "Høringsnotat fra Finansdepartementet (16.10.2026) om fjerning av godkjenningskrav for kurs, halvårlig til årlig rapportering for KRT-1012 og melding i stedet for personlig tillatelse ved utleiemegling.",
-    "mulig": "Lettere inngang for kursleverandører og lavere rapporteringsbyrde for meglerforetak, med færre søknader til Finanstilsynet.",
-    "vurdering": "Kandidatlisten (Spekter) er arbeidsgiverforening og ikke kommersielt berørt. Ingen selskaper kan knyttes til endringen med dokumentert kobling. Det er ikke oppgitt hvem som leverer etterutdanningskurs."
+    "fakta": "Høringsnotat datert 16. oktober 2026 fra Finansdepartementet, med forslag fra Finanstilsynet. Høringsfristen er 4. januar 2027.",
+    "mulig": "Forenklingene kan lette byrden for meglerforetak og kursarrangører, men effekten på inntekt og konkurranse er begrenset.",
+    "vurdering": "Ingen kandidat er dokumentert kommersielt berørt. Spekter og andre høringsinstanser er ikke kommersielt berørt. Utleiemegleren er mulig berørt, men bare utdrag er lest."
    },
    "historisk": false,
    "varsle": false,
    "endringer": [
     {
-     "type": "vilkår og kvalifikasjonskrav",
-     "tekst": "Godkjenningskravet for kurs fra andre arrangører i § 4-10 tredje ledd fjernes, mens emnekravet i § 4-2 består."
-    },
-    {
      "type": "rapporteringskrav",
-     "tekst": "KRT-1010 forblir halvårlig, mens KRT-1012 går fra halvårlig til årlig rapportering."
+     "tekst": "KRT-1012 endres fra halvårlig til årlig rapportering; KRT-1010 videreføres som halvårlig rapportering."
     },
     {
      "type": "vilkår og kvalifikasjonskrav",
-     "tekst": "Ved utleiemegling sendes melding med politiattest til Finanstilsynet i stedet for søknad om personlig tillatelse."
+     "tekst": "Kravet om at kursarrangører søker Finanstilsynet om godkjenning av etterutdanning foreslås fjernet; emnekravet i § 4-2 gjelder fortsatt."
+    },
+    {
+     "type": "vilkår og kvalifikasjonskrav",
+     "tekst": "Ved utleiemegling sender foretaket melding med politiattest i stedet for at personen søker om personlig tillatelse."
     }
    ],
    "nokkeltall": [],
-   "kostnad": 0.002549
+   "kostnad": 0.003638
   },
   "pa:arbeidsmiljølov": {
    "sak": "arbeidsmiljølov",
@@ -6712,7 +6720,7 @@
   }
  },
  "ko": {
-  "tid": "2026-12-29T13:11:22.018Z",
+  "tid": "2026-12-29T20:12:16.387Z",
   "antall": 0,
   "saker": []
  }

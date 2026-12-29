@@ -1,6 +1,83 @@
 {
  "kjoringer": [
   {
+   "id": "2026-12-29T20:12:16.389Z-automatisk",
+   "tid": "2026-12-29T20:12:16.389Z",
+   "plattform": "felles",
+   "jobb": "automatisk",
+   "pott": "lopende",
+   "kostnad": 0.140409,
+   "kall": [
+    {
+     "tid": "2026-12-29T20:12:20.890Z",
+     "modell": "claude-haiku-5-5",
+     "kostnad": 0.007276,
+     "inn": 9214,
+     "ut": 10396,
+     "anslag": 0.009955875,
+     "dokumenter": [
+      "horing-3195787",
+      "einnsyn-jp_01m8v47gtvedkrdpy4mk0qqa8q",
+      "einnsyn-jp_01m9t3e9x7e15sx0qen0hv70fj",
+      "einnsyn-jp_01m8eeqnk4e35akm7qkcf810v2",
+      "einnsyn-jp_01m8bgdbc5e0p8a8e0am9xwp9g",
+      "einnsyn-jp_01m9t0tykkebyrshak9j4d2pag",
+      "einnsyn-jp_01m9cvbewaevnsqk3qddqm8ah3",
+      "einnsyn-jp_01m8c3f6mheytvek5ye67jyp5x",
+      "einnsyn-jp_01madga33pe1bvtsw2kqz30ks8",
+      "einnsyn-jp_01m9d90z44e6j9vmvwrxnk4pqf",
+      "einnsyn-jp_01m9dqq0qbe2f9yn8jh73exx32",
+      "einnsyn-jp_01m9jq3r54ekaa63f1bbvths0p",
+      "einnsyn-jp_01m9t3bhtketn9vteehdsyvwdq",
+      "einnsyn-jp_01ma35c04vexavnacn3p1t40vk",
+      "einnsyn-jp_01ma35gvr9ev2837htw3v5ekjg",
+      "einnsyn-jp_01madekp16evcam6de41bxhf6c",
+      "einnsyn:horing-3195787",
+      "horing-3178089",
+      "einnsyn:horing-3178089"
+     ],
+     "formaal": "løpende",
+     "pott": "lopende"
+    },
+    {
+     "tid": "2026-12-29T20:13:03.683Z",
+     "modell": "claude-opus-5-5",
+     "kostnad": 0.133133,
+     "inn": 5987,
+     "ut": 3146,
+     "anslag": 0.164635,
+     "dokumenter": [
+      "horing-3195787",
+      "einnsyn-jp_01m8v47gtvedkrdpy4mk0qqa8q",
+      "einnsyn-jp_01m9t3e9x7e15sx0qen0hv70fj",
+      "einnsyn-jp_01m8eeqnk4e35akm7qkcf810v2",
+      "einnsyn-jp_01m8bgdbc5e0p8a8e0am9xwp9g",
+      "einnsyn-jp_01m9t0tykkebyrshak9j4d2pag",
+      "einnsyn-jp_01m9cvbewaevnsqk3qddqm8ah3",
+      "einnsyn-jp_01m8c3f6mheytvek5ye67jyp5x",
+      "einnsyn-jp_01madga33pe1bvtsw2kqz30ks8",
+      "einnsyn-jp_01m9d90z44e6j9vmvwrxnk4pqf",
+      "einnsyn-jp_01m9dqq0qbe2f9yn8jh73exx32",
+      "einnsyn-jp_01m9jq3r54ekaa63f1bbvths0p",
+      "einnsyn-jp_01m9t3bhtketn9vteehdsyvwdq",
+      "einnsyn-jp_01ma35c04vexavnacn3p1t40vk",
+      "einnsyn-jp_01ma35gvr9ev2837htw3v5ekjg",
+      "einnsyn-jp_01madekp16evcam6de41bxhf6c",
+      "einnsyn:horing-3195787"
+     ],
+     "formaal": "viktig sak",
+     "pott": "viktig"
+    }
+   ],
+   "analyserteDokumenter": 19,
+   "funn": 3,
+   "ingenFunn": 0,
+   "gjenbrukt": 33,
+   "iKo": 0,
+   "hoppetOver": 0,
+   "feil": []
+  },
+  {
    "id": "2026-12-29T13:11:22.021Z-automatisk",
    "tid": "2026-12-29T13:11:22.021Z",
    "plattform": "felles",
