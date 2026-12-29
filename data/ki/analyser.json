@@ -942,6 +942,11 @@
      "hash": "ec3e5e3df242a77b"
     },
     {
+     "id": "einnsyn-jp_01m9t0tykkebyrshak9j4d2pag",
+     "versjon": "9",
+     "hash": "4aab37425913a00a"
+    },
+    {
      "id": "einnsyn-jp_01m8bgdbc5e0p8a8e0am9xwp9g",
      "versjon": "10",
      "hash": "1b97a22f471741c7"
@@ -1002,23 +1007,41 @@
     }
    ],
    "grunnlag": "fulltekst",
-   "modell": "claude-haiku-5-5",
-   "dato": "2026-12-28",
+   "modell": "claude-opus-5-5",
+   "dato": "2026-12-29",
+   "dyp": true,
    "ingenFunn": false,
-   "overskrift": "Forslag om forbud mot bruk av gjeldsopplysninger til markedsføring",
-   "hvaSkjer": "Barne- og familiedepartementet sendte 4. desember 2026 ut høringsnotat om endringer i gjeldsinformasjonsloven og -forskriften. Forslaget er ny § 12 a andre ledd, som forbyr bruk av gjeldsopplysninger til segmentering og målrettet markedsføring av lån og kredittprodukter, også når opplysningene kommer fra den registrerte.",
-   "konsekvenser": "Låneformidlere og kredittytere som bruker gjeldsdata til målrettet markedsføring eller leadgenerering mister dette grunnlaget. Forbudet kan også begrense hvordan innsynsløsningen kan brukes kommersielt, og omfanget avhenger av unntakene i forskriften.",
-   "behov": "WA kan levere høringsinnspill om avgrensningen av forbudet og unntaksadgangen, og støtte myndighetskontakt mot departementet før høringsfristen 15. januar 2027.",
-   "hvorforNaa": "Høringsfristen 15. januar 2027 gir kort tid til å påvirke avgrensningen før forslaget fastlegges.",
-   "tidspunkt": "Høringsfrist 15. januar 2027.",
+   "overskrift": "BFD foreslår forbud mot markedsføringsbruk av gjeldsopplysninger, også ved samtykkebasert innsyn",
+   "hvaSkjer": "Barne- og familiedepartementet foreslår en ny § 12 a i gjeldsinformasjonsloven. Den forbyr bruk av gjeldsopplysninger til segmentering, målrettede lånetilbud og annen fremme av kredittformidling, også når opplysningene kommer fra kunden selv. Forslaget åpner for forskrift med nærmere regler og mulige unntak.",
+   "konsekvenser": "Låneformidlere som bruker kundens gjeldsdata til å finne og varsle om refinansieringsmuligheter, kan miste en sentral kilde til kundeanskaffelse og provisjonsinntekt. Konkurransetilsynet mener at samtykkebasert innsyn styrker mindre kredittytere. Det gir en tydelig konflikt mellom forbrukervernet til departementet og Datatilsynet og konkurransehensyn som formidlere kan bygge på.",
+   "behov": "Et høringssvar og møter med BFD som dokumenterer konkurransevirkningene og konkretiserer forslag til unntak i den varslede forskriften, eventuelt samordnet med andre låneformidlere.",
+   "hvorforNaa": "Høringsfristen er 15. januar 2027. Utformingen av unntakene i forskriftshjemmelen er fortsatt åpen.",
+   "tidspunkt": "Høringsfrist 15. januar 2027. Tidspunkt for lovproposisjon og forskrift er ikke oppgitt.",
    "tjenester": [
     "Høringsinnspill",
     "Myndighetskontakt",
-    "Analyse av politiske og regulatoriske rammevilkår"
+    "Alliansebygging og bransjesamarbeid"
    ],
    "vindu": "aktuell mulighet",
    "endringstype": "konkret forslag",
-   "foreslatteSelskaper": [],
+   "foreslatteSelskaper": [
+    {
+     "navn": "Sambla",
+     "hvorfor": "Selskapet er en stor låneformidler i Norge med refinansiering basert på gjeldsdata som en sentral del av tilbudet."
+    },
+    {
+     "navn": "Axo Finans",
+     "hvorfor": "Selskapet er en låneformidler som er avhengig av å kunne målrette refinansieringstilbud."
+    },
+    {
+     "navn": "Gjeldsregisteret AS",
+     "hvorfor": "Selskapet er et gjeldsinformasjonsforetak som leverer innsynsløsningen forbudet skal regulere."
+    },
+    {
+     "navn": "Norsk Gjeldsinformasjon AS",
+     "hvorfor": "Selskapet er et gjeldsinformasjonsforetak, og bruken av utleverte data endres."
+    }
+   ],
    "salgsmulighet": true,
    "status": "høring",
    "aktor": "departement eller direktorat",
@@ -1026,40 +1049,28 @@
     {
      "orgnr": "997523814",
      "navn": "Lendo AS",
-     "hvorfor": "Lisens for låneformidling; forretningsmodellen avhenger av målrettet formidling av lån.",
-     "art": "risiko",
-     "kobling": "dokumentert"
-    },
-    {
-     "orgnr": "921695322",
-     "navn": "Horde AS",
-     "hvorfor": "Lisens for låneformidling; direkte berørt ved målrettet markedsføring av lån.",
-     "art": "risiko",
-     "kobling": "dokumentert"
-    },
-    {
-     "orgnr": "921320639",
-     "navn": "Uno Finans AS",
-     "hvorfor": "Låneformidler; formidling av finansielle tjenester er kjernevirksomheten.",
-     "art": "risiko",
-     "kobling": "dokumentert"
-    },
-    {
-     "orgnr": "831247592",
-     "navn": "Forex Norge AS",
-     "hvorfor": "Finansieringsforetak; kreditt er kjerneproduktet og lånemarkedsføring berøres trolig.",
+     "hvorfor": "Lendo har lisens som låneformidler og konsesjon for kontoinformasjonstjenester, og forbudet mot å målrette lånetilbud basert på gjeldsdata rammer formidlingsmodellen direkte.",
      "art": "risiko",
      "kobling": "sannsynlig"
     },
     {
-     "orgnr": "920428959",
-     "navn": "Norgesgruppen Finans AS",
-     "hvorfor": "Finansieringsforetak med kredittgivning; kan bruke gjeldsdata i markedsføring av lån.",
+     "orgnr": "921320639",
+     "navn": "Uno Finans AS",
+     "hvorfor": "Uno Finans lever av formidling av finansielle tjenester og har lisens som låneformidler, så det blir vanskeligere å bruke gjeldsdata til å segmentere og følge opp kunder med refinansieringstilbud.",
+     "art": "risiko",
+     "kobling": "sannsynlig"
+    },
+    {
+     "orgnr": "921695322",
+     "navn": "Horde AS",
+     "hvorfor": "Horde har lisens som låneformidler og betalingsforetak, og varsler og tilbud om lån basert på kundens gjeldsdata vil kunne rammes av forbudet.",
      "art": "risiko",
      "kobling": "sannsynlig"
     }
    ],
    "avviste": [
+    "831247592",
+    "920428959",
     "917351538",
     "919041021",
     "920970931",
@@ -1067,12 +1078,13 @@
     "919932465"
    ],
    "berorteTyper": [
-    "låneformidlere",
-    "kredittytere",
-    "forbrukere"
+    "Låneformidlere",
+    "Refinansierings- og sammenligningstjenester",
+    "Mindre kredittytere",
+    "Gjeldsinformasjonsforetak"
    ],
-   "prioritet": "middels",
-   "prioritetGrunn": "Konkret forslag med betydning for låneformidlere, men omfang per selskap og unntak er ikke avklart.",
+   "prioritet": "høy",
+   "prioritetGrunn": "Forslaget er konkret og på høring med kort frist, og det rammer en kjernefunksjon i forretningsmodellen til et identifiserbart sett låneformidlere.",
    "betydning": "høy",
    "hast": "høy",
    "sikkerhet": "middels",
@@ -1085,24 +1097,28 @@
     "avsnitt": 96
    },
    "usikkerhet": {
-    "fakta": "Forslaget står i høringsnotat fra 4. desember 2026 med høringsfrist 15. januar 2027. Ny § 12 a andre, fjerde ledd og en forskriftshjemmel i femte ledd er foreslått.",
-    "mulig": "Låneformidlere med leadbasert markedsføring kan miste sentrale inntektskanaler. Konkurransetilsynet mener samtykkebasert innsyn kan styrke mindre kredittytere.",
-    "vurdering": "Vi har ikke lest hele høringsnotatet. Unntakene i forskriften og virkningen for innsynsløsningen må kontrolleres. Det er uavklart hvor stor del av hvert selskaps inntekter som bygger på slik bruk."
+    "fakta": "Høringsnotatet er datert 4. desember 2026. Forbudet skal gjelde også når opplysningene kommer fra den registrerte (ny § 12 a fjerde ledd). Konkurransetilsynet har tatt til orde for andre tiltak, og Datatilsynet er positiv til forslaget.",
+    "mulig": "Refinansieringsvarsler og målrettede tilbud kan bli ulovlige. Den varslede forskriften kan enten avbøte eller skjerpe virkningen gjennom definisjonen av markedsføring og eventuelle unntak.",
+    "vurdering": "Selskapenes faktiske bruk av gjeldsdata er ikke dokumentert i kilden og må kontrolleres. Det er også uklart hvordan forbudet forholder seg til PSD2/FIDA og til bruk i kredittvurdering som ikke er markedsføring."
    },
    "historisk": false,
    "varsle": true,
    "endringer": [
     {
      "type": "forbud eller ny plikt",
-     "tekst": "Forbud mot bruk av gjeldsopplysninger til segmentering, selektering og målrettet markedsføring av lån og kredittprodukter, også når opplysningene kommer fra den registrerte."
+     "tekst": "Ny § 12 a forbyr bruk av gjeldsopplysninger til markedsføring, blant annet segmentering og selektering for målrettede anbefalinger, varsler eller tilbud om kreditt."
+    },
+    {
+     "type": "forbud eller ny plikt",
+     "tekst": "Forbudet skal også gjelde når opplysningene kommer fra den registrerte selv gjennom innsynsløsningen."
     },
     {
      "type": "unntak og avgrensning",
-     "tekst": "Forskriftshjemmel til å fastsette nærmere regler om hva som anses som markedsføring og eventuelle unntak fra forbudet."
+     "tekst": "Forslaget gir en forskriftshjemmel til å fastsette hva som regnes som markedsføring, og til å gi eventuelle unntak fra forbudet."
     }
    ],
    "nokkeltall": [],
-   "kostnad": 0.002761
+   "kostnad": 0.135553
   },
   "pa:konsesjonskraft-pris": {
    "sak": "konsesjonskraft-pris",
@@ -4216,17 +4232,17 @@
    "dokumenter": [
     {
      "id": "horing-3170886",
-     "versjon": "ei-2026-51",
+     "versjon": "ei-2026-53",
      "hash": "226cf72f1dc47184"
     },
     {
      "id": "horing-3173894",
-     "versjon": "ei-2026-51",
+     "versjon": "ei-2026-53",
      "hash": "6b0256c5302f36d9"
     },
     {
      "id": "horing-3173070",
-     "versjon": "ei-2026-51",
+     "versjon": "ei-2026-53",
      "hash": "166d5290a930edf6"
     },
     {
@@ -4256,17 +4272,17 @@
     },
     {
      "id": "einnsyn:horing-3173894",
-     "versjon": "2"
+     "versjon": "3"
     }
    ],
    "grunnlag": "fulltekst",
    "modell": "claude-haiku-5-5",
-   "dato": "2026-12-16",
+   "dato": "2026-12-29",
    "ingenFunn": true,
-   "ingenFunnGrunn": "Forslaget gjelder skolers saksbehandling og elevers klagerett, ikke rammevilkår for næringslivet. Ingen av kandidatselskapene har dokumentert kobling til endringen.",
-   "overskrift": "Forslag om å oppheve klagerett på standpunktvurderinger i opplæringsloven",
-   "hvaSkjer": "Kunnskapsdepartementet foreslår å oppheve retten til å klage på hvordan standpunktvurderinger er satt i grunnskolen, videregående opplæring og opplæring for voksne. Departementet foreslår også endringer i reguleringen av permisjon fra grunnskoleopplæringen.",
-   "konsekvenser": "Endringen påvirker skolers og elevers saksbehandling, ikke markedet for kandidatselskapene. Konsekvenser for private skoler etter privatskoleloven er ikke oppgitt i utdraget.",
+   "ingenFunnGrunn": "Endringene gjelder klage og saksbehandling i grunnskole, videregående opplæring og privatskoler, og har ingen identifisert kommersiell kobling. Kandidatene er barnehageselskaper uten kobling til endringene, og Spekter er høringsinstans.",
+   "overskrift": "",
+   "hvaSkjer": "",
+   "konsekvenser": "",
    "behov": "",
    "hvorforNaa": "",
    "tidspunkt": "ikke oppgitt",
@@ -4289,16 +4305,12 @@
     "980018563",
     "871281602"
    ],
-   "berorteTyper": [
-    "offentlige skoler",
-    "private skoler",
-    "elever"
-   ],
+   "berorteTyper": [],
    "prioritet": "lav",
-   "prioritetGrunn": "Ingen identifiserte kommersielt berørte kandidater.",
+   "prioritetGrunn": "Ingen kommersiell kobling identifisert.",
    "betydning": "lav",
    "hast": "lav",
-   "sikkerhet": "lav",
+   "sikkerhet": "middels",
    "kilde": {
     "utdrag": "f07cb827b9c4",
     "sitat": "Høring av forslag til endringer i enkelte saksbehandlings- og klageregler i opplæringsloven og opplæringsforskriften mv.",
@@ -4307,15 +4319,15 @@
     "avsnitt": 1
    },
    "usikkerhet": {
-    "fakta": "Høringsnotatet foreslår å oppheve klagerett på standpunktvurderinger. Høringsfrist er ikke oppgitt i kildene. Saksgangen viser høringssvar til 8. desember 2026.",
-    "mulig": "Endringer for private skoler etter privatskoleloven kan finnes i originaldokumentet, men det er ikke bekreftet i utdragene.",
-    "vurdering": "Det er ikke grunnlag for rådgivning mot kandidatlisten. Originaldokumentet bør kontrolleres for eventuelle endringer i privatskoleloven og permisjonsreglene."
+    "fakta": "Høringen er publisert 21. oktober 2026 uten oppgitt frist. Siste innkomne høringssvar i saksgangen er datert 18. desember 2026.",
+    "mulig": "Endringene kan påvirke elever, foresatte og skoleeiere, men ikke identifiserte selskaper.",
+    "vurdering": "Ingen salgsmulighet. Barnehageselskapene er knyttet til næringskode, ikke til endringene i opplæringsloven for skole."
    },
    "historisk": false,
    "varsle": false,
    "endringer": [],
    "nokkeltall": [],
-   "kostnad": 0.002872
+   "kostnad": 0.002935
   },
   "pa:horing-3196565": {
    "sak": "horing-3196565",
@@ -6700,7 +6712,7 @@
   }
  },
  "ko": {
-  "tid": "2026-12-28T20:12:09.982Z",
+  "tid": "2026-12-29T13:11:22.018Z",
   "antall": 0,
   "saker": []
  }
