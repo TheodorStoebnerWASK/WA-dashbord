@@ -2389,5 +2389,14 @@
   "dato": "2026-12-28T06:00:33.000Z",
   "type": "Nyhet",
   "feed": "Nyhet"
+ },
+ "3198558": {
+  "dep": 421,
+  "tittel": "Regjeringen innfører strengere regulering av solarium",
+  "beskrivelse": "I 2027 blir det strengere krav til alderskontroll og informasjon om risiko hos virksomheter som tilbyr solarium. Fra 1. januar vil også kommunene kunne kreve tilsynsgebyr fra virksomhetene.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/regjeringen-innforer-strengere-regulering-av-solarium/id3198558/",
+  "dato": "2026-12-29T06:00:00.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
  }
 }
