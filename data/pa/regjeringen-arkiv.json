@@ -60799,7 +60799,7 @@
   "feed": "Nyhet"
  },
  "3163942": {
-  "dep": 421,
+  "dep": 165,
   "tittel": "Vestre samler rus- og psykisk helse-feltet til møte",
   "beskrivelse": "Helse- og omsorgsminister Jan Christian Vestre inviterer Rusfeltets hovedorganisasjon til møte om situasjonen for mennesker med samtidige rusmiddellidelser og alvorlige psykiske lidelser (ROP).",
   "lenke": "https://www.regjeringen.no/no/aktuelt/vestre-samler-rus-og-psykisk-helse-feltet-til-mote/id3163942/",
@@ -76729,6 +76729,15 @@
   "type": "Nyhet",
   "feed": "Nyhet"
  },
+ "3198558": {
+  "dep": 421,
+  "tittel": "Regjeringen innfører strengere regulering av solarium",
+  "beskrivelse": "I 2027 blir det strengere krav til alderskontroll og informasjon om risiko hos virksomheter som tilbyr solarium. Fra 1. januar vil også kommunene kunne kreve tilsynsgebyr fra virksomhetene.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/regjeringen-innforer-strengere-regulering-av-solarium/id3198558/",
+  "dato": "2026-12-29T06:00:00.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
  "3198562": {
   "dep": 627,
   "tittel": "Nyttårsfeiring med omtanke for dyrene",
@@ -76747,6 +76756,15 @@
   "type": "Nyhet",
   "feed": "Nyhet"
  },
+ "3198591": {
+  "dep": 833,
+  "tittel": "Opptak av webinar om UDs profesjonsprogram for aspiranter og admiranter",
+  "beskrivelse": "Utenriksdepartementet arrangerte et webinar mandag 7. desember med informasjon om gruppeopptaket til profesjonsprogrammene for aspiranter og admiranter.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/opptak-av-webinar-om-uds-profesjonsprogram-for-aspiranter-og-admiranter/id3198591/",
+  "dato": "2026-12-29T08:20:53.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
  "3198599": {
   "dep": 833,
   "tittel": "Uttalelse fra utenriksministeren om USAs angrep på Cuba",
@@ -76762,6 +76780,15 @@
   "beskrivelse": "Utenriksdepartementet gjeninnfører reiseadvarselen for hele Cuba som følge av den forverrede sikkerhetssituasjonen i landet.",
   "lenke": "https://www.regjeringen.no/no/aktuelt/utenriksdepartementet-innforer-reiseadvarsel-for-cuba/id3198602/",
   "dato": "2026-12-28T18:12:18.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198614": {
+  "dep": 504,
+  "tittel": "Startlån skal gjøre det enklere å få tak i arbeidskraft",
+  "beskrivelse": "Startlån kan brukes til å rekruttere og beholde arbeidskraft. Nå tydeliggjør regjeringen denne muligheten i startlånsforskriften, samt at alle søknader om startlån skal behandles individuelt.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/startlan-skal-gjore-det-enklere-a-fa-tak-i-arbeidskraft/id3198614/",
+  "dato": "2026-12-29T10:21:28.000Z",
   "type": "Nyhet",
   "feed": "Nyhet"
  }
