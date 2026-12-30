@@ -76792,12 +76792,30 @@
   "type": "Nyhet",
   "feed": "Nyhet"
  },
+ "3198611": {
+  "dep": 421,
+  "tittel": "Nå kan du stå på flere fastlege-ventelister samtidig",
+  "beskrivelse": "Fremover blir det mulig å stå på venteliste hos opptil fem fastleger samtidig, om du har behov for å bytte. – Et nytt grep i arbeidet med å sikre alle innbyggere en fastlege, sier helse- og omsorgsminister Jan Christian Vestre.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/na-kan-du-sta-pa-flere-fastlege-ventelister-samtidig2/id3198611/",
+  "dato": "2026-12-30T06:00:00.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
  "3198614": {
   "dep": 504,
   "tittel": "Startlån skal gjøre det enklere å få tak i arbeidskraft",
   "beskrivelse": "Startlån kan brukes til å rekruttere og beholde arbeidskraft. Nå tydeliggjør regjeringen denne muligheten i startlånsforskriften, samt at alle søknader om startlån skal behandles individuelt.",
   "lenke": "https://www.regjeringen.no/no/aktuelt/startlan-skal-gjore-det-enklere-a-fa-tak-i-arbeidskraft/id3198614/",
   "dato": "2026-12-29T10:21:28.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198626": {
+  "dep": 463,
+  "tittel": "Lovfester generell bevæpning av politiet",
+  "beskrivelse": "Etter forslag fra Ap-regjeringen lovfestes nå ordningen om generell bevæpning av politiet fra nyttår. Endringen gjør politiet i bedre stand til å respondere raskere på alvorlig og uventede hendelser. Politiet skal fortsatt kunne utføre oppdrag ubevæpnet.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/lovfester-generell-bevapning-av-politiet/id3198626/",
+  "dato": "2026-12-30T07:43:16.000Z",
   "type": "Nyhet",
   "feed": "Nyhet"
  }
