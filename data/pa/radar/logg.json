@@ -1,5 +1,20 @@
 [
  {
+  "tid": "2026-12-31T20:09:37.002Z",
+  "sekunder": 95,
+  "kandidater": 2169,
+  "ko": 0,
+  "behandlet": 0,
+  "feilet": 0,
+  "venter": 0,
+  "iKo": 0,
+  "nyeSignaler": 0,
+  "signaler": 8278,
+  "ki": {
+   "grunn": "KI kjøres i eget steg (scripts/ki-agent.ts)"
+  }
+ },
+ {
   "tid": "2026-12-31T13:10:18.835Z",
   "sekunder": 124,
   "kandidater": 2169,
@@ -887,21 +902,6 @@
   "venter": 0,
   "iKo": 0,
   "nyeSignaler": 0,
-  "signaler": 7164,
-  "ki": {
-   "grunn": "mangler ANTHROPIC_API_KEY"
-  }
- },
- {
-  "tid": "2026-12-13T05:13:45.596Z",
-  "sekunder": 99,
-  "kandidater": 2224,
-  "ko": 47,
-  "behandlet": 2,
-  "feilet": 7,
-  "venter": 38,
-  "iKo": 0,
-  "nyeSignaler": 1,
   "signaler": 7164,
   "ki": {
    "grunn": "mangler ANTHROPIC_API_KEY"
