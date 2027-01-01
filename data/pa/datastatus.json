@@ -1,27 +1,27 @@
 {
- "kjort": "2026-12-31T10:52:05.523Z",
+ "kjort": "2027-01-01T05:44:31.162Z",
  "advarsler": [],
  "kilder": {
   "dashboard.json": {
-   "oppdatert": "2026-12-31T10:52:05.298Z"
+   "oppdatert": "2027-01-01T05:44:30.961Z"
   },
   "stortinget.json": {
-   "oppdatert": "2026-12-31T10:52:00.737Z"
+   "oppdatert": "2027-01-01T05:44:24.234Z"
   },
   "malinger.json": {
-   "oppdatert": "2026-12-31T10:48:28.359Z"
+   "oppdatert": "2027-01-01T05:36:10.024Z"
   },
   "lokal.json": {
-   "oppdatert": "2026-12-31T10:50:07.258Z"
+   "oppdatert": "2027-01-01T05:37:15.212Z"
   },
   "okonomi.json": {
-   "oppdatert": "2026-12-31T10:50:10.182Z"
+   "oppdatert": "2027-01-01T05:37:19.048Z"
   },
   "nokkeltall.json": {
-   "oppdatert": "2026-12-31T10:50:49.267Z"
+   "oppdatert": "2027-01-01T05:38:17.547Z"
   },
   "statsregnskap.json": {
-   "oppdatert": "2026-12-31T10:50:10.180Z"
+   "oppdatert": "2027-01-01T05:37:19.047Z"
   },
   "budsjettposter.json": {
    "oppdatert": "2026-12-31T05:41:41.852Z"

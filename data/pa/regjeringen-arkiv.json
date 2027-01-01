@@ -69590,7 +69590,7 @@
   "feed": "Nyhet"
  },
  "3176946": {
-  "dep": 833,
+  "dep": 545,
   "tittel": "Dronning Sonja til åpningen av Munch–Picasso i Málaga",
   "beskrivelse": "Dronning Sonja vil være til stede på åpningen av utstillingen Munch–Picasso på Museo Picasso Málaga 29. oktober. Utstillingen samler mer enn 100 verk av Edvard Munch (1863–1944) og Pablo Picasso (1881–1973).",
   "lenke": "https://www.regjeringen.no/no/aktuelt/dronning-sonja-til-apningen-av-munchpicasso-i-malaga/id3176946/",
@@ -76825,6 +76825,33 @@
   "beskrivelse": "I budsjettforliket på Stortinget ble det bestemt at uføre skal slippe å betale egenandel for legemiddel på blå resept. Et oppdrag om dette er gitt til Helsedirektoratet og Arbeids- og velferdsdirektoratet med sikte på at det trer i kraft kort tid etter nyttår.",
   "lenke": "https://www.regjeringen.no/no/aktuelt/ufore-slipper-a-betale-egenandel-for-legemidler-pa-bla-resept/id3198630/",
   "dato": "2026-12-31T09:00:00.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198642": {
+  "dep": 833,
+  "tittel": "Norge overtar lederskapet i OSSE i 2027",
+  "beskrivelse": "De 57 deltakerstatene i Organisasjonen for sikkerhet og samarbeid i Europa (OSSE) ble i dag enige om at Norge skal lede organisasjonen i 2027.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/norge-overtar-lederskapet-i-osse-i-2027/id3198642/",
+  "dato": "2026-12-31T16:04:59.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198647": {
+  "dep": 165,
+  "tittel": "Stadig flere ukrainere i jobb – kommunene i nord leder an",
+  "beskrivelse": "Nesten halvparten av ukrainerne som har kommet til Norge er i arbeid. Nye tall fra SSB viser at om lag 26 200 ukrainere mellom 20 og 66 år var i jobb i oktober 2026. Det er 5 600 flere enn samme måned i fjor.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/stadig-flere-ukrainere-i-jobb-kommunene-i-nord-leder-an/id3198647/",
+  "dato": "2026-12-31T14:00:22.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198658": {
+  "dep": 833,
+  "tittel": "Frihandelsavtalen med Thailand har trådt i kraft",
+  "beskrivelse": "Frihandelsavtalen mellom EFTA-landene – Norge, Island, Liechtenstein og Sveits – og Thailand trådte i kraft 1. januar 2027.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/frihandelsavtalen-med-thailand-har-tradt-i-kraft/id3198658/",
+  "dato": "2027-01-01T05:00:00.000Z",
   "type": "Nyhet",
   "feed": "Nyhet"
  }
