@@ -76854,5 +76854,23 @@
   "dato": "2027-01-01T05:00:00.000Z",
   "type": "Nyhet",
   "feed": "Nyhet"
+ },
+ "3198659": {
+  "dep": 791,
+  "tittel": "109 personer mistet livet i trafikken i 2026",
+  "beskrivelse": "Den negative trenden fra 2025 har dessverre fortsatt i 2026. Om lag halvparten av de omkomne i trafikken var ubeskyttede trafikanter, som fotgjengere, syklende og motorsyklister.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/ulykkestall-2026/id3198659/",
+  "dato": "2027-01-01T06:00:32.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
+ },
+ "3198662": {
+  "dep": 709,
+  "tittel": "Vinterturismen er i full gang: Nå kan flere kommuner begynne å kreve inn besøksbidrag",
+  "beskrivelse": "Fra 1. januar 2027 kan elleve norske kommuner begynne å kreve inn overnattingsavgift. Ti av kommunene ligger i Nord-Norge, der vinterturismen nå er i full gang.",
+  "lenke": "https://www.regjeringen.no/no/aktuelt/ny-side14/id3198662/",
+  "dato": "2027-01-01T08:00:21.000Z",
+  "type": "Nyhet",
+  "feed": "Nyhet"
  }
 }

@@ -1609,7 +1609,7 @@
      ]
     }
    ],
-   "sjekket": "2026-12-25T05:42:20.153Z"
+   "sjekket": "2027-01-01T10:53:15.321Z"
   },
   "15": {
    "v": 3,
@@ -1679,7 +1679,7 @@
      ]
     }
    ],
-   "sjekket": "2026-12-25T05:42:22.172Z"
+   "sjekket": "2027-01-01T10:53:16.829Z"
   },
   "18": {
    "v": 2,
@@ -1698,7 +1698,7 @@
      ]
     }
    ],
-   "sjekket": "2026-12-25T05:42:24.834Z"
+   "sjekket": "2027-01-01T10:53:18.738Z"
   },
   "31": {
    "v": 2,
@@ -1963,7 +1963,7 @@
      ]
     }
    ],
-   "sjekket": "2026-12-25T05:42:29.905Z"
+   "sjekket": "2027-01-01T10:53:22.628Z"
   },
   "32": {
    "v": 2,
@@ -2648,14 +2648,14 @@
      ]
     }
    ],
-   "sjekket": "2026-12-25T05:42:37.536Z"
+   "sjekket": "2027-01-01T10:53:29.248Z"
   },
   "33": {
    "v": 2,
    "organer": [
     {
      "navn": "Hovedutvalg for kultur, idrett og folkehelse",
-     "url": "https://bfk.no/politikk/utvalg/hovedutvalg-for-kultur-idrett-og-folkehelse/",
+     "url": "http://bfk.no/politikk/utvalg/hovedutvalg-for-kultur-idrett-og-folkehelse/",
      "personer": [
       {
        "navn": "Kristin Løvaas Gjerde",
@@ -2671,7 +2671,7 @@
     },
     {
      "navn": "Hovedutvalg for opplæring",
-     "url": "https://bfk.no/politikk/utvalg/hovedutvalg-for-opplaring/",
+     "url": "http://bfk.no/politikk/utvalg/hovedutvalg-for-opplaring/",
      "personer": [
       {
        "navn": "Simen Murud",
@@ -2687,7 +2687,7 @@
     },
     {
      "navn": "Hovedutvalg for næring og innovasjon",
-     "url": "https://bfk.no/politikk/utvalg/hovedutvalg-for-naring-og-innovasjon/",
+     "url": "http://bfk.no/politikk/utvalg/hovedutvalg-for-naring-og-innovasjon/",
      "personer": [
       {
        "navn": "Roger Larsen",
@@ -2703,7 +2703,7 @@
     },
     {
      "navn": "Hovedutvalg for samferdsel",
-     "url": "https://bfk.no/politikk/utvalg/hovedutvalg-for-samferdsel/",
+     "url": "http://bfk.no/politikk/utvalg/hovedutvalg-for-samferdsel/",
      "personer": [
       {
        "navn": "Christopher Amundsen Wand",
@@ -2718,7 +2718,7 @@
      ]
     }
    ],
-   "sjekket": "2026-12-25T05:42:41.593Z"
+   "sjekket": "2027-01-01T10:53:33.397Z"
   },
   "34": {
    "v": 2,
@@ -3387,7 +3387,7 @@
      ]
     }
    ],
-   "sjekket": "2026-12-25T05:42:46.700Z"
+   "sjekket": "2027-01-01T10:53:37.898Z"
   },
   "39": {
    "v": 3,
@@ -3729,7 +3729,7 @@
      ]
     }
    ],
-   "sjekket": "2026-12-25T05:42:50.624Z"
+   "sjekket": "2027-01-01T10:53:40.054Z"
   },
   "40": {
    "v": 3,
@@ -4036,7 +4036,7 @@
      ]
     }
    ],
-   "sjekket": "2026-12-25T05:42:53.875Z"
+   "sjekket": "2027-01-01T10:53:42.256Z"
   },
   "42": {
    "v": 2,
@@ -4388,7 +4388,7 @@
      ]
     }
    ],
-   "sjekket": "2026-12-25T05:42:57.627Z"
+   "sjekket": "2027-01-01T10:53:45.294Z"
   },
   "46": {
    "v": 2,
@@ -4410,7 +4410,7 @@
      ]
     }
    ],
-   "sjekket": "2026-12-25T05:43:00.786Z"
+   "sjekket": "2027-01-01T10:53:47.695Z"
   },
   "50": {
    "v": 3,
@@ -4441,7 +4441,7 @@
      "personer": []
     }
    ],
-   "sjekket": "2026-12-25T05:43:15.339Z"
+   "sjekket": "2027-01-01T10:53:53.990Z"
   },
   "55": {
    "v": 2,
@@ -4692,7 +4692,7 @@
      ]
     }
    ],
-   "sjekket": "2026-12-25T05:43:22.347Z"
+   "sjekket": "2027-01-01T10:53:59.922Z"
   },
   "56": {
    "v": 2,
@@ -4904,7 +4904,7 @@
      ]
     }
    ],
-   "sjekket": "2026-12-25T05:43:25.683Z"
+   "sjekket": "2027-01-01T10:54:02.959Z"
   }
  }
 }

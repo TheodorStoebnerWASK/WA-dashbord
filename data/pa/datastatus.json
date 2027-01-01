@@ -1,27 +1,29 @@
 {
- "kjort": "2027-01-01T05:44:31.162Z",
- "advarsler": [],
+ "kjort": "2027-01-01T11:00:01.818Z",
+ "advarsler": [
+  "folketall fra SSB feilet (The operation was aborted due to timeout)"
+ ],
  "kilder": {
   "dashboard.json": {
-   "oppdatert": "2027-01-01T05:44:30.961Z"
+   "oppdatert": "2027-01-01T11:00:01.542Z"
   },
   "stortinget.json": {
-   "oppdatert": "2027-01-01T05:44:24.234Z"
+   "oppdatert": "2027-01-01T10:59:56.768Z"
   },
   "malinger.json": {
-   "oppdatert": "2027-01-01T05:36:10.024Z"
+   "oppdatert": "2027-01-01T10:51:01.356Z"
   },
   "lokal.json": {
-   "oppdatert": "2027-01-01T05:37:15.212Z"
+   "oppdatert": "2027-01-01T10:54:02.960Z"
   },
   "okonomi.json": {
-   "oppdatert": "2027-01-01T05:37:19.048Z"
+   "oppdatert": "2027-01-01T10:54:09.144Z"
   },
   "nokkeltall.json": {
-   "oppdatert": "2027-01-01T05:38:17.547Z"
+   "oppdatert": "2027-01-01T10:57:02.534Z"
   },
   "statsregnskap.json": {
-   "oppdatert": "2027-01-01T05:37:19.047Z"
+   "oppdatert": "2027-01-01T10:54:09.142Z"
   },
   "budsjettposter.json": {
    "oppdatert": "2026-12-31T05:41:41.852Z"
